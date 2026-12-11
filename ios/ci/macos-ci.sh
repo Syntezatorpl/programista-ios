@@ -38,7 +38,7 @@
 # także po błędzie kompilacji albo testów.
 #
 # Zmienne (opcjonalne): PROGRAMISTA_TRANSKRYPTY (porownaj|nagraj), PROGRAMISTA_TYLKO_TESTY,
-# PROGRAMISTA_TESTY (uruchom|pomin), PROGRAMISTA_IPA_NAZWA, PROGRAMISTA_CACHE, PROGRAMISTA_NARZEDZIA, SIMULATOR_NAME, SIMULATOR_TYPE.
+# PROGRAMISTA_TESTY (uruchom|pomin), PROGRAMISTA_IPA_NAZWA, PROGRAMISTA_LIMIT_TESTOW_SEKUNDY, PROGRAMISTA_CACHE, PROGRAMISTA_NARZEDZIA, SIMULATOR_NAME, SIMULATOR_TYPE.
 #
 # Zgodność: /bin/bash 3.2 z macOS (bez tablic asocjacyjnych i bez pustych tablic przy `set -u`).
 #
@@ -66,6 +66,8 @@ LOGS="ios/build/logs"
 STAN="ios/build/ci-stan"
 ARTEFAKTY="ios/build/artefakty"
 WYNIKI_TESTOW="ios/build/TestResults.xcresult"
+# Limit kroku testów (domyślnie 100 minut, jak w Codemagic); lokalnie ios/ci/lokalnie.sh ustawia 240.
+LIMIT_TESTOW="${PROGRAMISTA_LIMIT_TESTOW_SEKUNDY:-6000}"
 CACHE="${PROGRAMISTA_CACHE:-$HOME/.cache/programista-ios}"
 NARZEDZIA="${PROGRAMISTA_NARZEDZIA:-$HOME/programista-ci}"
 UV="$NARZEDZIA/uv"
@@ -367,7 +369,7 @@ krok_testy() {
     # 100 minut (krok 20; wcześniej 70): po kroku 16b pełny zestaw to około 71 minut (testy
     # przypomnień około 17 minut), a audyt może powtórzyć ekran (najwyżej 2 razy) po uwadze
     # nieobjętej wyjątkiem. Limit przebiegu w codemagic.yaml: 120 minut.
-    limit 6000 xcodebuild test-without-building \
+    limit "$LIMIT_TESTOW" xcodebuild test-without-building \
         -project "$PROJECT" -scheme Programista \
         -destination "id=$udid" \
         -derivedDataPath "$DERIVED" \
@@ -378,7 +380,7 @@ krok_testy() {
         2>&1 | tee "$LOGS/xcodebuild-test.log" \
         | { grep -E "PROGRAMISTA-|Test Case|error:|XCTAssert|Executed|\*\* " || true; } \
         || rc=$?
-    koniec_limitu "$rc" 6000
+    koniec_limitu "$rc" "$LIMIT_TESTOW"
 }
 
 krok_zawartosc_paczki() {
