@@ -127,7 +127,7 @@ extension TransportBackend {
     public func listDays(kind: ScheduleKind, forceRefresh: Bool, pastDays: Bool) async throws -> DayList {
         var arguments: BridgeArguments = ["kind": kind, "force_refresh": forceRefresh]
         if pastDays {
-            arguments["past_days"] = true
+            arguments.set("past_days", true)
         }
         return try await invoke(.listDays, arguments)
     }
@@ -135,7 +135,7 @@ extension TransportBackend {
     public func daysForSource(kind: ScheduleKind, source: Station, forceRefresh: Bool, pastDays: Bool) async throws -> StationDays {
         var arguments: BridgeArguments = ["kind": kind, "source": source, "force_refresh": forceRefresh]
         if pastDays {
-            arguments["past_days"] = true
+            arguments.set("past_days", true)
         }
         return try await invoke(.daysForSource, arguments)
     }
@@ -143,7 +143,7 @@ extension TransportBackend {
     public func sourcesForDay(kind: ScheduleKind, day: CalendarDay, forceRefresh: Bool, pastDays: Bool) async throws -> DayStations {
         var arguments: BridgeArguments = ["kind": kind, "day": day, "force_refresh": forceRefresh]
         if pastDays {
-            arguments["past_days"] = true
+            arguments.set("past_days", true)
         }
         return try await invoke(.sourcesForDay, arguments)
     }

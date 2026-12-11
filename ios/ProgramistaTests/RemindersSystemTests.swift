@@ -128,9 +128,9 @@ final class RemindersSystemTests: XCTestCase {
         let permitted = info[BackgroundRefreshIdentifiers.permittedIdentifiersKey] as? [String] ?? []
         XCTAssertTrue(modes.contains(BackgroundRefreshIdentifiers.backgroundMode), "UIBackgroundModes: \(modes)")
         XCTAssertEqual(permitted, [BackgroundRefreshIdentifiers.task])
-        // Numer kompilacji z ios/project.yml (krok 27, wersja 0.1.1: 7; krok 22: 6; krok 21: 5;
+        // Numer kompilacji z ios/project.yml (krok 28, wersja 0.2.0: 8; krok 27, wersja 0.1.1: 7; krok 22: 6; krok 21: 5;
         // do kroku 21 było tu jeszcze „3” z kroku 16b).
-        XCTAssertEqual(info["CFBundleVersion"] as? String, "7")
+        XCTAssertEqual(info["CFBundleVersion"] as? String, "8")
 
         let scheduler = BackgroundRefreshTaskScheduler()
         let request = BackgroundRefreshRequest(earliestBeginDate: Date().addingTimeInterval(3600))
