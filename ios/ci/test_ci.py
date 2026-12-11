@@ -640,9 +640,21 @@ class TimeLimitsTests(unittest.TestCase):
 
     def test_test_step_limit_is_100_minutes(self) -> None:
         script = (self.REPO / "ios/ci/macos-ci.sh").read_text(encoding="utf-8")
-        self.assertIn("limit 6000 xcodebuild test-without-building", script)
-        self.assertIn('koniec_limitu "$rc" 6000', script)
+        # Krok 29: limit ze zmiennej (lokalny Mac ustawia więcej), domyślnie nadal 100 minut.
+        self.assertIn('LIMIT_TESTOW="${PROGRAMISTA_LIMIT_TESTOW_SEKUNDY:-6000}"', script)
+        self.assertIn('limit "$LIMIT_TESTOW" xcodebuild test-without-building', script)
+        self.assertIn('koniec_limitu "$rc" "$LIMIT_TESTOW"', script)
         self.assertNotIn("limit 4200", script)
+
+    def test_local_script_runs_all_steps_with_longer_limit(self) -> None:
+        script = (self.REPO / "ios/ci/lokalnie.sh").read_text(encoding="utf-8")
+        self.assertIn("limit_min=240", script)
+        self.assertIn("PROGRAMISTA_LIMIT_TESTOW_SEKUNDY=$((limit_min * 60))", script)
+        for step in ("wejscia", "symulator", "budowanie-symulator", "testy", "budowanie-urzadzenie", "ipa", "podsumowanie"):
+            self.assertIn(f" {step}", script)
+        self.assertIn("bash ios/ci/macos-ci.sh wynik", script)
+        # Stary plik wejść Codemagic nie może nadpisać opcji lokalnego przebiegu.
+        self.assertIn("rm -rf ios/build/ci-stan", script)
 
     def test_build_duration_leaves_room_after_tests(self) -> None:
         # Bez pyyaml (workflow uruchamia te testy bez zależności): limit z tekstu pliku —
