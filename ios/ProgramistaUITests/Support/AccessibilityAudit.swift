@@ -112,6 +112,7 @@ enum AuditExceptions {
             + favorites
             + nowTv
             + accessibilityTab
+            + earlierDays
             + search
             + help
             + reminders

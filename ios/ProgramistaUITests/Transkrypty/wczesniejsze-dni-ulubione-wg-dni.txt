@@ -1,0 +1,36 @@
+Ekran: wczesniejsze-dni-ulubione-wg-dni
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 25
+
+[pasek nawigacji]
+1. Ulubione — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+
+[treść]
+4. Widok, wg dni — przycisk z menu
+5. Pokaż wcześniejsze dni — przycisk
+6. Dni — nagłówek
+7. Dziś, wtorek, 8 grudnia — przycisk
+8. Jutro, środa, 9 grudnia — przycisk
+9. czwartek, 10 grudnia — przycisk
+10. piątek, 11 grudnia — przycisk
+11. sobota, 12 grudnia — przycisk
+12. niedziela, 13 grudnia — przycisk
+13. poniedziałek, 14 grudnia — przycisk
+14. wtorek, 15 grudnia — przycisk
+15. środa, 16 grudnia — przycisk
+16. czwartek, 17 grudnia — przycisk
+17. piątek, 18 grudnia — przycisk
+18. sobota, 19 grudnia — przycisk
+19. niedziela, 20 grudnia — przycisk
+20. poniedziałek, 21 grudnia — przycisk
+
+[pasek zakładek]
+21. Telewizja — przycisk
+22. Programy TV z udogodnieniami — przycisk
+23. Radio — przycisk
+24. Ulubione — przycisk, wybrany
+25. Szukaj — przycisk
+
+Ogłoszenia: brak
