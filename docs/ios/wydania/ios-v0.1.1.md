@@ -27,7 +27,7 @@ Wersja poprawkowa aplikacji Programista na iOS: zmiany na ekranie „O programie
 
 - Plik: `Programista-ios-build-manual-8.ipa` — ten sam, który właściciel sprawdził na telefonie (wydanie wstępne `ios-build-manual-8`, commit `a1c19fa`). Wersja 0.1.1, kompilacja 7.
 - SHA-256: `bdded65a384d92985c94122d86047bbd820fc18e87dc8933c6f4709324e3b505`, rozmiar 15478029 B.
-- Test na telefonie (iPhone SE 3. generacji, iOS 27, VoiceOver): do uzupełnienia po teście właściciela.
+- Test na telefonie (iPhone SE 3. generacji, iOS 27, VoiceOver): właściciel sprawdził ten plik 2026-12-11 — „O programie”, licencję, politykę prywatności, tryb edycji Ulubionych i przełącznik „Pokaż tylko programy na żywo” — bez uwag.
 - Na macOS (symulator iPhone SE 3. generacji, maszyna Intel): testy ekranu „O programie”, licencji, polityki prywatności, trybu edycji Ulubionych, przełącznika „Pokaż tylko programy na żywo” i numeru kompilacji, z audytem dostępności i transkryptami. Ostatni pełny zestaw testów przeszedł na kodzie wersji 0.1.0 (poza dwoma niestabilnymi testami przełącznika, poprawionymi w tej wersji); nie powtarzano go na 0.1.1.
 - Kontrole na Linuksie przy każdej zmianie: testy rdzenia autora i mostu w dwóch wariantach parsera (z `lxml` i z obejściem używanym na iOS), 413 testów pakietu ProgramistaKit w Swift, kontrole przed budowaniem, strażnik plików autora.
 
