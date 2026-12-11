@@ -1,0 +1,121 @@
+# Cotygodniowe sprawdzenie dostawców na żywych stronach i zmian u autora (krok 14).
+# Wyłącznie Linux. Limit 8 minut, czyli najwyżej 0,048 USD. Zmierzone przebiegi: 4 min 51 s
+# (rozliczone 5 minut, 0,030 USD; przekroczenia czasu przy serwerach, które nie przyjęły połączeń
+# z maszyny GitHub) i 2 min 40 s (3 minuty, 0,018 USD).
+#
+# Grzecznie wobec serwisów: raz w tygodniu; zapytania po kolei, z odstępem 1,5 s;
+# jedna mała próbka na dostawcę (stacje, dni, jedna ramówka, jedne szczegóły); każde
+# zapytanie najwyżej raz (przebieg z obejściem czyta odpowiedzi z nagrania przebiegu
+# z lxml); bez serwera wyszukiwania autora.
+#
+# Nie przechodzi tylko przy NOWYM problemie względem docs/ios/znane-usterki-dostawcow.json
+# (nowa różnica parserów, nowy niedziałający dostawca) albo gdy porównanie się nie wykona.
+# Nowe commity autora i nowe wydanie paczek są tylko ogłaszane w podsumowaniu.
+# Nie zakłada zgłoszeń i nie zapisuje niczego poza podsumowaniem i artefaktem przebiegu.
+# Opis: docs/ios/synchronizacja-upstream.md.
+name: ios-providers-live
+
+on:
+  schedule:
+    # Poniedziałek 05:17 UTC (6:17 albo 7:17 w Polsce), nie o pełnej godzinie.
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+  # Przed scaleniem kroku 14 był tu tymczasowy wyzwalacz push dla gałęzi kroku (przebiegi
+  # 47974871319 i 47976070622); usunięty, bo po scaleniu wystarcza workflow_dispatch.
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-providers-live
+  cancel-in-progress: false
+
+env:
+  PYTHON_VERSION: "3.13"
+  UV_VERSION: "0.13.9"
+  UPSTREAM_URL: "https://github.com/michaldziwisz/programista.git"
+  PROVIDERS_REPO: "michaldziwisz/programista-providers"
+
+jobs:
+  live:
+    name: Dostawcy na żywo i zmiany u autora
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Pełna historia: punkt synchronizacji z docs/ios/upstream-sync.json.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Katalog wyników
+        run: |
+          echo "OUT=$RUNNER_TEMP/wynik" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/wynik"
+
+      - name: Zmiany u autora
+        continue-on-error: true
+        run: |
+          git fetch --no-tags --quiet "$UPSTREAM_URL" main
+          python3 ios/python/upstream_sync.py report --until FETCH_HEAD --until-label "upstream/main" \
+            --output "$OUT/zmiany-u-autora.txt" --json "$OUT/zmiany-u-autora.json"
+
+      - name: Wydanie paczek
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$PROVIDERS_REPO/releases/latest" --jq .tag_name > "$OUT/paczki-najnowsze.txt"
+          echo "Najnowsze wydanie paczek dostawców: $(cat "$OUT/paczki-najnowsze.txt")"
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: "ios/python/requirements-*.txt"
+
+      - name: Porównanie parserów na żywych stronach
+        id: compare
+        timeout-minutes: 7
+        continue-on-error: true
+        run: |
+          set +e
+          uv run --no-project --python "$PYTHON_VERSION" \
+            --with-requirements ios/python/requirements-dev.txt \
+            --env-file ios/python/pytest.env \
+            python ios/python/compare_parsers_live.py \
+            --work "$RUNNER_TEMP/porownanie" \
+            --report "$OUT/porownanie-raport.txt" \
+            --summary-json "$OUT/porownanie.json"
+          code=$?
+          echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+          # Kod 1 oznacza różnice parserów; o wyniku przebiegu decyduje następny krok.
+          exit 0
+
+      - name: Ocena i podsumowanie
+        if: always()
+        env:
+          COMPARE_EXIT: ${{ steps.compare.outputs.exit_code }}
+        run: |
+          args=(--comparison "$OUT/porownanie.json"
+                --upstream "$OUT/zmiany-u-autora.json"
+                --providers-latest "$(cat "$OUT/paczki-najnowsze.txt" 2>/dev/null)"
+                --summary "$GITHUB_STEP_SUMMARY"
+                --output "$OUT/podsumowanie.md"
+                --annotations)
+          if [ -n "$COMPARE_EXIT" ]; then
+            args+=(--compare-exit-code "$COMPARE_EXIT")
+          fi
+          python3 ios/python/providers_live_check.py "${args[@]}"
+
+      - name: Artefakt z raportami (7 dni)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dostawcy-na-zywo-${{ github.run_number }}
+          path: ${{ env.OUT }}
+          retention-days: 7
+          if-no-files-found: warn

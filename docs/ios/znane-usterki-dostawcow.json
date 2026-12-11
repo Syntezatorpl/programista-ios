@@ -1,0 +1,75 @@
+{
+  "opis": "Znane usterki dostawców ramówek. Cotygodniowe zadanie CI ios-providers-live nie przechodzi tylko przy problemie spoza tej listy. Pole rodzaj: nie_działa (problem także z prawdziwym lxml), niedostępny_z_ci (serwis nie przyjmuje połączeń z serwerów GitHub Actions, a z Polski działa; obejmuje wyłącznie błędy sieci, każdy inny objaw jest nowym problemem), różnica_parserów (lxml i obejście dają różne wyniki), różnica_po_json (szczegóły pozycji różne po podróży przez JSON mostu). Pole od: data pierwszego wykrycia. Usterkę, która przestała występować, usuwa się z listy ręcznie (podsumowanie przebiegu o tym przypomina). Opis: docs/ios/synchronizacja-upstream.md.",
+  "usterki": [
+    {
+      "dostawca": "radio/radiogdansk",
+      "nazwa": "Radio Gdańsk",
+      "rodzaj": "nie_działa",
+      "od": "2026-12-08",
+      "opis": "Pusta ramówka na dziś. Strona odpowiada, ale nie ma już bloku elementor-widget-text-editor, którego szuka dostawca (serwis zmienił układ strony). Wersja desktop ma ten sam problem."
+    },
+    {
+      "dostawca": "radio/radiopoznan",
+      "nazwa": "Radio Poznań",
+      "rodzaj": "nie_działa",
+      "od": "2026-12-08",
+      "opis": "Pusta ramówka na dziś. Na stronie nie ma już elementu #play_list (zmiana układu strony). Wersja desktop ma ten sam problem."
+    },
+    {
+      "dostawca": "radio/tokfm",
+      "nazwa": "TOK FM",
+      "rodzaj": "nie_działa",
+      "od": "2026-12-08",
+      "opis": "Pusta ramówka na dziś. Na stronie nie ma już elementów ul.tok-schedule__el_* (zmiana układu strony). Wersja desktop ma ten sam problem."
+    },
+    {
+      "dostawca": "tv/wpolsce24",
+      "nazwa": "wPolsce24",
+      "rodzaj": "nie_działa",
+      "od": "2026-12-08",
+      "opis": "Pusta ramówka na dziś. Na stronie nie ma już elementów div.pr (zmiana układu strony). Wersja desktop ma ten sam problem."
+    },
+    {
+      "dostawca": "tv_accessibility/puls",
+      "nazwa": "TV Puls (udogodnienia)",
+      "rodzaj": "nie_działa",
+      "od": "2026-12-08",
+      "opis": "Dane nieaktualne: pliki EPG z tyflo.eu.org/epg/puls/ mają dni tylko do 2026-02-19, więc nie ma ramówki na bieżące dni. Wykryte w kroku 3; skrypt porównania oznacza to od kroku 14."
+    },
+    {
+      "dostawca": "radio/radiownet",
+      "nazwa": "Radio Wnet",
+      "rodzaj": "niedostępny_z_ci",
+      "od": "2026-12-08",
+      "opis": "Z serwerów GitHub Actions (USA) wnet.fm/ramowka odpowiada 403 Forbidden (pierwszy przebieg ios-providers-live). Z Polski tego samego dnia: 200, 278 KB; w kroku 3 dostawca działał. Prawdopodobnie ochrona przed ruchem z centrów danych; 403 także w drugim przebiegu tego dnia. Z serwerów GitHub tego dostawcy praktycznie nie da się sprawdzić."
+    },
+    {
+      "dostawca": "tv/polotv",
+      "nazwa": "Polo TV",
+      "rodzaj": "niedostępny_z_ci",
+      "od": "2026-12-08",
+      "opis": "Z serwerów GitHub Actions (USA) przekroczony czas nawiązania połączenia z www.polotv.pl. Z Polski tego samego dnia: 200, 414 KB; w kroku 3 dostawca działał. Ta sama platforma co Polsat i Fokus TV (tv-html/module/page1), prawdopodobnie blokada części adresów spoza Polski: w drugim przebiegu tego dnia (inna maszyna GitHub) serwis odpowiedział i dostawca działał. Gdy serwis odpowiada, zadanie sprawdza dostawcę normalnie."
+    },
+    {
+      "dostawca": "tv_accessibility/fokustv",
+      "nazwa": "Fokus TV (udogodnienia)",
+      "rodzaj": "niedostępny_z_ci",
+      "od": "2026-12-08",
+      "opis": "Z serwerów GitHub Actions (USA) przekroczony czas nawiązania połączenia z www.fokus.tv. Z Polski tego samego dnia: 200, 414 KB; w kroku 3 dostawca działał. Platforma Polsatu, prawdopodobnie blokada części adresów spoza Polski: w drugim przebiegu tego dnia (inna maszyna GitHub) serwis odpowiedział i dostawca działał. Gdy serwis odpowiada, zadanie sprawdza dostawcę normalnie."
+    },
+    {
+      "dostawca": "tv_accessibility/polsat",
+      "nazwa": "Polsat (udogodnienia)",
+      "rodzaj": "niedostępny_z_ci",
+      "od": "2026-12-08",
+      "opis": "Z serwerów GitHub Actions (USA) przekroczony czas nawiązania połączenia z www.polsat.pl. Z Polski tego samego dnia: 200, 414 KB; w kroku 3 dostawca działał. Prawdopodobnie blokada części adresów spoza Polski: w drugim przebiegu tego dnia (inna maszyna GitHub) serwis odpowiedział i dostawca działał. Gdy serwis odpowiada, zadanie sprawdza dostawcę normalnie."
+    },
+    {
+      "dostawca": "wbudowani/polskieradio",
+      "nazwa": "Polskie Radio wbudowane w rdzeń (zapas przed pobraniem paczek)",
+      "rodzaj": "nie_działa",
+      "od": "2026-12-08",
+      "opis": "Adres AjaxGetMultiScheduleView.aspx zwraca 404, więc do pierwszej udanej aktualizacji dostawców ramówki radia się nie wczytują. Polskie Radio z paczki działa."
+    }
+  ]
+}

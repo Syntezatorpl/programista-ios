@@ -1,0 +1,13 @@
+{
+  "method": "a11y_index_status",
+  "args": {
+    "job_id": "a11y_index-99"
+  },
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "job_not_found",
+      "message": "Nie ma zadania „a11y_index-99”. Mogło zostać usunięte po ponownym uruchomieniu."
+    }
+  }
+}

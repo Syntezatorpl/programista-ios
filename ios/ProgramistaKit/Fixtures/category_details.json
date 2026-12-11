@@ -1,0 +1,27 @@
+{
+  "method": "category_details",
+  "args": {
+    "item": {
+      "provider_id": "teleman",
+      "source": {
+        "provider_id": "teleman",
+        "id": "TVP-Sport",
+        "name": "TVP Sport"
+      },
+      "day": "2026-12-08",
+      "start": "18:00",
+      "end": "20:00",
+      "title": "Piłka nożna: Liga Narodów",
+      "subtitle": "piłka nożna",
+      "details_ref": "/tv/Liga-2001",
+      "details_summary": "piłka nożna",
+      "accessibility": []
+    }
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "text": "Opis:\nTransmisja meczu."
+    }
+  }
+}

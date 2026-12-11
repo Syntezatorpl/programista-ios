@@ -1,0 +1,26 @@
+Ekran: ulubione-lista
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 14
+
+[pasek nawigacji]
+1. Edytuj — przycisk
+2. Ulubione — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Widok, wg kanałów — przycisk z menu
+6. Radio — nagłówek
+7. Polskie Radio Jedynka — przycisk
+8. Telewizja — nagłówek
+9. TVP 1 — przycisk
+
+[pasek zakładek]
+10. Telewizja — przycisk
+11. Programy TV z udogodnieniami — przycisk
+12. Radio — przycisk
+13. Ulubione — przycisk, wybrany
+14. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 2 stacje.

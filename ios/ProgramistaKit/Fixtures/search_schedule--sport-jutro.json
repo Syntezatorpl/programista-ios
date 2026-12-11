@@ -1,0 +1,72 @@
+{
+  "method": "search_schedule",
+  "args": {
+    "search_id": "search-4",
+    "source": {
+      "provider_id": "teleman",
+      "id": "TVP-Sport",
+      "name": "TVP Sport",
+      "kind": "tv",
+      "kind_label": "Telewizja",
+      "days": [
+        "2026-12-08",
+        "2026-12-09"
+      ],
+      "count": 3
+    },
+    "day": "2026-12-09"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "search_id": "search-4",
+      "source": {
+        "provider_id": "teleman",
+        "id": "TVP-Sport",
+        "name": "TVP Sport",
+        "kind": "tv",
+        "kind_label": "Telewizja"
+      },
+      "day": "2026-12-09",
+      "count": 2,
+      "items": [
+        {
+          "provider_id": "teleman",
+          "source": {
+            "provider_id": "teleman",
+            "id": "TVP-Sport",
+            "name": "TVP Sport"
+          },
+          "day": "2026-12-09",
+          "start": "20:45",
+          "end": null,
+          "title": "Piłka nożna: Liga Mistrzów",
+          "subtitle": "transmisja",
+          "details_ref": "/tv/Liga-2002",
+          "details_summary": null,
+          "accessibility": [],
+          "kind": "tv",
+          "kind_label": "Telewizja"
+        },
+        {
+          "provider_id": "teleman",
+          "source": {
+            "provider_id": "teleman",
+            "id": "TVP-Sport",
+            "name": "TVP Sport"
+          },
+          "day": "2026-12-09",
+          "start": "23:00",
+          "end": null,
+          "title": "Magazyn Ligi Mistrzów",
+          "subtitle": "magazyn sportowy",
+          "details_ref": null,
+          "details_summary": null,
+          "accessibility": [],
+          "kind": "tv",
+          "kind_label": "Telewizja"
+        }
+      ]
+    }
+  }
+}

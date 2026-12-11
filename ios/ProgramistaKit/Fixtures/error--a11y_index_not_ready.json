@@ -1,0 +1,13 @@
+{
+  "method": "list_sources",
+  "args": {
+    "kind": "tv_accessibility"
+  },
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "a11y_index_not_ready",
+      "message": "Udogodnienia nie zostały jeszcze przeanalizowane. Najpierw uruchom analizę."
+    }
+  }
+}

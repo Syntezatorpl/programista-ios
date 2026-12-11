@@ -1,0 +1,10 @@
+{
+  "method": "clear_cache",
+  "args": {},
+  "response": {
+    "ok": true,
+    "result": {
+      "message": "Wyczyszczono cache."
+    }
+  }
+}

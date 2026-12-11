@@ -1,0 +1,28 @@
+Ekran: tv-dzien-stacje
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 16
+
+[pasek nawigacji]
+1. Telewizja — przycisk
+2. Dziś, wtorek, 8 grudnia — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+5. Filtr stacji — pole wyszukiwania
+
+[treść]
+6. Stacje — nagłówek
+7. Polsat — przycisk
+8. Polsat Sport — przycisk
+9. TVP 1 — przycisk
+10. TVP 2 — przycisk
+11. TVP Sport — przycisk
+
+[pasek zakładek]
+12. Telewizja — przycisk, wybrany
+13. Programy TV z udogodnieniami — przycisk
+14. Radio — przycisk
+15. Ulubione — przycisk
+16. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.

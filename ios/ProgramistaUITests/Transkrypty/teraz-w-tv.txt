@@ -1,0 +1,29 @@
+Ekran: teraz-w-tv
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 16
+
+[pasek nawigacji]
+1. Telewizja — przycisk
+2. Teraz w TV — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Programy emitowane teraz oraz rozpoczynające się w ciągu najbliższych dwóch godzin.
+6. Załadowano programy: 3. Emitowane teraz: 2.
+7. Teraz, 2 programy — nagłówek
+8. od 19:30 do 20:05, TVP 1, Wiadomości, magazyn informacyjny — przycisk
+9. od 19:30 do 20:05, Polsat, Wydarzenia, magazyn informacyjny — przycisk
+10. Za chwilę, 1 program — nagłówek
+11. od 20:05 do 21:40, TVP 2, Film na dobranoc — przycisk
+
+[pasek zakładek]
+12. Telewizja — przycisk, wybrany
+13. Programy TV z udogodnieniami — przycisk
+14. Radio — przycisk
+15. Ulubione — przycisk
+16. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.
+- Załadowano programy: 3. Emitowane teraz: 2.

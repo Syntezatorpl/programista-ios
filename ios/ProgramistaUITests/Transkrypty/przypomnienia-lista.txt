@@ -1,0 +1,28 @@
+Ekran: przypomnienia-lista
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 16
+
+[pasek nawigacji]
+1. Telewizja — przycisk
+2. Przypomnienia — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Ustawienia powiadomień, wartość: 15 minut przed emisją — przycisk
+6. Dziś, wtorek, 8 grudnia — nagłówek
+7. 19:30, Wiadomości, TVP 1, 15 minut przed — przycisk; akcje: Usuń przypomnienie, Edytuj przypomnienie…
+8. 20:05, Pogoda, TVP 1, 30 minut przed, potem co 10 minut, godzina zmieniona z 20:00 — przycisk; akcje: Usuń przypomnienie, Edytuj przypomnienie…
+9. Jutro, środa, 9 grudnia — nagłówek
+10. 06:00, Kawa czy herbata?, TVP 1, 15 minut przed, nie ma w aktualnej ramówce — przycisk; akcje: Usuń przypomnienie, Edytuj przypomnienie…
+11. Usuń wszystkie przypomnienia — przycisk
+
+[pasek zakładek]
+12. Telewizja — przycisk, wybrany
+13. Programy TV z udogodnieniami — przycisk
+14. Radio — przycisk
+15. Ulubione — przycisk
+16. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.

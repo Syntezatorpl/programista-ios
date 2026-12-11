@@ -1,0 +1,11 @@
+{
+  "method": "nie_ma_takiej_metody",
+  "args": {},
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "unknown_method",
+      "message": "Nieznana metoda mostu: „nie_ma_takiej_metody”."
+    }
+  }
+}

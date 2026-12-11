@@ -1,0 +1,138 @@
+{
+  "method": "init",
+  "args": {
+    "data_dir": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Application Support/Programista",
+    "cache_dir": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista",
+    "app_version": "0.1.0"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "reused": false,
+      "bridge_api_version": 5,
+      "paths": {
+        "data_dir": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Application Support/Programista",
+        "cache_dir": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista",
+        "log_dir": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista/logs",
+        "cache_db": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista/cache.sqlite3",
+        "search_db": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista/search.sqlite3",
+        "providers_dir": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Application Support/Programista/providers",
+        "favorites_file": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Application Support/Programista/favorites.json",
+        "settings_file": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Application Support/Programista/settings.json",
+        "log_file": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista/logs/programista-20261208-120000.log"
+      },
+      "core_version": "0.2.0",
+      "app_version": "0.1.0",
+      "user_agent": "programista-ios/0.1.0 (+ios)",
+      "pruned": {
+        "cache_entries": 0,
+        "search_items": 0
+      },
+      "kinds": [
+        {
+          "kind": "tv",
+          "label": "Telewizja",
+          "supported": true,
+          "favorites": true,
+          "days_from_today": false,
+          "a11y_index": false
+        },
+        {
+          "kind": "tv_accessibility",
+          "label": "Programy TV z udogodnieniami",
+          "supported": true,
+          "favorites": false,
+          "days_from_today": false,
+          "a11y_index": true
+        },
+        {
+          "kind": "radio",
+          "label": "Radio",
+          "supported": true,
+          "favorites": true,
+          "days_from_today": true,
+          "a11y_index": false
+        },
+        {
+          "kind": "favorites",
+          "label": "Ulubione",
+          "supported": true,
+          "favorites": false,
+          "days_from_today": false,
+          "a11y_index": false
+        }
+      ],
+      "providers": {
+        "base_url": "https://github.com/michaldziwisz/programista-providers/releases/latest/download/",
+        "providers_dir": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Application Support/Programista/providers",
+        "user_agent": "programista-ios/0.1.0 (+ios)",
+        "kinds": [
+          {
+            "kind": "tv",
+            "source": "builtin",
+            "provider_id": "teleman",
+            "provider_class": "TelemanProvider",
+            "provider_count": 1,
+            "providers": [
+              {
+                "provider_id": "teleman",
+                "display_name": "Telewizja"
+              }
+            ],
+            "active_version": null,
+            "installed_versions": [],
+            "load_error": null
+          },
+          {
+            "kind": "tv_accessibility",
+            "source": "builtin",
+            "provider_id": "empty",
+            "provider_class": "EmptyScheduleProvider",
+            "provider_count": 1,
+            "providers": [
+              {
+                "provider_id": "empty",
+                "display_name": "Brak dostawców"
+              }
+            ],
+            "active_version": null,
+            "installed_versions": [],
+            "load_error": null
+          },
+          {
+            "kind": "radio",
+            "source": "builtin",
+            "provider_id": "polskieradio",
+            "provider_class": "PolskieRadioProvider",
+            "provider_count": 1,
+            "providers": [
+              {
+                "provider_id": "polskieradio",
+                "display_name": "Radio"
+              }
+            ],
+            "active_version": null,
+            "installed_versions": [],
+            "load_error": null
+          },
+          {
+            "kind": "archive",
+            "source": "builtin",
+            "provider_id": "fandom-archive",
+            "provider_class": "FandomArchiveProvider",
+            "provider_count": 1,
+            "providers": [
+              {
+                "provider_id": "fandom-archive",
+                "display_name": "Programy archiwalne"
+              }
+            ],
+            "active_version": null,
+            "installed_versions": [],
+            "load_error": null
+          }
+        ]
+      }
+    }
+  }
+}

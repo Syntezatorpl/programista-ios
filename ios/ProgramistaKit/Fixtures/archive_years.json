@@ -1,0 +1,64 @@
+{
+  "method": "archive_years",
+  "args": {},
+  "response": {
+    "ok": true,
+    "result": {
+      "count": 2,
+      "years": [
+        1996,
+        1995
+      ],
+      "months": [
+        {
+          "month": 1,
+          "name": "Styczeń"
+        },
+        {
+          "month": 2,
+          "name": "Luty"
+        },
+        {
+          "month": 3,
+          "name": "Marzec"
+        },
+        {
+          "month": 4,
+          "name": "Kwiecień"
+        },
+        {
+          "month": 5,
+          "name": "Maj"
+        },
+        {
+          "month": 6,
+          "name": "Czerwiec"
+        },
+        {
+          "month": 7,
+          "name": "Lipiec"
+        },
+        {
+          "month": 8,
+          "name": "Sierpień"
+        },
+        {
+          "month": 9,
+          "name": "Wrzesień"
+        },
+        {
+          "month": 10,
+          "name": "Październik"
+        },
+        {
+          "month": 11,
+          "name": "Listopad"
+        },
+        {
+          "month": 12,
+          "name": "Grudzień"
+        }
+      ]
+    }
+  }
+}

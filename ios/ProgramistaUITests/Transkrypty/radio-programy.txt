@@ -1,0 +1,24 @@
+Ekran: radio-programy
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 12
+
+[pasek nawigacji]
+1. Polskie Radio Jedynka — przycisk
+2. Polskie Radio Jedynka, Dziś, wtorek, 8 grudnia — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Programy — nagłówek
+6. 06:00, Sygnały dnia, magazyn — przycisk
+7. 09:00, Lato z radiem, audycja muzyczna — przycisk
+
+[pasek zakładek]
+8. Telewizja — przycisk
+9. Programy TV z udogodnieniami — przycisk
+10. Radio — przycisk, wybrany
+11. Ulubione — przycisk
+12. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 2 programy.

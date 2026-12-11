@@ -1,0 +1,21 @@
+{
+  "method": "selftest_https",
+  "args": {},
+  "response": {
+    "ok": true,
+    "result": {
+      "url": "https://github.com/michaldziwisz/programista-providers/releases/latest/download/latest.json",
+      "requests": {
+        "ok": true,
+        "chars": 13,
+        "elapsed_ms": 123.4
+      },
+      "urllib": {
+        "ok": true,
+        "status": 200,
+        "bytes": 13,
+        "elapsed_ms": 123.4
+      }
+    }
+  }
+}

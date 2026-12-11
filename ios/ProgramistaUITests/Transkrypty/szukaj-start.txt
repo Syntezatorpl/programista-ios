@@ -1,0 +1,29 @@
+Ekran: szukaj-start
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 18
+
+[pasek nawigacji]
+1. Wyszukiwanie — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+
+[treść]
+4. Szukaj — pole tekstowe
+5. Szukaj — przycisk
+6. Typy — nagłówek
+7. Telewizja, wartość: włączony — przycisk, przełącznik
+8. Radio, wartość: włączony — przycisk, przełącznik
+9. TV z udogodnieniami, wartość: włączony — przycisk, przełącznik
+10. Archiwum, wartość: włączony — przycisk, przełącznik
+11. Wyszukiwanie online (jeśli dostępne) z fallbackiem na lokalny cache.
+12. Wyniki: 0 — nagłówek
+13. Wpisz frazę i naciśnij Szukaj.
+
+[pasek zakładek]
+14. Telewizja — przycisk
+15. Programy TV z udogodnieniami — przycisk
+16. Radio — przycisk
+17. Ulubione — przycisk
+18. Szukaj — przycisk, wybrany
+
+Ogłoszenia: brak

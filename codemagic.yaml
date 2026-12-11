@@ -1,0 +1,132 @@
+# Budowanie i testy aplikacji iOS na macOS w Codemagic — podstawowa droga przebiegów macOS
+# (odpowiednik workflow GitHub `ios-build`, który zostaje jako droga zapasowa).
+# Opis, polecenia z Windows, limity i koszty: docs/ios/codemagic.md.
+# Logika kroków: ios/ci/macos-ci.sh (każdy krok zapisuje wynik; o wyniku przebiegu
+# decyduje ostatni krok „Wynik”, więc podsumowanie i artefakty powstają także po błędzie).
+#
+# Przebiegi WYŁĄCZNIE na żądanie: pomocnik ios/ci/codemagic.sh (API) albo przycisk
+# w Codemagic. Brak sekcji `triggering` — push, pull request i tagi niczego nie uruchamiają.
+# Bez publikowania, podpisywania, App Store Connect i powiadomień: wyniki, logi i niepodpisany
+# plik IPA są artefaktami przebiegu; wydanie z IPA robi się z Windows (`gh release`).
+#
+# Darmowy plan konta osobistego: 500 minut miesięcznie na mac_mini_m2 (odnowienie 1. dnia
+# miesiąca). Xcode przypięty do 26.6 (obraz macOS 26.5.1, symulator iOS 26.5) — to samo
+# środowisko co obraz `macos-26` GitHuba, na którym nagrano transkrypty dostępności.
+
+workflows:
+  ios-diagnostyka:
+    name: iOS — diagnostyka środowiska
+    instance_type: mac_mini_m2
+    max_build_duration: 10
+    environment:
+      xcode: "26.6"
+    scripts:
+      - name: Diagnostyka środowiska
+        script: bash ios/ci/macos-ci.sh diagnostyka
+        ignore_failure: true
+      - name: Wybór i uruchomienie symulatora
+        script: bash ios/ci/macos-ci.sh symulator
+        ignore_failure: true
+      - name: Narzędzia (uv, XcodeGen)
+        script: bash ios/ci/macos-ci.sh narzedzia
+        ignore_failure: true
+      - name: Podsumowanie i artefakty
+        script: bash ios/ci/macos-ci.sh podsumowanie
+        ignore_failure: true
+      - name: Wynik
+        script: bash ios/ci/macos-ci.sh wynik diagnostyka symulator narzedzia
+    artifacts:
+      - ios/build/artefakty/*
+
+  ios-build:
+    name: iOS — symulator, testy i IPA
+    instance_type: mac_mini_m2
+    # Po krokach 8–10 (50 testów interfejsu, 29 integracyjnych) pełny przebieg trwał 45–60
+    # minut; po kroku 16b (przypomnienia, około 17 minut testów więcej) testy to około 71 minut.
+    # Kroki mają własne limity (budowanie 15, testy 100 — krok 20, wcześniej 70 — urządzenie
+    # 12 minut), a limit przebiegu zostawia czas na podsumowanie i artefakty. Krok 20: 120 —
+    # najwięcej, ile pozwala Codemagic (zlecone około 135 nie jest możliwe).
+    max_build_duration: 120
+    inputs:
+      transkrypty:
+        description: "Transkrypty dostępności: porownaj (z wzorcami w repozytorium) albo nagraj (zapis nowych wzorców do artefaktu)"
+        type: choice
+        options:
+          - porownaj
+          - nagraj
+        default: porownaj
+      tylko_testy:
+        description: "Tylko te testy (oddzielone spacjami, np. ProgramistaUITests/TelevisionScreensTests); puste albo „wszystkie” — wszystkie"
+        type: string
+        default: ""
+      # Krok 21: „pomin” — sama kompilacja (aplikacja i kod testów na symulator, urządzenie,
+      # IPA) bez uruchamiania testów; w pomocniku `start --bez-testow`.
+      testy:
+        description: "Testy na symulatorze: uruchom albo pomin (sama kompilacja i IPA, bez testów)"
+        type: choice
+        options:
+          - uruchom
+          - pomin
+        default: uruchom
+    environment:
+      xcode: "26.6"
+    cache:
+      cache_paths:
+        # Archiwum Python-Apple-support (sprawdzane SHA-256) i koła pip zależności aplikacji.
+        - ~/.cache/programista-ios
+    scripts:
+      - name: Ustawienia przebiegu
+        # Wejścia trafiają do pliku przez heredoc w cudzysłowie: powłoka nie interpretuje
+        # ich treści; sprawdza je dopiero skrypt.
+        script: |
+          mkdir -p ios/build/ci-stan
+          cat > ios/build/ci-stan/wejscia.txt <<'WEJSCIA_KONIEC'
+          transkrypty=${{ inputs.transkrypty }}
+          tylko_testy=${{ inputs.tylko_testy }}
+          testy=${{ inputs.testy }}
+          WEJSCIA_KONIEC
+          bash ios/ci/macos-ci.sh wejscia
+        ignore_failure: true
+      - name: Diagnostyka środowiska
+        script: bash ios/ci/macos-ci.sh diagnostyka
+        ignore_failure: true
+      - name: Wybór i uruchomienie symulatora
+        script: bash ios/ci/macos-ci.sh symulator
+        ignore_failure: true
+      - name: Narzędzia (uv, XcodeGen)
+        script: bash ios/ci/macos-ci.sh narzedzia
+        ignore_failure: true
+      - name: Pakiet BeeWare i katalog Pythona aplikacji
+        script: bash ios/ci/macos-ci.sh python
+        ignore_failure: true
+      - name: XcodeGen i projekt
+        script: bash ios/ci/macos-ci.sh projekt
+        ignore_failure: true
+      - name: Budowanie na symulator (aplikacja i testy)
+        script: bash ios/ci/macos-ci.sh budowanie-symulator
+        ignore_failure: true
+      - name: Testy na symulatorze (most, paczki dostawców, interfejs, audyt dostępności)
+        script: bash ios/ci/macos-ci.sh testy
+        ignore_failure: true
+      - name: Zawartość paczki aplikacji (symulator)
+        script: bash ios/ci/macos-ci.sh zawartosc-paczki
+        ignore_failure: true
+      - name: Logi Pythona i raporty awarii z symulatora
+        script: bash ios/ci/macos-ci.sh logi-pythona
+        ignore_failure: true
+      - name: Budowanie na urządzenie bez podpisu
+        script: bash ios/ci/macos-ci.sh budowanie-urzadzenie
+        ignore_failure: true
+      - name: Pakowanie IPA
+        script: bash ios/ci/macos-ci.sh ipa
+        ignore_failure: true
+      - name: Podsumowanie i artefakty
+        script: bash ios/ci/macos-ci.sh podsumowanie
+        ignore_failure: true
+      - name: Wynik
+        script: bash ios/ci/macos-ci.sh wynik
+    artifacts:
+      # podsumowanie.txt, wynik.txt, logi.zip (logi xcodebuild, transkrypty, zrzuty, logi
+      # Pythona, raporty awarii, stan kroków), TestResults.xcresult.zip
+      - ios/build/artefakty/*
+      - ios/build/*.ipa

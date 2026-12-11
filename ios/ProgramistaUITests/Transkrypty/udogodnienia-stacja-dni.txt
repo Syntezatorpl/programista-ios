@@ -1,0 +1,24 @@
+Ekran: udogodnienia-stacja-dni
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 12
+
+[pasek nawigacji]
+1. Programy TV z udogodnieniami — przycisk
+2. TVP 1 — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Dni — nagłówek
+6. Dziś, wtorek, 8 grudnia — przycisk
+7. Jutro, środa, 9 grudnia — przycisk
+
+[pasek zakładek]
+8. Telewizja — przycisk
+9. Programy TV z udogodnieniami — przycisk, wybrany
+10. Radio — przycisk
+11. Ulubione — przycisk
+12. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 2 dni.

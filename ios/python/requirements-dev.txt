@@ -1,0 +1,3 @@
+# Testy z prawdziwym lxml (wariant porównawczy, jak w aplikacji desktop).
+-r requirements-test.txt
+lxml==6.2.1

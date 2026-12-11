@@ -1,0 +1,112 @@
+{
+  "method": "feedback_prepare",
+  "args": {
+    "kind": "bug",
+    "title": "Brak ramówki Radia 357",
+    "description": "Po wybraniu stacji lista programów jest pusta.",
+    "email": "uzytkownik@example.com",
+    "include_log": true
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "kind": "bug",
+      "kind_label": "Błąd",
+      "subject": "Programista iOS: błąd — Brak ramówki Radia 357",
+      "text": "Kategoria: Błąd\nTytuł: Brak ramówki Radia 357\n\nOpis:\nPo wybraniu stacji lista programów jest pusta.\n\nE-mail: uzytkownik@example.com\n\nAplikacja: Programista iOS 0.1.0 (rdzeń 0.2.0, most 5)\nSystem: iOS 26.1 (iPhone)\nPaczki dostawców: tv=0.1.46, tv_accessibility=0.1.46, radio=0.1.46, archive=0.1.46\nLog: zgloszenie-20261208-120000.log.txt\n\nDiagnostyka:\n{\n  \"app\": {\n    \"name\": \"Programista iOS\",\n    \"version\": \"0.1.0\",\n    \"user_agent\": \"programista-ios/0.1.0 (+ios)\",\n    \"bridge_api_version\": 5,\n    \"core_version\": \"0.2.0\"\n  },\n  \"os\": {\n    \"system\": \"iOS\",\n    \"release\": \"26.1\",\n    \"model\": \"iPhone\",\n    \"is_simulator\": false\n  },\n  \"python\": {\n    \"python_version\": \"3.13.18\",\n    \"implementation\": \"CPython\"\n  },\n  \"locale\": {\n    \"locale\": [\n      \"pl_PL\",\n      \"UTF-8\"\n    ],\n    \"preferred_encoding\": \"UTF-8\",\n    \"tzname\": [\n      \"CET\",\n      \"CEST\"\n    ]\n  },\n  \"libraries\": {\n    \"bs4\": \"4.15.0\",\n    \"requests\": \"2.34.2\",\n    \"lxml_shim_active\": true\n  },\n  \"providers\": [\n    {\n      \"kind\": \"tv\",\n      \"source\": \"pack\",\n      \"active_version\": \"0.1.46\",\n      \"provider_count\": 1,\n      \"load_error\": null\n    },\n    {\n      \"kind\": \"tv_accessibility\",\n      \"source\": \"pack\",\n      \"active_version\": \"0.1.46\",\n      \"provider_count\": 2,\n      \"load_error\": null\n    },\n    {\n      \"kind\": \"radio\",\n      \"source\": \"pack\",\n      \"active_version\": \"0.1.46\",\n      \"provider_count\": 2,\n      \"load_error\": null\n    },\n    {\n      \"kind\": \"archive\",\n      \"source\": \"pack\",\n      \"active_version\": \"0.1.46\",\n      \"provider_count\": 1,\n      \"load_error\": null\n    }\n  ],\n  \"settings\": {\n    \"tv_accessibility_filters\": {\n      \"ad\": true,\n      \"jm\": true,\n      \"n\": true\n    },\n    \"search_kind_filters\": {\n      \"tv\": true,\n      \"radio\": true,\n      \"tv_accessibility\": true,\n      \"archive\": true\n    },\n    \"favorites_count\": 1,\n    \"search_server_registered\": true\n  }\n}\n",
+      "report_file": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista/reports/zgloszenie-20261208-120000.txt",
+      "log": {
+        "path": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista/reports/zgloszenie-20261208-120000.log.txt",
+        "name": "zgloszenie-20261208-120000.log.txt",
+        "source_name": "programista-20261208-120000.log",
+        "original_bytes": 2048,
+        "bytes": 2048,
+        "truncated": false
+      },
+      "attachments": [
+        "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista/reports/zgloszenie-20261208-120000.txt",
+        "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista/reports/zgloszenie-20261208-120000.log.txt"
+      ],
+      "diagnostics": {
+        "app": {
+          "name": "Programista iOS",
+          "version": "0.1.0",
+          "user_agent": "programista-ios/0.1.0 (+ios)",
+          "bridge_api_version": 5,
+          "core_version": "0.2.0"
+        },
+        "os": {
+          "system": "iOS",
+          "release": "26.1",
+          "model": "iPhone",
+          "is_simulator": false
+        },
+        "python": {
+          "python_version": "3.13.18",
+          "implementation": "CPython"
+        },
+        "locale": {
+          "locale": [
+            "pl_PL",
+            "UTF-8"
+          ],
+          "preferred_encoding": "UTF-8",
+          "tzname": [
+            "CET",
+            "CEST"
+          ]
+        },
+        "libraries": {
+          "bs4": "4.15.0",
+          "requests": "2.34.2",
+          "lxml_shim_active": true
+        },
+        "providers": [
+          {
+            "kind": "tv",
+            "source": "pack",
+            "active_version": "0.1.46",
+            "provider_count": 1,
+            "load_error": null
+          },
+          {
+            "kind": "tv_accessibility",
+            "source": "pack",
+            "active_version": "0.1.46",
+            "provider_count": 2,
+            "load_error": null
+          },
+          {
+            "kind": "radio",
+            "source": "pack",
+            "active_version": "0.1.46",
+            "provider_count": 2,
+            "load_error": null
+          },
+          {
+            "kind": "archive",
+            "source": "pack",
+            "active_version": "0.1.46",
+            "provider_count": 1,
+            "load_error": null
+          }
+        ],
+        "settings": {
+          "tv_accessibility_filters": {
+            "ad": true,
+            "jm": true,
+            "n": true
+          },
+          "search_kind_filters": {
+            "tv": true,
+            "radio": true,
+            "tv_accessibility": true,
+            "archive": true
+          },
+          "favorites_count": 1,
+          "search_server_registered": true
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "method": "a11y_index_status",
+  "args": {
+    "job_id": "a11y_index-1"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "job_id": "a11y_index-1",
+      "kind": "a11y_index",
+      "state": "running",
+      "phase": "warm_up",
+      "done": 0,
+      "total": 18,
+      "percent": 0,
+      "cancel_requested": false,
+      "message": "Analizowanie udogodnień…",
+      "elapsed_ms": null,
+      "error": null,
+      "result": null,
+      "current": true,
+      "filters": {
+        "ad": true,
+        "jm": true,
+        "n": true,
+        "features": [
+          "AD",
+          "JM",
+          "N"
+        ]
+      },
+      "ready": false
+    }
+  }
+}

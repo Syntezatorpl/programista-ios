@@ -1,0 +1,29 @@
+Ekran: przypomnienia-szczegoly
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 15
+
+[pasek nawigacji]
+1. TVP 1, Dziś, wtorek, 8 grudnia — przycisk
+2. Szczegóły — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Wiadomości, TVP 1, Dziś, wtorek, 8 grudnia, od 19:30 do 20:05, magazyn informacyjny — nagłówek
+6. Opis: / Magazyn poranny. / W tym odcinku: / Goście w studiu.
+7. Przypomnienie — nagłówek
+8. Bez przypomnienia.
+9. Przypomnij 15 minut przed — przycisk
+10. Wybierz czas przypomnienia… — przycisk
+
+[pasek zakładek]
+11. Telewizja — przycisk, wybrany
+12. Programy TV z udogodnieniami — przycisk
+13. Radio — przycisk
+14. Ulubione — przycisk
+15. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.
+- Wczytano 14 dni.
+- Wczytano 3 programy.

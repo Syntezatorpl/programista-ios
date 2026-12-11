@@ -1,0 +1,13 @@
+{
+  "method": "providers_status",
+  "args": {},
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "internal",
+      "message": "Nieoczekiwany błąd aplikacji. Spróbuj ponownie, a jeśli błąd się powtórzy, zgłoś go.",
+      "type": "KeyError",
+      "details": "Traceback (most recent call last):\n  …\n"
+    }
+  }
+}

@@ -1,0 +1,25 @@
+Ekran: ulubione-po-usunieciu
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 12
+
+[pasek nawigacji]
+1. Edytuj — przycisk
+2. Ulubione — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Widok, wg kanałów — przycisk z menu
+6. Telewizja — nagłówek
+7. TVP 1 — przycisk
+
+[pasek zakładek]
+8. Telewizja — przycisk
+9. Programy TV z udogodnieniami — przycisk
+10. Radio — przycisk
+11. Ulubione — przycisk, wybrany
+12. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 2 stacje.
+- Usunięto z ulubionych: Polskie Radio Jedynka

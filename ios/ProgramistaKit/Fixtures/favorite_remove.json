@@ -1,0 +1,32 @@
+{
+  "method": "favorite_remove",
+  "args": {
+    "kind": "favorites",
+    "source": {
+      "provider_id": "favorites",
+      "id": "{\"k\":\"radio\",\"p\":\"polskieradio\",\"s\":\"jedynka\"}",
+      "name": "Radio: Polskie Radio Jedynka",
+      "is_favorite": true,
+      "favorite": {
+        "kind": "radio",
+        "provider_id": "polskieradio",
+        "source_id": "jedynka",
+        "name": "Polskie Radio Jedynka"
+      }
+    }
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "changed": true,
+      "is_favorite": false,
+      "message": "Usunięto z ulubionych: Radio: Polskie Radio Jedynka",
+      "favorite": {
+        "kind": "radio",
+        "provider_id": "polskieradio",
+        "source_id": "jedynka"
+      },
+      "count": 1
+    }
+  }
+}

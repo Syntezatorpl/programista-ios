@@ -1,0 +1,7 @@
+# Zależności Pythona, które trafiają do aplikacji iOS (krok 2 planu).
+# Wyłącznie koła czysto pythonowe. Celowo bez:
+# - lxml: brak kół dla iOS; zastępuje go programista_bridge.lxml_shim,
+# - platformdirs: rdzeń (src/tvguide_app/core) go nie importuje; używają go
+#   tylko app.py i gui/ (ścieżki na iOS poda Swift).
+beautifulsoup4==4.15.0
+requests==2.34.2

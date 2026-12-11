@@ -1,0 +1,32 @@
+Ekran: archiwum-miesiace
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 21
+
+[pasek nawigacji]
+1. Programy archiwalne — przycisk
+2. Rok 1995 — nagłówek
+3. Więcej — przycisk z menu
+
+[treść]
+4. Miesiące — nagłówek
+5. Styczeń — przycisk
+6. Luty — przycisk
+7. Marzec — przycisk
+8. Kwiecień — przycisk
+9. Maj — przycisk
+10. Czerwiec — przycisk
+11. Lipiec — przycisk
+12. Sierpień — przycisk
+13. Wrzesień — przycisk
+14. Październik — przycisk
+15. Listopad — przycisk
+16. Grudzień — przycisk
+
+[pasek zakładek]
+17. Telewizja — przycisk, wybrany
+18. Programy TV z udogodnieniami — przycisk
+19. Radio — przycisk
+20. Ulubione — przycisk
+21. Szukaj — przycisk
+
+Ogłoszenia: brak

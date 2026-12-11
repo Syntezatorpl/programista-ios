@@ -1,0 +1,13 @@
+{
+  "method": "update_providers",
+  "args": {},
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "provider_pack",
+      "message": "Pobrana paczka dostawców jest uszkodzona.",
+      "type": "PackFormatError",
+      "details": "Traceback (most recent call last):\n  …\n"
+    }
+  }
+}

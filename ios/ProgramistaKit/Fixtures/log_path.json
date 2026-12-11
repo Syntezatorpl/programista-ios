@@ -1,0 +1,19 @@
+{
+  "method": "log_path",
+  "args": {},
+  "response": {
+    "ok": true,
+    "result": {
+      "log_file": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista/logs/programista-20261208-120000.log",
+      "log_dir": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista/logs",
+      "keep_files": 5,
+      "files": [
+        {
+          "name": "programista-20261208-120000.log",
+          "path": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista/logs/programista-20261208-120000.log",
+          "size_bytes": 4096
+        }
+      ]
+    }
+  }
+}

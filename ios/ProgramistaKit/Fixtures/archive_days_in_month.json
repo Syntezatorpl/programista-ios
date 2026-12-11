@@ -1,0 +1,20 @@
+{
+  "method": "archive_days_in_month",
+  "args": {
+    "year": 1995,
+    "month": 3
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "year": 1995,
+      "month": 3,
+      "month_name": "Marzec",
+      "count": 2,
+      "days": [
+        "1995-03-01",
+        "1995-03-02"
+      ]
+    }
+  }
+}

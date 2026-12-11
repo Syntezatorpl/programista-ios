@@ -1,0 +1,76 @@
+{
+  "method": "search",
+  "args": {
+    "query": "wiadomości"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "search_id": "search-2",
+      "query": "wiadomości",
+      "kinds": [
+        "tv",
+        "radio",
+        "tv_accessibility",
+        "archive"
+      ],
+      "page_size": 100,
+      "mode": "local",
+      "count": 2,
+      "cursor": null,
+      "has_more": false,
+      "can_load_more": false,
+      "warning": "Nie udało się połączyć z serwerem wyszukiwania.",
+      "status_text": "Wyniki (lokalnie): 2 • Nie udało się połączyć z serwerem wyszukiwania.",
+      "results_label": "Wyniki: 2",
+      "sources": [
+        {
+          "provider_id": "teleman",
+          "id": "TVP-1",
+          "name": "TVP 1 (Telewizja)",
+          "kind": "tv",
+          "kind_label": "Telewizja",
+          "days": [
+            "2026-12-08"
+          ],
+          "count": 1
+        },
+        {
+          "provider_id": "tvp",
+          "id": "tvp1",
+          "name": "TVP 1 (TV z udogodnieniami)",
+          "kind": "tv_accessibility",
+          "kind_label": "TV z udogodnieniami",
+          "days": [
+            "2026-12-08"
+          ],
+          "count": 1
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-08",
+          "count": 2,
+          "sources": [
+            {
+              "provider_id": "teleman",
+              "id": "TVP-1",
+              "name": "TVP 1 (Telewizja)",
+              "kind": "tv",
+              "kind_label": "Telewizja",
+              "count": 1
+            },
+            {
+              "provider_id": "tvp",
+              "id": "tvp1",
+              "name": "TVP 1 (TV z udogodnieniami)",
+              "kind": "tv_accessibility",
+              "kind_label": "TV z udogodnieniami",
+              "count": 1
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

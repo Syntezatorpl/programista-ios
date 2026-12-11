@@ -1,0 +1,13 @@
+{
+  "method": "list_sources",
+  "args": {
+    "kind": "tv"
+  },
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "not_initialized",
+      "message": "Most nie jest zainicjowany. Najpierw wywołaj „init”."
+    }
+  }
+}

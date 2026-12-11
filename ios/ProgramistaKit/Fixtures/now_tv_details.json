@@ -1,0 +1,30 @@
+{
+  "method": "now_tv_details",
+  "args": {
+    "item": {
+      "provider_id": "teleman",
+      "source": {
+        "provider_id": "teleman",
+        "id": "TVP-1",
+        "name": "TVP 1"
+      },
+      "start": "19:30",
+      "end": "20:05",
+      "title": "Wiadomości",
+      "subtitle": "magazyn informacyjny",
+      "details_ref": "/tv/Wiadomosci-1001",
+      "is_current": true,
+      "status": "Teraz",
+      "summary": "Status: Emitowany teraz\nStacja: TVP 1\nCzas: 19:30–20:05\nTytuł: Wiadomości\nRodzaj lub opis: magazyn informacyjny"
+    }
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "summary": "Status: Emitowany teraz\nStacja: TVP 1\nCzas: 19:30–20:05\nTytuł: Wiadomości\nRodzaj lub opis: magazyn informacyjny",
+      "details": "Opis:\nNajważniejsze wydarzenia dnia.",
+      "text": "Status: Emitowany teraz\nStacja: TVP 1\nCzas: 19:30–20:05\nTytuł: Wiadomości\nRodzaj lub opis: magazyn informacyjny\n\nOpis:\nNajważniejsze wydarzenia dnia.",
+      "fetched": true
+    }
+  }
+}

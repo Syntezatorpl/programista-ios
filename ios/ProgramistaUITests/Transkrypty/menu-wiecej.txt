@@ -1,0 +1,18 @@
+Ekran: menu-wiecej
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 10
+
+[treść]
+1. Programy archiwalne — przycisk
+2. Przypomnienia — przycisk
+3. Dane
+4. Odśwież — przycisk
+5. Wymuś odświeżenie — przycisk
+6. Aktualizuj dostawców — przycisk
+7. Wyczyść cache — przycisk
+8. Pomoc
+9. Zgłoś błąd lub sugestię — przycisk
+10. O programie — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.

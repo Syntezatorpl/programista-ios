@@ -1,0 +1,22 @@
+{
+  "method": "get_schedule",
+  "args": {
+    "kind": "tv",
+    "source": {
+      "provider_id": "teleman",
+      "id": "TVP-2",
+      "name": "TVP 2",
+      "is_favorite": false
+    },
+    "day": "2026-12-08"
+  },
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "network",
+      "message": "Nie udało się połączyć z serwisem Teleman.pl. Sprawdź połączenie z internetem.",
+      "type": "RuntimeError",
+      "details": "Traceback (most recent call last):\n  …\n"
+    }
+  }
+}

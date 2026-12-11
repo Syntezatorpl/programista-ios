@@ -1,0 +1,54 @@
+{
+  "method": "search_schedule",
+  "args": {
+    "search_id": "search-4",
+    "source": {
+      "provider_id": "teleman",
+      "id": "TVP-Sport",
+      "name": "TVP Sport",
+      "kind": "tv",
+      "kind_label": "Telewizja",
+      "days": [
+        "2026-12-08",
+        "2026-12-09"
+      ],
+      "count": 3
+    },
+    "day": "2026-12-08"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "search_id": "search-4",
+      "source": {
+        "provider_id": "teleman",
+        "id": "TVP-Sport",
+        "name": "TVP Sport",
+        "kind": "tv",
+        "kind_label": "Telewizja"
+      },
+      "day": "2026-12-08",
+      "count": 1,
+      "items": [
+        {
+          "provider_id": "teleman",
+          "source": {
+            "provider_id": "teleman",
+            "id": "TVP-Sport",
+            "name": "TVP Sport"
+          },
+          "day": "2026-12-08",
+          "start": "10:00",
+          "end": null,
+          "title": "Liga Mistrzów: skróty",
+          "subtitle": "magazyn sportowy",
+          "details_ref": null,
+          "details_summary": null,
+          "accessibility": [],
+          "kind": "tv",
+          "kind_label": "Telewizja"
+        }
+      ]
+    }
+  }
+}

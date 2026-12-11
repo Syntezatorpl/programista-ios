@@ -1,0 +1,84 @@
+{
+  "method": "live_sport",
+  "args": {},
+  "response": {
+    "ok": true,
+    "result": {
+      "today": "2026-12-08",
+      "count": 3,
+      "status_text": "Pobrano transmisje na żywo: 3.",
+      "empty_message": null,
+      "sources": [
+        {
+          "provider_id": "teleman",
+          "id": "TVP-Sport",
+          "name": "TVP Sport",
+          "is_favorite": false,
+          "days": [
+            "2026-12-08",
+            "2026-12-09"
+          ]
+        },
+        {
+          "provider_id": "teleman",
+          "id": "Polsat-Sport",
+          "name": "Polsat Sport",
+          "is_favorite": false,
+          "days": [
+            "2026-12-08"
+          ]
+        }
+      ],
+      "items": [
+        {
+          "provider_id": "teleman",
+          "source": {
+            "provider_id": "teleman",
+            "id": "TVP-Sport",
+            "name": "TVP Sport"
+          },
+          "day": "2026-12-08",
+          "start": "18:00",
+          "end": "20:00",
+          "title": "Piłka nożna: Liga Narodów",
+          "subtitle": "piłka nożna",
+          "details_ref": "/tv/Liga-2001",
+          "details_summary": "piłka nożna",
+          "accessibility": []
+        },
+        {
+          "provider_id": "teleman",
+          "source": {
+            "provider_id": "teleman",
+            "id": "TVP-Sport",
+            "name": "TVP Sport"
+          },
+          "day": "2026-12-09",
+          "start": "20:45",
+          "end": "22:45",
+          "title": "Piłka nożna: Liga Mistrzów",
+          "subtitle": "piłka nożna",
+          "details_ref": "/tv/Liga-2002",
+          "details_summary": "piłka nożna",
+          "accessibility": []
+        },
+        {
+          "provider_id": "teleman",
+          "source": {
+            "provider_id": "teleman",
+            "id": "Polsat-Sport",
+            "name": "Polsat Sport"
+          },
+          "day": "2026-12-08",
+          "start": "17:30",
+          "end": "19:30",
+          "title": "Siatkówka: PlusLiga",
+          "subtitle": "piłka nożna",
+          "details_ref": "/tv/Siatkowka-2003",
+          "details_summary": "piłka nożna",
+          "accessibility": []
+        }
+      ]
+    }
+  }
+}

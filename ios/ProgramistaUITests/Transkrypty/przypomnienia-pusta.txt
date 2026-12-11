@@ -1,0 +1,24 @@
+Ekran: przypomnienia-pusta
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 11
+
+[pasek nawigacji]
+1. Telewizja — przycisk
+2. Przypomnienia — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Ustawienia powiadomień, wartość: 15 minut przed emisją — przycisk
+6. Nie ustawiono żadnych przypomnień. Przypomnienie ustawisz z czynności programu albo w jego szczegółach.
+
+[pasek zakładek]
+7. Telewizja — przycisk, wybrany
+8. Programy TV z udogodnieniami — przycisk
+9. Radio — przycisk
+10. Ulubione — przycisk
+11. Szukaj — przycisk
+
+Ogłoszenia:
+- Usunięto przypomnienie: Pogoda.
+- Usunięto przypomnienia: 1.

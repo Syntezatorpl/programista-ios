@@ -1,0 +1,27 @@
+Ekran: udogodnienia-analiza
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 16
+
+[pasek nawigacji]
+1. Programy TV z udogodnieniami — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+
+[treść]
+4. Widok, wg kanałów — przycisk z menu
+5. Udogodnienia — nagłówek
+6. Audiodeskrypcja, wartość: włączony — przycisk, przełącznik
+7. Język migowy, wartość: włączony — przycisk, przełącznik
+8. Napisy, wartość: włączony — przycisk, przełącznik
+9. Analiza udogodnień — nagłówek
+10. Analizowanie udogodnień…, wartość: 22 procent, krok 4 z 18 — często aktualizowany
+11. Przerwij analizę — przycisk
+
+[pasek zakładek]
+12. Telewizja — przycisk
+13. Programy TV z udogodnieniami — przycisk, wybrany
+14. Radio — przycisk
+15. Ulubione — przycisk
+16. Szukaj — przycisk
+
+Ogłoszenia: brak

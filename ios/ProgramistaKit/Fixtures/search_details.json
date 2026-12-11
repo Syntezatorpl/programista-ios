@@ -1,0 +1,30 @@
+{
+  "method": "search_details",
+  "args": {
+    "item": {
+      "provider_id": "teleman",
+      "source": {
+        "provider_id": "teleman",
+        "id": "TVP-1",
+        "name": "TVP 1 (Telewizja)"
+      },
+      "day": "2026-12-08",
+      "start": "19:30",
+      "end": null,
+      "title": "Wiadomości",
+      "subtitle": "magazyn informacyjny",
+      "details_ref": "/tv/Wiadomosci-1001",
+      "details_summary": null,
+      "accessibility": [],
+      "kind": "tv",
+      "kind_label": "Telewizja"
+    }
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "text": "Najważniejsze wydarzenia dnia w kraju i na świecie.",
+      "source": "server"
+    }
+  }
+}

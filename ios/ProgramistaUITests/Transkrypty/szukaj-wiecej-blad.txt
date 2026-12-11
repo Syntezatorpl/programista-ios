@@ -1,0 +1,39 @@
+Ekran: szukaj-wiecej-blad
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 26
+
+[pasek nawigacji]
+1. Wyszukiwanie — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+
+[treść]
+4. Szukaj, wartość: wiadomości — pole tekstowe
+5. Szukaj — przycisk
+6. Typy — nagłówek
+7. Telewizja, wartość: włączony — przycisk, przełącznik
+8. Radio, wartość: włączony — przycisk, przełącznik
+9. TV z udogodnieniami, wartość: włączony — przycisk, przełącznik
+10. Archiwum, wartość: włączony — przycisk, przełącznik
+11. Wyszukiwanie online (jeśli dostępne) z fallbackiem na lokalny cache.
+12. Wyniki: 100 — nagłówek
+13. Błąd wyszukiwania: Nie udało się połączyć z serwerem wyszukiwania.
+14. Spróbuj ponownie — przycisk
+15. Widok, wg kanałów — przycisk z menu
+16. Stacje — nagłówek
+17. Polskie Radio Jedynka, 1 wynik — przycisk
+18. TVP 1 (Archiwum), 1 wynik — przycisk
+19. TVP 1 (Telewizja), 1 wynik — przycisk
+20. TVP 1 (TV z udogodnieniami), 1 wynik — przycisk
+21. TVP Info, 96 wyników — przycisk
+
+[pasek zakładek]
+22. Telewizja — przycisk
+23. Programy TV z udogodnieniami — przycisk
+24. Radio — przycisk
+25. Ulubione — przycisk
+26. Szukaj — przycisk, wybrany
+
+Ogłoszenia:
+- Znaleziono 100 wyników online. Dostępna jest następna strona.
+- Błąd wyszukiwania: Nie udało się połączyć z serwerem wyszukiwania.

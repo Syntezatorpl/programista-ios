@@ -1,0 +1,30 @@
+{
+  "method": "search",
+  "args": {
+    "query": " "
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "search_id": null,
+      "query": "",
+      "kinds": [
+        "tv",
+        "radio",
+        "tv_accessibility",
+        "archive"
+      ],
+      "page_size": 100,
+      "mode": null,
+      "count": 0,
+      "cursor": null,
+      "has_more": false,
+      "can_load_more": false,
+      "warning": null,
+      "status_text": "Wpisz frazę i naciśnij Szukaj.",
+      "results_label": "Wyniki: 0",
+      "sources": [],
+      "days": []
+    }
+  }
+}

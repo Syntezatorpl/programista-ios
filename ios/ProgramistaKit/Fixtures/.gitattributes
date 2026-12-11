@@ -1,0 +1,2 @@
+# Przykładowe odpowiedzi mostu: zawsze LF, żeby porównanie w testach nie zależało od systemu.
+*.json text eol=lf

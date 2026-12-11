@@ -1,0 +1,91 @@
+{
+  "method": "search",
+  "args": {
+    "query": "mistrzów"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "search_id": "search-4",
+      "query": "mistrzów",
+      "kinds": [
+        "tv",
+        "radio",
+        "tv_accessibility",
+        "archive"
+      ],
+      "page_size": 100,
+      "mode": "online",
+      "count": 4,
+      "cursor": 6000,
+      "has_more": false,
+      "can_load_more": false,
+      "warning": null,
+      "status_text": "Wyniki (online): 4",
+      "results_label": "Wyniki: 4",
+      "sources": [
+        {
+          "provider_id": "teleman",
+          "id": "Polsat",
+          "name": "Polsat",
+          "kind": "tv",
+          "kind_label": "Telewizja",
+          "days": [
+            "2026-12-09"
+          ],
+          "count": 1
+        },
+        {
+          "provider_id": "teleman",
+          "id": "TVP-Sport",
+          "name": "TVP Sport",
+          "kind": "tv",
+          "kind_label": "Telewizja",
+          "days": [
+            "2026-12-08",
+            "2026-12-09"
+          ],
+          "count": 3
+        }
+      ],
+      "days": [
+        {
+          "day": "2026-12-08",
+          "count": 1,
+          "sources": [
+            {
+              "provider_id": "teleman",
+              "id": "TVP-Sport",
+              "name": "TVP Sport",
+              "kind": "tv",
+              "kind_label": "Telewizja",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "day": "2026-12-09",
+          "count": 3,
+          "sources": [
+            {
+              "provider_id": "teleman",
+              "id": "Polsat",
+              "name": "Polsat",
+              "kind": "tv",
+              "kind_label": "Telewizja",
+              "count": 1
+            },
+            {
+              "provider_id": "teleman",
+              "id": "TVP-Sport",
+              "name": "TVP Sport",
+              "kind": "tv",
+              "kind_label": "Telewizja",
+              "count": 2
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

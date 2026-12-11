@@ -1,0 +1,24 @@
+Ekran: kategorie-filtr
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 11
+
+[pasek nawigacji]
+1. Filtr stacji, wartość: sport — pole wyszukiwania
+2. Zamknij — przycisk
+
+[treść]
+3. Widok, wg kategorii — przycisk z menu
+4. Teraz w TV — przycisk; podpowiedź: Pokaż programy emitowane teraz i rozpoczynające się za chwilę
+5. Kategorie — nagłówek
+6. Sportowe, 2 stacje — przycisk
+
+[pasek zakładek]
+7. Telewizja — przycisk, wybrany
+8. Programy TV z udogodnieniami — przycisk
+9. Radio — przycisk
+10. Ulubione — przycisk
+11. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.
+- Wczytano 2 kategorie.

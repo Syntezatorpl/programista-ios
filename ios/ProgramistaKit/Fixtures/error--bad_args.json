@@ -1,0 +1,13 @@
+{
+  "method": "list_days",
+  "args": {
+    "kind": "telegazeta"
+  },
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "bad_args",
+      "message": "Nieznany rodzaj ramówki „telegazeta”. Dozwolone: tv, tv_accessibility, radio, favorites."
+    }
+  }
+}

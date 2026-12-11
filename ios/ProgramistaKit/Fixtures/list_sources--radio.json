@@ -1,0 +1,33 @@
+{
+  "method": "list_sources",
+  "args": {
+    "kind": "radio"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "kind": "radio",
+      "count": 3,
+      "sources": [
+        {
+          "provider_id": "polskieradio",
+          "id": "dwojka",
+          "name": "Polskie Radio Dwójka",
+          "is_favorite": false
+        },
+        {
+          "provider_id": "polskieradio",
+          "id": "jedynka",
+          "name": "Polskie Radio Jedynka",
+          "is_favorite": false
+        },
+        {
+          "provider_id": "radio357",
+          "id": "357",
+          "name": "Radio 357",
+          "is_favorite": false
+        }
+      ]
+    }
+  }
+}

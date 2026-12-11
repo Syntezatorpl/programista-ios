@@ -1,0 +1,25 @@
+{
+  "method": "archive_sources_for_day",
+  "args": {
+    "day": "1995-03-01"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "day": "1995-03-01",
+      "count": 2,
+      "sources": [
+        {
+          "provider_id": "fandom-archive",
+          "id": "TVP 1",
+          "name": "TVP 1"
+        },
+        {
+          "provider_id": "fandom-archive",
+          "id": "TVP 2",
+          "name": "TVP 2"
+        }
+      ]
+    }
+  }
+}

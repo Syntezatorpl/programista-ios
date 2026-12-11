@@ -1,0 +1,13 @@
+{
+  "method": "search_more",
+  "args": {
+    "search_id": "search-99"
+  },
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "search_not_found",
+      "message": "Wyniki tego wyszukiwania wygasły. Wyszukaj ponownie."
+    }
+  }
+}

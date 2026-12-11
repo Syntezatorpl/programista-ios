@@ -1,0 +1,21 @@
+Ekran: szukaj-stacja-dni
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 10
+
+[pasek nawigacji]
+1. Wyszukiwanie — przycisk
+2. TVP 1 (Telewizja) — nagłówek
+3. Więcej — przycisk z menu
+
+[treść]
+4. Dni — nagłówek
+5. Dziś, wtorek, 8 grudnia — przycisk
+
+[pasek zakładek]
+6. Telewizja — przycisk
+7. Programy TV z udogodnieniami — przycisk
+8. Radio — przycisk
+9. Ulubione — przycisk
+10. Szukaj — przycisk, wybrany
+
+Ogłoszenia: brak

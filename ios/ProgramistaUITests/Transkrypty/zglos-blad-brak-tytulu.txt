@@ -1,0 +1,31 @@
+Ekran: zglos-blad-brak-tytulu
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 19
+
+[pasek nawigacji]
+1. Telewizja — przycisk
+2. Zgłoś błąd lub sugestię — nagłówek
+3. Więcej — przycisk z menu
+
+[treść]
+4. Po naciśnięciu Wyślij aplikacja przygotuje zgłoszenie i otworzy systemowy arkusz udostępniania. Wybierz w nim aplikację, na przykład Mail.
+5. Zgłoszenie — nagłówek
+6. Kategoria, Błąd — przycisk z menu
+7. Tytuł (wymagane) — pole tekstowe; podpowiedź: Tytuł jest wymagany.
+8. Tytuł jest wymagany.
+9. Opis (wymagane), wartość: Opis (wymagane)
+10. E-mail (opcjonalnie) — pole tekstowe
+11. Uwaga: e-mail trafi do treści zgłoszenia, więc zobaczy go każdy, komu je wyślesz.
+12. Log — nagłówek
+13. Dołącz log, wartość: włączony — przycisk, przełącznik
+14. Wyślij — przycisk
+
+[pasek zakładek]
+15. Telewizja — przycisk, wybrany
+16. Programy TV z udogodnieniami — przycisk
+17. Radio — przycisk
+18. Ulubione — przycisk
+19. Szukaj — przycisk
+
+Ogłoszenia:
+- Tytuł jest wymagany.

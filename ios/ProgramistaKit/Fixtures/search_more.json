@@ -1,0 +1,154 @@
+{
+  "method": "search_more",
+  "args": {
+    "search_id": "search-1"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "search_id": "search-1",
+      "query": "wiadomości",
+      "kinds": [
+        "tv",
+        "radio",
+        "tv_accessibility",
+        "archive"
+      ],
+      "page_size": 100,
+      "mode": "online",
+      "count": 104,
+      "cursor": 3901,
+      "has_more": false,
+      "can_load_more": false,
+      "warning": null,
+      "status_text": "Wyniki (online): 104",
+      "results_label": "Wyniki: 104",
+      "sources": [
+        {
+          "provider_id": "polskieradio",
+          "id": "jedynka",
+          "name": "Polskie Radio Jedynka",
+          "kind": "radio",
+          "kind_label": "Radio",
+          "days": [
+            "2026-12-09"
+          ],
+          "count": 1
+        },
+        {
+          "provider_id": "fandom-archive",
+          "id": "TVP 1",
+          "name": "TVP 1 (Archiwum)",
+          "kind": "archive",
+          "kind_label": "Archiwum",
+          "days": [
+            "1995-03-01"
+          ],
+          "count": 1
+        },
+        {
+          "provider_id": "teleman",
+          "id": "TVP-1",
+          "name": "TVP 1 (Telewizja)",
+          "kind": "tv",
+          "kind_label": "Telewizja",
+          "days": [
+            "2026-12-08"
+          ],
+          "count": 1
+        },
+        {
+          "provider_id": "tvp",
+          "id": "tvp1",
+          "name": "TVP 1 (TV z udogodnieniami)",
+          "kind": "tv_accessibility",
+          "kind_label": "TV z udogodnieniami",
+          "days": [
+            "2026-12-08"
+          ],
+          "count": 1
+        },
+        {
+          "provider_id": "teleman",
+          "id": "TVP-Info",
+          "name": "TVP Info",
+          "kind": "tv",
+          "kind_label": "Telewizja",
+          "days": [
+            "2026-12-08",
+            "2026-12-09"
+          ],
+          "count": 100
+        }
+      ],
+      "days": [
+        {
+          "day": "1995-03-01",
+          "count": 1,
+          "sources": [
+            {
+              "provider_id": "fandom-archive",
+              "id": "TVP 1",
+              "name": "TVP 1 (Archiwum)",
+              "kind": "archive",
+              "kind_label": "Archiwum",
+              "count": 1
+            }
+          ]
+        },
+        {
+          "day": "2026-12-08",
+          "count": 52,
+          "sources": [
+            {
+              "provider_id": "teleman",
+              "id": "TVP-1",
+              "name": "TVP 1 (Telewizja)",
+              "kind": "tv",
+              "kind_label": "Telewizja",
+              "count": 1
+            },
+            {
+              "provider_id": "tvp",
+              "id": "tvp1",
+              "name": "TVP 1 (TV z udogodnieniami)",
+              "kind": "tv_accessibility",
+              "kind_label": "TV z udogodnieniami",
+              "count": 1
+            },
+            {
+              "provider_id": "teleman",
+              "id": "TVP-Info",
+              "name": "TVP Info",
+              "kind": "tv",
+              "kind_label": "Telewizja",
+              "count": 50
+            }
+          ]
+        },
+        {
+          "day": "2026-12-09",
+          "count": 51,
+          "sources": [
+            {
+              "provider_id": "polskieradio",
+              "id": "jedynka",
+              "name": "Polskie Radio Jedynka",
+              "kind": "radio",
+              "kind_label": "Radio",
+              "count": 1
+            },
+            {
+              "provider_id": "teleman",
+              "id": "TVP-Info",
+              "name": "TVP Info",
+              "kind": "tv",
+              "kind_label": "Telewizja",
+              "count": 50
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

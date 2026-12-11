@@ -1,0 +1,94 @@
+{
+  "method": "providers_status",
+  "args": {},
+  "response": {
+    "ok": true,
+    "result": {
+      "base_url": "https://github.com/michaldziwisz/programista-providers/releases/latest/download/",
+      "providers_dir": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Application Support/Programista/providers",
+      "user_agent": "programista-ios/0.1.0 (+ios)",
+      "kinds": [
+        {
+          "kind": "tv",
+          "source": "pack",
+          "provider_id": "composite",
+          "provider_class": "CompositeScheduleProvider",
+          "provider_count": 1,
+          "providers": [
+            {
+              "provider_id": "teleman",
+              "display_name": "Telewizja"
+            }
+          ],
+          "active_version": "0.1.46",
+          "installed_versions": [
+            "0.1.46"
+          ],
+          "load_error": null
+        },
+        {
+          "kind": "tv_accessibility",
+          "source": "pack",
+          "provider_id": "composite",
+          "provider_class": "CompositeScheduleProvider",
+          "provider_count": 2,
+          "providers": [
+            {
+              "provider_id": "tvp",
+              "display_name": "TVP"
+            },
+            {
+              "provider_id": "polsat",
+              "display_name": "Polsat"
+            }
+          ],
+          "active_version": "0.1.46",
+          "installed_versions": [
+            "0.1.46"
+          ],
+          "load_error": null
+        },
+        {
+          "kind": "radio",
+          "source": "pack",
+          "provider_id": "composite",
+          "provider_class": "CompositeScheduleProvider",
+          "provider_count": 2,
+          "providers": [
+            {
+              "provider_id": "polskieradio",
+              "display_name": "Polskie Radio"
+            },
+            {
+              "provider_id": "radio357",
+              "display_name": "Radio 357"
+            }
+          ],
+          "active_version": "0.1.46",
+          "installed_versions": [
+            "0.1.46"
+          ],
+          "load_error": null
+        },
+        {
+          "kind": "archive",
+          "source": "pack",
+          "provider_id": "composite-archive",
+          "provider_class": "CompositeArchiveProvider",
+          "provider_count": 1,
+          "providers": [
+            {
+              "provider_id": "fandom-archive",
+              "display_name": "Programy archiwalne"
+            }
+          ],
+          "active_version": "0.1.46",
+          "installed_versions": [
+            "0.1.46"
+          ],
+          "load_error": null
+        }
+      ]
+    }
+  }
+}

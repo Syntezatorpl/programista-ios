@@ -1,0 +1,27 @@
+{
+  "method": "favorite_add",
+  "args": {
+    "kind": "tv",
+    "source": {
+      "provider_id": "teleman",
+      "id": "TVP-1",
+      "name": "TVP 1",
+      "is_favorite": false
+    }
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "changed": true,
+      "is_favorite": true,
+      "message": "Dodano do ulubionych: TVP 1",
+      "favorite": {
+        "kind": "tv",
+        "provider_id": "teleman",
+        "source_id": "TVP-1",
+        "name": "TVP 1"
+      },
+      "count": 1
+    }
+  }
+}

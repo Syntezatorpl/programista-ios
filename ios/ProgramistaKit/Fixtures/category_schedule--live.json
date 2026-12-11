@@ -1,0 +1,55 @@
+{
+  "method": "category_schedule",
+  "args": {
+    "category_id": "sport",
+    "source": {
+      "provider_id": "teleman",
+      "id": "TVP-Sport",
+      "name": "TVP Sport",
+      "is_favorite": false,
+      "days": [
+        "2026-12-08",
+        "2026-12-09"
+      ]
+    },
+    "day": "2026-12-09",
+    "live_only": true
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "category_id": "sport",
+      "live_only": true,
+      "source": {
+        "provider_id": "teleman",
+        "id": "TVP-Sport",
+        "name": "TVP Sport",
+        "is_favorite": false
+      },
+      "day": "2026-12-09",
+      "count": 1,
+      "empty_message": null,
+      "items": [
+        {
+          "provider_id": "teleman",
+          "source": {
+            "provider_id": "teleman",
+            "id": "TVP-Sport",
+            "name": "TVP Sport"
+          },
+          "day": "2026-12-09",
+          "start": "20:45",
+          "end": "22:45",
+          "title": "Piłka nożna: Liga Mistrzów",
+          "subtitle": "piłka nożna",
+          "details_ref": "/tv/Liga-2002",
+          "details_summary": "piłka nożna",
+          "accessibility": []
+        }
+      ],
+      "can_load_earlier": false,
+      "full_day": false,
+      "earlier_count": 0
+    }
+  }
+}

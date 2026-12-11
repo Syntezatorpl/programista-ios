@@ -1,0 +1,35 @@
+Ekran: kategorie-dni
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 24
+
+[pasek nawigacji]
+1. Popularne — przycisk
+2. TVP 1 — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Dni — nagłówek
+6. Dziś, wtorek, 8 grudnia — przycisk
+7. Jutro, środa, 9 grudnia — przycisk
+8. czwartek, 10 grudnia — przycisk
+9. piątek, 11 grudnia — przycisk
+10. sobota, 12 grudnia — przycisk
+11. niedziela, 13 grudnia — przycisk
+12. poniedziałek, 14 grudnia — przycisk
+13. wtorek, 15 grudnia — przycisk
+14. środa, 16 grudnia — przycisk
+15. czwartek, 17 grudnia — przycisk
+16. piątek, 18 grudnia — przycisk
+17. sobota, 19 grudnia — przycisk
+18. niedziela, 20 grudnia — przycisk
+19. poniedziałek, 21 grudnia — przycisk
+
+[pasek zakładek]
+20. Telewizja — przycisk, wybrany
+21. Programy TV z udogodnieniami — przycisk
+22. Radio — przycisk
+23. Ulubione — przycisk
+24. Szukaj — przycisk
+
+Ogłoszenia: brak

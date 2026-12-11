@@ -1,0 +1,178 @@
+# Kontrole przed budowaniem na macOS — wyłącznie Linux (0,006 USD/min, ok. 10 razy taniej niż macOS).
+# Sprawdza wszystko, co da się sprawdzić bez Xcode:
+# - składnię skryptów powłoki i workflow (shellcheck, actionlint), pliki plist i YAML,
+# - pobranie i układ pakietu Python-3.13-iOS-support (BeeWare) oraz złożenie kodu Pythona aplikacji,
+# - test dymny złożonego katalogu z prawdziwą siecią (paczki dostawców),
+# - krok budowania Xcode (ios/scripts/install-python-in-app.sh) na prawdziwym xcframework,
+#   w wariancie domyślnym i z paczkami dostawców wbudowanymi (krok 6),
+# - warstwę C z prawdziwym CPythonem 3.13,
+# - pakiet SwiftPM: ProgramistaKit + kod mostu aplikacji (PythonBackend) + warstwa C +
+#   prawdziwy CPython, w Swift 6.3.3 (ten sam kompilator co Xcode 26.6).
+name: ios-prebuild-checks
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-prebuild-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.13.9"
+  ACTIONLINT_VERSION: "1.7.12"
+  ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+
+jobs:
+  lint:
+    name: Skrypty, workflow, plist, YAML
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: shellcheck
+        run: |
+          shellcheck --version
+          shellcheck ios/scripts/*.sh ios/linux-checks/*.sh
+
+      - name: actionlint (z shellcheck dla bloków run)
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/actionlint.tar.gz" \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "${ACTIONLINT_SHA256}  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color .github/workflows/ios-*.yml
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      - name: Info.plist i project.yml
+        run: |
+          python3 -c "import plistlib, sys; plistlib.load(open(sys.argv[1], 'rb')); print('Info.plist: OK')" \
+            ios/Programista/Info.plist
+          uv run --no-project --python 3.13 --with pyyaml python -c "
+          import sys, yaml
+          spec = yaml.safe_load(open('ios/project.yml', encoding='utf-8'))
+          targets = sorted(spec['targets'])
+          assert targets == ['Programista', 'ProgramistaTests', 'ProgramistaUITests'], targets
+          assert spec['packages']['ProgramistaKit']['path'] == 'ProgramistaKit', spec['packages']
+          for name in ('Programista', 'ProgramistaTests'):
+              deps = [d for d in spec['targets'][name]['dependencies'] if d.get('package') == 'ProgramistaKit']
+              assert [d['product'] for d in deps] == ['ProgramistaKitDynamic'], (name, deps)
+          assert spec['settings']['base']['PROGRAMISTA_PROVIDER_PACKS'] == 'live'
+          print('project.yml: OK, cele:', ', '.join(targets), '| pakiet ProgramistaKit (dynamiczny) | paczki: live')
+          "
+
+  bundle:
+    name: Python dla aplikacji, most, C i Swift (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: "ios/python/requirements-*.txt"
+
+      - name: Cache pakietu Python-Apple-support
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/programista-ios/support
+          key: python-apple-support-3.13-b18-d06acf2a
+
+      # Ten sam klucz i ścieżka co w ios-build (macOS): wpis zapisany tu na main
+      # jest dostępny z każdego tagu i gałęzi (krok 6).
+      - name: Cache kół pip zależności aplikacji
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/programista-ios/pip
+          key: ios-pip-${{ hashFiles('ios/python/requirements-runtime.lock.txt') }}
+
+      - name: Pakiet BeeWare i katalog Pythona aplikacji
+        run: >-
+          PIP_CACHE_DIR="$HOME/.cache/programista-ios/pip"
+          uv run --no-project --python 3.13 --with pip
+          python ios/python/build_python_bundle.py all
+          --cache-dir "$HOME/.cache/programista-ios/support"
+
+      - name: Test dymny katalogu Pythona aplikacji (prawdziwa sieć)
+        run: >-
+          uv run --no-project --python 3.13
+          python -I -S ios/python/smoke_test_bundle.py
+          --bundle ios/build/python-app --work ios/build/smoke
+
+      - name: Paczki dostawców do wariantu „wbudowane” (prawdziwa sieć)
+        run: >-
+          uv run --no-project --python 3.13
+          --with-requirements ios/python/requirements-runtime.txt
+          --env-file ios/python/pytest-shim.env
+          python ios/python/fetch_provider_packs.py --out ios/build/provider-packs
+
+      - name: Krok budowania Xcode na prawdziwym xcframework (live i bundled, odchudzenie)
+        run: bash ios/linux-checks/run-linux-checks.sh build-phase
+
+      - name: Warstwa C z CPythonem 3.13 (wątki, GIL, błędy, .pyc w cache)
+        run: bash ios/linux-checks/run-linux-checks.sh c
+
+  swift:
+    name: ProgramistaKit + PythonBackend + C + Python (Swift 6.3.3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: swift:6.3.3-noble@sha256:e8632d8862bd2a9d81c71a1a64f573debfafd2648054ff2c5eceb42a938ab10e
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Wersja toolchainu
+        run: |
+          swift --version
+          swift --version 2>&1 | grep -q "Swift version 6.3.3" || {
+            echo "::error::Oczekiwano Swift 6.3.3 (Xcode 26.6)."
+            exit 1
+          }
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      - name: Kod Pythona aplikacji i paczki wbudowane
+        run: |
+          uv run --no-project --python 3.13 --with pip python ios/python/build_python_bundle.py assemble
+          uv run --no-project --python 3.13 --with-requirements ios/python/requirements-runtime.txt             --env-file ios/python/pytest-shim.env             python ios/python/fetch_provider_packs.py --out ios/build/provider-packs
+
+      # Krok 7: SwiftUI i UIKit nie istnieją na Linuksie, więc kod interfejsu i testów
+      # interfejsu da się tu sprawdzić tylko składniowo — tanio wyłapuje literówki przed
+      # drogim przebiegiem macOS. Typy sprawdza dopiero Xcode (ios-build).
+      - name: Składnia kodu interfejsu i testów (swiftc -parse)
+        run: |
+          find ios/Programista ios/ProgramistaTests ios/ProgramistaUITests -name '*.swift' -print0 | sort -z > "$RUNNER_TEMP/swift-files"
+          echo "Plików Swift: $(tr -cd '\0' < "$RUNNER_TEMP/swift-files" | wc -c)"
+          xargs -0 swiftc -parse < "$RUNNER_TEMP/swift-files"
+          echo "Składnia: OK"
+
+      - name: Pakiet SwiftPM z kodem mostu aplikacji, warstwą C i prawdziwym Pythonem
+        run: bash ios/linux-checks/run-linux-checks.sh swift

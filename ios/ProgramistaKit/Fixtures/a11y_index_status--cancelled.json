@@ -1,0 +1,36 @@
+{
+  "method": "a11y_index_status",
+  "args": {
+    "job_id": "a11y_index-1",
+    "wait_ms": 5000
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "job_id": "a11y_index-1",
+      "kind": "a11y_index",
+      "state": "cancelled",
+      "phase": "cancelled",
+      "done": 4,
+      "total": 18,
+      "percent": 22,
+      "cancel_requested": true,
+      "message": "Przerwano analizowanie udogodnień.",
+      "elapsed_ms": 1234,
+      "error": null,
+      "result": null,
+      "current": true,
+      "filters": {
+        "ad": true,
+        "jm": true,
+        "n": true,
+        "features": [
+          "AD",
+          "JM",
+          "N"
+        ]
+      },
+      "ready": false
+    }
+  }
+}

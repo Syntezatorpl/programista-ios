@@ -1,0 +1,24 @@
+Ekran: teraz-w-tv-szczegoly
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 13
+
+[pasek nawigacji]
+1. Teraz w TV — przycisk
+2. Szczegóły — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Wiadomości, TVP 1, od 19:30 do 20:05, magazyn informacyjny — nagłówek
+6. Status: Emitowany teraz / Stacja: TVP 1 / Czas: 19:30–20:05 / Tytuł: Wiadomości / Rodzaj lub opis: magazyn informacyjny / Opis: / Najważniejsze wydarzenia dnia.
+7. Przypomnienie — nagłówek
+8. Przypomnienie niedostępne: program jest emitowany teraz.
+
+[pasek zakładek]
+9. Telewizja — przycisk, wybrany
+10. Programy TV z udogodnieniami — przycisk
+11. Radio — przycisk
+12. Ulubione — przycisk
+13. Szukaj — przycisk
+
+Ogłoszenia: brak

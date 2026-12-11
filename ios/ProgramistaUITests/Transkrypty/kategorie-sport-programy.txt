@@ -1,0 +1,23 @@
+Ekran: kategorie-sport-programy
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 11
+
+[pasek nawigacji]
+1. TVP Sport — przycisk
+2. TVP Sport, Jutro, środa, 9 grudnia — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Programy — nagłówek
+6. 20:45, Piłka nożna: Liga Mistrzów, piłka nożna — przycisk
+
+[pasek zakładek]
+7. Telewizja — przycisk, wybrany
+8. Programy TV z udogodnieniami — przycisk
+9. Radio — przycisk
+10. Ulubione — przycisk
+11. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 1 program.

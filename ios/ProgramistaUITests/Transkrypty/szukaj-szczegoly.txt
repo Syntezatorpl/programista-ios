@@ -1,0 +1,26 @@
+Ekran: szukaj-szczegoly
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 15
+
+[pasek nawigacji]
+1. TVP 1 (Telewizja), Dziś, wtorek, 8 grudnia — przycisk
+2. Szczegóły — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Wiadomości, TVP 1 (Telewizja), Dziś, wtorek, 8 grudnia, od 19:30, magazyn informacyjny — nagłówek
+6. Najważniejsze wydarzenia dnia w kraju i na świecie.
+7. Przypomnienie — nagłówek
+8. Bez przypomnienia.
+9. Przypomnij 15 minut przed — przycisk
+10. Wybierz czas przypomnienia… — przycisk
+
+[pasek zakładek]
+11. Telewizja — przycisk
+12. Programy TV z udogodnieniami — przycisk
+13. Radio — przycisk
+14. Ulubione — przycisk
+15. Szukaj — przycisk, wybrany
+
+Ogłoszenia: brak

@@ -1,0 +1,24 @@
+{
+  "method": "a11y_index_status",
+  "args": {},
+  "response": {
+    "ok": true,
+    "result": {
+      "job_id": null,
+      "state": "none",
+      "ready": false,
+      "current": false,
+      "filters": {
+        "ad": true,
+        "jm": true,
+        "n": true,
+        "features": [
+          "AD",
+          "JM",
+          "N"
+        ]
+      },
+      "message": "Udogodnienia nie zostały jeszcze przeanalizowane."
+    }
+  }
+}

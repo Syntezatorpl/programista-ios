@@ -1,0 +1,31 @@
+{
+  "method": "sources_for_day",
+  "args": {
+    "kind": "radio",
+    "day": "2026-12-10"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "kind": "radio",
+      "day": "2026-12-10",
+      "today": "2026-12-08",
+      "day_listed": true,
+      "count": 2,
+      "sources": [
+        {
+          "provider_id": "polskieradio",
+          "id": "dwojka",
+          "name": "Polskie Radio Dwójka",
+          "is_favorite": false
+        },
+        {
+          "provider_id": "polskieradio",
+          "id": "jedynka",
+          "name": "Polskie Radio Jedynka",
+          "is_favorite": false
+        }
+      ]
+    }
+  }
+}

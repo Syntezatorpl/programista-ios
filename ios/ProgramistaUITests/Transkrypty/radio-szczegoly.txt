@@ -1,0 +1,24 @@
+Ekran: radio-szczegoly
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 13
+
+[pasek nawigacji]
+1. Polskie Radio Jedynka, Dziś, wtorek, 8 grudnia — przycisk
+2. Szczegóły — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Sygnały dnia, Polskie Radio Jedynka, Dziś, wtorek, 8 grudnia, od 06:00 do 09:00, magazyn — nagłówek
+6. Pełny opis audycji „Sygnały dnia” (Polskie Radio Jedynka).
+7. Przypomnienie — nagłówek
+8. Przypomnienie niedostępne: emisja już minęła.
+
+[pasek zakładek]
+9. Telewizja — przycisk
+10. Programy TV z udogodnieniami — przycisk
+11. Radio — przycisk, wybrany
+12. Ulubione — przycisk
+13. Szukaj — przycisk
+
+Ogłoszenia: brak

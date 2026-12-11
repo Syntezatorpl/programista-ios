@@ -1,0 +1,25 @@
+Ekran: kategorie-stacje
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 14
+
+[pasek nawigacji]
+1. Telewizja — przycisk
+2. Popularne — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+5. Filtr stacji — pole wyszukiwania
+
+[treść]
+6. Stacje — nagłówek
+7. TVP 1 — przycisk
+8. TVP 2 — przycisk
+9. Polsat — przycisk
+
+[pasek zakładek]
+10. Telewizja — przycisk, wybrany
+11. Programy TV z udogodnieniami — przycisk
+12. Radio — przycisk
+13. Ulubione — przycisk
+14. Szukaj — przycisk
+
+Ogłoszenia: brak

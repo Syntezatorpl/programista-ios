@@ -1,0 +1,23 @@
+Ekran: udogodnienia-programy
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 11
+
+[pasek nawigacji]
+1. TVP 1 — przycisk
+2. TVP 1, Dziś, wtorek, 8 grudnia — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Programy — nagłówek
+6. 19:30, Wiadomości, program, napisy, język migowy — przycisk
+
+[pasek zakładek]
+7. Telewizja — przycisk
+8. Programy TV z udogodnieniami — przycisk, wybrany
+9. Radio — przycisk
+10. Ulubione — przycisk
+11. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 1 program.

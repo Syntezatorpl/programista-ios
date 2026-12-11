@@ -1,0 +1,15 @@
+{
+  "method": "search",
+  "args": {
+    "query": "wiadomości"
+  },
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "storage",
+      "message": "Nie udało się odczytać lub zapisać bazy danych aplikacji.",
+      "type": "OperationalError",
+      "details": "Traceback (most recent call last):\n  …\n"
+    }
+  }
+}

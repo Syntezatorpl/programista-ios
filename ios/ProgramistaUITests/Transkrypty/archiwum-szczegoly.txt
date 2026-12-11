@@ -1,0 +1,22 @@
+Ekran: archiwum-szczegoly
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 11
+
+[pasek nawigacji]
+1. TVP 1, środa, 1 marca 1995 — przycisk
+2. Szczegóły — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Teleranek — program dla dzieci, TVP 1, środa, 1 marca 1995, od 16:00 — nagłówek
+6. 16:00 / Teleranek — program dla dzieci
+
+[pasek zakładek]
+7. Telewizja — przycisk, wybrany
+8. Programy TV z udogodnieniami — przycisk
+9. Radio — przycisk
+10. Ulubione — przycisk
+11. Szukaj — przycisk
+
+Ogłoszenia: brak

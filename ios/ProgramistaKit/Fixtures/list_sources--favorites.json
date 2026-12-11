@@ -1,0 +1,39 @@
+{
+  "method": "list_sources",
+  "args": {
+    "kind": "favorites"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "kind": "favorites",
+      "count": 2,
+      "sources": [
+        {
+          "provider_id": "favorites",
+          "id": "{\"k\":\"radio\",\"p\":\"polskieradio\",\"s\":\"jedynka\"}",
+          "name": "Radio: Polskie Radio Jedynka",
+          "is_favorite": true,
+          "favorite": {
+            "kind": "radio",
+            "provider_id": "polskieradio",
+            "source_id": "jedynka",
+            "name": "Polskie Radio Jedynka"
+          }
+        },
+        {
+          "provider_id": "favorites",
+          "id": "{\"k\":\"tv\",\"p\":\"teleman\",\"s\":\"TVP-1\"}",
+          "name": "TV: TVP 1",
+          "is_favorite": true,
+          "favorite": {
+            "kind": "tv",
+            "provider_id": "teleman",
+            "source_id": "TVP-1",
+            "name": "TVP 1"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "method": "get_schedule",
+  "args": {
+    "kind": "favorites",
+    "source": {
+      "provider_id": "favorites",
+      "id": "{\"k\":\"tv\",\"p\":\"teleman\",\"s\":\"TVP-1\"}",
+      "name": "TV: TVP 1",
+      "is_favorite": true,
+      "favorite": {
+        "kind": "tv",
+        "provider_id": "teleman",
+        "source_id": "TVP-1",
+        "name": "TVP 1"
+      }
+    },
+    "day": "2026-12-08"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "kind": "favorites",
+      "source": {
+        "provider_id": "favorites",
+        "id": "{\"k\":\"tv\",\"p\":\"teleman\",\"s\":\"TVP-1\"}",
+        "name": "TV: TVP 1",
+        "is_favorite": true,
+        "favorite": {
+          "kind": "tv",
+          "provider_id": "teleman",
+          "source_id": "TVP-1",
+          "name": "TVP 1"
+        }
+      },
+      "day": "2026-12-08",
+      "count": 3,
+      "items": [
+        {
+          "provider_id": "favorites",
+          "source": {
+            "provider_id": "favorites",
+            "id": "{\"k\":\"tv\",\"p\":\"teleman\",\"s\":\"TVP-1\"}",
+            "name": "TV: TVP 1"
+          },
+          "day": "2026-12-08",
+          "start": "06:00",
+          "end": "19:30",
+          "title": "Kawa czy herbata?",
+          "subtitle": "magazyn informacyjny",
+          "details_ref": "/tv/Kawa-Czy-Herbata-3001",
+          "details_summary": "Program poranny.",
+          "accessibility": []
+        },
+        {
+          "provider_id": "favorites",
+          "source": {
+            "provider_id": "favorites",
+            "id": "{\"k\":\"tv\",\"p\":\"teleman\",\"s\":\"TVP-1\"}",
+            "name": "TV: TVP 1"
+          },
+          "day": "2026-12-08",
+          "start": "19:30",
+          "end": "20:05",
+          "title": "Wiadomości",
+          "subtitle": "magazyn informacyjny",
+          "details_ref": "/tv/Wiadomosci-1001",
+          "details_summary": null,
+          "accessibility": []
+        },
+        {
+          "provider_id": "favorites",
+          "source": {
+            "provider_id": "favorites",
+            "id": "{\"k\":\"tv\",\"p\":\"teleman\",\"s\":\"TVP-1\"}",
+            "name": "TV: TVP 1"
+          },
+          "day": "2026-12-08",
+          "start": "20:05",
+          "end": null,
+          "title": "Pogoda",
+          "subtitle": "magazyn informacyjny",
+          "details_ref": "/tv/Pogoda-3002",
+          "details_summary": "Prognoza pogody.",
+          "accessibility": []
+        }
+      ],
+      "can_load_earlier": true,
+      "full_day": false,
+      "earlier_count": 0
+    }
+  }
+}

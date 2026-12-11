@@ -1,0 +1,106 @@
+{
+  "method": "ping",
+  "args": {},
+  "response": {
+    "ok": true,
+    "result": {
+      "bridge_api_version": 5,
+      "python_version": "3.13.18",
+      "python": "3.13.18 (main, …) [Clang …]",
+      "platform": "ios",
+      "machine": "iPhone14,6",
+      "os": {
+        "system": "iOS",
+        "release": "26.1",
+        "model": "iPhone",
+        "is_simulator": false
+      },
+      "core_version": "0.2.0",
+      "bs4_version": "4.15.0",
+      "requests_version": "2.34.2",
+      "lxml_shim_active": true,
+      "real_lxml_available": false,
+      "ssl_cert_file": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/../Programista.app/app_packages/certifi/cacert.pem",
+      "ssl_cert_file_set_by_bridge": true,
+      "dont_write_bytecode": false,
+      "initialized": false,
+      "methods": [
+        "a11y_index_cancel",
+        "a11y_index_start",
+        "a11y_index_status",
+        "archive_days_in_month",
+        "archive_schedule",
+        "archive_sources_for_day",
+        "archive_years",
+        "category_details",
+        "category_schedule",
+        "clear_cache",
+        "days_for_source",
+        "diagnostics",
+        "favorite_add",
+        "favorite_remove",
+        "favorites_list",
+        "feedback_prepare",
+        "get_details",
+        "get_schedule",
+        "get_settings",
+        "init",
+        "list_days",
+        "list_sources",
+        "live_sport",
+        "log_path",
+        "now_tv",
+        "now_tv_details",
+        "ping",
+        "providers_status",
+        "search",
+        "search_details",
+        "search_more",
+        "search_schedule",
+        "selftest_cache",
+        "selftest_https",
+        "set_settings",
+        "sources_for_day",
+        "tv_categories",
+        "update_providers"
+      ],
+      "modules": [
+        {
+          "name": "ssl",
+          "ok": true,
+          "detail": "OpenSSL 3.5.9 …; certyfikaty CA w kontekście domyślnym: 113"
+        },
+        {
+          "name": "hashlib",
+          "ok": true,
+          "detail": "sha256 działa (2b7c5a6d1d0e…)"
+        },
+        {
+          "name": "sqlite3",
+          "ok": true,
+          "detail": "SQLite 3.54.0"
+        },
+        {
+          "name": "zlib",
+          "ok": true,
+          "detail": "zlib 1.2.12"
+        },
+        {
+          "name": "xml.etree.ElementTree",
+          "ok": true,
+          "detail": "parsowanie XML działa"
+        },
+        {
+          "name": "bs4",
+          "ok": true,
+          "detail": "parser „lxml”: LxmlCompatTreeBuilder"
+        }
+      ],
+      "sys_path": [
+        "/private/var/containers/Bundle/Application/…/Programista.app/python/lib/python3.13",
+        "/private/var/containers/Bundle/Application/…/Programista.app/app",
+        "/private/var/containers/Bundle/Application/…/Programista.app/app_packages"
+      ]
+    }
+  }
+}

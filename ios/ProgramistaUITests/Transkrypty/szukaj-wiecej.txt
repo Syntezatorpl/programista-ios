@@ -1,0 +1,35 @@
+Ekran: szukaj-wiecej
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 23
+
+[pasek nawigacji]
+1. Wyszukiwanie — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+
+[treść]
+4. Szukaj, wartość: wiadomości — pole tekstowe
+5. Szukaj — przycisk
+6. Typy — nagłówek
+7. Telewizja, wartość: włączony — przycisk, przełącznik
+8. Radio, wartość: włączony — przycisk, przełącznik
+9. TV z udogodnieniami, wartość: włączony — przycisk, przełącznik
+10. Archiwum, wartość: włączony — przycisk, przełącznik
+11. Wyszukiwanie online (jeśli dostępne) z fallbackiem na lokalny cache.
+12. Wyniki: 104 — nagłówek
+13. Znaleziono 104 wyniki online.
+14. Widok, wg dni — przycisk z menu
+15. Dni — nagłówek
+16. środa, 1 marca 1995, 1 wynik — przycisk
+17. Dziś, wtorek, 8 grudnia, 52 wyniki — przycisk
+18. Jutro, środa, 9 grudnia, 51 wyników — przycisk
+
+[pasek zakładek]
+19. Telewizja — przycisk
+20. Programy TV z udogodnieniami — przycisk
+21. Radio — przycisk
+22. Ulubione — przycisk
+23. Szukaj — przycisk, wybrany
+
+Ogłoszenia:
+- Dodano 4 wyniki. Razem: 104. Bez nowych dni, wyniki doszły do dni z listy.

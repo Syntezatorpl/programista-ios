@@ -1,0 +1,31 @@
+Ekran: szukaj-blad
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 19
+
+[pasek nawigacji]
+1. Wyszukiwanie — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+
+[treść]
+4. Szukaj, wartość: wiadomości — pole tekstowe
+5. Szukaj — przycisk
+6. Typy — nagłówek
+7. Telewizja, wartość: włączony — przycisk, przełącznik
+8. Radio, wartość: włączony — przycisk, przełącznik
+9. TV z udogodnieniami, wartość: włączony — przycisk, przełącznik
+10. Archiwum, wartość: włączony — przycisk, przełącznik
+11. Wyszukiwanie online (jeśli dostępne) z fallbackiem na lokalny cache.
+12. Wyniki: 0 — nagłówek
+13. Błąd wyszukiwania: Nie udało się odczytać lub zapisać bazy danych aplikacji.
+14. Spróbuj ponownie — przycisk
+
+[pasek zakładek]
+15. Telewizja — przycisk
+16. Programy TV z udogodnieniami — przycisk
+17. Radio — przycisk
+18. Ulubione — przycisk
+19. Szukaj — przycisk, wybrany
+
+Ogłoszenia:
+- Błąd wyszukiwania: Nie udało się odczytać lub zapisać bazy danych aplikacji.

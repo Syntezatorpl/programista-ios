@@ -1,0 +1,3 @@
+# Wyniki budowania (skrypty ios/python, XcodeGen, xcodebuild) — nie trafiają do repozytorium.
+/build/
+/Programista.xcodeproj/

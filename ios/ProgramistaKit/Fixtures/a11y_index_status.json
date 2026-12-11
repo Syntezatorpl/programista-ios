@@ -1,0 +1,43 @@
+{
+  "method": "a11y_index_status",
+  "args": {
+    "job_id": "a11y_index-2",
+    "wait_ms": 5000
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "job_id": "a11y_index-2",
+      "kind": "a11y_index",
+      "state": "done",
+      "phase": "done",
+      "done": 18,
+      "total": 18,
+      "percent": 100,
+      "cancel_requested": false,
+      "message": "Gotowe.",
+      "elapsed_ms": 1234,
+      "error": null,
+      "result": {
+        "sources": 3,
+        "days": 4,
+        "pairs": 12,
+        "pairs_with_features": 6,
+        "pairs_without_features": 6,
+        "pairs_unknown": 0
+      },
+      "current": true,
+      "filters": {
+        "ad": true,
+        "jm": true,
+        "n": true,
+        "features": [
+          "AD",
+          "JM",
+          "N"
+        ]
+      },
+      "ready": true
+    }
+  }
+}

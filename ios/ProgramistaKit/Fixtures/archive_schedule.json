@@ -1,0 +1,115 @@
+{
+  "method": "archive_schedule",
+  "args": {
+    "source": {
+      "provider_id": "fandom-archive",
+      "id": "TVP 1",
+      "name": "TVP 1"
+    },
+    "day": "1995-03-01"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "source": {
+        "provider_id": "fandom-archive",
+        "id": "TVP 1",
+        "name": "TVP 1"
+      },
+      "day": "1995-03-01",
+      "count": 5,
+      "items": [
+        {
+          "provider_id": "fandom-archive",
+          "source": {
+            "provider_id": "fandom-archive",
+            "id": "TVP 1",
+            "name": "TVP 1"
+          },
+          "day": "1995-03-01",
+          "start": "16:00",
+          "end": null,
+          "title": "Teleranek",
+          "subtitle": "program dla dzieci",
+          "details_ref": null,
+          "details_summary": "program dla dzieci",
+          "accessibility": [],
+          "display_title": "Teleranek — program dla dzieci",
+          "details_text": "16:00\nTeleranek — program dla dzieci"
+        },
+        {
+          "provider_id": "fandom-archive",
+          "source": {
+            "provider_id": "fandom-archive",
+            "id": "TVP 1",
+            "name": "TVP 1"
+          },
+          "day": "1995-03-01",
+          "start": "19:30",
+          "end": null,
+          "title": "Dziennik Telewizyjny",
+          "subtitle": null,
+          "details_ref": null,
+          "details_summary": "Wydanie główne.",
+          "accessibility": [],
+          "display_title": "Dziennik Telewizyjny",
+          "details_text": "19:30\nDziennik Telewizyjny\nWydanie główne."
+        },
+        {
+          "provider_id": "fandom-archive",
+          "source": {
+            "provider_id": "fandom-archive",
+            "id": "TVP 1",
+            "name": "TVP 1"
+          },
+          "day": "1995-03-01",
+          "start": "20:00",
+          "end": null,
+          "title": "Teatr Telewizji",
+          "subtitle": "spektakl",
+          "details_ref": null,
+          "details_summary": "Na podstawie powieści.",
+          "accessibility": [],
+          "display_title": "Teatr Telewizji — spektakl",
+          "details_text": "20:00\nTeatr Telewizji — spektakl\nNa podstawie powieści."
+        },
+        {
+          "provider_id": "fandom-archive",
+          "source": {
+            "provider_id": "fandom-archive",
+            "id": "TVP 1",
+            "name": "TVP 1"
+          },
+          "day": "1995-03-01",
+          "start": null,
+          "end": null,
+          "title": "Zakończenie programu",
+          "subtitle": null,
+          "details_ref": null,
+          "details_summary": null,
+          "accessibility": [],
+          "display_title": "Zakończenie programu",
+          "details_text": "Zakończenie programu"
+        },
+        {
+          "provider_id": "fandom-archive",
+          "source": {
+            "provider_id": "fandom-archive",
+            "id": "TVP 1",
+            "name": "TVP 1"
+          },
+          "day": "1995-03-01",
+          "start": null,
+          "end": null,
+          "title": "",
+          "subtitle": null,
+          "details_ref": null,
+          "details_summary": null,
+          "accessibility": [],
+          "display_title": "",
+          "details_text": "Brak szczegółów."
+        }
+      ]
+    }
+  }
+}

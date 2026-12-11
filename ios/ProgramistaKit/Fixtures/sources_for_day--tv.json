@@ -1,0 +1,49 @@
+{
+  "method": "sources_for_day",
+  "args": {
+    "kind": "tv",
+    "day": "2026-12-08"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "kind": "tv",
+      "day": "2026-12-08",
+      "today": "2026-12-08",
+      "day_listed": true,
+      "count": 5,
+      "sources": [
+        {
+          "provider_id": "teleman",
+          "id": "Polsat",
+          "name": "Polsat",
+          "is_favorite": false
+        },
+        {
+          "provider_id": "teleman",
+          "id": "Polsat-Sport",
+          "name": "Polsat Sport",
+          "is_favorite": false
+        },
+        {
+          "provider_id": "teleman",
+          "id": "TVP-1",
+          "name": "TVP 1",
+          "is_favorite": false
+        },
+        {
+          "provider_id": "teleman",
+          "id": "TVP-2",
+          "name": "TVP 2",
+          "is_favorite": false
+        },
+        {
+          "provider_id": "teleman",
+          "id": "TVP-Sport",
+          "name": "TVP Sport",
+          "is_favorite": false
+        }
+      ]
+    }
+  }
+}

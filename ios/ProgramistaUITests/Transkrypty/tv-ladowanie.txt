@@ -1,0 +1,23 @@
+Ekran: tv-ladowanie
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 12
+
+[pasek nawigacji]
+1. Telewizja — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+4. Filtr stacji — pole wyszukiwania
+
+[treść]
+5. Widok, wg kanałów — przycisk z menu
+6. Teraz w TV — przycisk; podpowiedź: Pokaż programy emitowane teraz i rozpoczynające się za chwilę
+7. Ładowanie listy kanałów… — często aktualizowany
+
+[pasek zakładek]
+8. Telewizja — przycisk, wybrany
+9. Programy TV z udogodnieniami — przycisk
+10. Radio — przycisk
+11. Ulubione — przycisk
+12. Szukaj — przycisk
+
+Ogłoszenia: brak

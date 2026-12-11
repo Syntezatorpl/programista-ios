@@ -1,0 +1,87 @@
+{
+  "method": "diagnostics",
+  "args": {},
+  "response": {
+    "ok": true,
+    "result": {
+      "app": {
+        "name": "Programista iOS",
+        "version": "0.1.0",
+        "user_agent": "programista-ios/0.1.0 (+ios)",
+        "bridge_api_version": 5,
+        "core_version": "0.2.0"
+      },
+      "os": {
+        "system": "iOS",
+        "release": "26.1",
+        "model": "iPhone",
+        "is_simulator": false
+      },
+      "python": {
+        "python_version": "3.13.18",
+        "implementation": "CPython"
+      },
+      "locale": {
+        "locale": [
+          "pl_PL",
+          "UTF-8"
+        ],
+        "preferred_encoding": "UTF-8",
+        "tzname": [
+          "CET",
+          "CEST"
+        ]
+      },
+      "libraries": {
+        "bs4": "4.15.0",
+        "requests": "2.34.2",
+        "lxml_shim_active": true
+      },
+      "providers": [
+        {
+          "kind": "tv",
+          "source": "pack",
+          "active_version": "0.1.46",
+          "provider_count": 1,
+          "load_error": null
+        },
+        {
+          "kind": "tv_accessibility",
+          "source": "pack",
+          "active_version": "0.1.46",
+          "provider_count": 2,
+          "load_error": null
+        },
+        {
+          "kind": "radio",
+          "source": "pack",
+          "active_version": "0.1.46",
+          "provider_count": 2,
+          "load_error": null
+        },
+        {
+          "kind": "archive",
+          "source": "pack",
+          "active_version": "0.1.46",
+          "provider_count": 1,
+          "load_error": null
+        }
+      ],
+      "settings": {
+        "tv_accessibility_filters": {
+          "ad": true,
+          "jm": true,
+          "n": true
+        },
+        "search_kind_filters": {
+          "tv": true,
+          "radio": true,
+          "tv_accessibility": true,
+          "archive": true
+        },
+        "favorites_count": 1,
+        "search_server_registered": true
+      }
+    }
+  }
+}

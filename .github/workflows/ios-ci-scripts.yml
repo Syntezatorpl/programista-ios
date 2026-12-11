@@ -1,0 +1,67 @@
+# Kontrole skryptów przebiegów macOS w Codemagic (codemagic.yaml, ios/ci/) — wyłącznie Linux,
+# żeby błąd w konfiguracji albo skrypcie wyszedł przed wydaniem minut macOS.
+# Uruchamia się tylko przy zmianach tych plików (filtr paths), około 1 minuty.
+# Opis: docs/ios/codemagic.md.
+name: ios-ci-scripts
+
+on:
+  pull_request:
+    paths:
+      - codemagic.yaml
+      - "ios/ci/**"
+      - .github/workflows/ios-ci-scripts.yml
+  push:
+    branches: ["main"]
+    paths:
+      - codemagic.yaml
+      - "ios/ci/**"
+      - .github/workflows/ios-ci-scripts.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-ci-scripts-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.13.9"
+
+jobs:
+  check:
+    name: codemagic.yaml i skrypty ios/ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: shellcheck i bash -n
+        run: |
+          shellcheck --version
+          shellcheck ios/ci/*.sh
+          for script in ios/ci/*.sh; do bash -n "$script"; done
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: false
+
+      - name: codemagic.yaml — zasady projektu i schemat Codemagic
+        run: |
+          uv run --no-project --python 3.13 --with pyyaml --with jsonschema \
+            python ios/ci/check_codemagic_yaml.py --schemat https://codemagic.io/codemagic-schema.json
+
+      - name: Testy pomocnika Codemagic i podsumowania wyników (bez sieci)
+        run: uv run --no-project --python 3.13 python -m unittest discover -s ios/ci -p "test_*.py" -v
+
+      - name: Pomocnik uruchamia się na Pythonie 3.9 (systemowy python3 starszych obrazów macOS)
+        run: uv run --no-project --python 3.9 python -m py_compile ios/ci/xcresult_summary.py
+
+      - name: Sucha próba kroków macos-ci.sh (bez Xcode)
+        run: bash ios/ci/test-macos-ci.sh

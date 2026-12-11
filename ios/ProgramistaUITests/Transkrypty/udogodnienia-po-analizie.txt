@@ -1,0 +1,30 @@
+Ekran: udogodnienia-po-analizie
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 17
+
+[pasek nawigacji]
+1. Programy TV z udogodnieniami — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+
+[treść]
+4. Widok, wg kanałów — przycisk z menu
+5. Udogodnienia — nagłówek
+6. Audiodeskrypcja, wartość: włączony — przycisk, przełącznik
+7. Język migowy, wartość: włączony — przycisk, przełącznik
+8. Napisy, wartość: włączony — przycisk, przełącznik
+9. Stacje — nagłówek
+10. Polsat — przycisk
+11. TVP 1 — przycisk
+12. TVP 2 — przycisk
+
+[pasek zakładek]
+13. Telewizja — przycisk
+14. Programy TV z udogodnieniami — przycisk, wybrany
+15. Radio — przycisk
+16. Ulubione — przycisk
+17. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 3 stacje.
+- Analiza udogodnień zakończona: 3 stacje, 4 dni.

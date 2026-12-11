@@ -1,0 +1,26 @@
+Ekran: tv-sport-programy-pusty
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 11
+
+[pasek nawigacji]
+1. Polsat Sport — przycisk
+2. Polsat Sport, czwartek, 10 grudnia — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Pokaż tylko programy na żywo, wartość: włączony — przycisk, przełącznik; podpowiedź: Ogranicz kanał do transmisji oznaczonych jako na żywo w Teleman.pl
+6. Brak transmisji na żywo dla wybranego kanału i dnia.
+
+[pasek zakładek]
+7. Telewizja — przycisk, wybrany
+8. Programy TV z udogodnieniami — przycisk
+9. Radio — przycisk
+10. Ulubione — przycisk
+11. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.
+- Wczytano 14 dni.
+- Wczytano 3 programy.
+- Brak transmisji na żywo dla wybranego kanału i dnia.

@@ -1,0 +1,24 @@
+Ekran: archiwum-dni
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 12
+
+[pasek nawigacji]
+1. Rok 1995 — przycisk
+2. Marzec 1995 — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Dni — nagłówek
+6. środa, 1 marca 1995 — przycisk
+7. czwartek, 2 marca 1995 — przycisk
+
+[pasek zakładek]
+8. Telewizja — przycisk, wybrany
+9. Programy TV z udogodnieniami — przycisk
+10. Radio — przycisk
+11. Ulubione — przycisk
+12. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 2 dni.

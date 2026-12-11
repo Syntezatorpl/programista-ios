@@ -1,0 +1,11 @@
+{
+  "method": "selftest_cache",
+  "args": {},
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "selftest_failed",
+      "message": "Odczyt z cache SQLite nie zgadza się z zapisem."
+    }
+  }
+}

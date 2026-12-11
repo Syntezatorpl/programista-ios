@@ -1,0 +1,57 @@
+Ekran: o-programie
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 45
+
+[pasek nawigacji]
+1. Telewizja — przycisk
+2. O programie — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Programista na iOS — nagłówek
+6. Nieoficjalny port aplikacji Programista na iPhone'a i iPada. Autor wersji na komputery go nie wydaje ani nie wspiera.
+7. Wersje — nagłówek
+8. Aplikacja: wersja WERSJA, kompilacja KOMPILACJA
+9. Rdzeń z wersji na komputery: 0.2.0
+10. Python 3.13.18
+11. Paczki dostawców — nagłówek
+12. Telewizja: paczka 0.1.46, 1 dostawca
+13. Programy TV z udogodnieniami: paczka 0.1.46, 2 dostawcy
+14. Radio: paczka 0.1.46, 2 dostawcy
+15. Programy archiwalne: paczka 0.1.46, 1 dostawca
+16. Paczki dostawców aktualizuje polecenie Aktualizuj dostawców w menu Więcej.
+17. Aplikacja na iOS nie może sama się aktualizować. Nową wersję instaluje się tak samo jak pierwszą: przez Sideloadly albo TestFlight.
+18. Autor i podziękowania — nagłówek
+19. Autor oryginalnej aplikacji Programista: Michał Dziwisz.
+20. Dziękujemy autorowi za udostępnienie kodu na licencji MIT. Paczki dostawców, z których korzysta aplikacja, pochodzą z jego repozytorium.
+21. Dziękujemy projektowi BeeWare za Python-Apple-support, dzięki któremu Python działa na iOS.
+22. Licencje — nagłówek
+23. Programista, licencja MIT, pełny tekst — przycisk
+24. Python 3.13, licencja PSF, Python Software Foundation
+25. BeeWare Python-Apple-support 3.13-b18, licencja MIT, Russell Keith-Magee
+26. beautifulsoup4 4.15.0, licencja MIT, Leonard Richardson
+27. soupsieve 4.1.4, licencja MIT, Isaac Muse
+28. requests 2.34.2, licencja Apache 2.0, Kenneth Reitz
+29. urllib3 2.8.0, licencja MIT, Andrey Petrov i współtwórcy
+30. certifi 2026.11.20, licencja MPL 2.0, Kenneth Reitz
+31. charset-normalizer 3.5.3, licencja MIT, Ahmed R. Tahri
+32. idna 3.21, licencja BSD 3-Clause, Kim Davies i współtwórcy
+33. typing-extensions 4.16.0, licencja PSF, Python Software Foundation
+34. Pełne teksty licencji bibliotek Pythona są dołączone do aplikacji.
+35. Paczki dostawców nie mają pliku licencji. Aplikacja pobiera je z serwera autora, tak jak wersja na komputery.
+36. Plik logu — nagłówek
+37. Bieżący log: Dziś, wtorek, 8 grudnia, 12:00
+38. Pokaż log — przycisk
+39. Udostępnij log — przycisk
+40. Polityka prywatności — przycisk
+
+[pasek zakładek]
+41. Telewizja — przycisk, wybrany
+42. Programy TV z udogodnieniami — przycisk
+43. Radio — przycisk
+44. Ulubione — przycisk
+45. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.

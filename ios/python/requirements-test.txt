@@ -1,0 +1,3 @@
+# Testy bez lxml (wariant z obejściem): zależności aplikacji + pytest.
+-r requirements-runtime.txt
+pytest==9.2.0

@@ -1,0 +1,15 @@
+{
+  "method": "now_tv",
+  "args": {
+    "force_refresh": true
+  },
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "provider",
+      "message": "Nie udało się odczytać sekcji „Teraz w TV” z serwisu Teleman.pl. Układ strony mógł się zmienić.",
+      "type": "TelemanNowScheduleParseError",
+      "details": "Traceback (most recent call last):\n  …\n"
+    }
+  }
+}

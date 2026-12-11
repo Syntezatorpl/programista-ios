@@ -1,0 +1,37 @@
+{
+  "method": "category_schedule",
+  "args": {
+    "category_id": "sport",
+    "source": {
+      "provider_id": "teleman",
+      "id": "Polsat-Sport",
+      "name": "Polsat Sport",
+      "is_favorite": false,
+      "days": [
+        "2026-12-08"
+      ]
+    },
+    "day": "2026-12-09",
+    "live_only": true
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "category_id": "sport",
+      "live_only": true,
+      "source": {
+        "provider_id": "teleman",
+        "id": "Polsat-Sport",
+        "name": "Polsat Sport",
+        "is_favorite": false
+      },
+      "day": "2026-12-09",
+      "count": 0,
+      "empty_message": "Brak transmisji na żywo dla wybranego kanału i dnia.",
+      "items": [],
+      "can_load_earlier": false,
+      "full_day": false,
+      "earlier_count": 0
+    }
+  }
+}

@@ -1,0 +1,26 @@
+Ekran: archiwum-lata
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 13
+
+[pasek nawigacji]
+1. Telewizja — przycisk
+2. Programy archiwalne — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Wybierz rok, potem miesiąc, dzień i stację.
+6. Lata — nagłówek
+7. 1996 — przycisk
+8. 1995 — przycisk
+
+[pasek zakładek]
+9. Telewizja — przycisk, wybrany
+10. Programy TV z udogodnieniami — przycisk
+11. Radio — przycisk
+12. Ulubione — przycisk
+13. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.
+- Wczytano 2 lata.

@@ -1,0 +1,49 @@
+{
+  "method": "days_for_source",
+  "args": {
+    "kind": "tv_accessibility",
+    "source": {
+      "provider_id": "tvp",
+      "id": "tvp1",
+      "name": "TVP 1"
+    }
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "kind": "tv_accessibility",
+      "source": {
+        "provider_id": "tvp",
+        "id": "tvp1",
+        "name": "TVP 1",
+        "is_favorite": false
+      },
+      "today": "2026-12-08",
+      "count": 2,
+      "days": [
+        "2026-12-08",
+        "2026-12-09"
+      ],
+      "a11y_index": {
+        "job_id": "a11y_index-2",
+        "today": "2026-12-08",
+        "sources": 3,
+        "days": 4,
+        "pairs": 12,
+        "pairs_with_features": 6,
+        "pairs_without_features": 6,
+        "pairs_unknown": 0
+      },
+      "filters": {
+        "ad": true,
+        "jm": true,
+        "n": true,
+        "features": [
+          "AD",
+          "JM",
+          "N"
+        ]
+      }
+    }
+  }
+}

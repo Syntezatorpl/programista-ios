@@ -1,0 +1,15 @@
+{
+  "method": "feedback_prepare",
+  "args": {
+    "kind": "suggestion",
+    "title": "",
+    "description": "Opis"
+  },
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "invalid_input",
+      "message": "Tytuł jest wymagany."
+    }
+  }
+}

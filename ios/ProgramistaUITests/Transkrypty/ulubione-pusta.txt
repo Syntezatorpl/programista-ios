@@ -1,0 +1,23 @@
+Ekran: ulubione-pusta
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 11
+
+[pasek nawigacji]
+1. Ulubione — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+
+[treść]
+4. Widok, wg kanałów — przycisk z menu
+5. Brak ulubionych stacji.
+6. Stacje dodasz w zakładkach Telewizja i Radio: przesuń wiersz stacji w bok albo użyj akcji Dodaj do ulubionych.
+
+[pasek zakładek]
+7. Telewizja — przycisk
+8. Programy TV z udogodnieniami — przycisk
+9. Radio — przycisk
+10. Ulubione — przycisk, wybrany
+11. Szukaj — przycisk
+
+Ogłoszenia:
+- Usunięto z ulubionych: TVP 1

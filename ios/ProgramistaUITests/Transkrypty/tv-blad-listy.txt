@@ -1,0 +1,25 @@
+Ekran: tv-blad-listy
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 13
+
+[pasek nawigacji]
+1. Telewizja — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+4. Filtr stacji — pole wyszukiwania
+
+[treść]
+5. Widok, wg kanałów — przycisk z menu
+6. Teraz w TV — przycisk; podpowiedź: Pokaż programy emitowane teraz i rozpoczynające się za chwilę
+7. Błąd: / Nie udało się połączyć z serwisem Teleman.pl. Sprawdź połączenie z internetem.
+8. Spróbuj ponownie — przycisk
+
+[pasek zakładek]
+9. Telewizja — przycisk, wybrany
+10. Programy TV z udogodnieniami — przycisk
+11. Radio — przycisk
+12. Ulubione — przycisk
+13. Szukaj — przycisk
+
+Ogłoszenia:
+- Błąd: Nie udało się połączyć z serwisem Teleman.pl. Sprawdź połączenie z internetem.

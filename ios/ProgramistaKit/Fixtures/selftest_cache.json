@@ -1,0 +1,13 @@
+{
+  "method": "selftest_cache",
+  "args": {},
+  "response": {
+    "ok": true,
+    "result": {
+      "path": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista/cache.sqlite3",
+      "size_bytes": 4096,
+      "json_roundtrip": true,
+      "compressed_roundtrip": true
+    }
+  }
+}

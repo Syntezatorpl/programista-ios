@@ -1,0 +1,404 @@
+# Budowanie aplikacji iOS na macOS: test na symulatorze i niepodpisany plik IPA.
+#
+# Minuty macOS są drogie (0,062 USD/min, plan Free: 12 USD miesięcznie), więc przebieg
+# uruchamia się wyłącznie świadomie — jeden tag = jeden przebieg:
+#   git tag ios-build-<n> && git push origin ios-build-<n>
+# albo ręcznie (workflow_dispatch; z dowolnej gałęzi: gh workflow run ios-build --ref <gałąź>).
+# Nigdy na pull_request ani na zwykły push.
+#
+# Cache (krok 6): archiwum BeeWare i koła pip leżą pod tą samą ścieżką i kluczem co
+# w ios-prebuild-checks (Linux). actions/cache liczy wersję wpisu ze ścieżki i metody
+# kompresji, więc wpis zapisany przez tani przebieg Linuksa na main jest widoczny
+# z każdego tagu i każdej gałęzi także na macOS (GitHub udostępnia cache gałęzi
+# domyślnej wszystkim). Krok 2 nie miał jeszcze wpisu na main, stąd brak trafień.
+#
+# Budowanie nie przerywa się na pierwszym błędzie (IDEBuildingContinueBuildingAfterErrors
+# i -continue-building-after-errors kompilatora Swift), żeby jeden przebieg zebrał
+# komplet błędów kompilacji.
+#
+# Krok 7: testy interfejsu na atrapie zapisują transkrypty dostępności
+# (ios/build/logs/transkrypty) i porównują je z wzorcami w ios/ProgramistaUITests/Transkrypty;
+# wejście `transkrypty: nagraj` zapisuje nowe wzorce do artefaktu (do przejrzenia i commitu).
+# Audyt dostępności każdego ekranu: wiersze PROGRAMISTA-AUDYT w podsumowaniu; zrzuty
+# ekranu przy największym Dynamic Type i w trybie ciemnym w ios/build/logs/zrzuty.
+#
+# Każdy przebieg zbiera pełną diagnostykę do logu (środowisko, symulatory, rozmiary,
+# zawartość paczki, odpowiedzi mostu z testów), a pełne logi xcodebuild i wyniki
+# testów trafiają do artefaktu z retencją 1 dzień. Plik IPA trafia do wydania wstępnego.
+name: ios-build
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Tag wydania wstępnego z plikiem IPA (domyślnie ios-build-manual-<numer przebiegu>)"
+        required: false
+        default: ""
+      release_notes:
+        description: "Opis zmian dopisywany do wydania wstępnego"
+        required: false
+        default: ""
+      transkrypty:
+        description: "Transkrypty dostępności: porownaj (z wzorcami w repozytorium) albo nagraj (zapis nowych wzorców)"
+        required: false
+        default: "porownaj"
+        type: choice
+        options: ["porownaj", "nagraj"]
+      tylko_testy:
+        description: "Tylko te testy (oddzielone spacjami, np. ProgramistaUITests/TelevisionScreensTests); puste — wszystkie"
+        required: false
+        default: ""
+  push:
+    tags: ["ios-build-*"]
+
+permissions:
+  contents: write # wydanie wstępne z plikiem IPA
+
+concurrency:
+  group: ios-build
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.13.9"
+  XCODEGEN_VERSION: "2.49.0"
+  XCODEGEN_SHA256: "ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53"
+  SIMULATOR_NAME: "iPhone SE (3rd generation)"
+  SIMULATOR_TYPE: "com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation"
+  BUNDLE_ID: "io.github.syntezatorpl.programista"
+  PROJECT: ios/Programista.xcodeproj
+  DERIVED: ios/build/DerivedData
+  LOGS: ios/build/logs
+
+jobs:
+  build:
+    name: Symulator, test i IPA
+    runs-on: macos-26
+    # Kroki 8–10: około 50 testów interfejsu (krok 7: 15 testów, 10 minut) — limity
+    # z zapasem; pojedynczy test i tak przerywa -maximum-test-execution-time-allowance.
+    timeout-minutes: 80
+    defaults:
+      run:
+        shell: bash # bash -eo pipefail: błąd przed `| tee` przerywa krok
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Diagnostyka środowiska
+        run: |
+          mkdir -p "$LOGS"
+          {
+            sw_vers
+            uname -m
+            echo "CPU: $(sysctl -n hw.ncpu), RAM: $(( $(sysctl -n hw.memsize) / 1073741824 )) GB"
+            df -h /
+            echo "--- Xcode ---"
+            xcode-select -p
+            xcodebuild -version
+            ls -d /Applications/Xcode*.app
+            echo "SDK iphoneos: $(xcrun --sdk iphoneos --show-sdk-version)"
+            echo "SDK iphonesimulator: $(xcrun --sdk iphonesimulator --show-sdk-version)"
+            echo "--- środowiska symulatora ---"
+            xcrun simctl list runtimes
+            echo "--- typy urządzeń iPhone ---"
+            xcrun simctl list devicetypes | grep -i iphone
+            echo "--- dostępne symulatory ---"
+            xcrun simctl list devices available
+            echo "--- narzędzia ---"
+            command -v rsync plutil codesign zip ditto || true
+          } 2>&1 | tee "$LOGS/environment.txt"
+
+      - name: Wybór i uruchomienie symulatora
+        id: sim
+        run: |
+          python3 ios/scripts/pick_simulator.py
+          udid=$(grep '^udid=' "$GITHUB_OUTPUT" | tail -n 1 | cut -d= -f2)
+          # Start w tle: symulator uruchamia się, gdy przygotowujemy Pythona i projekt.
+          xcrun simctl boot "$udid" || true
+
+      # Cache uv na macOS miał 1,5 KB i nigdy nie trafiał (klucz zależy od systemu) — wyłączony.
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: false
+
+      - name: Cache pakietu Python-Apple-support
+        id: cache_support
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/programista-ios/support
+          key: python-apple-support-3.13-b18-d06acf2a
+
+      - name: Cache kół pip zależności aplikacji
+        id: cache_pip
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/programista-ios/pip
+          key: ios-pip-${{ hashFiles('ios/python/requirements-runtime.lock.txt') }}
+
+      - name: Pakiet BeeWare i katalog Pythona aplikacji
+        env:
+          SUPPORT_HIT: ${{ steps.cache_support.outputs.cache-hit }}
+          PIP_HIT: ${{ steps.cache_pip.outputs.cache-hit }}
+        run: |
+          echo "Cache BeeWare: ${SUPPORT_HIT:-brak}; cache pip: ${PIP_HIT:-brak}" | tee "$LOGS/cache.txt"
+          started=$(date +%s)
+          # python -u: znaczniki czasu w logu pokazują, ile trwa każda część składania.
+          PIP_CACHE_DIR="$HOME/.cache/programista-ios/pip" uv run --no-project --python 3.13 --with pip \
+            python -u ios/python/build_python_bundle.py all \
+            --cache-dir "$HOME/.cache/programista-ios/support" \
+            2>&1 | tee "$LOGS/python-bundle.txt"
+          echo "Składanie Pythona: $(( $(date +%s) - started )) s" | tee -a "$LOGS/cache.txt"
+
+      - name: XcodeGen i projekt
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/xcodegen.zip" \
+            "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
+          echo "${XCODEGEN_SHA256}  $RUNNER_TEMP/xcodegen.zip" | shasum -a 256 -c -
+          unzip -q "$RUNNER_TEMP/xcodegen.zip" -d "$RUNNER_TEMP"
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" --version
+          "$RUNNER_TEMP/xcodegen/bin/xcodegen" generate --spec ios/project.yml
+          xcodebuild -list -project "$PROJECT"
+
+      - name: Budowanie na symulator (aplikacja i testy)
+        id: build_sim
+        continue-on-error: true
+        timeout-minutes: 15
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing \
+            -project "$PROJECT" -scheme Programista \
+            -destination "id=$UDID" \
+            -derivedDataPath "$DERIVED" \
+            -IDEBuildingContinueBuildingAfterErrors=YES \
+            "OTHER_SWIFT_FLAGS=\$(inherited) -continue-building-after-errors" \
+            2>&1 | tee "$LOGS/xcodebuild-build-for-testing.log" \
+            | { grep -E "error:|warning: .*(/ios/|Programista)|Python 3\.13:|Frameworki|Kod aplikacji|\*\* " || true; }
+
+      - name: Testy na symulatorze (most, paczki dostawców, interfejs, audyt dostępności)
+        id: test
+        if: steps.build_sim.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 55
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+          # Przekazywane przez xcodebuild do procesu testów (prefiks TEST_RUNNER_).
+          TEST_RUNNER_PROGRAMISTA_TRANSKRYPTY: ${{ github.event.inputs.transkrypty || 'porownaj' }}
+          ONLY_TESTING: ${{ github.event.inputs.tylko_testy }}
+        run: |
+          set -o pipefail
+          xcrun simctl bootstatus "$UDID" -b
+          only=()
+          for name in $ONLY_TESTING; do
+            only+=("-only-testing:$name")
+          done
+          echo "Transkrypty: $TEST_RUNNER_PROGRAMISTA_TRANSKRYPTY; wybrane testy: ${ONLY_TESTING:-wszystkie}"
+          xcodebuild test-without-building \
+            -project "$PROJECT" -scheme Programista \
+            -destination "id=$UDID" \
+            -derivedDataPath "$DERIVED" \
+            -resultBundlePath ios/build/TestResults.xcresult \
+            -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES -maximum-test-execution-time-allowance 600 \
+            "${only[@]}" \
+            2>&1 | tee "$LOGS/xcodebuild-test.log" \
+            | { grep -E "PROGRAMISTA-|Test Case|error:|XCTAssert|Executed|\*\* " || true; }
+
+      - name: Zawartość paczki aplikacji (symulator)
+        if: ${{ !cancelled() }}
+        run: |
+          app="$DERIVED/Build/Products/Debug-iphonesimulator/Programista.app"
+          if [ ! -d "$app" ]; then echo "Brak $app"; exit 0; fi
+          {
+            echo "Rozmiar aplikacji: $(du -sh "$app" | cut -f1)"
+            du -sh "$app"/* | sort -h
+            echo "Frameworki: $(find "$app/Frameworks" -maxdepth 1 -name '*.framework' | wc -l | tr -d ' ')"
+            find "$app/Frameworks" -maxdepth 1 -name '*.framework' -exec basename {} \; | sort | tr '\n' ' '
+            echo
+            echo "Biblioteka standardowa — największe katalogi:"
+            du -sh "$app/python/lib/python3.13"/* | sort -h | tail -n 12
+            echo "Pliki .fwork: $(find "$app/python" -name '*.fwork' | wc -l | tr -d ' ')"
+            echo "Pliki .pyc w paczce: $(find "$app" -name '*.pyc' | wc -l | tr -d ' ')"
+            echo "Testy CPythona w paczce: $(find "$app/python" -maxdepth 4 -type d -name test | wc -l | tr -d ' ')"
+            echo "Info.plist ProgramistaProviderPacks: $(plutil -extract ProgramistaProviderPacks raw "$app/Info.plist" 2>&1)"
+            echo "Framework pakietu: $(find "$app/Frameworks" -maxdepth 1 -name 'ProgramistaKit*' -print)"
+            codesign -dv "$app" 2>&1 | head -n 5 || true
+          } 2>&1 | tee "$LOGS/simulator-app-contents.txt"
+
+      - name: Logi Pythona i raporty awarii z symulatora
+        if: ${{ !cancelled() }}
+        env:
+          UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          container=$(xcrun simctl get_app_container "$UDID" "$BUNDLE_ID" data 2>/dev/null || true)
+          if [ -n "$container" ]; then
+            echo "Kontener danych: $container"
+            find "$container/Library" -maxdepth 4 -not -path '*/pycache/*' | head -n 80 || true
+            echo "Pliki .pyc w Caches: $(find "$container/Library/Caches/Programista/pycache" -name '*.pyc' 2>/dev/null | wc -l | tr -d ' ')"
+            echo "Kopia zapasowa paczek: $(xattr -p com.apple.metadata:com_apple_backup_excludeItem "$container/Library/Application Support/Programista/providers" 2>&1 | head -c 200)"
+            logs="$container/Library/Caches/Programista/logs"
+            if [ -d "$logs" ]; then
+              mkdir -p "$LOGS/python-logs"
+              cp "$logs"/*.log* "$LOGS/python-logs/" 2>/dev/null || true
+              for log in "$logs"/*.log; do
+                echo "=== $(basename "$log") ==="
+                tail -n 120 "$log"
+              done
+            fi
+          else
+            echo "Aplikacja nie jest zainstalowana na symulatorze."
+          fi
+          mkdir -p "$LOGS/crashes"
+          find "$HOME/Library/Logs/DiagnosticReports" -name 'Programista*' -exec cp {} "$LOGS/crashes/" \; 2>/dev/null || true
+          ls -la "$LOGS/crashes"
+
+      - name: Budowanie na urządzenie bez podpisu
+        id: build_device
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project "$PROJECT" -scheme Programista \
+            -configuration Release \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$DERIVED" \
+            -IDEBuildingContinueBuildingAfterErrors=YES \
+            "OTHER_SWIFT_FLAGS=\$(inherited) -continue-building-after-errors" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            2>&1 | tee "$LOGS/xcodebuild-device.log" \
+            | { grep -E "error:|warning: .*(/ios/|Programista)|Python 3\.13:|Frameworki|\*\* " || true; }
+
+      - name: Pakowanie IPA
+        id: ipa
+        if: steps.build_device.outcome == 'success'
+        env:
+          INPUT_TAG: ${{ github.event.inputs.release_tag }}
+        run: |
+          app="$DERIVED/Build/Products/Release-iphoneos/Programista.app"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            tag="$GITHUB_REF_NAME"
+          elif [ -n "$INPUT_TAG" ]; then
+            tag="$INPUT_TAG"
+          else
+            tag="ios-build-manual-$GITHUB_RUN_NUMBER"
+          fi
+          case "$tag" in
+            ios-*) ;;
+            *) echo "::error::Tag wydania musi zaczynać się od ios- (tagi v* należą do autora)."; exit 1 ;;
+          esac
+          name="Programista-$tag.ipa"
+          rm -rf ios/build/ipa
+          mkdir -p ios/build/ipa/Payload
+          ditto "$app" ios/build/ipa/Payload/Programista.app
+          (cd ios/build/ipa && zip -qry "../$name" Payload)
+          bytes=$(stat -f %z "ios/build/$name")
+          {
+            echo "IPA: $name, $bytes bajtów ($(( bytes / 1048576 )) MiB)"
+            echo "Aplikacja po rozpakowaniu: $(du -sh "$app" | cut -f1)"
+            du -sh "$app"/* | sort -h
+            echo "Frameworki: $(find "$app/Frameworks" -maxdepth 1 -name '*.framework' | wc -l | tr -d ' ')"
+            echo "Pliki w IPA: $(unzip -l "ios/build/$name" | tail -n 1)"
+            echo "Biblioteka standardowa: $(du -sh "$app/python" | cut -f1); testy CPythona: $(find "$app/python" -maxdepth 4 -type d -name test | wc -l | tr -d ' ')"
+            echo "Paczki wbudowane: $(find "$app/provider_packs" -mindepth 1 -maxdepth 1 -exec basename {} \; 2>/dev/null | tr '\n' ' ')"
+            echo "Framework pakietu: $(find "$app/Frameworks" -maxdepth 1 -name 'ProgramistaKit*' -print)"
+            echo "--- Info.plist ---"
+            plutil -p "$app/Info.plist"
+            echo "--- plik wykonywalny ---"
+            lipo -info "$app/Programista"
+            otool -L "$app/Programista"
+            echo "--- podpis (oczekiwany brak) ---"
+            codesign -dv "$app" 2>&1 || true
+          } 2>&1 | tee "$LOGS/ipa.txt"
+          {
+            echo "tag=$tag"
+            echo "name=$name"
+            echo "bytes=$bytes"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Wydanie wstępne z plikiem IPA
+        if: steps.ipa.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ipa.outputs.tag }}
+          NAME: ${{ steps.ipa.outputs.name }}
+          BYTES: ${{ steps.ipa.outputs.bytes }}
+          TEST_OUTCOME: ${{ steps.test.outcome }}
+          SIMULATOR: ${{ steps.sim.outputs.name }} (${{ steps.sim.outputs.runtime }})
+          EXTRA_NOTES: ${{ github.event.inputs.release_notes }}
+        run: |
+          {
+            echo "Niepodpisany plik IPA do instalacji przez sideloading."
+            echo
+            echo "- Commit: $GITHUB_SHA ($GITHUB_REF_NAME)"
+            echo "- Rozmiar IPA: $BYTES bajtów ($(( BYTES / 1048576 )) MiB)"
+            echo "- Testy na symulatorze $SIMULATOR: $TEST_OUTCOME"
+            echo "- Przebieg CI: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            if [ -n "$EXTRA_NOTES" ]; then
+              echo
+              echo "$EXTRA_NOTES"
+            fi
+          } > "$RUNNER_TEMP/notes.md"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$TAG" "ios/build/$NAME" --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" "ios/build/$NAME" --repo "$GITHUB_REPOSITORY" \
+              --prerelease --target "$GITHUB_SHA" \
+              --title "Programista iOS — kompilacja testowa ($TAG)" \
+              --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+
+      - name: Podsumowanie przebiegu
+        if: always()
+        run: |
+          {
+            echo "--- odpowiedzi mostu i pomiary z testów ---"
+            grep -hE "PROGRAMISTA-" "$LOGS"/xcodebuild-test.log 2>/dev/null | grep -vE "PROGRAMISTA-(TRANSKRYPT|AUDYT)" | cut -c1-600 || true
+            echo "--- audyt dostępności: wynik na ekran ---"
+            grep -hE "PROGRAMISTA-AUDYT-WYNIK" "$LOGS"/xcodebuild-test.log 2>/dev/null || true
+            echo "--- audyt dostępności: uwagi i wyjątki ---"
+            grep -hE "PROGRAMISTA-AUDYT(-WYJATEK)? " "$LOGS"/xcodebuild-test.log 2>/dev/null | cut -c1-700 | sort -u || true
+            echo "--- transkrypty ---"
+            grep -hE "PROGRAMISTA-TRANSKRYPT" "$LOGS"/xcodebuild-test.log 2>/dev/null | cut -c1-200 || true
+            echo "Pliki transkryptów: $(find "$LOGS/transkrypty" -name '*.txt' 2>/dev/null | wc -l | tr -d ' '); zrzuty: $(find "$LOGS/zrzuty" -name '*.png' 2>/dev/null | wc -l | tr -d ' ')"
+            echo "--- testy pominięte ---"
+            grep -hE "Test Case .*skipped|Test skipped" "$LOGS"/xcodebuild-test.log 2>/dev/null || true
+            echo "--- cache ---"
+            cat "$LOGS/cache.txt" 2>/dev/null || true
+            echo "--- wyniki testów ---"
+            grep -E "Test Case .*(passed|failed)|Executed [0-9]+ test" "$LOGS"/xcodebuild-test.log 2>/dev/null || true
+            echo "--- błędy kompilacji (wszystkie, bez powtórzeń) ---"
+            grep -h "error:" "$LOGS"/xcodebuild-*.log 2>/dev/null | sort -u | head -n 300 || true
+            echo "--- ostrzeżenia w kodzie repozytorium ---"
+            grep -hE "warning: " "$LOGS"/xcodebuild-*.log 2>/dev/null | grep -E "/ios/(Programista|ProgramistaKit|ProgramistaTests|ProgramistaUITests)/" | sort -u | head -n 100 || true
+          } | tee "$LOGS/summary.txt"
+
+      - name: Logi i wyniki testów jako artefakt (1 dzień)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ios-build-logs-${{ github.run_number }}
+          path: |
+            ios/build/logs
+            ios/build/TestResults.xcresult
+          retention-days: 1
+          if-no-files-found: warn
+
+      - name: Wynik
+        if: always()
+        env:
+          BUILD_SIM: ${{ steps.build_sim.outcome }}
+          TEST: ${{ steps.test.outcome }}
+          BUILD_DEVICE: ${{ steps.build_device.outcome }}
+          IPA: ${{ steps.ipa.outcome }}
+        run: |
+          echo "Budowanie na symulator: $BUILD_SIM"
+          echo "Testy na symulatorze: $TEST"
+          echo "Budowanie na urządzenie: $BUILD_DEVICE"
+          echo "IPA: $IPA"
+          if [ "$BUILD_SIM" != "success" ] || [ "$TEST" != "success" ] || [ "$BUILD_DEVICE" != "success" ] || [ "$IPA" != "success" ]; then
+            exit 1
+          fi

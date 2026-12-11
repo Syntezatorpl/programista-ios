@@ -1,0 +1,126 @@
+# Definicja projektu Xcode dla XcodeGen (https://github.com/yonaskolb/XcodeGen).
+# Projekt (Programista.xcodeproj) jest generowany w CI i nie trafia do repozytorium:
+#   python ios/python/build_python_bundle.py all   # Python.xcframework + kod Pythona
+#   xcodegen generate --spec ios/project.yml
+#
+# Ustawienia osadzania Pythona według dokumentacji CPython 3.13
+# („Adding Python to an iOS project”, krok 7): bez piaskownicy skryptów,
+# ścieżki nagłówków frameworka Python, bez ostrzeżeń o cudzysłowowych #include.
+#
+# Krok 7: przykładowe odpowiedzi mostu trafiają do paczki aplikacji tylko w konfiguracji
+# Debug (atrapa testów interfejsu, scripts/copy-ui-test-fixtures.sh); transkrypty
+# dostępności (ProgramistaUITests/Transkrypty) nie są zasobem paczki testów — test czyta
+# je z repozytorium.
+#
+# Krok 16b: przypomnienia o emisji (docs/ios/powiadomienia.md) — powiadomienia lokalne nie
+# wymagają uprawnień (entitlements); sprawdzanie ramówki w tle (decyzja właściciela 13) ma
+# w Programista/Info.plist klucze UIBackgroundModes = fetch i BGTaskSchedulerPermittedIdentifiers
+# z identyfikatorem zadania (BackgroundRefreshIdentifiers.task w ProgramistaKit; test
+# RemindersSystemTests sprawdza je w paczce aplikacji). Uprawnienie „Time Sensitive
+# Notifications” dopiero w wariancie TestFlight (krok 13).
+#
+# Krok 6: logika aplikacji z lokalnego pakietu ProgramistaKit (framework dynamiczny,
+# wspólny dla aplikacji i testów jednostkowych) oraz flaga budowania paczek dostawców
+# (PLAN.md, 6.3):
+#   PROGRAMISTA_PROVIDER_PACKS=live     — domyślnie: aktualizacje paczek w locie;
+#   PROGRAMISTA_PROVIDER_PACKS=bundled  — paczki wbudowane podczas budowania
+#     (wcześniej: python ios/python/fetch_provider_packs.py), update_providers
+#     niczego nie pobiera. Przykład: xcodebuild … PROGRAMISTA_PROVIDER_PACKS=bundled
+name: Programista
+
+options:
+  bundleIdPrefix: io.github.syntezatorpl
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: pl
+  createIntermediateGroups: true
+
+packages:
+  ProgramistaKit:
+    path: ProgramistaKit
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "6"
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER: NO
+    GCC_C_LANGUAGE_STANDARD: gnu17
+    CODE_SIGN_STYLE: Automatic
+    PROGRAMISTA_PROVIDER_PACKS: live
+
+targets:
+  Programista:
+    type: application
+    platform: iOS
+    sources:
+      - path: Programista
+    dependencies:
+      - framework: build/support/Python.xcframework
+        embed: true
+        codeSign: true
+      - package: ProgramistaKit
+        product: ProgramistaKitDynamic
+        embed: true
+    settings:
+      base:
+        PRODUCT_NAME: Programista
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.syntezatorpl.programista
+        INFOPLIST_FILE: Programista/Info.plist
+        # Krok 11: ikona z katalogu zasobów (Assets.xcassets, skrypt ios/scripts/generate_app_icon.py).
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SWIFT_OBJC_BRIDGING_HEADER: Programista/Python/Programista-Bridging-Header.h
+        FRAMEWORK_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(PROJECT_DIR)/build/support"
+        HEADER_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(BUILT_PRODUCTS_DIR)/Python.framework/Headers"
+        ENABLE_TESTABILITY: YES
+    postBuildScripts:
+      - name: Install Target Specific Python Standard Library
+        shell: /bin/bash
+        script: /bin/bash "$PROJECT_DIR/scripts/install-python-in-app.sh"
+        basedOnDependencyAnalysis: false
+        showEnvVars: false
+      - name: UI Test Fixtures (Debug only)
+        shell: /bin/bash
+        script: /bin/bash "$PROJECT_DIR/scripts/copy-ui-test-fixtures.sh"
+        basedOnDependencyAnalysis: false
+        showEnvVars: false
+    scheme:
+      testTargets:
+        - ProgramistaTests
+        - ProgramistaUITests
+      gatherCoverageData: false
+
+  ProgramistaTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: ProgramistaTests
+    dependencies:
+      - target: Programista
+      - package: ProgramistaKit
+        product: ProgramistaKitDynamic
+        embed: false
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.syntezatorpl.programista.tests
+
+  ProgramistaUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: ProgramistaUITests
+        excludes:
+          - "Transkrypty/**"
+    dependencies:
+      - target: Programista
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.syntezatorpl.programista.uitests

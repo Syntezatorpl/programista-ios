@@ -1,0 +1,24 @@
+Ekran: kategorie-szczegoly
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 13
+
+[pasek nawigacji]
+1. TVP 1, Dziś, wtorek, 8 grudnia — przycisk
+2. Szczegóły — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Kawa czy herbata?, TVP 1, Dziś, wtorek, 8 grudnia, od 06:00 do 19:30, magazyn informacyjny — nagłówek
+6. Opis: / Transmisja meczu.
+7. Przypomnienie — nagłówek
+8. Przypomnienie niedostępne: program jest emitowany teraz.
+
+[pasek zakładek]
+9. Telewizja — przycisk, wybrany
+10. Programy TV z udogodnieniami — przycisk
+11. Radio — przycisk
+12. Ulubione — przycisk
+13. Szukaj — przycisk
+
+Ogłoszenia: brak

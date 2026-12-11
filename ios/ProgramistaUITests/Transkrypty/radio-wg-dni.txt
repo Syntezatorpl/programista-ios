@@ -1,0 +1,26 @@
+Ekran: radio-wg-dni
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 14
+
+[pasek nawigacji]
+1. Radio — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+4. Filtr stacji — pole wyszukiwania
+
+[treść]
+5. Widok, wg dni — przycisk z menu
+6. Dni — nagłówek
+7. Dziś, wtorek, 8 grudnia — przycisk
+8. Jutro, środa, 9 grudnia — przycisk
+9. czwartek, 10 grudnia — przycisk
+
+[pasek zakładek]
+10. Telewizja — przycisk
+11. Programy TV z udogodnieniami — przycisk
+12. Radio — przycisk, wybrany
+13. Ulubione — przycisk
+14. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 3 stacje.

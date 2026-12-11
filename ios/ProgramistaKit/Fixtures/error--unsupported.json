@@ -1,0 +1,19 @@
+{
+  "method": "favorite_add",
+  "args": {
+    "kind": "favorites",
+    "source": {
+      "provider_id": "polskieradio",
+      "id": "jedynka",
+      "name": "Polskie Radio Jedynka",
+      "is_favorite": false
+    }
+  },
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "unsupported",
+      "message": "Stacji z rodzaju „favorites” nie można dodawać do ulubionych."
+    }
+  }
+}

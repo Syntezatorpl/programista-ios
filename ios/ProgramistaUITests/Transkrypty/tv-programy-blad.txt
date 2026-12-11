@@ -1,0 +1,25 @@
+Ekran: tv-programy-blad
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 11
+
+[pasek nawigacji]
+1. TVP 2 — przycisk
+2. TVP 2, Dziś, wtorek, 8 grudnia — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Błąd: / Nie udało się połączyć z serwisem Teleman.pl. Sprawdź połączenie z internetem.
+6. Spróbuj ponownie — przycisk
+
+[pasek zakładek]
+7. Telewizja — przycisk, wybrany
+8. Programy TV z udogodnieniami — przycisk
+9. Radio — przycisk
+10. Ulubione — przycisk
+11. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.
+- Wczytano 14 dni.
+- Błąd: Nie udało się połączyć z serwisem Teleman.pl. Sprawdź połączenie z internetem.

@@ -1,0 +1,65 @@
+# ProgramistaKit (ios/ProgramistaKit): swift build i swift test — wyłącznie Linux
+# (0,006 USD/min, ok. 10 razy taniej niż macOS). Pakiet nie używa SwiftUI ani UIKit,
+# więc cała logika aplikacji (typy kontraktu mostu, zaplecze, modele widoków,
+# teksty VoiceOver) jest tu kompilowana i testowana bez minut macOS.
+#
+# Toolchain przypięty do Swift 6.3.3 — tej samej wersji, którą ma Xcode 26.6
+# na runnerze macOS z kroku 2. Obraz jest przypięty
+# także skrótem SHA-256, żeby kompilator nie zmienił się bez wiedzy repozytorium.
+name: ios-kit-tests
+
+on:
+  pull_request:
+    paths:
+      - "ios/ProgramistaKit/**"
+      - ".github/workflows/ios-kit-tests.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "ios/ProgramistaKit/**"
+      - ".github/workflows/ios-kit-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-kit-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: ProgramistaKit — swift build i swift test (Linux, Swift 6.3.3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    container:
+      image: swift:6.3.3-noble@sha256:e8632d8862bd2a9d81c71a1a64f573debfafd2648054ff2c5eceb42a938ab10e
+    defaults:
+      run:
+        shell: bash
+        working-directory: ios/ProgramistaKit
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Wersja toolchainu
+        run: |
+          swift --version
+          swift --version 2>&1 | grep -q "Swift version 6.3.3" || {
+            echo "::error::Oczekiwano Swift 6.3.3 (Xcode 26.6)."
+            exit 1
+          }
+
+      - name: swift build (pakiet i testy)
+        run: swift build --build-tests
+
+      - name: swift test
+        run: swift test --skip-build 2>&1 | tee "$RUNNER_TEMP/swift-test.log"
+
+      - name: Podsumowanie testów
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/swift-test.log" ]; then
+            grep -E "Test run with|Executed [0-9]+ test|tests? (passed|failed)" "$RUNNER_TEMP/swift-test.log" || true
+          fi

@@ -1,0 +1,76 @@
+{
+  "method": "tv_categories",
+  "args": {},
+  "response": {
+    "ok": true,
+    "result": {
+      "today": "2026-12-08",
+      "count": 2,
+      "empty_message": null,
+      "days": [
+        "2026-12-08",
+        "2026-12-09",
+        "2026-12-10",
+        "2026-12-11",
+        "2026-12-12",
+        "2026-12-13",
+        "2026-12-14",
+        "2026-12-15",
+        "2026-12-16",
+        "2026-12-17",
+        "2026-12-18",
+        "2026-12-19",
+        "2026-12-20",
+        "2026-12-21"
+      ],
+      "categories": [
+        {
+          "id": "popularne",
+          "name": "Popularne",
+          "live_filter": false,
+          "count": 3,
+          "sources": [
+            {
+              "provider_id": "teleman",
+              "id": "TVP-1",
+              "name": "TVP 1",
+              "is_favorite": false
+            },
+            {
+              "provider_id": "teleman",
+              "id": "TVP-2",
+              "name": "TVP 2",
+              "is_favorite": false
+            },
+            {
+              "provider_id": "teleman",
+              "id": "Polsat",
+              "name": "Polsat",
+              "is_favorite": false
+            }
+          ]
+        },
+        {
+          "id": "sport",
+          "name": "Sportowe",
+          "live_filter": true,
+          "count": 2,
+          "sources": [
+            {
+              "provider_id": "teleman",
+              "id": "TVP-Sport",
+              "name": "TVP Sport",
+              "is_favorite": false
+            },
+            {
+              "provider_id": "teleman",
+              "id": "Polsat-Sport",
+              "name": "Polsat Sport",
+              "is_favorite": false
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

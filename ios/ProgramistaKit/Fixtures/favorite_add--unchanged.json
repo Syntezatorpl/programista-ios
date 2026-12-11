@@ -1,0 +1,27 @@
+{
+  "method": "favorite_add",
+  "args": {
+    "kind": "radio",
+    "source": {
+      "provider_id": "polskieradio",
+      "id": "jedynka",
+      "name": "Polskie Radio Jedynka",
+      "is_favorite": false
+    }
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "changed": false,
+      "is_favorite": true,
+      "message": null,
+      "favorite": {
+        "kind": "radio",
+        "provider_id": "polskieradio",
+        "source_id": "jedynka",
+        "name": "Polskie Radio Jedynka"
+      },
+      "count": 2
+    }
+  }
+}

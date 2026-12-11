@@ -1,0 +1,64 @@
+{
+  "method": "get_schedule",
+  "args": {
+    "kind": "radio",
+    "source": {
+      "provider_id": "polskieradio",
+      "id": "jedynka",
+      "name": "Polskie Radio Jedynka",
+      "is_favorite": false
+    },
+    "day": "2026-12-08"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "kind": "radio",
+      "source": {
+        "provider_id": "polskieradio",
+        "id": "jedynka",
+        "name": "Polskie Radio Jedynka",
+        "is_favorite": false
+      },
+      "day": "2026-12-08",
+      "count": 2,
+      "items": [
+        {
+          "provider_id": "polskieradio",
+          "source": {
+            "provider_id": "polskieradio",
+            "id": "jedynka",
+            "name": "Polskie Radio Jedynka"
+          },
+          "day": "2026-12-08",
+          "start": "06:00",
+          "end": "09:00",
+          "title": "Sygnały dnia",
+          "subtitle": "magazyn",
+          "details_ref": "jedynka|2026-12-08|0600",
+          "details_summary": "Poranny magazyn informacyjny.",
+          "accessibility": []
+        },
+        {
+          "provider_id": "polskieradio",
+          "source": {
+            "provider_id": "polskieradio",
+            "id": "jedynka",
+            "name": "Polskie Radio Jedynka"
+          },
+          "day": "2026-12-08",
+          "start": "09:00",
+          "end": null,
+          "title": "Lato z radiem",
+          "subtitle": "audycja muzyczna",
+          "details_ref": "jedynka|2026-12-08|0900",
+          "details_summary": null,
+          "accessibility": []
+        }
+      ],
+      "can_load_earlier": false,
+      "full_day": false,
+      "earlier_count": 0
+    }
+  }
+}

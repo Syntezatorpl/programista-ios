@@ -1,0 +1,53 @@
+# Strażnik zasady „nie edytujemy plików autora” (krok 14). Wyłącznie Linux, kilkanaście sekund.
+# Porównuje pliki autora w sprawdzanej wersji z punktem ostatniej synchronizacji
+# (docs/ios/upstream-sync.json): każdy plik autora musi być identyczny z jego wersją,
+# a nowe pliki mogą leżeć tylko w katalogach portu. Drugi krok sprawdza narzędzie
+# synchronizacji na prawdziwej historii autora, której nie ma w płytkich klonach
+# pozostałych workflow. Procedura: docs/ios/synchronizacja-upstream.md.
+name: ios-upstream-guard
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-upstream-guard-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.13"
+  UV_VERSION: "0.13.9"
+
+jobs:
+  guard:
+    name: Strażnik plików autora
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Pełna historia i znaczniki: punkt synchronizacji i wydania autora (v0.1.20, v0.2.0).
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Pliki autora bez zmian względem punktu synchronizacji
+        # Systemowy Python (3.12) — narzędzie korzysta tylko z biblioteki standardowej.
+        run: python3 ios/python/upstream_sync.py guard
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: "ios/python/requirements-*.txt"
+
+      - name: Narzędzie synchronizacji na prawdziwej historii autora
+        run: >-
+          uv run --no-project --python "$PYTHON_VERSION"
+          --with-requirements ios/python/requirements-test.txt
+          --env-file ios/python/pytest-shim.env
+          pytest tests_ios/test_upstream_sync.py -ra

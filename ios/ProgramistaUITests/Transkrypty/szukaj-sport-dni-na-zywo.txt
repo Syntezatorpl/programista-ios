@@ -1,0 +1,23 @@
+Ekran: szukaj-sport-dni-na-zywo
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 11
+
+[pasek nawigacji]
+1. Wyszukiwanie — przycisk
+2. TVP Sport — nagłówek
+3. Więcej — przycisk z menu
+
+[treść]
+4. Pokaż tylko programy na żywo, wartość: włączony — przycisk, przełącznik; podpowiedź: Ogranicz kanał do transmisji oznaczonych jako na żywo w Teleman.pl
+5. Dni — nagłówek
+6. Jutro, środa, 9 grudnia — przycisk
+
+[pasek zakładek]
+7. Telewizja — przycisk
+8. Programy TV z udogodnieniami — przycisk
+9. Radio — przycisk
+10. Ulubione — przycisk
+11. Szukaj — przycisk, wybrany
+
+Ogłoszenia:
+- Pobrano transmisje na żywo: 1.

@@ -1,0 +1,64 @@
+{
+  "method": "now_tv",
+  "args": {},
+  "response": {
+    "ok": true,
+    "result": {
+      "count": 3,
+      "current_count": 2,
+      "upcoming_count": 1,
+      "status_text": "Załadowano programy: 3. Emitowane teraz: 2.",
+      "empty_message": null,
+      "items": [
+        {
+          "provider_id": "teleman",
+          "source": {
+            "provider_id": "teleman",
+            "id": "TVP-1",
+            "name": "TVP 1"
+          },
+          "start": "19:30",
+          "end": "20:05",
+          "title": "Wiadomości",
+          "subtitle": "magazyn informacyjny",
+          "details_ref": "/tv/Wiadomosci-1001",
+          "is_current": true,
+          "status": "Teraz",
+          "summary": "Status: Emitowany teraz\nStacja: TVP 1\nCzas: 19:30–20:05\nTytuł: Wiadomości\nRodzaj lub opis: magazyn informacyjny"
+        },
+        {
+          "provider_id": "teleman",
+          "source": {
+            "provider_id": "teleman",
+            "id": "Polsat",
+            "name": "Polsat"
+          },
+          "start": "19:30",
+          "end": "20:05",
+          "title": "Wydarzenia",
+          "subtitle": "magazyn informacyjny",
+          "details_ref": "/tv/Wydarzenia-1002",
+          "is_current": true,
+          "status": "Teraz",
+          "summary": "Status: Emitowany teraz\nStacja: Polsat\nCzas: 19:30–20:05\nTytuł: Wydarzenia\nRodzaj lub opis: magazyn informacyjny"
+        },
+        {
+          "provider_id": "teleman",
+          "source": {
+            "provider_id": "teleman",
+            "id": "TVP-2",
+            "name": "TVP 2"
+          },
+          "start": "20:05",
+          "end": "21:40",
+          "title": "Film na dobranoc",
+          "subtitle": null,
+          "details_ref": "/tv/Film-1003",
+          "is_current": false,
+          "status": "Za chwilę",
+          "summary": "Status: Rozpocznie się za chwilę\nStacja: TVP 2\nCzas: 20:05–21:40\nTytuł: Film na dobranoc"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "method": "get_details",
+  "args": {
+    "kind": "radio",
+    "item": {
+      "provider_id": "polskieradio",
+      "source": {
+        "provider_id": "polskieradio",
+        "id": "jedynka",
+        "name": "Polskie Radio Jedynka"
+      },
+      "day": "2026-12-08",
+      "start": "06:00",
+      "end": "09:00",
+      "title": "Sygnały dnia",
+      "subtitle": "magazyn",
+      "details_ref": "jedynka|2026-12-08|0600",
+      "details_summary": "Poranny magazyn informacyjny.",
+      "accessibility": []
+    }
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "kind": "radio",
+      "text": "Pełny opis audycji „Sygnały dnia” (Polskie Radio Jedynka)."
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "method": "init",
+  "args": {
+    "data_dir": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Application Support/Programista",
+    "cache_dir": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Zablokowane",
+    "app_version": "0.1.0"
+  },
+  "response": {
+    "ok": false,
+    "error": {
+      "code": "io",
+      "message": "Brak dostępu do pliku aplikacji.",
+      "type": "PermissionError",
+      "details": "Traceback (most recent call last):\n  …\n"
+    }
+  }
+}

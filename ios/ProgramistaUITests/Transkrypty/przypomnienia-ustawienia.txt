@@ -1,0 +1,30 @@
+Ekran: przypomnienia-ustawienia
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 18
+
+[pasek nawigacji]
+1. Przypomnienia — przycisk
+2. Ustawienia powiadomień — nagłówek
+3. Więcej — przycisk z menu
+
+[treść]
+4. Zgoda — nagłówek
+5. Powiadomienia: włączone
+6. Czas przypomnienia — nagłówek
+7. Przypomnij przed emisją, wartość: 15 minut przed emisją — regulowany
+8. Zmiana dotyczy też ustawionych przypomnień, którym nie wybrano innego czasu.
+9. Powtórzenia — nagłówek
+10. Przypominaj w odstępach co, wartość: wyłączony — przycisk, przełącznik
+11. Jedno przypomnienie 15 minut przed emisją.
+12. Sprawdzanie w tle — nagłówek
+13. Ramówka przypomnień nie była jeszcze sprawdzana w tle.
+
+[pasek zakładek]
+14. Telewizja — przycisk, wybrany
+15. Programy TV z udogodnieniami — przycisk
+16. Radio — przycisk
+17. Ulubione — przycisk
+18. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.

@@ -1,0 +1,26 @@
+Ekran: radio-wg-kanalow
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 14
+
+[pasek nawigacji]
+1. Radio — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+4. Filtr stacji — pole wyszukiwania
+
+[treść]
+5. Widok, wg kanałów — przycisk z menu
+6. Stacje — nagłówek
+7. Polskie Radio Dwójka — przycisk
+8. Polskie Radio Jedynka — przycisk
+9. Radio 357 — przycisk
+
+[pasek zakładek]
+10. Telewizja — przycisk
+11. Programy TV z udogodnieniami — przycisk
+12. Radio — przycisk, wybrany
+13. Ulubione — przycisk
+14. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 3 stacje.

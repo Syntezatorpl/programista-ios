@@ -1,0 +1,30 @@
+{
+  "method": "days_for_source",
+  "args": {
+    "kind": "radio",
+    "source": {
+      "provider_id": "radio357",
+      "id": "357",
+      "name": "Radio 357",
+      "is_favorite": false
+    }
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "kind": "radio",
+      "source": {
+        "provider_id": "radio357",
+        "id": "357",
+        "name": "Radio 357",
+        "is_favorite": false
+      },
+      "today": "2026-12-08",
+      "count": 2,
+      "days": [
+        "2026-12-08",
+        "2026-12-09"
+      ]
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "method": "get_schedule",
+  "args": {
+    "kind": "tv_accessibility",
+    "source": {
+      "provider_id": "tvp",
+      "id": "tvp1",
+      "name": "TVP 1"
+    },
+    "day": "2026-12-08"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "kind": "tv_accessibility",
+      "source": {
+        "provider_id": "tvp",
+        "id": "tvp1",
+        "name": "TVP 1",
+        "is_favorite": false
+      },
+      "day": "2026-12-08",
+      "count": 1,
+      "items": [
+        {
+          "provider_id": "tvp",
+          "source": {
+            "provider_id": "tvp",
+            "id": "tvp1",
+            "name": "TVP 1"
+          },
+          "day": "2026-12-08",
+          "start": "19:30",
+          "end": null,
+          "title": "Wiadomości",
+          "subtitle": "program",
+          "details_ref": "tvp1/2026-12-08/19:30",
+          "details_summary": null,
+          "accessibility": [
+            "N",
+            "JM"
+          ]
+        }
+      ],
+      "can_load_earlier": false,
+      "full_day": false,
+      "earlier_count": 0,
+      "all_count": 2,
+      "filters": {
+        "ad": true,
+        "jm": true,
+        "n": true,
+        "features": [
+          "AD",
+          "JM",
+          "N"
+        ]
+      },
+      "message": null
+    }
+  }
+}

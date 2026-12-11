@@ -1,0 +1,27 @@
+Ekran: archiwum-programy
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 15
+
+[pasek nawigacji]
+1. środa, 1 marca 1995 — przycisk
+2. TVP 1, środa, 1 marca 1995 — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Programy — nagłówek
+6. 16:00, Teleranek — program dla dzieci — przycisk
+7. 19:30, Dziennik Telewizyjny — przycisk
+8. 20:00, Teatr Telewizji — spektakl — przycisk
+9. Zakończenie programu — przycisk
+10. bez tytułu — przycisk
+
+[pasek zakładek]
+11. Telewizja — przycisk, wybrany
+12. Programy TV z udogodnieniami — przycisk
+13. Radio — przycisk
+14. Ulubione — przycisk
+15. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 programów.

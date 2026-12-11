@@ -1,0 +1,82 @@
+{
+  "method": "category_schedule",
+  "args": {
+    "category_id": "popularne",
+    "source": {
+      "provider_id": "teleman",
+      "id": "TVP-1",
+      "name": "TVP 1",
+      "is_favorite": false
+    },
+    "day": "2026-12-08"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "category_id": "popularne",
+      "live_only": false,
+      "source": {
+        "provider_id": "teleman",
+        "id": "TVP-1",
+        "name": "TVP 1",
+        "is_favorite": false
+      },
+      "day": "2026-12-08",
+      "count": 3,
+      "empty_message": null,
+      "items": [
+        {
+          "provider_id": "teleman",
+          "source": {
+            "provider_id": "teleman",
+            "id": "TVP-1",
+            "name": "TVP 1"
+          },
+          "day": "2026-12-08",
+          "start": "06:00",
+          "end": "19:30",
+          "title": "Kawa czy herbata?",
+          "subtitle": "magazyn informacyjny",
+          "details_ref": "/tv/Kawa-Czy-Herbata-3001",
+          "details_summary": "Program poranny.",
+          "accessibility": []
+        },
+        {
+          "provider_id": "teleman",
+          "source": {
+            "provider_id": "teleman",
+            "id": "TVP-1",
+            "name": "TVP 1"
+          },
+          "day": "2026-12-08",
+          "start": "19:30",
+          "end": "20:05",
+          "title": "Wiadomości",
+          "subtitle": "magazyn informacyjny",
+          "details_ref": "/tv/Wiadomosci-1001",
+          "details_summary": null,
+          "accessibility": []
+        },
+        {
+          "provider_id": "teleman",
+          "source": {
+            "provider_id": "teleman",
+            "id": "TVP-1",
+            "name": "TVP 1"
+          },
+          "day": "2026-12-08",
+          "start": "20:05",
+          "end": null,
+          "title": "Pogoda",
+          "subtitle": "magazyn informacyjny",
+          "details_ref": "/tv/Pogoda-3002",
+          "details_summary": "Prognoza pogody.",
+          "accessibility": []
+        }
+      ],
+      "can_load_earlier": true,
+      "full_day": false,
+      "earlier_count": 0
+    }
+  }
+}

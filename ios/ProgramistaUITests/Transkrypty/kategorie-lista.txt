@@ -1,0 +1,27 @@
+Ekran: kategorie-lista
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 14
+
+[pasek nawigacji]
+1. Telewizja — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+4. Filtr stacji — pole wyszukiwania
+
+[treść]
+5. Widok, wg kategorii — przycisk z menu
+6. Teraz w TV — przycisk; podpowiedź: Pokaż programy emitowane teraz i rozpoczynające się za chwilę
+7. Kategorie — nagłówek
+8. Popularne, 3 stacje — przycisk
+9. Sportowe, 2 stacje — przycisk
+
+[pasek zakładek]
+10. Telewizja — przycisk, wybrany
+11. Programy TV z udogodnieniami — przycisk
+12. Radio — przycisk
+13. Ulubione — przycisk
+14. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.
+- Wczytano 2 kategorie.

@@ -1,0 +1,96 @@
+# Testy rdzenia Pythona dla portu iOS. Wyłącznie Linux (najtańsza stawka za minutę).
+# Dwa warianty: (a) z prawdziwym lxml, (b) bez lxml, z obejściem
+# programista_bridge.lxml_shim — tak jak w aplikacji iOS.
+# Te same polecenia działają lokalnie: docs/ios/srodowisko-windows.md.
+name: ios-core-tests
+
+on:
+  pull_request:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-core-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.13"
+  UV_VERSION: "0.13.9"
+  # Przypięte wydanie paczek dostawców (https://github.com/michaldziwisz/programista-providers).
+  PROVIDERS_REF: "v0.1.46"
+
+jobs:
+  with-lxml:
+    name: "(a) z lxml"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: "ios/python/requirements-*.txt"
+
+      - name: Testy autora (tests/) i portu (tests_ios/)
+        run: >-
+          uv run --no-project --python "$PYTHON_VERSION"
+          --with-requirements ios/python/requirements-dev.txt
+          --env-file ios/python/pytest.env
+          pytest tests tests_ios -ra
+
+  shim-without-lxml:
+    name: "(b) bez lxml, z obejściem"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Pobierz programista-providers ${{ env.PROVIDERS_REF }}
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: michaldziwisz/programista-providers
+          ref: ${{ env.PROVIDERS_REF }}
+          path: _providers
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-dependency-glob: "ios/python/requirements-*.txt"
+
+      - name: Upewnij się, że lxml nie jest zainstalowany
+        run: >-
+          uv run --no-project --python "$PYTHON_VERSION"
+          --with-requirements ios/python/requirements-test.txt
+          python -c "import importlib.util, sys;
+          found = importlib.util.find_spec('lxml');
+          print('lxml:', found);
+          sys.exit(1 if found else 0)"
+
+      - name: Testy autora (tests/) i portu (tests_ios/)
+        run: >-
+          uv run --no-project --python "$PYTHON_VERSION"
+          --with-requirements ios/python/requirements-test.txt
+          --env-file ios/python/pytest-shim.env
+          pytest tests tests_ios -ra
+
+      - name: Testy programista-providers
+        # Zmienna z kroku ma pierwszeństwo przed wartością z pliku --env-file.
+        env:
+          PYTHONPATH: src:_providers
+        run: >-
+          uv run --no-project --python "$PYTHON_VERSION"
+          --with-requirements ios/python/requirements-test.txt
+          --env-file ios/python/pytest-shim.env
+          pytest _providers/tests -ra

@@ -1,0 +1,29 @@
+{
+  "method": "get_details",
+  "args": {
+    "kind": "tv",
+    "item": {
+      "provider_id": "teleman",
+      "source": {
+        "provider_id": "teleman",
+        "id": "TVP-1",
+        "name": "TVP 1"
+      },
+      "day": "2026-12-08",
+      "start": "06:00",
+      "end": "19:30",
+      "title": "Kawa czy herbata?",
+      "subtitle": "magazyn informacyjny",
+      "details_ref": "/tv/Kawa-Czy-Herbata-3001",
+      "details_summary": "Program poranny.",
+      "accessibility": []
+    }
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "kind": "tv",
+      "text": "Opis:\nMagazyn poranny.\n\nW tym odcinku:\nGoście w studiu."
+    }
+  }
+}

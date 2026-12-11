@@ -1,0 +1,40 @@
+{
+  "method": "get_schedule",
+  "args": {
+    "kind": "tv_accessibility",
+    "source": {
+      "provider_id": "tvp",
+      "id": "tvp1",
+      "name": "TVP 1"
+    },
+    "day": "2026-12-08"
+  },
+  "response": {
+    "ok": true,
+    "result": {
+      "kind": "tv_accessibility",
+      "source": {
+        "provider_id": "tvp",
+        "id": "tvp1",
+        "name": "TVP 1",
+        "is_favorite": false
+      },
+      "day": "2026-12-08",
+      "count": 0,
+      "items": [],
+      "can_load_earlier": false,
+      "full_day": false,
+      "earlier_count": 0,
+      "all_count": 2,
+      "filters": {
+        "ad": true,
+        "jm": false,
+        "n": false,
+        "features": [
+          "AD"
+        ]
+      },
+      "message": "Brak programów spełniających wybrane udogodnienia."
+    }
+  }
+}

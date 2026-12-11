@@ -1,0 +1,25 @@
+Ekran: radio-dzien-stacje
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 13
+
+[pasek nawigacji]
+1. Radio — przycisk
+2. czwartek, 10 grudnia — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+5. Filtr stacji — pole wyszukiwania
+
+[treść]
+6. Stacje — nagłówek
+7. Polskie Radio Dwójka — przycisk
+8. Polskie Radio Jedynka — przycisk
+
+[pasek zakładek]
+9. Telewizja — przycisk
+10. Programy TV z udogodnieniami — przycisk
+11. Radio — przycisk, wybrany
+12. Ulubione — przycisk
+13. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 2 stacje.

@@ -1,0 +1,25 @@
+{
+  "opis": "Punkt ostatniej synchronizacji portu z repozytorium autora. Zmieniać tylko poleceniem ios/python/upstream_sync.py record, po scaleniu upstream/main do main albo po przejściu na nowe wydanie paczek dostawców. Wyjątek: port_paths i port_additions zmienia się ręcznie, w pull requeście z uzasadnieniem. port_additions to pliki autora, do których port tylko dopisuje linie (LICENSE: linia praw autorskich portu na iOS, krok 23). Procedura: docs/ios/synchronizacja-upstream.md.",
+  "upstream_repo": "https://github.com/michaldziwisz/programista",
+  "upstream_branch": "main",
+  "upstream_commit": "425a3a5d94d463fc0486f05e50862f126f6fc1ff",
+  "upstream_commit_subject": "chore(release): bump wersji do 0.2.0",
+  "desktop_version": "0.2.0",
+  "synced_at": "2026-12-07",
+  "providers_repo": "https://github.com/michaldziwisz/programista-providers",
+  "providers_release": "v0.1.46",
+  "providers_checked_at": "2026-12-08",
+  "port_paths": [
+    "CLAUDE.md",
+    "codemagic.yaml",
+    "docs/ios/",
+    "ios/",
+    "src/programista_bridge/",
+    "tests_ios/",
+    ".github/workflows/ios-*.yml",
+    ".github/README.md"
+  ],
+  "port_additions": [
+    "LICENSE"
+  ]
+}

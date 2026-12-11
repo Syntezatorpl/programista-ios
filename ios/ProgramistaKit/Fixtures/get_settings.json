@@ -1,0 +1,20 @@
+{
+  "method": "get_settings",
+  "args": {},
+  "response": {
+    "ok": true,
+    "result": {
+      "tv_accessibility_filters": {
+        "ad": true,
+        "jm": true,
+        "n": true
+      },
+      "search_kind_filters": {
+        "tv": true,
+        "radio": true,
+        "tv_accessibility": true,
+        "archive": true
+      }
+    }
+  }
+}

@@ -1,0 +1,26 @@
+Ekran: radio-stacja-dni
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 12
+
+[pasek nawigacji]
+1. Radio — przycisk
+2. Polskie Radio Jedynka — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Dni — nagłówek
+6. Dziś, wtorek, 8 grudnia — przycisk
+7. Jutro, środa, 9 grudnia — przycisk
+
+[pasek zakładek]
+8. Telewizja — przycisk
+9. Programy TV z udogodnieniami — przycisk
+10. Radio — przycisk, wybrany
+11. Ulubione — przycisk
+12. Szukaj — przycisk
+
+Ogłoszenia:
+- Dodano do ulubionych: Polskie Radio Jedynka
+- Usunięto z ulubionych: Polskie Radio Jedynka
+- Wczytano 2 dni.

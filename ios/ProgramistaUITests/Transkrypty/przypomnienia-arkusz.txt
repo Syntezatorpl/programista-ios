@@ -1,0 +1,22 @@
+Ekran: przypomnienia-arkusz
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 10
+
+[pasek nawigacji]
+1. Anuluj — przycisk
+2. Przypomnienie — nagłówek
+
+[treść]
+3. Wiadomości, TVP 1, dziś 19:30 — nagłówek
+4. Czas przypomnienia — nagłówek
+5. Przypomnij przed emisją, wartość: 10 minut przed emisją — regulowany
+6. Powtórzenia — nagłówek
+7. Przypominaj w odstępach co, wartość: włączony — przycisk, przełącznik
+8. Odstęp, 10 minut — przycisk z menu
+9. Przypomnienia o 19:20 i 19:30.
+10. Ustaw przypomnienie — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.
+- Wczytano 14 dni.
+- Wczytano 3 programy.

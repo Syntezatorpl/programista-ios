@@ -1,0 +1,529 @@
+{
+  "bridge_api_version": 5,
+  "today": "2026-12-08",
+  "generator": "ios/python/generate_fixtures.py",
+  "fixtures": [
+    {
+      "file": "ping.json",
+      "method": "ping",
+      "ok": true,
+      "description": "Wersje i moduły; działa bez init."
+    },
+    {
+      "file": "error--not_initialized.json",
+      "method": "list_sources",
+      "ok": false,
+      "description": "Wywołanie przed init."
+    },
+    {
+      "file": "error--io.json",
+      "method": "init",
+      "ok": false,
+      "description": "Nie da się utworzyć pliku cache."
+    },
+    {
+      "file": "init.json",
+      "method": "init",
+      "ok": true,
+      "description": "Pierwsze uruchomienie: nowe środowisko."
+    },
+    {
+      "file": "init--reused.json",
+      "method": "init",
+      "ok": true,
+      "description": "Ponowne init z tymi samymi argumentami."
+    },
+    {
+      "file": "error--unknown_method.json",
+      "method": "nie_ma_takiej_metody",
+      "ok": false,
+      "description": "Nieznana metoda."
+    },
+    {
+      "file": "error--bad_args.json",
+      "method": "list_days",
+      "ok": false,
+      "description": "Nieznany rodzaj ramówki."
+    },
+    {
+      "file": "selftest_cache.json",
+      "method": "selftest_cache",
+      "ok": true,
+      "description": "Test własny cache (krok 2)."
+    },
+    {
+      "file": "error--selftest_failed.json",
+      "method": "selftest_cache",
+      "ok": false,
+      "description": "Test własny wykrył niezgodność."
+    },
+    {
+      "file": "selftest_https.json",
+      "method": "selftest_https",
+      "ok": true,
+      "description": "Test własny HTTPS (krok 2)."
+    },
+    {
+      "file": "error--provider_pack.json",
+      "method": "update_providers",
+      "ok": false,
+      "description": "Pobrana paczka ma złą sumę SHA-256."
+    },
+    {
+      "file": "update_providers.json",
+      "method": "update_providers",
+      "ok": true,
+      "description": "Pobrano i załadowano paczki dostawców."
+    },
+    {
+      "file": "update_providers--current.json",
+      "method": "update_providers",
+      "ok": true,
+      "description": "Paczki są aktualne."
+    },
+    {
+      "file": "providers_status.json",
+      "method": "providers_status",
+      "ok": true,
+      "description": "Stan paczek dostawców."
+    },
+    {
+      "file": "list_sources--tv.json",
+      "method": "list_sources",
+      "ok": true,
+      "description": "Stacje TV."
+    },
+    {
+      "file": "list_days--tv.json",
+      "method": "list_days",
+      "ok": true,
+      "description": "Dni TV (14 dni od dziś)."
+    },
+    {
+      "file": "days_for_source--tv.json",
+      "method": "days_for_source",
+      "ok": true,
+      "description": "Dni stacji TV."
+    },
+    {
+      "file": "sources_for_day--tv.json",
+      "method": "sources_for_day",
+      "ok": true,
+      "description": "Stacje TV w danym dniu."
+    },
+    {
+      "file": "get_schedule--tv.json",
+      "method": "get_schedule",
+      "ok": true,
+      "description": "Ramówka stacji TV."
+    },
+    {
+      "file": "get_details--tv.json",
+      "method": "get_details",
+      "ok": true,
+      "description": "Pełny opis pozycji."
+    },
+    {
+      "file": "error--network.json",
+      "method": "get_schedule",
+      "ok": false,
+      "description": "Błąd sieci przy pobieraniu ramówki (komunikat Teleman)."
+    },
+    {
+      "file": "now_tv.json",
+      "method": "now_tv",
+      "ok": true,
+      "description": "Teraz w TV: programy emitowane teraz i za chwilę."
+    },
+    {
+      "file": "now_tv_details.json",
+      "method": "now_tv_details",
+      "ok": true,
+      "description": "Opis pozycji Teraz w TV."
+    },
+    {
+      "file": "now_tv_details--no-link.json",
+      "method": "now_tv_details",
+      "ok": true,
+      "description": "Pozycja bez odnośnika: sam skrót, bez sieci."
+    },
+    {
+      "file": "error--provider.json",
+      "method": "now_tv",
+      "ok": false,
+      "description": "Zmieniony układ strony Teleman."
+    },
+    {
+      "file": "tv_categories.json",
+      "method": "tv_categories",
+      "ok": true,
+      "description": "Kategorie stacji i dni widoku wg kategorii."
+    },
+    {
+      "file": "category_schedule.json",
+      "method": "category_schedule",
+      "ok": true,
+      "description": "Ramówka w widoku kategorii."
+    },
+    {
+      "file": "live_sport.json",
+      "method": "live_sport",
+      "ok": true,
+      "description": "Transmisje sportowe na żywo."
+    },
+    {
+      "file": "category_schedule--live.json",
+      "method": "category_schedule",
+      "ok": true,
+      "description": "Sport z filtrem na żywo: wycinek listy transmisji."
+    },
+    {
+      "file": "category_schedule--live-empty.json",
+      "method": "category_schedule",
+      "ok": true,
+      "description": "Brak transmisji dla stacji i dnia."
+    },
+    {
+      "file": "category_details.json",
+      "method": "category_details",
+      "ok": true,
+      "description": "Opis pozycji z widoku kategorii."
+    },
+    {
+      "file": "list_sources--radio.json",
+      "method": "list_sources",
+      "ok": true,
+      "description": "Stacje radiowe."
+    },
+    {
+      "file": "list_days--radio.json",
+      "method": "list_days",
+      "ok": true,
+      "description": "Dni radia (od dziś)."
+    },
+    {
+      "file": "days_for_source--radio.json",
+      "method": "days_for_source",
+      "ok": true,
+      "description": "Dni stacji radiowej (dni jej dostawcy)."
+    },
+    {
+      "file": "sources_for_day--radio.json",
+      "method": "sources_for_day",
+      "ok": true,
+      "description": "Stacje radiowe mające dany dzień."
+    },
+    {
+      "file": "get_schedule--radio.json",
+      "method": "get_schedule",
+      "ok": true,
+      "description": "Ramówka stacji radiowej."
+    },
+    {
+      "file": "get_details--radio.json",
+      "method": "get_details",
+      "ok": true,
+      "description": "Opis audycji."
+    },
+    {
+      "file": "favorite_add--tv.json",
+      "method": "favorite_add",
+      "ok": true,
+      "description": "Dodanie stacji TV do ulubionych."
+    },
+    {
+      "file": "favorite_add--radio.json",
+      "method": "favorite_add",
+      "ok": true,
+      "description": "Dodanie stacji radiowej do ulubionych."
+    },
+    {
+      "file": "favorite_add--unchanged.json",
+      "method": "favorite_add",
+      "ok": true,
+      "description": "Stacja już była w ulubionych."
+    },
+    {
+      "file": "error--unsupported.json",
+      "method": "favorite_add",
+      "ok": false,
+      "description": "Dodawanie z zakładki Ulubione."
+    },
+    {
+      "file": "favorites_list.json",
+      "method": "favorites_list",
+      "ok": true,
+      "description": "Lista ulubionych."
+    },
+    {
+      "file": "list_sources--favorites.json",
+      "method": "list_sources",
+      "ok": true,
+      "description": "Stacje zakładki Ulubione."
+    },
+    {
+      "file": "list_days--favorites.json",
+      "method": "list_days",
+      "ok": true,
+      "description": "Dni zakładki Ulubione."
+    },
+    {
+      "file": "get_schedule--favorites.json",
+      "method": "get_schedule",
+      "ok": true,
+      "description": "Ramówka ulubionej stacji."
+    },
+    {
+      "file": "favorite_remove.json",
+      "method": "favorite_remove",
+      "ok": true,
+      "description": "Usunięcie z zakładki Ulubione."
+    },
+    {
+      "file": "get_settings.json",
+      "method": "get_settings",
+      "ok": true,
+      "description": "Ustawienia użytkownika."
+    },
+    {
+      "file": "a11y_index_status--none.json",
+      "method": "a11y_index_status",
+      "ok": true,
+      "description": "Analiza udogodnień jeszcze nie była uruchamiana."
+    },
+    {
+      "file": "error--a11y_index_not_ready.json",
+      "method": "list_sources",
+      "ok": false,
+      "description": "Listy udogodnień przed analizą."
+    },
+    {
+      "file": "a11y_index_start--running.json",
+      "method": "a11y_index_start",
+      "ok": true,
+      "description": "Rozpoczęcie analizy udogodnień."
+    },
+    {
+      "file": "a11y_index_status--running.json",
+      "method": "a11y_index_status",
+      "ok": true,
+      "description": "Analiza w toku."
+    },
+    {
+      "file": "a11y_index_cancel.json",
+      "method": "a11y_index_cancel",
+      "ok": true,
+      "description": "Anulowanie analizy."
+    },
+    {
+      "file": "a11y_index_status--cancelled.json",
+      "method": "a11y_index_status",
+      "ok": true,
+      "description": "Analiza anulowana."
+    },
+    {
+      "file": "a11y_index_start.json",
+      "method": "a11y_index_start",
+      "ok": true,
+      "description": "Ponowne rozpoczęcie analizy."
+    },
+    {
+      "file": "a11y_index_status.json",
+      "method": "a11y_index_status",
+      "ok": true,
+      "description": "Analiza zakończona (z czekaniem do 5 s)."
+    },
+    {
+      "file": "error--job_not_found.json",
+      "method": "a11y_index_status",
+      "ok": false,
+      "description": "Nieznane zadanie."
+    },
+    {
+      "file": "list_sources--tv_accessibility.json",
+      "method": "list_sources",
+      "ok": true,
+      "description": "Stacje z udogodnieniami (według filtrów)."
+    },
+    {
+      "file": "list_days--tv_accessibility.json",
+      "method": "list_days",
+      "ok": true,
+      "description": "Dni z udogodnieniami."
+    },
+    {
+      "file": "days_for_source--tv_accessibility.json",
+      "method": "days_for_source",
+      "ok": true,
+      "description": "Dni stacji z udogodnieniami."
+    },
+    {
+      "file": "sources_for_day--tv_accessibility.json",
+      "method": "sources_for_day",
+      "ok": true,
+      "description": "Stacje z udogodnieniami w danym dniu."
+    },
+    {
+      "file": "get_schedule--tv_accessibility.json",
+      "method": "get_schedule",
+      "ok": true,
+      "description": "Ramówka po filtrach udogodnień."
+    },
+    {
+      "file": "set_settings.json",
+      "method": "set_settings",
+      "ok": true,
+      "description": "Zapis filtrów udogodnień."
+    },
+    {
+      "file": "get_schedule--tv_accessibility-filtered.json",
+      "method": "get_schedule",
+      "ok": true,
+      "description": "Żadna pozycja nie spełnia filtrów."
+    },
+    {
+      "file": "set_settings--restore.json",
+      "method": "set_settings",
+      "ok": true,
+      "description": "Przywrócenie filtrów."
+    },
+    {
+      "file": "search--empty-query.json",
+      "method": "search",
+      "ok": true,
+      "description": "Pusta fraza: bez wyszukiwania."
+    },
+    {
+      "file": "search.json",
+      "method": "search",
+      "ok": true,
+      "description": "Wyszukiwanie online, pierwsza strona."
+    },
+    {
+      "file": "search_more.json",
+      "method": "search_more",
+      "ok": true,
+      "description": "Pokaż więcej (następna strona)."
+    },
+    {
+      "file": "search_schedule.json",
+      "method": "search_schedule",
+      "ok": true,
+      "description": "Wyniki dla stacji i dnia."
+    },
+    {
+      "file": "search_details.json",
+      "method": "search_details",
+      "ok": true,
+      "description": "Szczegóły wyniku z serwera."
+    },
+    {
+      "file": "search_schedule--a11y.json",
+      "method": "search_schedule",
+      "ok": true,
+      "description": "Wynik z udogodnieniami (bez skrótu i odnośnika)."
+    },
+    {
+      "file": "search_details--local.json",
+      "method": "search_details",
+      "ok": true,
+      "description": "Szczegóły bez tekstu z serwera: podtytuł i udogodnienia."
+    },
+    {
+      "file": "search--local.json",
+      "method": "search",
+      "ok": true,
+      "description": "Błąd serwera: wyniki z lokalnego indeksu."
+    },
+    {
+      "file": "error--storage.json",
+      "method": "search",
+      "ok": false,
+      "description": "Błąd lokalnej bazy indeksu."
+    },
+    {
+      "file": "error--search_not_found.json",
+      "method": "search_more",
+      "ok": false,
+      "description": "Wyszukiwanie wygasło."
+    },
+    {
+      "file": "search--sport.json",
+      "method": "search",
+      "ok": true,
+      "description": "Wyniki ze stacją sportową (krok 18, filtr na żywo w Szukaj)."
+    },
+    {
+      "file": "search_schedule--sport-jutro.json",
+      "method": "search_schedule",
+      "ok": true,
+      "description": "Wyniki stacji sportowej: transmisja na żywo i magazyn."
+    },
+    {
+      "file": "search_schedule--sport-dzis.json",
+      "method": "search_schedule",
+      "ok": true,
+      "description": "Wyniki stacji sportowej bez transmisji na żywo."
+    },
+    {
+      "file": "archive_years.json",
+      "method": "archive_years",
+      "ok": true,
+      "description": "Lata archiwum i nazwy miesięcy."
+    },
+    {
+      "file": "archive_days_in_month.json",
+      "method": "archive_days_in_month",
+      "ok": true,
+      "description": "Dni archiwum w miesiącu."
+    },
+    {
+      "file": "archive_sources_for_day.json",
+      "method": "archive_sources_for_day",
+      "ok": true,
+      "description": "Stacje archiwum w danym dniu."
+    },
+    {
+      "file": "archive_schedule.json",
+      "method": "archive_schedule",
+      "ok": true,
+      "description": "Programy archiwalne z tytułem i szczegółami."
+    },
+    {
+      "file": "diagnostics.json",
+      "method": "diagnostics",
+      "ok": true,
+      "description": "Diagnostyka bez danych osobowych."
+    },
+    {
+      "file": "feedback_prepare.json",
+      "method": "feedback_prepare",
+      "ok": true,
+      "description": "Zgłoszenie błędu z logiem do arkusza udostępniania."
+    },
+    {
+      "file": "error--invalid_input.json",
+      "method": "feedback_prepare",
+      "ok": false,
+      "description": "Pusty tytuł zgłoszenia."
+    },
+    {
+      "file": "log_path.json",
+      "method": "log_path",
+      "ok": true,
+      "description": "Pliki logów."
+    },
+    {
+      "file": "error--internal.json",
+      "method": "providers_status",
+      "ok": false,
+      "description": "Nieoczekiwany błąd w kodzie mostu."
+    },
+    {
+      "file": "clear_cache.json",
+      "method": "clear_cache",
+      "ok": true,
+      "description": "Wyczyszczenie cache i lokalnego indeksu."
+    }
+  ]
+}

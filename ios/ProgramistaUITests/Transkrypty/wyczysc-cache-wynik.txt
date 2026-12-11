@@ -1,0 +1,30 @@
+Ekran: wyczysc-cache-wynik
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 17
+
+[pasek nawigacji]
+1. Telewizja — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+4. Filtr stacji — pole wyszukiwania
+
+[treść]
+5. Widok, wg kanałów — przycisk z menu
+6. Teraz w TV — przycisk; podpowiedź: Pokaż programy emitowane teraz i rozpoczynające się za chwilę
+7. Stacje — nagłówek
+8. Polsat — przycisk
+9. Polsat Sport — przycisk
+10. TVP 1 — przycisk
+11. TVP 2 — przycisk
+12. TVP Sport — przycisk
+
+[pasek zakładek]
+13. Telewizja — przycisk, wybrany
+14. Programy TV z udogodnieniami — przycisk
+15. Radio — przycisk
+16. Ulubione — przycisk
+17. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.
+- Wyczyszczono cache.
