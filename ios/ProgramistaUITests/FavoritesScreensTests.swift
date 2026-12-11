@@ -103,6 +103,8 @@ final class FavoritesScreensTests: XCTestCase {
         session.wait(tv, "TVP 1 w trybie edycji")
         session.checkScreen("ulubione-edycja")
         print("PROGRAMISTA-UI-EDYCJA wiersz w trybie edycji: „\(tv.label)”")
+        // Krok 27: dla porównania z test07 — bez VoiceOver tryb edycji ma systemowe „Usuń”.
+        session.printRowActions("tryb edycji (bez VoiceOver)", row: Self.tv, action: "Usuń")
         tv.tap()
         XCTAssertFalse(
             session.element("dzien:2026-12-08").waitForExistence(timeout: 2),
@@ -111,6 +113,40 @@ final class FavoritesScreensTests: XCTestCase {
         if !session.waitUntilGone(tv, "TVP 1 po aktywacji w trybie edycji") {
             print("PROGRAMISTA-UI-EDYCJA przyciski: \(session.app.buttons.allElementsBoundByIndex.map(\.label))")
         }
+        session.wait(session.element("emptyText"), "pusta lista po trybie edycji")
+    }
+
+    /// Krok 27 (zgłoszenie właściciela z telefonu, 2026-12-11: w trybie edycji na pokrętle
+    /// „Usuń z ulubionych”, „Aktywuj domyślną” i zbędne „Usuń”). Jak przy VoiceOver tryb edycji
+    /// nie ma systemowego usuwania (`onDelete`): element wiersza ma dokładnie jedną akcję —
+    /// „Usuń z ulubionych”; etykieta „Usuń, TVP 1” zostaje (podaje ją wiersz), aktywacja wiersza
+    /// i akcja nazwana usuwają stację. Bez VoiceOver tryb edycji bez zmian (test03).
+    @MainActor
+    func test07_editModeLikeVoiceOver() {
+        let session = AppSession(tab: "ulubione")
+        session.app.launchEnvironment["PROGRAMISTA_UI_JAK_VOICEOVER"] = "1"
+        session.launch()
+        let radio = session.element(Self.radio)
+        let tv = session.element(Self.tv)
+        session.wait(tv, "TVP 1")
+
+        session.tap("editButton", "przycisk Edytuj")
+        session.waitForLabel(tv, "label == %@", "Usuń, TVP 1")
+        session.waitForLabel(radio, "label == %@", "Usuń, Polskie Radio Jedynka")
+        session.checkScreen("ulubione-edycja-voiceover")
+        session.assertRowActions("tryb edycji (jak z VoiceOver)", row: Self.tv, expected: ["Usuń z ulubionych"])
+
+        // Akcja nazwana w trybie edycji.
+        if session.performCustomAction("Usuń z ulubionych", on: "Usuń, Polskie Radio Jedynka") {
+            session.waitUntilGone(radio, "Polskie Radio Jedynka po akcji nazwanej w trybie edycji")
+        }
+        // Aktywacja wiersza w trybie edycji usuwa stację (krok 17), zamiast otwierać jej dni.
+        tv.tap()
+        XCTAssertFalse(
+            session.element("dzien:2026-12-08").waitForExistence(timeout: 2),
+            "aktywacja wiersza w trybie edycji nie otwiera dni stacji"
+        )
+        session.waitUntilGone(tv, "TVP 1 po aktywacji w trybie edycji")
         session.wait(session.element("emptyText"), "pusta lista po trybie edycji")
     }
 

@@ -23,6 +23,8 @@ struct FavoritesScreen: View {
     /// zostanie pusta i przycisk zniknie.
     @State private var editMode: EditMode = .inactive
     @AccessibilityFocusState private var focusedRow: String?
+    /// Krok 27: przy VoiceOver tryb edycji bez systemowego usuwania (`systemDeleteInFavoritesEditMode`).
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     /// Typ z nazwą modułu: `ModelContext` ma też SwiftData.
     init(context: ProgramistaKit.ModelContext) {
@@ -129,7 +131,11 @@ struct FavoritesScreen: View {
                 // pozycję obok akcji nazwanej „Usuń z ulubionych” (krok 21; jedna czynność —
                 // jedno źródło); bez VoiceOver przesunięcie i tak daje „Usuń z ulubionych”
                 // (`FavoriteActionsModifier`).
-                .onDelete(perform: editMode.isEditing ? { (offsets: IndexSet) in
+                // Krok 27: przy VoiceOver także w trybie edycji bez `onDelete` — jego czynność
+                // „Usuń” była na pokrętle obok „Usuń z ulubionych” i aktywacji wiersza
+                // (zgłoszenie właściciela z telefonu, 2026-12-11). Wiersz podaje wtedy sam
+                // etykietę „Usuń, TVP 1” (`FavoriteStationRow`).
+                .onDelete(perform: editMode.isEditing && systemDeleteInEditMode ? { (offsets: IndexSet) in
                     removeInEditMode(offsets, in: section)
                 } : nil)
             } header: {
@@ -159,6 +165,10 @@ struct FavoritesScreen: View {
     }
 
     // MARK: - Usuwanie
+
+    private var systemDeleteInEditMode: Bool {
+        FavoriteActionsVariant.systemDeleteInFavoritesEditMode(voiceOverEnabled: voiceOverEnabled)
+    }
 
     private func remove(_ station: Station) {
         Task { await model.remove(station) }

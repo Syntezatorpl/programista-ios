@@ -7,6 +7,14 @@
 # tag ios-build-<n> też go uruchamia, ale tagów nie używamy (CLAUDE.md).
 # Nigdy na pull_request ani na zwykły push. Wejście testy=pomin: sama kompilacja i IPA.
 #
+# Maszyna (krok 27, decyzja właściciela z 2026-12-11: „Przełącz na Intel.”): domyślnie
+# standardowa macos-26-intel (x64; bezpłatna w repozytorium publicznym, jak macos-26), bo
+# GitHub od 10:14 UTC 2026-12-11 godzinami nie przydzielał maszyny macos-26 (arm64) — zadania
+# anulowane po 15 minutach w kolejce („not acquired by Runner”). Wejście maszyna=macos-26
+# wraca do arm64 bez zmiany pliku. Nigdy etykiety -large/-xlarge (płatne). Na Intelu symulator
+# jest x86_64: install-python-in-app.sh bierze wtedy plaster ios-arm64_x86_64-simulator
+# i lib-x86_64 (wiersz „Python 3.13: plaster …” w logu budowania).
+#
 # Cache (krok 6): archiwum BeeWare i koła pip leżą pod tą samą ścieżką i kluczem co
 # w ios-prebuild-checks (Linux). actions/cache liczy wersję wpisu ze ścieżki i metody
 # kompresji, więc wpis zapisany przez tani przebieg Linuksa na main jest widoczny
@@ -55,6 +63,12 @@ on:
         default: "wszystkie"
         type: choice
         options: ["wszystkie", "pomin"]
+      maszyna:
+        description: "Maszyna macOS (standardowa, bezpłatna): macos-26-intel (x64, domyślna od kroku 27) albo macos-26 (arm64)"
+        required: false
+        default: "macos-26-intel"
+        type: choice
+        options: ["macos-26-intel", "macos-26"]
   push:
     tags: ["ios-build-*"]
 
@@ -79,7 +93,8 @@ env:
 jobs:
   build:
     name: Symulator, test i IPA
-    runs-on: macos-26
+    # Krok 27: domyślnie Intel (decyzja właściciela z 2026-12-11; nagłówek pliku).
+    runs-on: ${{ github.event.inputs.maszyna || 'macos-26-intel' }}
     # Pełny zestaw testów trwał w Codemagic (Mac mini M2) około 85 minut; maszyna GitHub
     # (M1, 3 rdzenie) może być wolniejsza. Limity z zapasem, w granicy 6 godzin zadania;
     # pojedynczy test i tak przerywa -maximum-test-execution-time-allowance.

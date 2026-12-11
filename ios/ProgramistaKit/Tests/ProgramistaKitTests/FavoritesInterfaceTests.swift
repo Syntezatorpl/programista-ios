@@ -27,6 +27,7 @@ struct FavoritesInterfaceTests {
         #expect(FavoritesText.sectionTitle(.radio) == "Radio")
         #expect(FavoritesText.sectionTitle(.tv) == "Telewizja")
         #expect(FavoritesText.empty == "Brak ulubionych stacji.")
+        #expect(FavoritesText.editModeRowLabel("TVP 1") == "Usuń, TVP 1")
         for text in [FavoritesText.emptyHint] {
             #expect(!TranscriptText.containsEmoji(text), "\(text)")
             #expect(!text.contains("/"), "ukośnik byłby czytany na głos: \(text)")

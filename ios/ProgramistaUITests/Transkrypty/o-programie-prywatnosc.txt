@@ -1,6 +1,6 @@
 Ekran: o-programie-prywatnosc
 Ustawienia: tekst: domyślny, wygląd: jasny
-Elementy w kolejności czytania: 40
+Elementy w kolejności czytania: 41
 
 [pasek nawigacji]
 1. O programie — przycisk
@@ -8,44 +8,45 @@ Elementy w kolejności czytania: 40
 3. Więcej — przycisk z menu
 
 [treść]
-4. Ostatnia aktualizacja: 2026-12-08
+4. Ostatnia aktualizacja: 2026-12-11
 5. Kto odpowiada za aplikację — nagłówek
-6. Programista na iOS to nieoficjalny port aplikacji Programista, której autorem jest Michał Dziwisz.
-7. Za wersję na iOS odpowiada osoba utrzymująca port, a nie autor wersji na komputery.
-8. Dane zapisywane na urządzeniu — nagłówek
-9. Aplikacja zapisuje na urządzeniu tylko dane potrzebne do działania.
-10. Są to ustawienia, na przykład filtry udogodnień i typów wyszukiwania, oraz ulubione stacje.
-11. Są to także pobrane ramówki, lokalny indeks wyszukiwania, paczki dostawców i pliki logu.
-12. Pliki logu opisują przebieg działania aplikacji i błędy, bez treści wyszukiwań i kluczy dostępu. Zostaje 5 ostatnich uruchomień.
-13. Ulubione i ustawienia mogą trafić do kopii zapasowej urządzenia, tak jak dane innych aplikacji. Paczki dostawców są z niej wyłączone.
-14. Ramówki, indeks wyszukiwania i logi są w pamięci podręcznej, którą iOS może sam opróżnić.
-15. Pobrane ramówki i indeks wyszukiwania usuwa polecenie Wyczyść cache w menu Więcej, a wszystkie dane — usunięcie aplikacji.
-16. Dane przesyłane przez sieć — nagłówek
-17. Aplikacja pobiera ramówki i opisy programów z zewnętrznych serwisów, na przykład Teleman.pl, stron stacji radiowych i archiwum Starej Telewizji.
-18. Serwisy te mogą przetwarzać typowe dane techniczne, takie jak adres IP i nagłówki zapytań, zgodnie z własnymi zasadami.
-19. Przy uruchomieniu i na polecenie Aktualizuj dostawców aplikacja pobiera paczki dostawców z serwisu GitHub.
-20. Wyszukiwanie korzysta z serwera autora wersji na komputery (tyflo.eu.org). Z tego serwera pochodzą też niektóre ramówki z udogodnieniami.
-21. Przy pierwszym wyszukiwaniu aplikacja tworzy losowy identyfikator instalacji i rejestruje go na serwerze wyszukiwania.
-22. Identyfikator nie wskazuje wprost na użytkownika, ale jest stały dla tej instalacji aplikacji.
-23. Serwer wyszukiwania może otrzymać wersję aplikacji i podstawowe informacje o systemie, a przy wyszukiwaniu treść zapytania i wybrane typy.
-24. Zgłaszanie błędów i sugestii — nagłówek
-25. Formularz Zgłoś błąd lub sugestię niczego nie wysyła sam: przygotowuje zgłoszenie i otwiera systemowy arkusz udostępniania.
-26. To Ty wybierasz aplikację i odbiorcę zgłoszenia.
-27. Zgłoszenie zawiera tytuł, opis, opcjonalny e-mail i dane diagnostyczne: wersje aplikacji, systemu i paczek, ustawienia filtrów i liczbę ulubionych.
-28. Jeśli zaznaczysz Dołącz log, zgłoszenie zawiera też kopię pliku logu.
-29. Dane diagnostyczne nie zawierają nazw ulubionych stacji, identyfikatora instalacji ani ścieżek plików.
-30. Cele i udostępnianie danych — nagłówek
-31. Dane służą tylko do działania funkcji aplikacji: pobierania ramówek, cache, wyszukiwania i przygotowania zgłoszeń.
-32. Aplikacja nie zawiera reklam ani narzędzi analitycznych i nie sprzedaje danych.
-33. Dane trafiają tylko do serwisów potrzebnych do działania: serwisów z ramówkami, GitHub i serwera wyszukiwania.
-34. Kontakt — nagłówek
-35. Pytania o prywatność przekaż osobie, od której masz aplikację.
+6. Programista na iOS to port aplikacji Programista, której autorem jest Michał Dziwisz.
+7. Port powstał za zgodą autora.
+8. Administratorem danych przetwarzanych przez aplikację na iOS jest jej autor, Adrian Potrzebowski, a nie autor wersji na komputery.
+9. Dane zapisywane na urządzeniu — nagłówek
+10. Aplikacja zapisuje na urządzeniu tylko dane potrzebne do działania.
+11. Są to ustawienia, na przykład filtry udogodnień i typów wyszukiwania, oraz ulubione stacje.
+12. Są to także pobrane ramówki, lokalny indeks wyszukiwania, paczki dostawców i pliki logu.
+13. Pliki logu opisują przebieg działania aplikacji i błędy, bez treści wyszukiwań i kluczy dostępu. Zostaje 5 ostatnich uruchomień.
+14. Ulubione i ustawienia mogą trafić do kopii zapasowej urządzenia, tak jak dane innych aplikacji. Paczki dostawców są z niej wyłączone.
+15. Ramówki, indeks wyszukiwania i logi są w pamięci podręcznej, którą iOS może sam opróżnić.
+16. Pobrane ramówki i indeks wyszukiwania usuwa polecenie Wyczyść cache w menu Więcej, a wszystkie dane — usunięcie aplikacji.
+17. Dane przesyłane przez sieć — nagłówek
+18. Aplikacja pobiera ramówki i opisy programów z zewnętrznych serwisów, na przykład Teleman.pl, stron stacji radiowych i archiwum Starej Telewizji.
+19. Serwisy te mogą przetwarzać typowe dane techniczne, takie jak adres IP i nagłówki zapytań, zgodnie z własnymi zasadami.
+20. Przy uruchomieniu i na polecenie Aktualizuj dostawców aplikacja pobiera paczki dostawców z serwisu GitHub.
+21. Wyszukiwanie korzysta z serwera autora wersji na komputery (tyflo.eu.org). Z tego serwera pochodzą też niektóre ramówki z udogodnieniami.
+22. Przy pierwszym wyszukiwaniu aplikacja tworzy losowy identyfikator instalacji i rejestruje go na serwerze wyszukiwania.
+23. Identyfikator nie wskazuje wprost na użytkownika, ale jest stały dla tej instalacji aplikacji.
+24. Serwer wyszukiwania może otrzymać wersję aplikacji i podstawowe informacje o systemie, a przy wyszukiwaniu treść zapytania i wybrane typy.
+25. Zgłaszanie błędów i sugestii — nagłówek
+26. Formularz Zgłoś błąd lub sugestię niczego nie wysyła sam: przygotowuje zgłoszenie i otwiera systemowy arkusz udostępniania.
+27. To użytkownik wybiera aplikację i odbiorcę zgłoszenia.
+28. Zgłoszenie zawiera tytuł, opis, opcjonalny e-mail i dane diagnostyczne: wersje aplikacji, systemu i paczek, ustawienia filtrów i liczbę ulubionych.
+29. Jeśli zaznaczono Dołącz log, zgłoszenie zawiera też kopię pliku logu.
+30. Dane diagnostyczne nie zawierają nazw ulubionych stacji, identyfikatora instalacji ani ścieżek plików.
+31. Cele i udostępnianie danych — nagłówek
+32. Dane służą tylko do działania funkcji aplikacji: pobierania ramówek, cache, wyszukiwania i przygotowania zgłoszeń.
+33. Aplikacja nie zawiera reklam ani narzędzi analitycznych i nie sprzedaje danych.
+34. Dane trafiają tylko do serwisów potrzebnych do działania: serwisów z ramówkami, GitHub i serwera wyszukiwania.
+35. Kontakt — nagłówek
+36. Pytania o prywatność kieruj do autora aplikacji na iOS, Adriana Potrzebowskiego: potrzebowski2@icloud.com.
 
 [pasek zakładek]
-36. Telewizja — przycisk, wybrany
-37. Programy TV z udogodnieniami — przycisk
-38. Radio — przycisk
-39. Ulubione — przycisk
-40. Szukaj — przycisk
+37. Telewizja — przycisk, wybrany
+38. Programy TV z udogodnieniami — przycisk
+39. Radio — przycisk
+40. Ulubione — przycisk
+41. Szukaj — przycisk
 
 Ogłoszenia: brak

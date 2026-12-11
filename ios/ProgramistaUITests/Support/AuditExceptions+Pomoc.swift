@@ -28,6 +28,12 @@ extension AuditExceptions {
         ["Wersje", "Paczki dostawców", "Dane zapisywane na urządzeniu"],
         screens: ["o-programie", "o-programie-ax5", "o-programie-ciemny", "o-programie-prywatnosc"],
         note: "O programie i polityka prywatności: nagłówki sekcji niżej na ekranie; nagłówek ekranu „Programista na iOS” i pierwszy nagłówek polityki przechodzą (zrzut o-programie-ax5)."
+    ) + systemTextStyle(
+        // Krok 27: nowy, krótszy tekst o porcie (wersja 0.1.1; `ParagraphRow`, .body, jak dawny
+        // „Nieoficjalny port…”, który uwag nie miał).
+        ["Port aplikacji Programista na iPhone'a i iPada."],
+        screens: ["o-programie", "o-programie-ax5", "o-programie-ciemny"],
+        note: "Krok 27, tekst o porcie (`AboutText.portNote`, `ParagraphRow` — ten sam składnik co wiersze wersji tuż pod nim, które przechodzą). Przebieg 48793062788 (GitHub, macos-26-intel, symulator x86_64): uwaga „partially unsupported” w 3 z 3 prób na o-programie (rama 16,163,343x72, tekst w dwóch wierszach), a ten sam tekst w tym samym rozmiarze na o-programie-ciemny przeszedł bez uwag; zrzut o-programie-ax5 pokazuje go w pełnym powiększeniu, w czterech wierszach, bez obcięcia, a zrzut o-programie-ciemny — w całości. Przebieg 48802955909 (ten sam kod aplikacji): o-programie z wyjątkiem bez innych uwag, o-programie-ciemny znów bez uwag, a o-programie-ax5 — który w 48793062788 przeszedł — tym razem z tą samą uwagą w 3 z 3 prób (rama 16,270,343x279, 34 pt nad paskiem zakładek: przy powiększaniu przez audyt tekst wchodzi pod pasek). Uwaga przychodzi i znika na tych samych ekranach przy tym samym kodzie, więc wyjątek obejmuje wszystkie trzy, jak nagłówki „Wersje” i „Paczki dostawców” wyżej."
     ) + [
         AuditException(
             type: .dynamicType, region: .noElement,

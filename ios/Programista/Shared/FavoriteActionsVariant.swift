@@ -104,6 +104,22 @@ enum FavoriteActionsVariant: String, CaseIterable {
         }
     }
 
+    /// Krok 27: czy w trybie edycji Ulubionych jest systemowe usuwanie (`onDelete`: przycisk
+    /// minus i czynność „Usuń”). Zgłoszenie właściciela z telefonu (2026-12-11): przy VoiceOver
+    /// w trybie edycji pokrętło miało „Usuń z ulubionych”, „Aktywuj domyślną” i „Usuń” — trzy
+    /// drogi do tej samej czynności. Zasada „jedna czynność — jedno źródło”: gdy wiersz ma akcję
+    /// nazwaną „Usuń z ulubionych” (przy VoiceOver w wariancie aplikacji), systemowego usuwania
+    /// nie ma; bez VoiceOver tryb edycji działa jak dotąd (przycisk minus, systemowe usuwanie).
+    func systemDeleteInEditMode(voiceOver: Bool) -> Bool {
+        !ways(voiceOver: voiceOver).namedAction
+    }
+
+    /// To samo dla zakładki Ulubione, ze stanu VoiceOver ze środowiska SwiftUI — jedno miejsce
+    /// dla listy (`onDelete`) i wiersza (etykieta „Usuń, …”), żeby się nie rozjechały.
+    static func systemDeleteInFavoritesEditMode(voiceOverEnabled: Bool) -> Bool {
+        current(for: .favorites).systemDeleteInEditMode(voiceOver: voiceOverRunning(voiceOverEnabled))
+    }
+
     /// Czy VoiceOver działa — ze środowiska SwiftUI, a w teście interfejsu (Debug) także
     /// wymuszone zmienną `PROGRAMISTA_UI_JAK_VOICEOVER=1`.
     static func voiceOverRunning(_ environmentValue: Bool) -> Bool {

@@ -205,7 +205,7 @@ Stan po krokach 7–11 (2026-12-09) jest dopisany kursywą na końcu każdej poz
 - Zgłoś błąd / sugestię → **zamiennik na start.** Ten sam formularz (kategoria, tytuł, opis, e-mail, dołącz log), ale wysyłka przez systemowy arkusz udostępniania lub e-mail do osoby utrzymującej port. Powód: Sygnalista zakłada issue w repozytorium autora wersji desktop; zgłoszenia z nieoficjalnego portu nie powinny tam trafiać bez jego zgody. *Stan: zamiennik zrobiony (krok 10): ten sam formularz i walidacja, wysyłka przez systemowy arkusz udostępniania, bez stałego odbiorcy. Zamiennik zostaje: zgoda autora z 2026-12-11 nie obejmuje Sygnalisty (6.4).*
 - Sprawdź aktualizacje programu, pobierz i uruchom instalator → **zamiennik.** iOS nie pozwala aplikacji instalować własnych aktualizacji. TestFlight aktualizuje sam; w wariancie sideloading ekran „O programie” pokazuje wersję aplikacji i paczek. *Stan: zamiennik zrobiony (krok 10): „O programie” z wersją aplikacji, rdzenia, Pythona i paczek oraz informacją o instalowaniu nowych wersji.*
 - Logi w pliku → **1:1**, plus podgląd i udostępnianie z ekranu „O programie”. *Stan: zrobione (most, krok 3; podgląd i udostępnianie, krok 10).*
-- Polityka prywatności → **adaptacja** tekstu dla iOS. *Stan: tekst w `docs/ios/polityka-prywatnosci.md` (szkic z kroku 10; w kroku 23 administrator — autor aplikacji na iOS, decyzja właściciela z 2026-12-11; adres kontaktowy administratora w części „Kontakt”, decyzja właściciela z 2026-12-11). Aplikacja 0.1.0 pokazuje wcześniejszy szkic — nowy tekst w wersji 0.1.1 (sekcja 8, „Wersja 0.1.1”).*
+- Polityka prywatności → **adaptacja** tekstu dla iOS. *Stan: tekst w `docs/ios/polityka-prywatnosci.md` (szkic z kroku 10; w kroku 23 administrator — autor aplikacji na iOS, decyzja właściciela z 2026-12-11; adres kontaktowy administratora w części „Kontakt”, decyzja właściciela z 2026-12-11). Aplikacja 0.1.0 pokazuje wcześniejszy szkic; od wersji 0.1.1 aplikacja pokazuje tekst dokumentu z adresem kontaktowym (krok 27), a test pakietu pilnuje zgodności obu tekstów.*
 - Instalator MSI, Microsoft Store, WinGet, wykrywanie MSIX, obsługa DPI, poprawki dla NVDA → **nie dotyczy.** *Stan: nie dotyczy.*
 
 ### Odstępstwa od desktopu i decyzje właściciela (krok 17)
@@ -314,7 +314,7 @@ Weryfikacja bez Maca i bez wzroku:
 
 ### 6.5 Budżet CI
 
-- **Od 2026-12-11 (repozytorium publiczne): przebiegi macOS na GitHubie, bezpłatnie.** Dokumentacja GitHub (sprawdzona 2026-12-11): standardowe maszyny Actions w repozytoriach publicznych są bezpłatne i bez limitu minut, także macOS (`macos-26`, M1, 3 rdzenie, 7 GB); płatne są tylko większe maszyny; plan Free — najwyżej 5 zadań macOS naraz, zadanie do 6 godzin. Decyzja właściciela: „Nie podpinam code magic. Upewnij się, że przebiegi MacOS są darmowe na publicznych repo. Jeśli tak, testujemy na GH.” Workflow `ios-build` dostał wejście `testy` (`pomin` = sama kompilacja) i limity czasu na pełny zestaw testów (krok 25). Zasady przebiegów: `CLAUDE.md`, „CI i koszty”. Punkty niżej opisują stan sprzed publikacji (repozytorium prywatne, Codemagic).
+- **Od 2026-12-11 (repozytorium publiczne): przebiegi macOS na GitHubie, bezpłatnie.** Dokumentacja GitHub (sprawdzona 2026-12-11): standardowe maszyny Actions w repozytoriach publicznych są bezpłatne i bez limitu minut, także macOS (`macos-26`, M1, 3 rdzenie, 7 GB); płatne są tylko większe maszyny; plan Free — najwyżej 5 zadań macOS naraz, zadanie do 6 godzin. Decyzja właściciela: „Nie podpinam code magic. Upewnij się, że przebiegi MacOS są darmowe na publicznych repo. Jeśli tak, testujemy na GH.” Workflow `ios-build` dostał wejście `testy` (`pomin` = sama kompilacja) i limity czasu na pełny zestaw testów (krok 25). **Od kroku 27 (decyzja właściciela z 2026-12-11: „Przełącz na Intel.”) domyślna maszyna to standardowa `macos-26-intel` (x64, też bezpłatna)**: 2026-12-11 od 10:14 UTC GitHub godzinami nie przydzielał maszyny `macos-26` (arm64) — zadania anulowane po 15 minutach w kolejce. Powrót do arm64: wejście `maszyna=macos-26`. Symulator na Intelu jest x86_64 (plaster `ios-arm64_x86_64-simulator` pakietu BeeWare). Zasady przebiegów: `CLAUDE.md`, „CI i koszty”. Punkty niżej opisują stan sprzed publikacji (repozytorium prywatne, Codemagic).
 - Konto GitHub jest na planie Free. Wliczone użycie Actions to 12 USD miesięcznie, rozliczane w dolarach według stawek za minutę; dawnych mnożników minut już nie ma.
 - Stawki (dokumentacja GitHub, stan na 2026-12-07): Linux 2 rdzenie 0,006 USD/min, Windows 0,010 USD/min, standardowy macOS 0,062 USD/min.
 - Daje to około 190 minut macOS miesięcznie albo 2 000 minut Linuksa. Przebieg macOS trwający 10–15 minut kosztuje 0,62–0,93 USD, czyli budżet wystarcza na mniej więcej 12–18 takich przebiegów w miesiącu.
@@ -627,17 +627,44 @@ Każdy krok kończy się pull requestem. Od kroku 23 zapis pracy jest w opisie p
   - wyjątki Dynamic Type wyboru „Kategoria” z wartością „Błąd” (`ChoiceMenu`, jak „Widok”) na formularzu zgłoszenia i wyjątek kontrastu „Błąd” pod paskiem nawigacji na `zglos-blad-gotowe`.
 - Zrzuty z przebiegu (`tv-szczegoly-ciemny`, `tv-szczegoly-opis-ax5`, `zglos-blad-formularz-ciemny`, `-ax5`, `widok-menu-ax5`) nie pokazują obciętego tekstu ani innego błędu powiększania. Wynik weryfikacji: opis pull requesta kroku 26.
 
+### Krok 27 — Wersja 0.1.1
+
+- **Wejście (2026-12-11):** zakres „Wersja 0.1.1” (niżej, „Po wydaniu 0.1.0”) i decyzje właściciela z 2026-12-11: tekst o porcie „Port aplikacji Programista na iPhone'a i iPada.”, podpis „Aplikację na iOS przygotował Adrian Potrzebowski z użyciem Claude, asystenta AI firmy Anthropic.”, w licencji zostaje „(iOS port)”. Do tego niestabilny pomocnik testów przełącznika z pełnego przebiegu 48740879768.
+- **Zakres:**
+  - „O programie”: `AboutText.portNote` zamiast `unofficialPort`, nowe zdanie `AboutText.iosAuthor` po zdaniu o autorze oryginału;
+  - licencja w aplikacji: cały plik `LICENSE` z obiema liniami praw autorskich, każda linia osobnym akapitem (osobny element VoiceOver); test porównuje z całym plikiem;
+  - polityka prywatności w aplikacji według `docs/ios/polityka-prywatnosci.md` (administrator, adres w części „Kontakt” — jedyne miejsce w aplikacji z danymi kontaktowymi, data 2026-12-11); część „Tekst w aplikacji w wersji 0.1.0” usunięta z dokumentu; test pilnuje, że zdania aplikacji i dokumentu oraz data się zgadzają, a adres jest tylko w części „Kontakt”;
+  - Ulubione, tryb edycji przy VoiceOver (dopisane przez koordynatora — zgłoszenie właściciela z telefonu, 2026-12-11: na pokrętle „Usuń z ulubionych”, „Aktywuj domyślną” i zbędne „Usuń”): bez systemowego `onDelete`, więc bez czynności „Usuń”; etykietę „Usuń, TVP 1” podaje wiersz; bez VoiceOver bez zmian; wybór w jednym miejscu (`FavoriteActionsVariant.systemDeleteInFavoritesEditMode`), test `FavoritesScreensTests.test07_editModeLikeVoiceOver`;
+  - przebiegi macOS na maszynie `macos-26-intel` (decyzja właściciela z 2026-12-11, 6.5): wejście `maszyna` w `ios-build`, domyślnie Intel, `macos-26` (arm64) do wyboru;
+  - `toggleSwitch` w testach interfejsu: po stuknięciu czeka na zmianę wartości, a bez niej stuka drugi raz we współrzędne przełącznika i zapisuje to w logu (`PROGRAMISTA-UI-PRZELACZNIK`); aplikacja bez zmian;
+  - komentarz `lxml_shim.py` bez odwołania do usuniętego `docs/ios/DZIENNIK.md`;
+  - wersja 0.1.1, kompilacja 7 (`ios/project.yml`, `RemindersSystemTests.test05`, lista kontrolna, punkty 79–82); szkic opisu wydania `docs/ios/wydania/ios-v0.1.1.md`.
+- **Wynik, przebiegi macOS i czego nie sprawdzono:** opis pull requesta kroku 27. Wydanie `ios-v0.1.1` tworzy koordynator po teście właściciela na telefonie (`docs/ios/wydawanie.md`).
+
 ### Po wydaniu 0.1.0 — do zrobienia
 
 - **Pełny przebieg testów na macOS** — pierwotnie styczeń 2027 na darmowych minutach Codemagic; od 2026-12-11 bezpłatnie na GitHubie (`ios-build`, 6.5), więc bez czekania na styczeń. Propozycja koordynatora przyjęta przy decyzji o wydaniu bez niego. Zakres: wszystkie testy na kodzie `ios-v0.1.0`, transkrypty w trybie porównania (`gh workflow run ios-build -R Syntezatorpl/programista-ios --ref main`; w Codemagic trwał około 85 minut). Sprawdza testy i wzorce zmienione bez uruchomienia w krokach 16b–22 (lista: `docs/ios/wydania/ios-v0.1.0.md`, „Czego nie sprawdzono”; szczegóły w dzienniku, wpisy kroków 20–22). Znane ryzyko: audyt formularza zgłoszenia może się zawiesić tak jak „Widok” w Szukaj w kroku 20 (dziennik, „Krok 20”, uwaga dla pełnego przebiegu). **Wynik (2026-12-11): przebieg 48690973501 na `main` (`b260562`), 1 h 42 min** — aplikacja i IPA zbudowane (wydanie wstępne `ios-build-manual-1`), 93 transkrypty zgodne z wzorcami, audyt formularza się nie zawiesił; 9 błędów w 3 z 76 testów, wszystkie w testach, nie w aplikacji (nieaktualne oczekiwanie ogłoszenia i brakujące wyjątki audytu dla wariantów ekranów) — poprawione w kroku 26. Błąd w aplikacji → poprawka w wersji 0.1.1 (`docs/ios/wydawanie.md`, „Kolejne wydania”); błąd tylko w teście albo wzorcu → poprawka testu bez nowego wydania. Zleca koordynator na słowo właściciela.
 - Instrukcja instalacji przez Sideloadly — usunięta przez właściciela 2026-12-11 (krok 23); opis instalacji jest w opisie wydania i w `.github/README.md`.
 - Otwarte punkty listy kontrolnej: 6, 113, 130, 131, 132.
 - Zapis wyniku wydania (data, adres, commit tagu, kontrola) — zrobione 2026-12-10 (dziennik, wpis „Krok 12”, część „Wydanie — wynik”).
-- **Wersja 0.1.1** — krok czeka na słowo właściciela („Poczekajmy z tym.”); wymaga nowej kompilacji (numer 7) i testu ręcznego. Zakres:
+- **Wersja 0.1.1** — przygotowana w kroku 27 (2026-12-11; kompilacja 7, wydanie wstępne do testu właściciela — opis pull requesta kroku 27); wydanie `ios-v0.1.1` po teście ręcznym. Zakres:
   - ekran „O programie” z autorem aplikacji na iOS i informacją o Claude — decyzja właściciela z 2026-12-10 („Tak, w 0.1.1”);
   - ekran „O programie”: informacja o porcie (`AboutText.unofficialPort`) i podziękowania dla autora — do przejrzenia po zgodzie autora (6.4), bez słowa „nieoficjalny”, jeśli przestaje być prawdziwe;
   - licencja na ekranie „O programie” (`LicenseCatalog.programistaMIT` w `Licenses.swift`) z obiema liniami praw autorskich, jak w pliku `LICENSE` od kroku 23; razem z tym test `programistaLicenseIsVerbatimCopyOfLicenseFile` wraca do porównania z całym plikiem (dziś pomija linię portu);
   - polityka prywatności w aplikacji (`PrivacyPolicy.swift`) według `docs/ios/polityka-prywatnosci.md`: administrator — autor aplikacji na iOS, w części „Kontakt” adres kontaktowy administratora z dokumentu (podany przez właściciela 2026-12-11), nowa data; potem usunięcie części „Tekst w aplikacji w wersji 0.1.0” z dokumentu.
+- **Krok 28 — Wcześniejsze dni (wersja 0.2.0)** — zaplanowany po wydaniu 0.1.1, decyzja właściciela z 2026-12-11. Nie należy do kroku 27.
+  - **Propozycja właściciela:** na listach dni w całej aplikacji możliwość wczytania minionych dni („historii”), na wzór „Pokaż wcześniejsze programy” z kroku 20.
+  - **Fakty z rozpoznania koordynatora:**
+    - teleman.pl podaje ramówki do 13 dni wstecz, dzień 14. wstecz przekierowuje (sprawdzone 2026-12-11);
+    - wiele paczek radiowych ma już do 7 dni wstecz, ale ukrywa je filtr „od dziś”: `filter_days` w `src/programista_bridge/kinds.py` (jak w desktopie `RadioTab`) oraz `favorites.py` w rdzeniu dla Ulubionych;
+    - desktop nie ma tej funkcji, więc to rozszerzenie tylko na iOS, jak w kroku 20;
+    - Telewizja, Radio, Ulubione i udogodnienia mają wspólny `ScheduleBrowserModel`, a Kategorie i Szukaj osobne modele;
+    - w zakładce udogodnień indeks wydłużyłby analizę.
+  - **Propozycja koordynatora do potwierdzenia przy kroku:**
+    - przycisk „Pokaż wcześniejsze dni” na początku list dni, który wczytuje wszystkie dostępne minione dni naraz i ogłasza ich liczbę;
+    - zakres: Telewizja, Radio, Ulubione, Kategorie;
+    - o udogodnieniach decyzja przy kroku;
+    - zmiana kontraktu mostu (`bridge_api_version`).
 - Krok 13 (TestFlight) — pominięty decyzją właściciela z 2026-12-10 („Krok 13 pomijamy.”); zastępuje go krok 24.
 - Kontakt z autorem przed udostępnieniem aplikacji (6.4; sekcja 9, punkt 8) — zrobione: zgoda autora (stan na 2026-12-11).
 - Polityka prywatności (`docs/ios/polityka-prywatnosci.md`) — administrator i adres kontaktowy ustalone 2026-12-11 (decyzje właściciela). To jedyne miejsce z danymi kontaktowymi; pozostałe dokumenty podają samo imię i nazwisko.

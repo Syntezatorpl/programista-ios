@@ -1,21 +1,27 @@
 import Foundation
 
-/// Polityka prywatności wersji na iOS (krok 10) — SZKIC do akceptacji właściciela
-/// (`docs/ios/kroki/krok-10.md`, „Do decyzji właściciela”). Na podstawie `PRIVACY.md`
-/// autora wersji na komputery (pliku autora nie zmieniano), dostosowana do iOS: miejsca
-/// zapisu danych, kopia zapasowa, zgłoszenia przez arkusz udostępniania zamiast
-/// usługi Sygnalista. Bez danych kontaktowych właściciela.
+/// Polityka prywatności wersji na iOS (szkic z kroku 10, od wersji 0.1.1 tekst
+/// z `docs/ios/polityka-prywatnosci.md`, krok 27). Na podstawie `PRIVACY.md` autora
+/// wersji na komputery (pliku autora nie zmieniano), dostosowana do iOS: miejsca zapisu
+/// danych, kopia zapasowa, zgłoszenia przez arkusz udostępniania zamiast usługi
+/// Sygnalista. Administratorem jest autor aplikacji na iOS (decyzja właściciela
+/// z 2026-12-11).
+///
+/// Część „Kontakt” podaje adres kontaktowy administratora — to jedyne miejsce w aplikacji
+/// z danymi kontaktowymi (decyzja właściciela z 2026-12-11); test na Linuksie tego pilnuje.
 ///
 /// Ten sam tekst jest w `docs/ios/polityka-prywatnosci.md`; test na Linuksie pilnuje,
-/// że każde zdanie z aplikacji jest w dokumencie. Każde zdanie to osobny element
-/// VoiceOver i ma najwyżej 160 znaków (kilka linijek monitora brajlowskiego).
+/// że każde zdanie z aplikacji jest w dokumencie, a data — taka jak w dokumencie.
+/// Każde zdanie to osobny element VoiceOver i ma najwyżej 160 znaków (kilka linijek
+/// monitora brajlowskiego).
 public enum PrivacyPolicy {
-    public static let updated = "Ostatnia aktualizacja: 2026-12-08"
+    public static let updated = "Ostatnia aktualizacja: 2026-12-11"
 
     public static let sections: [PrivacySection] = [
         PrivacySection(id: "kto", title: "Kto odpowiada za aplikację", sentences: [
-            "Programista na iOS to nieoficjalny port aplikacji Programista, której autorem jest Michał Dziwisz.",
-            "Za wersję na iOS odpowiada osoba utrzymująca port, a nie autor wersji na komputery.",
+            "Programista na iOS to port aplikacji Programista, której autorem jest Michał Dziwisz.",
+            "Port powstał za zgodą autora.",
+            "Administratorem danych przetwarzanych przez aplikację na iOS jest jej autor, Adrian Potrzebowski, a nie autor wersji na komputery.",
         ]),
         PrivacySection(id: "urzadzenie", title: "Dane zapisywane na urządzeniu", sentences: [
             "Aplikacja zapisuje na urządzeniu tylko dane potrzebne do działania.",
@@ -37,9 +43,9 @@ public enum PrivacyPolicy {
         ]),
         PrivacySection(id: "zgloszenia", title: "Zgłaszanie błędów i sugestii", sentences: [
             "Formularz Zgłoś błąd lub sugestię niczego nie wysyła sam: przygotowuje zgłoszenie i otwiera systemowy arkusz udostępniania.",
-            "To Ty wybierasz aplikację i odbiorcę zgłoszenia.",
+            "To użytkownik wybiera aplikację i odbiorcę zgłoszenia.",
             "Zgłoszenie zawiera tytuł, opis, opcjonalny e-mail i dane diagnostyczne: wersje aplikacji, systemu i paczek, ustawienia filtrów i liczbę ulubionych.",
-            "Jeśli zaznaczysz Dołącz log, zgłoszenie zawiera też kopię pliku logu.",
+            "Jeśli zaznaczono Dołącz log, zgłoszenie zawiera też kopię pliku logu.",
             "Dane diagnostyczne nie zawierają nazw ulubionych stacji, identyfikatora instalacji ani ścieżek plików.",
         ]),
         PrivacySection(id: "cele", title: "Cele i udostępnianie danych", sentences: [
@@ -48,7 +54,7 @@ public enum PrivacyPolicy {
             "Dane trafiają tylko do serwisów potrzebnych do działania: serwisów z ramówkami, GitHub i serwera wyszukiwania.",
         ]),
         PrivacySection(id: "kontakt", title: "Kontakt", sentences: [
-            "Pytania o prywatność przekaż osobie, od której masz aplikację.",
+            "Pytania o prywatność kieruj do autora aplikacji na iOS, Adriana Potrzebowskiego: potrzebowski2@icloud.com.",
         ]),
     ]
 }

@@ -15,6 +15,14 @@ public enum FavoritesText {
         kind == .radio ? UIText.tabTitle(.radio) : UIText.tabTitle(.tv)
     }
 
+    /// Krok 27: wiersz w trybie edycji przy VoiceOver — „Usuń, TVP 1”. Tak system czyta wiersz
+    /// z systemowym przyciskiem usuwania (`onDelete`); przy VoiceOver tego przycisku nie ma
+    /// (jego czynność „Usuń” dublowała „Usuń z ulubionych”), więc etykietę podaje aplikacja,
+    /// żeby było słychać, że stuknięcie dwukrotne usuwa stację.
+    public static func editModeRowLabel(_ stationLabel: String) -> String {
+        "Usuń, \(stationLabel)"
+    }
+
     /// Pusta lista (krok 5: „Brak ulubionych stacji.”).
     public static let empty = UIText.noFavorites
 

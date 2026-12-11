@@ -3,10 +3,10 @@ import SwiftUI
 
 /// „O programie” (krok 10) — zamiennik „Sprawdź aktualizacje programu…” desktopu
 /// (PLAN.md, sekcja 5: iOS nie pozwala aplikacji instalować własnych aktualizacji):
-/// - nazwa i informacja, że to nieoficjalny port;
+/// - nazwa i informacja o porcie (od 0.1.1 bez „nieoficjalny” — zgoda autora, PLAN.md 6.4);
 /// - wersje: aplikacja (Info.plist), rdzeń z wersji desktop i Python (`diagnostics`),
 ///   paczki dostawców (`services.maintenance`, ten sam stan co „Aktualizuj dostawców”);
-/// - autor oryginału i podziękowania;
+/// - autor oryginału, autor aplikacji na iOS z informacją o Claude (0.1.1) i podziękowania;
 /// - licencje: pełny tekst MIT oryginału (plik `LICENSE`), Python, BeeWare, biblioteki;
 /// - plik logu: podgląd i udostępnianie (PLAN.md, sekcja 5: „Logi w pliku → 1:1, plus
 ///   podgląd i udostępnianie”);
@@ -56,7 +56,7 @@ struct AboutContentScreen: View {
         List {
             Section {
                 ScreenHeading(text: AboutText.appName)
-                ParagraphRow(text: AboutText.unofficialPort)
+                ParagraphRow(text: AboutText.portNote)
             }
             Section {
                 ForEach(model.versionRows) { row in
@@ -85,6 +85,7 @@ struct AboutContentScreen: View {
             }
             Section {
                 ParagraphRow(text: AboutText.author)
+                ParagraphRow(text: AboutText.iosAuthor)
                 ParagraphRow(text: AboutText.thanksAuthor)
                 ParagraphRow(text: AboutText.thanksBeeWare)
             } header: {

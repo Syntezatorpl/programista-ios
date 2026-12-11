@@ -1,6 +1,6 @@
 Ekran: o-programie-licencja
 Ustawienia: tekst: domyślny, wygląd: jasny
-Elementy w kolejności czytania: 13
+Elementy w kolejności czytania: 14
 
 [pasek nawigacji]
 1. O programie — przycisk
@@ -10,17 +10,18 @@ Elementy w kolejności czytania: 13
 [treść]
 4. MIT License
 5. Copyright (c) 2026 Michał Dziwisz
-6. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+6. Copyright (c) 2026 Adrian Potrzebowski (iOS port)
+7. Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
    UWAGA: etykieta dłuższa niż 160 znaków
-7. The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-8. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+8. The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+9. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
    UWAGA: etykieta dłuższa niż 160 znaków
 
 [pasek zakładek]
-9. Telewizja — przycisk, wybrany
-10. Programy TV z udogodnieniami — przycisk
-11. Radio — przycisk
-12. Ulubione — przycisk
-13. Szukaj — przycisk
+10. Telewizja — przycisk, wybrany
+11. Programy TV z udogodnieniami — przycisk
+12. Radio — przycisk
+13. Ulubione — przycisk
+14. Szukaj — przycisk
 
 Ogłoszenia: brak

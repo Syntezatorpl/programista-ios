@@ -24,7 +24,7 @@ Po kompilacji z poprawkami nie trzeba przechodzić całej listy. Najczęściej w
 - 14–17, 49, 53 i 54 — czynności ulubionych: każda raz na pokrętle „Czynności”, menu kontekstowe działa, po czynności wiersz od razu podaje nową czynność;
 - 21 i 22 — fokus po wejściu na listę i po powrocie;
 - 40 i 41 — postęp i przerywanie analizy udogodnień;
-- 50–57 — Ulubione: wiersze bez „TV: ” i „Radio: ”, tryb edycji;
+- 50–57 — Ulubione: wiersze bez „TV: ” i „Radio: ”, tryb edycji (54: od 0.1.1 bez systemowego „Usuń” na pokrętle);
 - 61 — „Pokaż więcej” w Szukaj;
 - 74–76 — formularz zgłoszenia: pola „(wymagane)”, fokus i komunikat po „Wyślij”;
 - 79 — wersja i numer kompilacji w „O programie”;
@@ -35,7 +35,7 @@ Jak notować wynik: przy numerze „tak”, „nie” albo krótki opis, co Voic
 
 ## Przygotowanie
 
-- Plik IPA: wydanie `ios-v0.1.0` (albo nowsze `ios-v…`) w repozytorium (strona Releases); przy sprawdzaniu poprawek — wydanie wstępne `ios-cm-…` podane w opisie pull requesta. Instalacja przez sideloading: `.github/README.md`, „Instalacja”, i opis wydania.
+- Plik IPA: wydanie `ios-v0.1.0` (albo nowsze `ios-v…`) w repozytorium (strona Releases); przy sprawdzaniu poprawek — wydanie wstępne `ios-build-manual-…` (dawniej `ios-cm-…`) podane w opisie pull requesta. Instalacja przez sideloading: `.github/README.md`, „Instalacja”, i opis wydania.
 - Ustawienia → Dostępność → VoiceOver: włączony, język polski. Pokrętło powinno mieć pozycje „Nagłówki” i „Akcje” (są domyślnie).
 - Dane w przykładach (stacje, godziny) pochodzą z testów; na telefonie będą prawdziwe programy. Liczy się kolejność, rodzaj elementu i sposób czytania.
 
@@ -132,7 +132,7 @@ Najważniejsze punkty na pierwsze uruchomienie. Jeśli któryś się nie uda, za
 51. Zrób: stacja → dni → programy. Usłyszysz: tytuły z rodzajem, np. „TV: TVP 1, Dziś, środa, 9 grudnia” (nad tymi ekranami nie ma nagłówka sekcji, więc rodzaj jest w tytule).
 52. Zrób: wróć („szoruj”) do listy. Usłyszysz: fokus na stacji, którą otwierałeś; nad listą nie ma już przycisku „Usuń z ulubionych: …” (usunięty w kroku 17 — mógł usunąć nie tę stację).
 53. Zrób: na stacji pokrętło „Akcje” → „Usuń z ulubionych” (jedna pozycja, nie dwie). Usłyszysz: „Usunięto z ulubionych: TVP 1” — od kroku 20 bez „TV: ” i „Radio: ”; fokus przechodzi na następną stację (przy ostatniej — na poprzednią), nie na początek ekranu.
-54. Zrób: stuknij dwukrotnie „Edytuj”. Usłyszysz: przycisk zmienia się na „Gotowe”, a wiersz brzmi „Usuń, TVP 1”. Stuknij wiersz dwukrotnie: od kroku 17 stacja jest usuwana („Usunięto z ulubionych: TVP 1” — od kroku 20 bez przedrostka), a ramówka się nie otwiera; fokus przechodzi na sąsiedni wiersz. Na pokrętle „Akcje” — jedno „Usuń z ulubionych”. Zapisz, jeśli wiersz brzmi inaczej niż „Usuń, …”.
+54. Zrób: stuknij dwukrotnie „Edytuj”. Usłyszysz: przycisk zmienia się na „Gotowe”, a wiersz brzmi „Usuń, TVP 1”. Stuknij wiersz dwukrotnie: od kroku 17 stacja jest usuwana („Usunięto z ulubionych: TVP 1” — od kroku 20 bez przedrostka), a ramówka się nie otwiera; fokus przechodzi na sąsiedni wiersz. Na pokrętle „Akcje” — jedno „Usuń z ulubionych” i domyślna aktywacja, od wersji 0.1.1 bez systemowego „Usuń” (zgłoszenie z telefonu, 2026-12-11; krok 27). Zapisz, jeśli wiersz brzmi inaczej niż „Usuń, …”.
 55. Zrób: usuń wszystkie stacje. Usłyszysz: fokus na „Brak ulubionych stacji.” i podpowiedź, jak dodać stację; przycisk „Edytuj” znika.
 56. Zrób: dodaj stację w Telewizji i wróć do Ulubionych. Usłyszysz: nową stację bez ręcznego odświeżania.
 57. Zrób: „Widok” → „wg dni”, wejdź w dzień. Usłyszysz: nagłówki „Radio” i „Telewizja”, ulubione stacje tego dnia bez prefiksu, z jedną akcją „Usuń z ulubionych”, bez pola „Filtr stacji”.
@@ -178,10 +178,10 @@ Najważniejsze punkty na pierwsze uruchomienie. Jeśli któryś się nie uda, za
 
 ## O programie
 
-79. Zrób: „Więcej” → „O programie”. Usłyszysz po kolei: „Programista na iOS” (nagłówek), informację o nieoficjalnym porcie, nagłówek „Wersje” z wierszami „Aplikacja: wersja 0.1.0, kompilacja 4” (od kroku 20), rdzeń, Python, „Paczki dostawców”, informację o aktualizacjach, „Autor i podziękowania”, „Licencje”, „Plik logu”, „Polityka prywatności”. Nagłówki działają z pokrętłem.
-80. Zrób: „Programista, licencja MIT, pełny tekst”. Usłyszysz: akapity licencji po angielsku — zapisz, czy da się je zrozumieć polskim głosem.
+79. Zrób: „Więcej” → „O programie”. Usłyszysz po kolei: „Programista na iOS” (nagłówek), „Port aplikacji Programista na iPhone'a i iPada.” (od wersji 0.1.1, bez słowa „nieoficjalny”), nagłówek „Wersje” z wierszami „Aplikacja: wersja 0.1.1, kompilacja 7” (od kroku 27), rdzeń, Python, „Paczki dostawców”, informację o aktualizacjach, „Autor i podziękowania” z wierszami: autor oryginalnej aplikacji, „Aplikację na iOS przygotował Adrian Potrzebowski z użyciem Claude, asystenta AI firmy Anthropic.” (od 0.1.1), podziękowania; „Licencje”, „Plik logu”, „Polityka prywatności”. Nagłówki działają z pokrętłem. Poza polityką prywatności na ekranie nie ma adresów ani innych danych kontaktowych.
+80. Zrób: „Programista, licencja MIT, pełny tekst”. Usłyszysz: akapity licencji po angielsku, w tym dwie osobne linie praw autorskich — „Copyright (c) 2026 Michał Dziwisz” i „Copyright (c) 2026 Adrian Potrzebowski (iOS port)” (od 0.1.1) — zapisz, czy da się je zrozumieć polskim głosem.
 81. Zrób: „Pokaż log”, potem „Udostępnij log”. Usłyszysz: podsumowanie („Liczba wierszy: …” albo „Końcówka pliku: …”) i wiersze logu po kolei; „Udostępnij log” otwiera arkusz z plikiem `.log`.
-82. Zrób: „Polityka prywatności”. Usłyszysz: sekcje z nagłówkami, każde zdanie osobnym elementem.
+82. Zrób: „Polityka prywatności”. Usłyszysz: „Ostatnia aktualizacja: 2026-12-11”, sekcje z nagłówkami, każde zdanie osobnym elementem. Od 0.1.1: w „Kto odpowiada za aplikację” port za zgodą autora i administrator — autor aplikacji na iOS; w „Kontakt” zdanie z adresem kontaktowym administratora (jedyne miejsce w aplikacji z danymi kontaktowymi).
 
 ## Błędy i brak internetu
 

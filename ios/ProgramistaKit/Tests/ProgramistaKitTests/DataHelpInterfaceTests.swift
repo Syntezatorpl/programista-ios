@@ -247,19 +247,19 @@ struct DataHelpInterfaceTests {
 
     @Test func programistaLicenseIsVerbatimCopyOfLicenseFile() throws {
         // Krok 23: plik LICENSE ma pod linią autora linię praw autorskich portu na iOS
-        // (strażnik plików autora pozwala w nim tylko dopisywać linie). Aplikacja do wersji
-        // 0.1.0 pokazuje licencję bez tej linii; obie linie na ekranie — wersja 0.1.1
-        // (docs/ios/PLAN.md). Do tego czasu tekst w aplikacji to plik bez linii portu.
+        // (strażnik plików autora pozwala w nim tylko dopisywać linie). Od wersji 0.1.1
+        // aplikacja pokazuje cały plik, z obiema liniami (krok 27).
         let portLine = "Copyright (c) 2026 Adrian Potrzebowski (iOS port)"
-        let file = try repositoryText("LICENSE")
-        let lines = file.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: "\n")
+        let file = try repositoryText("LICENSE").trimmingCharacters(in: .whitespacesAndNewlines)
+        let lines = file.components(separatedBy: "\n")
         #expect(lines.count > 3 && lines[2] == "Copyright (c) 2026 Michał Dziwisz" && lines[3] == portLine)
-        #expect(lines.filter { $0 == portLine }.count == 1)
-        let withoutPortLine = lines.filter { $0 != portLine }.joined(separator: "\n")
-        #expect(LicenseCatalog.programistaMIT == withoutPortLine)
-        #expect(LicenseCatalog.programistaParagraphs.count == 5)
-        #expect(LicenseCatalog.programistaParagraphs.first == "MIT License")
-        #expect(LicenseCatalog.programistaParagraphs[1] == "Copyright (c) 2026 Michał Dziwisz")
+        #expect(LicenseCatalog.programistaMIT == file)
+        // Każda linia praw autorskich osobnym akapitem (osobny element VoiceOver).
+        let paragraphs = LicenseCatalog.programistaParagraphs
+        #expect(paragraphs.count == 6)
+        #expect(paragraphs.first == "MIT License")
+        #expect(paragraphs.count > 3 && paragraphs[1] == "Copyright (c) 2026 Michał Dziwisz" && paragraphs[2] == portLine)
+        #expect(paragraphs.count > 3 && paragraphs[3].hasPrefix("Permission is hereby granted"))
     }
 
     @Test func componentVersionsMatchBundledPython() throws {
@@ -286,7 +286,9 @@ struct DataHelpInterfaceTests {
     @Test func privacyPolicyIsInDocumentAndReadable() throws {
         let document = try repositoryText("docs/ios/polityka-prywatnosci.md")
         let normalizedDocument = document.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        #expect(normalizedDocument.contains(PrivacyPolicy.updated))
+        // Data w aplikacji to data z początku dokumentu (krok 27: tekst aplikacji = dokument).
+        let documentDate = document.split(separator: "\n").first { $0.hasPrefix("Ostatnia aktualizacja:") }
+        #expect(documentDate.map(String.init) == PrivacyPolicy.updated)
         #expect(Set(PrivacyPolicy.sections.map(\.id)).count == PrivacyPolicy.sections.count)
         for section in PrivacyPolicy.sections {
             #expect(document.contains("## \(section.title)"), "nagłówek \(section.title)")
@@ -299,14 +301,30 @@ struct DataHelpInterfaceTests {
             }
         }
         // Dane kontaktowe tylko w jednym miejscu: adres administratora w części „Kontakt”
-        // (decyzja właściciela z 2026-12-11, krok 23). Tekst w aplikacji 0.1.0 jest bez adresu;
-        // polityka z adresem w aplikacji — wersja 0.1.1 (docs/ios/PLAN.md).
+        // (decyzje właściciela z 2026-12-11, kroki 23 i 27) — w dokumencie i, od wersji 0.1.1,
+        // w aplikacji to samo zdanie.
         #expect(document.components(separatedBy: "@").count == 2)
         let contactLines = document.split(separator: "\n").filter { $0.contains("@") }
         #expect(contactLines.count == 1)
         #expect(contactLines.first?.hasPrefix("Pytania o prywatność kieruj do autora aplikacji na iOS") == true)
+        let appContact = PrivacyPolicy.sections.flatMap { section in
+            section.sentences.filter { $0.contains("@") }.map { (section.id, $0) }
+        }
+        #expect(appContact.count == 1)
+        #expect(appContact.first?.0 == "kontakt")
+        #expect(appContact.first.map { contactLines.first == Substring($0.1) } == true)
+        // Część „Tekst w aplikacji w wersji 0.1.0” usunięta w kroku 27 — aplikacja pokazuje dokument.
+        #expect(!document.contains("## Tekst w aplikacji"))
+        // Liczba zdań: każda linia treści części dokumentu (poza ostatnią częścią o różnicach
+        // wobec PRIVACY.md) jest w aplikacji; nic nie zostało tylko w dokumencie.
+        let appSentences = PrivacyPolicy.sections.flatMap(\.sentences).joined(separator: " ")
         for section in PrivacyPolicy.sections {
-            #expect(!section.sentences.contains { $0.contains("@") }, "adres w aplikacji: \(section.title)")
+            guard let start = document.range(of: "## \(section.title)\n") else { continue }
+            let rest = document[start.upperBound...]
+            let body = rest.range(of: "\n## ").map { rest[..<$0.lowerBound] } ?? rest
+            for line in body.split(separator: "\n") where !line.trimmingCharacters(in: .whitespaces).isEmpty {
+                #expect(appSentences.contains(line.trimmingCharacters(in: .whitespaces)), "linia dokumentu w aplikacji: \(line)")
+            }
         }
     }
 
@@ -314,13 +332,15 @@ struct DataHelpInterfaceTests {
         let texts = [
             FeedbackText.intro, FeedbackText.emailNote, FeedbackText.shared, FeedbackText.shareUnavailable,
             FeedbackText.titleField, FeedbackText.descriptionField,
-            AboutText.unofficialPort, AboutText.updatesNote, AboutText.packsNote, AboutText.author,
+            AboutText.portNote, AboutText.updatesNote, AboutText.packsNote, AboutText.author, AboutText.iosAuthor,
             AboutText.thanksAuthor, AboutText.thanksBeeWare, AboutText.licensesNote, AboutText.providersLicenseNote,
             AboutText.programistaLicenseRow, DataMenuText.clearCacheDescription,
         ] + LicenseCatalog.components.map(\.accessibilityLabel)
         for text in texts {
             #expect(text.count <= TranscriptText.longLabelThreshold, "długość: \(text)")
             #expect(!TranscriptText.containsEmoji(text), "emoji: \(text)")
+            // Bez danych kontaktowych poza polityką prywatności (CLAUDE.md).
+            #expect(!text.contains("@"), "adres: \(text)")
         }
     }
 }
