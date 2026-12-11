@@ -29,9 +29,9 @@ Nowa wersja aplikacji Programista na iOS: na listach dni można wczytać minione
 
 ## Plik i testy
 
-- Plik: do uzupełnienia — `Programista-ios-build-manual-<numer>.ipa` z wydania wstępnego, które właściciel sprawdzi na telefonie (commit, suma SHA-256, rozmiar). Wersja 0.2.0, kompilacja 8.
+- Plik (kandydat, do potwierdzenia po teście na telefonie): `Programista-ios-build-manual-9.ipa` z wydania wstępnego `ios-build-manual-9` (commit `4ac74de`; kod aplikacji taki sam jak w końcowym kodzie kroku 28). Wersja 0.2.0, kompilacja 8. SHA-256: `9e13d2b686425985490efdfa09cf62e3325db5555892a400ce12bc845536da65`, rozmiar 15511219 B.
 - Test na telefonie: do uzupełnienia (lista kontrolna, punkty 156–164).
-- Na macOS (symulator iPhone SE 3. generacji, maszyna Intel): do uzupełnienia — nowe testy „Pokaż wcześniejsze dni” z audytem dostępności i transkryptami (także w trybie ciemnym i przy największym tekście).
+- Na macOS (symulator iPhone SE 3. generacji, maszyna Intel): nowe testy „Pokaż wcześniejsze dni” z audytem dostępności i transkryptami (także w trybie ciemnym i przy największym tekście) i większość dotychczasowych testów; pełny zestaw nie zmieścił się w jednym przebiegu (szczegóły: opis pull requesta kroku 28).
 - Kontrole na Linuksie przy każdej zmianie: testy rdzenia autora i mostu w dwóch wariantach parsera (z `lxml` i z obejściem używanym na iOS), testy pakietu ProgramistaKit w Swift, kontrole przed budowaniem, strażnik plików autora.
 
 ## Instalacja
