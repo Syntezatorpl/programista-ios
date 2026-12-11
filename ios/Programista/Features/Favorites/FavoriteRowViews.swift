@@ -11,22 +11,36 @@ import SwiftUI
 /// element („Usuń, TVP 1”), więc stuknięcie dwukrotne wiersza usuwa stację zamiast otwierać
 /// ramówkę (krok 17, punkt 54 testu na telefonie). Ogłoszenie „Usunięto z ulubionych: …”
 /// i fokus na sąsiednim wierszu — jak przy pozostałych drogach usuwania.
+///
+/// Krok 27: przy VoiceOver tryb edycji nie ma systemowego przycisku usuwania (jego czynność
+/// „Usuń” dublowała „Usuń z ulubionych”; `FavoriteActionsVariant.systemDeleteInFavoritesEditMode`),
+/// więc etykietę „Usuń, TVP 1” podaje wiersz (`FavoritesText.editModeRowLabel`).
 struct FavoriteStationRow<Route: Hashable>: View {
     let row: StationRow
     let route: Route
     let remove: () -> Void
     @Environment(\.editMode) private var editMode
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     var body: some View {
         content
-            .accessibilityLabel(row.accessibilityLabel)
+            .accessibilityLabel(label)
             .accessibilityIdentifier(FavoriteRows.focusID(row.station))
             .modifier(FavoriteActionsModifier(actionName: FavoritesText.remove, action: remove))
     }
 
+    private var isEditing: Bool { editMode?.wrappedValue.isEditing == true }
+
+    private var label: String {
+        guard isEditing, !FavoriteActionsVariant.systemDeleteInFavoritesEditMode(voiceOverEnabled: voiceOverEnabled) else {
+            return row.accessibilityLabel
+        }
+        return FavoritesText.editModeRowLabel(row.accessibilityLabel)
+    }
+
     @ViewBuilder
     private var content: some View {
-        if editMode?.wrappedValue.isEditing == true {
+        if isEditing {
             Button(action: remove) {
                 Text(row.name)
                     .foregroundStyle(Color(uiColor: .label))
