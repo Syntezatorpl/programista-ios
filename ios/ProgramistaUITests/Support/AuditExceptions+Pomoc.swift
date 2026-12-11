@@ -14,6 +14,15 @@ extension AuditExceptions {
         ],
         note: "Zgłoś błąd: nagłówki sekcji, komunikaty walidacji i uwaga o adresie e-mail (zrzut zglos-blad-formularz-ax5)."
     ) + systemTextStyle(
+        // Krok 26: „Kategoria” to `ChoiceMenu` (krok 20) z dwoma napisami — nazwą i wybraną
+        // kategorią, jak „Widok” w Szukaj i „Odstęp” w przypomnieniach.
+        ["Kategoria", "Błąd"],
+        screens: [
+            "zglos-blad-formularz", "zglos-blad-formularz-ciemny",
+            "zglos-blad-brak-tytulu", "zglos-blad-brak-opisu", "zglos-blad-gotowe",
+        ],
+        note: "Krok 26, wybór „Kategoria” z wartością „Błąd” (`ChoiceMenu`, oba napisy w kolorze etykiety, bez limitu linii) — ten sam składnik i ten sam wzorzec co „Widok” w Szukaj (AuditExceptions+Szukaj.swift) i „Odstęp” (AuditExceptions+Reminders.swift); zrzut widok-menu-ax5 pokazuje ten składnik w pełnym powiększeniu, zawinięty bez obcięcia. Przebieg 48690973501 (GitHub, pierwszy pełny w repozytorium publicznym): uwagi w 3 z 3 prób na zglos-blad-formularz, zglos-blad-formularz-ciemny i zglos-blad-brak-tytulu (231 i 331 pt nad paskiem zakładek, więc nie przez pasek), a na zglos-blad-brak-opisu w 2 z 3. Ten sam formularz po stuknięciu „Wyślij” (zglos-blad-brak-opisu, zglos-blad-gotowe) jest objęty, bo uwaga nie zależy od położenia na ekranie i na maszynach CI wraca losowo (2 z 3). Bez zglos-blad-formularz-ax5: przy największym tekście wybór jest poza ekranem w chwili audytu (zrzut zglos-blad-formularz-ax5), a ekran przeszedł bez uwag."
+    ) + systemTextStyle(
         // Krok 11: bez „Programista na iOS” i „Kto odpowiada za aplikację” (na górze ekranu) —
         // nie miały uwag w żadnym z trzech ostatnich pełnych przebiegów.
         ["Wersje", "Paczki dostawców", "Dane zapisywane na urządzeniu"],
@@ -34,6 +43,10 @@ extension AuditExceptions {
             type: .textClipped, region: .anywhere,
             screens: ["zglos-blad-brak-tytulu", "zglos-blad-brak-opisu", "zglos-blad-gotowe"], elementLabel: "Wyślij",
             reason: "Jak uwaga Dynamic Type przycisku „Wyślij” na tych ekranach: przy powiększaniu wchodzi pod pływający pasek zakładek. Przycisk nie ma limitu linii."
+        ),
+        AuditException(
+            type: .contrast, region: .anywhere, screens: ["zglos-blad-gotowe"], elementLabel: "Błąd",
+            reason: "Krok 26: wybrana kategoria „Błąd” (`ChoiceMenu`, kolor etykiety) na formularzu przewiniętym do „Wyślij” leży u góry ekranu (rama 290,98 w przebiegu 48690973501, 3 z 3 prób), tuż pod szklanym przyciskiem „Więcej” systemowego paska nawigacji, w górnej strefie wygaszania treści iOS 26 (scroll edge effect): audyt mierzy kontrast na tle przejścia. Napis leży poza 24-punktową strefą ogólnego wyjątku `belowNavigationBar`. Ten sam napis niżej na ekranie (zglos-blad-formularz y 332, zglos-blad-brak-tytulu y 232, zglos-blad-brak-opisu y 137, także w trybie ciemnym) i „Kategoria” w tym samym wierszu, z lewej, przechodzą audyt kontrastu."
         ),
     ]
 }
