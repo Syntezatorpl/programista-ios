@@ -13,11 +13,21 @@ on:
     paths:
       - "ios/ProgramistaKit/**"
       - ".github/workflows/ios-kit-tests.yml"
+      # pliki spoza pakietu czytane przez jego testy (repositoryText)
+      - "LICENSE"
+      - "docs/ios/polityka-prywatnosci.md"
+      - "ios/python/build_python_bundle.py"
+      - "ios/python/requirements-runtime.lock.txt"
   push:
     branches: ["main"]
     paths:
       - "ios/ProgramistaKit/**"
       - ".github/workflows/ios-kit-tests.yml"
+      # pliki spoza pakietu czytane przez jego testy (repositoryText)
+      - "LICENSE"
+      - "docs/ios/polityka-prywatnosci.md"
+      - "ios/python/build_python_bundle.py"
+      - "ios/python/requirements-runtime.lock.txt"
   workflow_dispatch:
 
 permissions:

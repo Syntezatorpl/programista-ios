@@ -49,9 +49,10 @@ Pytania o prywatność kieruj do autora aplikacji na iOS, Adriana Potrzebowskieg
 
 ## Tekst w aplikacji w wersji 0.1.0
 
-Aplikacja w wersji 0.1.0 pokazuje wcześniejszy tekst tej polityki, z datą „Ostatnia aktualizacja: 2026-12-08”. Części „Dane zapisywane na urządzeniu”, „Dane przesyłane przez sieć”, „Zgłaszanie błędów i sugestii” oraz „Cele i udostępnianie danych” są takie same jak wyżej. Różnią się dwie części:
+Aplikacja w wersji 0.1.0 pokazuje wcześniejszy tekst tej polityki, z datą „Ostatnia aktualizacja: 2026-12-08”. Części „Dane zapisywane na urządzeniu”, „Dane przesyłane przez sieć” oraz „Cele i udostępnianie danych” są takie same jak wyżej. Różnią się trzy części:
 
 - „Kto odpowiada za aplikację”: „Programista na iOS to nieoficjalny port aplikacji Programista, której autorem jest Michał Dziwisz.” oraz „Za wersję na iOS odpowiada osoba utrzymująca port, a nie autor wersji na komputery.”
+- „Zgłaszanie błędów i sugestii” — zwroty do użytkownika zamiast formy bezosobowej: „To Ty wybierasz aplikację i odbiorcę zgłoszenia.” oraz „Jeśli zaznaczysz Dołącz log, zgłoszenie zawiera też kopię pliku logu.”
 - „Kontakt”: „Pytania o prywatność przekaż osobie, od której masz aplikację.”
 
 Tekst w aplikacji zmieni się w wersji 0.1.1 (`docs/ios/PLAN.md`, sekcja 8, „Wersja 0.1.1”). Do tego czasu ta część zostaje: test pakietu na Linuksie (`DataHelpInterfaceTests`, `privacyPolicyIsInDocumentAndReadable`) pilnuje, że każde zdanie z aplikacji jest w tym dokumencie. Przy zmianie tekstu w aplikacji tę część usuwa się, a datę w aplikacji ustawia na datę z początku dokumentu.
