@@ -1,10 +1,11 @@
 # Budowanie aplikacji iOS na macOS: test na symulatorze i niepodpisany plik IPA.
 #
-# Minuty macOS są drogie (0,062 USD/min, plan Free: 12 USD miesięcznie), więc przebieg
-# uruchamia się wyłącznie świadomie — jeden tag = jeden przebieg:
-#   git tag ios-build-<n> && git push origin ios-build-<n>
-# albo ręcznie (workflow_dispatch; z dowolnej gałęzi: gh workflow run ios-build --ref <gałąź>).
-# Nigdy na pull_request ani na zwykły push.
+# Od 2026-12-11 repozytorium jest publiczne: standardowa maszyna macos-26 jest bezpłatna
+# i bez limitu minut (dokumentacja GitHub). To podstawowa droga przebiegów macOS
+# (Codemagic nie jest używany). Przebieg nadal uruchamia się wyłącznie świadomie, ręcznie
+# (workflow_dispatch; z dowolnej gałęzi: gh workflow run ios-build --ref <gałąź>);
+# tag ios-build-<n> też go uruchamia, ale tagów nie używamy (CLAUDE.md).
+# Nigdy na pull_request ani na zwykły push. Wejście testy=pomin: sama kompilacja i IPA.
 #
 # Cache (krok 6): archiwum BeeWare i koła pip leżą pod tą samą ścieżką i kluczem co
 # w ios-prebuild-checks (Linux). actions/cache liczy wersję wpisu ze ścieżki i metody
@@ -48,6 +49,12 @@ on:
         description: "Tylko te testy (oddzielone spacjami, np. ProgramistaUITests/TelevisionScreensTests); puste — wszystkie"
         required: false
         default: ""
+      testy:
+        description: "Testy na symulatorze: wszystkie (z ograniczeniem tylko_testy) albo pomin (sama kompilacja i IPA)"
+        required: false
+        default: "wszystkie"
+        type: choice
+        options: ["wszystkie", "pomin"]
   push:
     tags: ["ios-build-*"]
 
@@ -73,9 +80,10 @@ jobs:
   build:
     name: Symulator, test i IPA
     runs-on: macos-26
-    # Kroki 8–10: około 50 testów interfejsu (krok 7: 15 testów, 10 minut) — limity
-    # z zapasem; pojedynczy test i tak przerywa -maximum-test-execution-time-allowance.
-    timeout-minutes: 80
+    # Pełny zestaw testów trwał w Codemagic (Mac mini M2) około 85 minut; maszyna GitHub
+    # (M1, 3 rdzenie) może być wolniejsza. Limity z zapasem, w granicy 6 godzin zadania;
+    # pojedynczy test i tak przerywa -maximum-test-execution-time-allowance.
+    timeout-minutes: 240
     defaults:
       run:
         shell: bash # bash -eo pipefail: błąd przed `| tee` przerywa krok
@@ -179,9 +187,9 @@ jobs:
 
       - name: Testy na symulatorze (most, paczki dostawców, interfejs, audyt dostępności)
         id: test
-        if: steps.build_sim.outcome == 'success'
+        if: steps.build_sim.outcome == 'success' && github.event.inputs.testy != 'pomin'
         continue-on-error: true
-        timeout-minutes: 55
+        timeout-minutes: 180
         env:
           UDID: ${{ steps.sim.outputs.udid }}
           # Przekazywane przez xcodebuild do procesu testów (prefiks TEST_RUNNER_).

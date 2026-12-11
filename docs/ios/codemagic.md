@@ -1,6 +1,8 @@
 # Przebiegi macOS w Codemagic
 
-Stan na: 2026-12-08 (krok 15). Codemagic to **podstawowa droga** budowania i testów aplikacji na macOS. Workflow GitHub `ios-build` zostaje bez zmian jako **droga zapasowa**.
+> **Od 2026-12-11 Codemagic nie jest używany.** Repozytorium jest publiczne, a przebiegi macOS idą bezpłatnie przez workflow GitHub `ios-build` (decyzja właściciela: „Nie podpinam code magic. Upewnij się, że przebiegi MacOS są darmowe na publicznych repo. Jeśli tak, testujemy na GH.”). Ten dokument opisuje drogę z kroków 15–22; zasady obecne: `CLAUDE.md`, „CI i koszty”, i `docs/ios/PLAN.md`, 6.5.
+
+Stan na: 2026-12-08 (krok 15). Codemagic był wtedy **podstawową drogą** budowania i testów aplikacji na macOS, a workflow GitHub `ios-build` **drogą zapasową**.
 
 Powód: GitHub od tygodni ma niedobór maszyn macOS arm64 w godzinach około 13:00–22:00 UTC — zadania są anulowane po 15 minutach w kolejce, bez rozliczonych minut i bez wyniku. Codemagic daje kontu osobistemu 500 darmowych minut miesięcznie na Mac mini M2.
 
