@@ -59,8 +59,8 @@ Opis każdego wydania podaje sumę SHA-256 pliku, znane ograniczenia i to, czego
 Port powstaje bez Maca. Kod Swift kompiluje się i testuje na symulatorze wyłącznie w chmurze, a wszystko, co się da, jest sprawdzane na Linuksie.
 
 - Kontrole na Linuksie (GitHub Actions, przy każdym pull requeście): testy rdzenia autora i mostu w dwóch wariantach parsera, testy pakietu ProgramistaKit w Swift, kontrole przed budowaniem, strażnik plików autora.
-- Budowanie i testy na macOS — wykorzystano Codemagic, uruchamiany na żądanie z Windows: [docs/ios/codemagic.md](../docs/ios/codemagic.md). Potrzebne jest własne konto Codemagic i token API.
-- Droga zapasowa — workflow GitHub `ios-build` (ręczny, macOS), opisany w tym samym dokumencie.
+- Budowanie i testy na macOS — workflow GitHub `ios-build`, uruchamiany ręcznie (`workflow_dispatch`); tworzy wydanie wstępne z niepodpisanym plikiem IPA. W repozytorium publicznym standardowe maszyny macOS GitHub są bezpłatne.
+- Wcześniej (kroki 15–22) wykorzystano Codemagic, uruchamiany na żądanie z Windows: [docs/ios/codemagic.md](../docs/ios/codemagic.md).
 - Testy Pythona na Windows przez `uv`: [docs/ios/srodowisko-windows.md](../docs/ios/srodowisko-windows.md).
 - Wydawanie wersji, numeracja i tagi: [docs/ios/wydawanie.md](../docs/ios/wydawanie.md).
 

@@ -4,7 +4,7 @@ Stan na 2026-12-10 (krok 12). Procedura dla koordynatora, wykonywana z Windows (
 
 ## Zasady
 
-- **Wydanie dostaje plik, który właściciel sprawdził na telefonie.** Plik IPA bierze się z wydania wstępnego (`ios-cm-<numer>`), na którym był test właściciela. Przy wydaniu niczego się nie buduje od nowa: wersja i numer kompilacji są już w pliku.
+- **Wydanie dostaje plik, który właściciel sprawdził na telefonie.** Plik IPA bierze się z wydania wstępnego (od 2026-12-11 `ios-build-manual-<numer>` z workflow `ios-build`; wcześniej `ios-cm-<numer>` z Codemagic), na którym był test właściciela. Przy wydaniu niczego się nie buduje od nowa: wersja i numer kompilacji są już w pliku.
 - **Nie ma workflow wydania.** Tag `ios-v*` nie uruchamia żadnego workflow. Sprawdzone 2026-12-10 w `.github/workflows/*.yml` i `codemagic.yaml`:
   - `ios-build` reaguje tylko na tagi `ios-build-*` i ręczne uruchomienie;
   - „Build binaries” autora reaguje na tagi `v*` i jest wyłączony (`gh workflow disable`);
@@ -12,7 +12,7 @@ Stan na 2026-12-10 (krok 12). Procedura dla koordynatora, wykonywana z Windows (
   - Codemagic nie ma sekcji `triggering`, więc tagi niczego tam nie uruchamiają.
 - **Zakazane tagi:**
   - `v*` — należą do autora wersji desktop i uruchamiają jego workflow „Build binaries” (budowanie na macOS i Windows), gdyby został włączony;
-  - `ios-build-*` — wypchnięcie takiego tagu z Windows (także przez `gh release create`) uruchamia `ios-build` na macOS, czyli płatne minuty.
+  - `ios-build-*` — wypchnięcie takiego tagu z Windows (także przez `gh release create`) uruchamia `ios-build` na macOS poza kontrolą przebiegów (od publikacji repozytorium minuty są bezpłatne, ale przebieg trwa ponad godzinę i anuluje trwający).
 - Wydanie tworzy koordynator po scaleniu pull requesta z opisem wydania. Sesja kroku przygotowuje opis i procedurę, ale tagu ani wydania nie tworzy.
 - Wydanie jest zwykłe (nie wstępne) i oznaczone jako najnowsze. Widzi je każdy, kto widzi repozytorium (od publikacji, krok 23 — wszyscy).
 - Tag wskazuje commit na `main` po scaleniu opisu wydania. Kod aplikacji w tym commicie musi być identyczny z commitem, z którego zbudowano plik (różnić się mogą tylko dokumenty i workflow Linuksa) — sprawdza to procedura. Dzięki temu w tagu jest opis wydania i instrukcja w wersji pasującej do pliku, a odnośniki w opisie, przypięte do tagu, działają.
@@ -39,12 +39,12 @@ Stan na 2026-12-10 (krok 12). Procedura dla koordynatora, wykonywana z Windows (
 ### Tagi
 
 - `ios-v<wersja>` — wydanie, np. `ios-v0.1.0`. Jeden tag na wersję. Tagu wydania nie przesuwa się na inny commit; błąd po wydaniu poprawia nowa wersja (niżej, „Wycofanie wydania”).
-- `ios-cm-<numer przebiegu Codemagic>` — kompilacja testowa, wydanie wstępne (`docs/ios/codemagic.md`).
-- `ios-build-manual-<numer>` — kompilacja testowa z drogi zapasowej GitHub `ios-build`; tag tworzy sam workflow (zdarzenia z jego tokenu nie uruchamiają kolejnych przebiegów).
+- `ios-build-manual-<numer>` — kompilacja testowa z workflow GitHub `ios-build` (podstawowa droga od 2026-12-11); tag tworzy sam workflow (zdarzenia z jego tokenu nie uruchamiają kolejnych przebiegów).
+- `ios-cm-<numer przebiegu Codemagic>` — dawne kompilacje testowe z Codemagic (kroki 15–22; wydania wstępne zostały w prywatnym archiwum).
 
 ### Nazwy plików
 
-- IPA z Codemagic: `Programista-cm-<numer przebiegu>-<7 znaków commita>.ipa` (nadaje `ios/ci/macos-ci.sh`); z GitHub `ios-build`: `Programista-<tag>.ipa`.
+- IPA z GitHub `ios-build`: `Programista-<tag>.ipa`, np. `Programista-ios-build-manual-12.ipa`; dawniej z Codemagic: `Programista-cm-<numer przebiegu>-<7 znaków commita>.ipa` (nadaje `ios/ci/macos-ci.sh`).
 - Plik w wydaniu `ios-v*` ma **tę samą nazwę** co w wydaniu wstępnym, z którego pochodzi, np. `Programista-cm-33-67cfe3c.ipa`. Po nazwie widać przebieg i commit, a suma SHA-256 w opisie wydania potwierdza, że to ten sam plik.
 - Opis wydania: `docs/ios/wydania/ios-v<wersja>.md` (treść dla `gh release create --notes-file`).
 - Tytuł wydania: „Programista iOS <wersja>”, np. „Programista iOS 0.1.0”.
@@ -183,9 +183,9 @@ Niezmienne wydania (immutable releases) są w tym repozytorium wyłączone (spra
 ## Kolejne wydania (0.1.1 i dalej)
 
 1. Krok poprawek ustawia w `ios/project.yml` nową wersję i kolejny numer kompilacji, poprawia oczekiwanie w `RemindersSystemTests.test05` i punkt „O programie” na liście kontrolnej.
-2. Kompilacja w Codemagic i wydanie wstępne `ios-cm-<numer>` (`docs/ios/codemagic.md`; tryb „sama kompilacja” albo pełny przebieg — decyzja właściciela).
+2. Kompilacja w GitHub `ios-build` uruchomionym ręcznie, z wejściem `release_tag` pustym — wydanie wstępne `ios-build-manual-<numer>`, nigdy `ios-v*` (tryb „sama kompilacja” `testy=pomin` albo pełny przebieg — decyzja właściciela).
 3. Test właściciela na telefonie; wynik w opisie pull requesta z opisem wydania.
 4. Pull request z opisem `docs/ios/wydania/ios-v<wersja>.md` (wzór: poprzedni opis; nowa suma, rozmiar, commit, zmiany, wynik testu, czego nie sprawdzono).
 5. Po scaleniu — procedura wyżej, z nowymi zmiennymi.
 
-Droga zapasowa bez Codemagic: workflow GitHub `ios-build` uruchomiony ręcznie, z wejściem `release_tag` pustym (domyślnie `ios-build-manual-<numer>`) — nigdy `ios-v*`, bo workflow tworzy pod tym tagiem wydanie wstępne. Dalej tak samo, z `ZRODLO` i `PLIK` z tego wydania.
+W procedurze wyżej `ZRODLO` i `PLIK` pochodzą wtedy z wydania `ios-build-manual-<numer>`; przykładowe wartości `ios-cm-33` dotyczą wydania 0.1.0. Sprawdzenie „kod aplikacji bez zmian” porównuje commit z opisu wydania wstępnego („Commit:”) z commitem tagu.
