@@ -1,4 +1,4 @@
-Wersja poprawkowa aplikacji Programista na iOS: zmiany na ekranie „O programie” i polityka prywatności w aplikacji. Ramówki, ulubione, wyszukiwanie, przypomnienia i pozostałe funkcje działają tak samo jak w wersji 0.1.0.
+Wersja poprawkowa aplikacji Programista na iOS: zmiany na ekranie „O programie”, polityka prywatności w aplikacji i jedna poprawka czynności w Ulubionych. Ramówki, ulubione, wyszukiwanie, przypomnienia i pozostałe funkcje działają tak samo jak w wersji 0.1.0.
 
 - Autorem aplikacji na iOS jest Adrian Potrzebowski.
 - Aplikacja powstała z użyciem Claude, asystenta AI firmy Anthropic.
@@ -9,6 +9,7 @@ Wersja poprawkowa aplikacji Programista na iOS: zmiany na ekranie „O programie
 - „O programie”: zamiast informacji o nieoficjalnym porcie — „Port aplikacji Programista na iPhone'a i iPada.”. Autor wersji na komputery zgodził się na port i jego udostępnienie.
 - „O programie”, część „Autor i podziękowania”: nowe zdanie „Aplikację na iOS przygotował Adrian Potrzebowski z użyciem Claude, asystenta AI firmy Anthropic.”.
 - Licencja MIT w „O programie”: obie linie praw autorskich, jak w pliku `LICENSE` repozytorium — autora wersji na komputery i autora aplikacji na iOS. Każda linia jest osobnym elementem dla VoiceOver.
+- Ulubione, tryb edycji („Edytuj”) z VoiceOver: na pokrętle „Czynności” nie ma już zbędnej czynności „Usuń” — zostają „Usuń z ulubionych” i stuknięcie dwukrotne wiersza („Usuń, TVP 1”), które usuwa stację. Bez VoiceOver tryb edycji działa jak dotąd.
 - Polityka prywatności w „O programie”: pełny tekst zamiast szkicu, z datą 2026-12-11. Administratorem danych jest autor aplikacji na iOS, a część „Kontakt” podaje jego adres kontaktowy. Ten sam tekst jest w repozytorium: `docs/ios/polityka-prywatnosci.md`.
 
 ## Znane ograniczenia
@@ -24,10 +25,10 @@ Wersja poprawkowa aplikacji Programista na iOS: zmiany na ekranie „O programie
 
 ## Plik i testy
 
-- Plik: `PLIK_IPA` — ten sam, który właściciel sprawdził na telefonie (wydanie wstępne `ZRODLO`). Wersja 0.1.1, kompilacja 7.
-- SHA-256: `SUMA_SHA256`, rozmiar ROZMIAR B.
-- Test na telefonie (iPhone SE 3. generacji, iOS 27, VoiceOver): WYNIK_TESTU.
-- Na macOS (symulator iPhone SE 3. generacji): testy ekranu „O programie”, licencji, polityki prywatności, przełącznika „Pokaż tylko programy na żywo” i numeru kompilacji, z audytem dostępności i transkryptami. Ostatni pełny zestaw testów przeszedł na kodzie wersji 0.1.0 (poza dwoma niestabilnymi testami przełącznika, poprawionymi w tej wersji); nie powtarzano go na 0.1.1.
+- Plik: `Programista-ios-build-manual-8.ipa` — ten sam, który właściciel sprawdził na telefonie (wydanie wstępne `ios-build-manual-8`, commit `a1c19fa`). Wersja 0.1.1, kompilacja 7.
+- SHA-256: `bdded65a384d92985c94122d86047bbd820fc18e87dc8933c6f4709324e3b505`, rozmiar 15478029 B.
+- Test na telefonie (iPhone SE 3. generacji, iOS 27, VoiceOver): do uzupełnienia po teście właściciela.
+- Na macOS (symulator iPhone SE 3. generacji, maszyna Intel): testy ekranu „O programie”, licencji, polityki prywatności, trybu edycji Ulubionych, przełącznika „Pokaż tylko programy na żywo” i numeru kompilacji, z audytem dostępności i transkryptami. Ostatni pełny zestaw testów przeszedł na kodzie wersji 0.1.0 (poza dwoma niestabilnymi testami przełącznika, poprawionymi w tej wersji); nie powtarzano go na 0.1.1.
 - Kontrole na Linuksie przy każdej zmianie: testy rdzenia autora i mostu w dwóch wariantach parsera (z `lxml` i z obejściem używanym na iOS), 413 testów pakietu ProgramistaKit w Swift, kontrole przed budowaniem, strażnik plików autora.
 
 ## Instalacja
