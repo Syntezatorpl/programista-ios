@@ -291,7 +291,7 @@ Zrzuty `przypomnienia-*-ax5` i `-ciemny` (test `RemindersScreensTests.test10`) p
 
 ### Wyjątki kroku 28 (wcześniejsze dni)
 
-- `AuditExceptions+WczesniejszeDni.swift`: uwaga Dynamic Type („font sizes are …”) dla nagłówka „Dni” i przycisku „Pokaż wcześniejsze dni” na ekranach `wczesniejsze-dni-*` przed użyciem przycisku. Przebieg 48835772125: „Dni” na „wg dni” Telewizji (także w trybie ciemnym) i Radia, przycisk w udogodnieniach 27 pt nad paskiem zakładek — 3 z 3 prób. Ten sam nagłówek bez przycisku (`tv-wg-dni`, `radio-wg-dni`) przechodzi; przycisk spycha go niżej (reguła położenia, `systemTextStyleReason`). Zrzuty AX5 i w trybie ciemnym: tekst w pełnym powiększeniu, przycisk zawinięty, bez obcięcia.
+- `AuditExceptions+WczesniejszeDni.swift`: uwaga Dynamic Type („font sizes are …”) dla nagłówka „Dni” i przycisku „Pokaż wcześniejsze dni” na ekranach `wczesniejsze-dni-*` przed użyciem przycisku. Przebieg 48835772125: „Dni” na „wg dni” Telewizji (także w trybie ciemnym) i Radia, przycisk w udogodnieniach 27 pt nad paskiem zakładek — 3 z 3 prób. Ten sam nagłówek bez przycisku (`tv-wg-dni`, `radio-wg-dni`) przechodzi; przycisk spycha go niżej (reguła położenia, `systemTextStyleReason`). Zrzuty AX5 i w trybie ciemnym: tekst w pełnym powiększeniu, przycisk zawinięty, bez obcięcia. Przebieg 48849052129: ta sama uwaga dla „Dni” i „Teraz w TV” na `wczesniejsze-dni-tv-wg-dni-po-ciemny` (wcześniej bez uwag), więc wyjątek obejmuje też ekrany „-po”.
 
 ### Przegląd w kroku 11
 
