@@ -1,5 +1,5 @@
 {
-  "bridge_api_version": 5,
+  "bridge_api_version": 6,
   "today": "2026-12-08",
   "generator": "ios/python/generate_fixtures.py",
   "fixtures": [
@@ -112,6 +112,12 @@
       "description": "Stacje TV w danym dniu."
     },
     {
+      "file": "list_days--tv-past.json",
+      "method": "list_days",
+      "ok": true,
+      "description": "Dni TV z minionymi dniami Teleman.pl (krok 28)."
+    },
+    {
       "file": "get_schedule--tv.json",
       "method": "get_schedule",
       "ok": true,
@@ -212,6 +218,18 @@
       "method": "sources_for_day",
       "ok": true,
       "description": "Stacje radiowe mające dany dzień."
+    },
+    {
+      "file": "days_for_source--radio-past.json",
+      "method": "days_for_source",
+      "ok": true,
+      "description": "Dni stacji radiowej z minionymi dniami jej dostawcy (krok 28)."
+    },
+    {
+      "file": "sources_for_day--radio-past.json",
+      "method": "sources_for_day",
+      "ok": true,
+      "description": "Stacje radiowe mające miniony dzień (krok 28)."
     },
     {
       "file": "get_schedule--radio.json",

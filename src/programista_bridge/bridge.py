@@ -31,8 +31,9 @@ from programista_bridge import lxml_shim
 # Wersja kontraktu. Od wersji 3 (krok 4) kontrakt jest zamrożony: każda zmiana
 # wymaga podniesienia wersji i nowych przykładowych odpowiedzi (`ios/ProgramistaKit/Fixtures`).
 # 1 — krok 2 (szkic), 2 — krok 3, 3 — krok 4 (zamrożony), 4 — krok 11 (`update_providers`
-# bez nowych paczek nie unieważnia list ani indeksu udogodnień).
-BRIDGE_API_VERSION = 5
+# bez nowych paczek nie unieważnia list ani indeksu udogodnień), 5 — krok 20 (`full_day`),
+# 6 — krok 28 (minione dni: `past_days`, `can_load_earlier`, `earlier_days`).
+BRIDGE_API_VERSION = 6
 
 # Domyślny adres dla `selftest_https`: ten sam plik, który pobiera aktualizacja dostawców.
 DEFAULT_HTTPS_URL = (

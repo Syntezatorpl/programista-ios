@@ -285,20 +285,36 @@ public struct DayList: Hashable, Sendable, Codable {
     public var days: [CalendarDay]
     public var a11yIndex: A11yIndexSummary?
     public var filters: AccessibilityFilters?
+    /// Krok 28 (wersja 6): bez `past_days` — czy prośba o minione dni dołoży choć jeden
+    /// dzień (przycisk „Pokaż wcześniejsze dni”). Brak w odpowiedziach sprzed kroku 28.
+    public var canLoadEarlier: Bool?
+    /// Krok 28: lista z minionymi dniami (`past_days`).
+    public var pastDays: Bool?
+    /// Krok 28: ile dni dołożyła prośba o minione dni.
+    public var earlierCount: Int?
 
-    public init(kind: ScheduleKind, today: CalendarDay, days: [CalendarDay], a11yIndex: A11yIndexSummary? = nil, filters: AccessibilityFilters? = nil) {
+    public init(
+        kind: ScheduleKind, today: CalendarDay, days: [CalendarDay], a11yIndex: A11yIndexSummary? = nil,
+        filters: AccessibilityFilters? = nil, canLoadEarlier: Bool? = nil, pastDays: Bool? = nil, earlierCount: Int? = nil
+    ) {
         self.kind = kind
         self.today = today
         self.count = days.count
         self.days = days
         self.a11yIndex = a11yIndex
         self.filters = filters
+        self.canLoadEarlier = canLoadEarlier
+        self.pastDays = pastDays
+        self.earlierCount = earlierCount
     }
 
     enum CodingKeys: String, CodingKey {
         case kind, today, count, days
         case a11yIndex = "a11y_index"
         case filters
+        case canLoadEarlier = "can_load_earlier"
+        case pastDays = "past_days"
+        case earlierCount = "earlier_count"
     }
 }
 
@@ -311,19 +327,35 @@ public struct StationDays: Hashable, Sendable, Codable {
     public var days: [CalendarDay]
     public var a11yIndex: A11yIndexSummary?
     public var filters: AccessibilityFilters?
+    /// Krok 28 (wersja 6): bez `past_days` — czy prośba o minione dni dołoży choć jeden
+    /// dzień (przycisk „Pokaż wcześniejsze dni”). Brak w odpowiedziach sprzed kroku 28.
+    public var canLoadEarlier: Bool?
+    /// Krok 28: lista z minionymi dniami (`past_days`).
+    public var pastDays: Bool?
+    /// Krok 28: ile dni dołożyła prośba o minione dni.
+    public var earlierCount: Int?
 
-    public init(kind: ScheduleKind, source: Station, today: CalendarDay, days: [CalendarDay]) {
+    public init(
+        kind: ScheduleKind, source: Station, today: CalendarDay, days: [CalendarDay],
+        canLoadEarlier: Bool? = nil, pastDays: Bool? = nil, earlierCount: Int? = nil
+    ) {
         self.kind = kind
         self.source = source
         self.today = today
         self.count = days.count
         self.days = days
+        self.canLoadEarlier = canLoadEarlier
+        self.pastDays = pastDays
+        self.earlierCount = earlierCount
     }
 
     enum CodingKeys: String, CodingKey {
         case kind, source, today, count, days
         case a11yIndex = "a11y_index"
         case filters
+        case canLoadEarlier = "can_load_earlier"
+        case pastDays = "past_days"
+        case earlierCount = "earlier_count"
     }
 }
 
@@ -338,14 +370,17 @@ public struct DayStations: Hashable, Sendable, Codable {
     public var sources: [Station]
     public var a11yIndex: A11yIndexSummary?
     public var filters: AccessibilityFilters?
+    /// Krok 28: zapytanie z minionymi dniami (`past_days`).
+    public var pastDays: Bool?
 
-    public init(kind: ScheduleKind, day: CalendarDay, today: CalendarDay, dayListed: Bool = true, sources: [Station]) {
+    public init(kind: ScheduleKind, day: CalendarDay, today: CalendarDay, dayListed: Bool = true, sources: [Station], pastDays: Bool? = nil) {
         self.kind = kind
         self.day = day
         self.today = today
         self.dayListed = dayListed
         self.count = sources.count
         self.sources = sources
+        self.pastDays = pastDays
     }
 
     enum CodingKeys: String, CodingKey {
@@ -354,6 +389,7 @@ public struct DayStations: Hashable, Sendable, Codable {
         case count, sources
         case a11yIndex = "a11y_index"
         case filters
+        case pastDays = "past_days"
     }
 }
 

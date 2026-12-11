@@ -1,0 +1,26 @@
+Ekran: wczesniejsze-dni-ulubione-stacja-po
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 15
+
+[pasek nawigacji]
+1. Ulubione — przycisk
+2. TV: TVP 1 — nagłówek
+3. Odśwież — przycisk
+4. Więcej — przycisk z menu
+
+[treść]
+5. Dni — nagłówek
+6. niedziela, 6 grudnia — przycisk
+7. Wczoraj, poniedziałek, 7 grudnia — przycisk
+8. Dziś, wtorek, 8 grudnia — przycisk
+9. Jutro, środa, 9 grudnia — przycisk
+10. czwartek, 10 grudnia — przycisk
+
+[pasek zakładek]
+11. Telewizja — przycisk
+12. Programy TV z udogodnieniami — przycisk
+13. Radio — przycisk
+14. Ulubione — przycisk, wybrany
+15. Szukaj — przycisk
+
+Ogłoszenia: brak

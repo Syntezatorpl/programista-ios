@@ -29,7 +29,8 @@ Po kompilacji z poprawkami nie trzeba przechodzić całej listy. Najczęściej w
 - 74–76 — formularz zgłoszenia: pola „(wymagane)”, fokus i komunikat po „Wyślij”;
 - 79 — wersja i numer kompilacji w „O programie”;
 - 104–114 — przełącznik „Pokaż tylko programy na żywo” przy kanałach sportowych;
-- 115–129 — przypomnienia o emisji.
+- 115–129 — przypomnienia o emisji;
+- 156–164 — „Pokaż wcześniejsze dni” (od wersji 0.2.0).
 
 Jak notować wynik: przy numerze „tak”, „nie” albo krótki opis, co VoiceOver przeczytał inaczej. Teksty w cudzysłowach to to, co powinno zostać przeczytane; VoiceOver może dodać po nich rolę, np. „przycisk”, „nagłówek”, „przełącznik”. Przy każdym punkcie: najpierw co zrobić, potem co powinieneś usłyszeć.
 
@@ -178,7 +179,7 @@ Najważniejsze punkty na pierwsze uruchomienie. Jeśli któryś się nie uda, za
 
 ## O programie
 
-79. Zrób: „Więcej” → „O programie”. Usłyszysz po kolei: „Programista na iOS” (nagłówek), „Port aplikacji Programista na iPhone'a i iPada.” (od wersji 0.1.1, bez słowa „nieoficjalny”), nagłówek „Wersje” z wierszami „Aplikacja: wersja 0.1.1, kompilacja 7” (od kroku 27), rdzeń, Python, „Paczki dostawców”, informację o aktualizacjach, „Autor i podziękowania” z wierszami: autor oryginalnej aplikacji, „Aplikację na iOS przygotował Adrian Potrzebowski z użyciem Claude, asystenta AI firmy Anthropic.” (od 0.1.1), podziękowania; „Licencje”, „Plik logu”, „Polityka prywatności”. Nagłówki działają z pokrętłem. Poza polityką prywatności na ekranie nie ma adresów ani innych danych kontaktowych.
+79. Zrób: „Więcej” → „O programie”. Usłyszysz po kolei: „Programista na iOS” (nagłówek), „Port aplikacji Programista na iPhone'a i iPada.” (od wersji 0.1.1, bez słowa „nieoficjalny”), nagłówek „Wersje” z wierszami „Aplikacja: wersja 0.2.0, kompilacja 8” (od kroku 28), rdzeń, Python, „Paczki dostawców”, informację o aktualizacjach, „Autor i podziękowania” z wierszami: autor oryginalnej aplikacji, „Aplikację na iOS przygotował Adrian Potrzebowski z użyciem Claude, asystenta AI firmy Anthropic.” (od 0.1.1), podziękowania; „Licencje”, „Plik logu”, „Polityka prywatności”. Nagłówki działają z pokrętłem. Poza polityką prywatności na ekranie nie ma adresów ani innych danych kontaktowych.
 80. Zrób: „Programista, licencja MIT, pełny tekst”. Usłyszysz: akapity licencji po angielsku, w tym dwie osobne linie praw autorskich — „Copyright (c) 2026 Michał Dziwisz” i „Copyright (c) 2026 Adrian Potrzebowski (iOS port)” (od 0.1.1) — zapisz, czy da się je zrozumieć polskim głosem.
 81. Zrób: „Pokaż log”, potem „Udostępnij log”. Usłyszysz: podsumowanie („Liczba wierszy: …” albo „Końcówka pliku: …”) i wiersze logu po kolei; „Udostępnij log” otwiera arkusz z plikiem `.log`.
 82. Zrób: „Polityka prywatności”. Usłyszysz: „Ostatnia aktualizacja: 2026-12-11”, sekcje z nagłówkami, każde zdanie osobnym elementem. Od 0.1.1: w „Kto odpowiada za aplikację” port za zgodą autora i administrator — autor aplikacji na iOS; w „Kontakt” zdanie z adresem kontaktowym administratora (jedyne miejsce w aplikacji z danymi kontaktowymi).
@@ -254,3 +255,19 @@ Rozszerzenie względem desktopu na prośbę właściciela (PLAN.md, sekcja 5): p
 112. Zrób: Ulubione — telewizyjna stacja z kategorii Sport (dodaj ją, jeśli jej nie ma), w widoku „wg kanałów” i „wg dni” (dzień → stacja). Usłyszysz: ten sam przełącznik na ekranie dni i na liście programów, z tym samym działaniem.
 113. Zrób: największy tekst (punkt 6), ekran dni kanału sportowego. Usłyszysz: przełącznik z pełną nazwą, osiągalny przesunięciem; stuknięcie dwukrotne go przełącza. Dla osoby widzącej: nazwa nie jest obcięta.
 114. Zrób (krok 19): otwórz po kolei kanały kategorii Sport bez „sport” w nazwie — „CANAL+ Extra 1”, „CANAL+ Extra 2”, „CANAL+ Extra 3”, „CANAL+ Extra 4” i „Extreme Channel” — z głównej listy Telewizji (albo po „Filtrze stacji”: „extra”, „extreme”). Usłyszysz: przy każdym „Pokaż tylko programy na żywo, przełącznik, wyłączony” przed nagłówkiem „Dni”; po włączeniu „Pobrano transmisje na żywo: N.” albo „Brak transmisji na żywo dla wybranego kanału.”. Przełącznik jest od razu po wejściu na ekran — gdyby pojawił się dopiero po chwili, nad listą dni (np. przy pierwszym uruchomieniu bez internetu), zapisz to, a także czy fokus wtedy został na swoim miejscu.
+
+## Wcześniejsze dni (krok 28, wersja 0.2.0)
+
+Rozszerzenie spoza wersji desktop (propozycja właściciela z 2026-12-11, „Tak, wszędzie”). Domyślnie listy dni są takie jak w 0.1.x; minione dni dochodzą dopiero po przycisku. Ile dni wstecz: Telewizja (Teleman.pl, TVP, Kanał Zero) — 13, radio — tyle, ile podaje stacja (np. Polskie Radio 7, Radio 357 3), udogodnienia — TVP, 13.
+
+156. Zrób: Telewizja, „Widok” → „wg dni”. Usłyszysz: przed listą dni przycisk „Pokaż wcześniejsze dni”; fokus po wejściu zostaje na pierwszym dniu („Dziś, …”), nie na przycisku. Przesuń w lewo z „Dziś, …” — dojdziesz do przycisku.
+157. Zrób: stuknij dwukrotnie „Pokaż wcześniejsze dni”. Usłyszysz: przy wolnym internecie najpierw „Pobieranie wcześniejszych dni…”, potem „Wczytano wcześniejsze dni: 13.”; fokus stoi na „Wczoraj, …”, przycisk znika. Przesuwanie w lewo cofa w czasie aż do dnia sprzed 13 dni; w prawo — „Dziś, …”.
+158. Zrób: otwórz „Wczoraj, …”, potem stację i program. Usłyszysz: stacje i programy minionego dnia; w szczegółach programu i na pokrętle „Czynności” nie ma opcji przypomnienia („Przypomnienie niedostępne: emisja już minęła.”).
+159. Zrób: wróć do listy dni i stuknij „Odśwież”. Usłyszysz: minione dni zostają, przycisku nie ma.
+160. Zrób: „wg kanałów” → stacja Telewizji (np. TVP 1) → lista dni. Usłyszysz: przycisk „Pokaż wcześniejsze dni” przed dniami; po użyciu jak w punkcie 157. Przy kanale sportowym z włączonym „Pokaż tylko programy na żywo” przycisku nie ma.
+161. Zrób: Radio, „wg dni”, i stacja Polskiego Radia w „wg kanałów”. Usłyszysz: przycisk; po użyciu „Wczytano wcześniejsze dni: 7.” (liczba zależy od stacji). Przy stacji, która nie podaje minionych dni (np. RMF FM), przycisku nie ma.
+162. Zrób: Ulubione — „wg dni” i lista dni ulubionej stacji. Usłyszysz: przycisk i wynik jak wyżej; minione dni ulubionej stacji radiowej to dni jej stacji (nie wszystkie).
+163. Zrób: Telewizja, „wg kategorii” → kategoria → stacja. Usłyszysz: przycisk przed dniami; po użyciu od razu (bez pobierania) „Wczytano wcześniejsze dni: 13.”. W kategorii Sport z włączonym „Pokaż tylko programy na żywo” przycisku nie ma.
+164. Zrób: Programy TV z udogodnieniami, „wg dni”, „Pokaż wcześniejsze dni”. Usłyszysz: „Pobieranie wcześniejszych dni…”, a po kilkunastu sekundach (aplikacja sprawdza udogodnienia minionych dni TVP; na komputerze 24 s, potem z pamięci) „Wczytano wcześniejsze dni: N.” albo „Brak wcześniejszych dni.”. Zapisz, ile trwało i czy czekanie bez paska postępu jest do przyjęcia. W trakcie można przejść gdzie indziej; wynik zostaje na następne wejście.
+
+Szukaj — bez przycisku: lista dni stacji z wynikami pokazuje już wszystkie dni z wynikami (także minione z lokalnego indeksu), więc nie ma czego wczytywać.

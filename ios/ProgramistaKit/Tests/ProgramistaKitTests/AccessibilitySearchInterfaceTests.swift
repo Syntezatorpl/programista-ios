@@ -453,7 +453,7 @@ struct AccessibilitySearchInterfaceTests {
     @Test func newScenariosParseFromLaunchEnvironment() {
         #expect(UITestScenario.allCases.map(\.rawValue) == [
             "standardowy", "blad-listy", "wolny", "analiza-udogodnien", "szukaj-bez-sieci", "szukaj-bledy",
-            "kategoria-sport", "wczesniejsze-programy", "szukaj-nowe-stacje",
+            "kategoria-sport", "wczesniejsze-programy", "szukaj-nowe-stacje", "wczesniejsze-dni",
         ])
         let options = UITestLaunchOptions(environment: ["PROGRAMISTA_UI_SCENARIUSZ": "szukaj-bez-sieci"])
         #expect(options.scenario == .searchOffline)

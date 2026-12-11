@@ -31,6 +31,11 @@ public enum UITestScenario: String, CaseIterable, Sendable {
     /// Krok 20: „Pokaż więcej” dokłada 20 nowych stacji („Kanał 01”…„Kanał 20”) — lista stacji
     /// dłuższa niż ekran (przewijanie i osiągalność nowych wierszy).
     case searchMoreStations = "szukaj-nowe-stacje"
+    /// Krok 28: listy dni (`list_days`, `days_for_source`) mają minione dni do dołożenia,
+    /// a `tv_categories` — `earlier_days`; „Pokaż wcześniejsze dni” (`past_days`) dokłada
+    /// przedwczoraj i wczoraj. W pozostałych wariantach przycisku nie ma (`can_load_earlier:
+    /// false`, puste `earlier_days`), żeby dotychczasowe transkrypty się nie zmieniły.
+    case earlierDays = "wczesniejsze-dni"
 
     /// Ustawia atrapę. Wspólne dla wszystkich wariantów: sprawdzenie dostawców przy starcie
     /// odpowiada „Dostawcy są aktualni.” (bez ogłoszenia), żeby start był powtarzalny.
@@ -102,7 +107,7 @@ public enum UITestScenario: String, CaseIterable, Sendable {
             await mock.enqueue(.searchMore, .error(BridgeError(
                 code: .network, message: "Nie udało się połączyć z serwerem wyszukiwania."
             )))
-        case .earlierPrograms:
+        case .earlierPrograms, .earlierDays:
             break
         case .searchMoreStations:
             if let response = Self.searchMoreWithNewStations(mock.catalog, count: 20) {
@@ -159,6 +164,44 @@ extension UITestScenario {
         } else {
             result["items"] = .array(Array(items.dropFirst()))
             result["count"] = .number(Double(items.count - 1))
+        }
+        envelope["result"] = .object(result)
+        return (try? JSONValue.object(envelope).data()) ?? data
+    }
+
+    /// Krok 28: minione dni w atrapie (wariant `earlierDays`): przedwczoraj i wczoraj.
+    static let earlierDayOffsets = [-2, -1]
+
+    /// Krok 28: `list_days`, `days_for_source` i `tv_categories` atrapy — bez wariantu
+    /// `earlierDays` przycisku „Pokaż wcześniejsze dni” nie ma; z nim listy mają minione dni do
+    /// dołożenia, a `past_days` dokłada przedwczoraj i wczoraj.
+    static func earlierDays(_ data: Data, method: String, arguments: Data, enabled: Bool) -> Data {
+        guard let response = try? JSONValue(data: data),
+              case .object(var envelope) = response,
+              case .object(var result)? = envelope["result"],
+              let today = result["today"]?.stringValue.flatMap(CalendarDay.init(iso:))
+        else {
+            return data
+        }
+        let earlier = earlierDayOffsets.map { today.adding(days: $0) }
+        if method == BridgeMethod.tvCategories.rawValue {
+            result["earlier_days"] = .array(enabled ? earlier.map { .string($0.iso) } : [])
+        } else {
+            guard case .array(let listed)? = result["days"] else { return data }
+            let requested = isTrue((try? JSONValue(data: arguments))?["past_days"])
+            if enabled, requested {
+                let current = listed.compactMap { $0.stringValue.flatMap(CalendarDay.init(iso:)) }.filter { $0 >= today }
+                let days = EarlierDays.merged(current, earlier: earlier)
+                result["days"] = .array(days.map { .string($0.iso) })
+                result["count"] = .number(Double(days.count))
+                result["can_load_earlier"] = .bool(false)
+                result["past_days"] = .bool(true)
+                result["earlier_count"] = .number(Double(days.count - current.count))
+            } else {
+                result["can_load_earlier"] = .bool(enabled)
+                result["past_days"] = .bool(false)
+                result["earlier_count"] = .number(0)
+            }
         }
         envelope["result"] = .object(result)
         return (try? JSONValue.object(envelope).data()) ?? data
@@ -224,6 +267,9 @@ public actor UITestTransport: BridgeTransport {
         case BridgeMethod.getSchedule.rawValue, BridgeMethod.categorySchedule.rawValue:
             let data = try await mock.call(method: method, arguments: arguments)
             return UITestScenario.earlierPrograms(data, arguments: arguments, enabled: scenario == .earlierPrograms)
+        case BridgeMethod.listDays.rawValue, BridgeMethod.daysForSource.rawValue, BridgeMethod.tvCategories.rawValue:
+            let data = try await mock.call(method: method, arguments: arguments)
+            return UITestScenario.earlierDays(data, method: method, arguments: arguments, enabled: scenario == .earlierDays)
         default:
             return try await mock.call(method: method, arguments: arguments)
         }

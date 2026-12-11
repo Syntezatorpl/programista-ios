@@ -1,0 +1,31 @@
+Ekran: wczesniejsze-dni-udogodnienia-wg-dni-po
+Ustawienia: tekst: domyślny, wygląd: jasny
+Elementy w kolejności czytania: 20
+
+[pasek nawigacji]
+1. Programy TV z udogodnieniami — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+
+[treść]
+4. Widok, wg dni — przycisk z menu
+5. Udogodnienia — nagłówek
+6. Audiodeskrypcja, wartość: włączony — przycisk, przełącznik
+7. Język migowy, wartość: włączony — przycisk, przełącznik
+8. Napisy, wartość: włączony — przycisk, przełącznik
+9. Dni — nagłówek
+10. niedziela, 6 grudnia — przycisk
+11. Wczoraj, poniedziałek, 7 grudnia — przycisk
+12. Dziś, wtorek, 8 grudnia — przycisk
+13. Jutro, środa, 9 grudnia — przycisk
+14. czwartek, 10 grudnia — przycisk
+15. piątek, 11 grudnia — przycisk
+
+[pasek zakładek]
+16. Telewizja — przycisk
+17. Programy TV z udogodnieniami — przycisk, wybrany
+18. Radio — przycisk
+19. Ulubione — przycisk
+20. Szukaj — przycisk
+
+Ogłoszenia: brak

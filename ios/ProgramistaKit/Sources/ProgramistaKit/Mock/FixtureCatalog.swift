@@ -70,7 +70,12 @@ public struct FixtureCatalog: Sendable {
     /// Dlatego np. `get_schedule` dla TVP 2 daje przykład błędu sieci (nagrany dla TVP 2),
     /// a dla innych stacji TV — ramówkę TVP 1.
     public func bestMatch(method: String, arguments: JSONValue) -> Entry? {
-        let all = entries(for: method)
+        // Krok 28: przykład z minionymi dniami (`past_days: true`) tylko dla wywołania z nimi —
+        // inaczej zgodna stacja przeważyłaby i zwykła lista dostałaby minione dni.
+        let wantsPast = arguments["past_days"] == .bool(true)
+        let all = entries(for: method).filter { entry in
+            entry.arguments["past_days"] == .bool(true) ? wantsPast : true
+        }
         let sameKind = all.filter { entry in
             guard let mine = entry.arguments["kind"], let theirs = arguments["kind"] else { return true }
             return mine == theirs

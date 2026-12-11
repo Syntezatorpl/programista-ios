@@ -160,6 +160,10 @@ struct CategoryDaysScreen: View {
     var body: some View {
         let rows = model.dayRows
         List {
+            // Krok 28: „Pokaż wcześniejsze dni” na początku listy dni (dni Teleman.pl z listą kategorii).
+            EarlierDaysSection(isShown: model.showsEarlierDaysButton, isLoading: false, focus: $focused) {
+                model.loadEarlierDays()
+            }
             if rows.isEmpty {
                 Section {
                     Text(UIText.noDays)

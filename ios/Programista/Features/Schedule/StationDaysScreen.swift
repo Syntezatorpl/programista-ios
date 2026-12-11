@@ -26,6 +26,12 @@ struct StationDaysScreen: View {
                     Task { await model.setLiveOnly(enabled) }
                 }
             }
+            // Krok 28: „Pokaż wcześniejsze dni” na początku listy dni (bez filtra na żywo).
+            EarlierDaysSection(
+                isShown: model.showsEarlierDaysButton, isLoading: model.isLoadingEarlierDays, focus: $focusedRow
+            ) {
+                Task { await model.loadEarlierDays() }
+            }
             if !model.isLiveActive {
                 LoadStateSection(state: model.days, loadingText: AnnouncementTexts.loadingDays) {
                     Task { await model.load() }

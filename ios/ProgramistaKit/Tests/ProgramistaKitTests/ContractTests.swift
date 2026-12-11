@@ -12,9 +12,9 @@ struct FixtureDecodingTests {
     @Test func catalogMatchesContractVersion() {
         #expect(fixtureCatalog.contractVersion == BridgeMethod.contractVersion)
         #expect(fixtureCatalog.today == fixtureToday)
-        #expect(fixtureCatalog.entries.count == 87)
+        #expect(fixtureCatalog.entries.count == 90)
         #expect(Self.errorFiles.count == 15)
-        #expect(Self.successFiles.count == 72)
+        #expect(Self.successFiles.count == 75)
     }
 
     @Test func everyMethodHasSuccessFixture() {
@@ -26,7 +26,7 @@ struct FixtureDecodingTests {
     @Test func pingListsExactlyTheseMethods() throws {
         let ping: PingInfo = try fixtureResult("ping.json")
         #expect(ping.methods.sorted() == BridgeMethod.allCases.map(\.rawValue).sorted())
-        #expect(ping.bridgeApiVersion == 5, "krok 20: wersja 5")
+        #expect(ping.bridgeApiVersion == 6, "krok 28: wersja 6")
     }
 
     @Test(arguments: FixtureDecodingTests.successFiles)
