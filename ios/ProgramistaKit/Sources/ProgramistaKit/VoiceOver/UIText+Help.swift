@@ -73,8 +73,10 @@ public struct LogFileRow: Identifiable, Hashable, Sendable {
 public enum AboutText {
     public static let title = ShellText.about
     public static let appName = "Programista na iOS"
-    public static let unofficialPort =
-        "Nieoficjalny port aplikacji Programista na iPhone'a i iPada. Autor wersji na komputery go nie wydaje ani nie wspiera."
+    /// Od wersji 0.1.1 bez „Nieoficjalny … nie wydaje ani nie wspiera”: autor wersji na komputery
+    /// zgodził się na port i jego udostępnienie (docs/ios/PLAN.md, 6.4; brzmienie — decyzja
+    /// właściciela z 2026-12-11).
+    public static let portNote = "Port aplikacji Programista na iPhone'a i iPada."
     public static let versionsHeader = "Wersje"
     public static let packsHeader = DataMenuText.packsHeader
     /// Zamiennik „Sprawdź aktualizacje programu…”.
@@ -83,6 +85,10 @@ public enum AboutText {
     public static let packsNote = "Paczki dostawców aktualizuje polecenie Aktualizuj dostawców w menu Więcej."
     public static let authorHeader = "Autor i podziękowania"
     public static let author = "Autor oryginalnej aplikacji Programista: Michał Dziwisz."
+    /// Autor aplikacji na iOS i informacja o Claude (wersja 0.1.1; brzmienie — decyzja
+    /// właściciela z 2026-12-11). Bez danych kontaktowych: adres jest tylko w polityce prywatności.
+    public static let iosAuthor =
+        "Aplikację na iOS przygotował Adrian Potrzebowski z użyciem Claude, asystenta AI firmy Anthropic."
     public static let thanksAuthor =
         "Dziękujemy autorowi za udostępnienie kodu na licencji MIT. Paczki dostawców, z których korzysta aplikacja, pochodzą z jego repozytorium."
     public static let thanksBeeWare =

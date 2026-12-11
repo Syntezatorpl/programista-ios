@@ -1,6 +1,6 @@
 # Polityka prywatności — Programista na iOS
 
-Polityka prywatności aplikacji Programista na iOS. Tekst powstał na podstawie `PRIVACY.md` autora wersji na komputery (tamtego pliku nie zmieniano) i jest dostosowany do iOS. Aplikacja pokazuje politykę na ekranie „O programie” → „Polityka prywatności” (`ios/ProgramistaKit/Sources/ProgramistaKit/Content/PrivacyPolicy.swift`). W wersji 0.1.0 jest tam wcześniejszy tekst — różnice opisuje część „Tekst w aplikacji w wersji 0.1.0” na końcu; wersja 0.1.1 dostanie tekst z tego dokumentu.
+Polityka prywatności aplikacji Programista na iOS. Tekst powstał na podstawie `PRIVACY.md` autora wersji na komputery (tamtego pliku nie zmieniano) i jest dostosowany do iOS. Aplikacja pokazuje politykę na ekranie „O programie” → „Polityka prywatności” (`ios/ProgramistaKit/Sources/ProgramistaKit/Content/PrivacyPolicy.swift`) — od wersji 0.1.1 ten sam tekst co tutaj, bez ostatniej części o różnicach wobec oryginału (wersja 0.1.0 pokazywała wcześniejszy szkic). Test pakietu na Linuksie (`DataHelpInterfaceTests`, `privacyPolicyIsInDocumentAndReadable`) pilnuje, że tekst w aplikacji i ten dokument się zgadzają, łącznie z datą; przy zmianie jednego trzeba zmienić drugi.
 
 Ostatnia aktualizacja: 2026-12-11
 
@@ -46,16 +46,6 @@ Dane trafiają tylko do serwisów potrzebnych do działania: serwisów z ramówk
 ## Kontakt
 
 Pytania o prywatność kieruj do autora aplikacji na iOS, Adriana Potrzebowskiego: potrzebowski2@icloud.com.
-
-## Tekst w aplikacji w wersji 0.1.0
-
-Aplikacja w wersji 0.1.0 pokazuje wcześniejszy tekst tej polityki, z datą „Ostatnia aktualizacja: 2026-12-08”. Części „Dane zapisywane na urządzeniu”, „Dane przesyłane przez sieć” oraz „Cele i udostępnianie danych” są takie same jak wyżej. Różnią się trzy części:
-
-- „Kto odpowiada za aplikację”: „Programista na iOS to nieoficjalny port aplikacji Programista, której autorem jest Michał Dziwisz.” oraz „Za wersję na iOS odpowiada osoba utrzymująca port, a nie autor wersji na komputery.”
-- „Zgłaszanie błędów i sugestii” — zwroty do użytkownika zamiast formy bezosobowej: „To Ty wybierasz aplikację i odbiorcę zgłoszenia.” oraz „Jeśli zaznaczysz Dołącz log, zgłoszenie zawiera też kopię pliku logu.”
-- „Kontakt”: „Pytania o prywatność przekaż osobie, od której masz aplikację.”
-
-Tekst w aplikacji zmieni się w wersji 0.1.1 (`docs/ios/PLAN.md`, sekcja 8, „Wersja 0.1.1”). Do tego czasu ta część zostaje: test pakietu na Linuksie (`DataHelpInterfaceTests`, `privacyPolicyIsInDocumentAndReadable`) pilnuje, że każde zdanie z aplikacji jest w tym dokumencie. Przy zmianie tekstu w aplikacji tę część usuwa się, a datę w aplikacji ustawia na datę z początku dokumentu.
 
 ## Różnice względem `PRIVACY.md` autora (nie ma ich w aplikacji)
 

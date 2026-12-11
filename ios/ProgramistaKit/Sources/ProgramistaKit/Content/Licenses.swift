@@ -3,8 +3,10 @@ import Foundation
 /// Licencje pokazywane na ekranie „O programie” (krok 10).
 ///
 /// - `programistaMIT` to dosłowna treść pliku `LICENSE` repozytorium (licencja MIT
-///   aplikacji Programista, Michał Dziwisz). Licencja wymaga zachowania tej informacji
-///   we wszystkich kopiach programu; test na Linuksie porównuje tekst z plikiem.
+///   aplikacji Programista, Michał Dziwisz; od kroku 23 pod jego linią linia praw
+///   autorskich portu na iOS, w aplikacji od wersji 0.1.1). Licencja wymaga zachowania
+///   tej informacji we wszystkich kopiach programu; test na Linuksie porównuje tekst
+///   z całym plikiem.
 /// - `components` — składniki wbudowane w aplikację: Python z pakietu BeeWare
 ///   i biblioteki z `ios/python/requirements-runtime.lock.txt` (test pilnuje wersji).
 ///   Pełne teksty ich licencji są w paczce aplikacji (katalogi `*.dist-info`
@@ -15,6 +17,7 @@ public enum LicenseCatalog {
     MIT License
 
     Copyright (c) 2026 Michał Dziwisz
+    Copyright (c) 2026 Adrian Potrzebowski (iOS port)
 
     Permission is hereby granted, free of charge, to any person obtaining a copy
     of this software and associated documentation files (the "Software"), to deal
@@ -36,18 +39,25 @@ public enum LicenseCatalog {
     """
 
     /// Akapity licencji do pokazania na ekranie (VoiceOver czyta je po kolei; wiersze
-    /// akapitu złączone spacją, bez zmiany słów).
+    /// akapitu złączone spacją, bez zmiany słów). Każda linia praw autorskich jest
+    /// osobnym akapitem: dwie linie „Copyright (c) …” złączone w jeden element VoiceOver
+    /// czytałby jednym ciągiem, bez granicy między autorami.
     public static var programistaParagraphs: [String] {
         paragraphs(of: programistaMIT)
     }
 
-    /// Akapity tekstu: bloki rozdzielone pustym wierszem, wiersze bloku złączone spacją.
+    /// Akapity tekstu: bloki rozdzielone pustym wierszem, wiersze bloku złączone spacją;
+    /// wiersz zaczynający się od „Copyright” zaczyna nowy akapit.
     public static func paragraphs(of text: String) -> [String] {
         var result: [String] = []
         var current: [String] = []
         let lines = text.replacingOccurrences(of: "\r\n", with: "\n").split(separator: "\n", omittingEmptySubsequences: false)
         for line in lines {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if trimmed.hasPrefix("Copyright"), !current.isEmpty {
+                result.append(current.joined(separator: " "))
+                current = []
+            }
             if trimmed.isEmpty {
                 if !current.isEmpty {
                     result.append(current.joined(separator: " "))

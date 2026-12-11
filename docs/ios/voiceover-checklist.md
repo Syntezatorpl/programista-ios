@@ -35,7 +35,7 @@ Jak notować wynik: przy numerze „tak”, „nie” albo krótki opis, co Voic
 
 ## Przygotowanie
 
-- Plik IPA: wydanie `ios-v0.1.0` (albo nowsze `ios-v…`) w repozytorium (strona Releases); przy sprawdzaniu poprawek — wydanie wstępne `ios-cm-…` podane w opisie pull requesta. Instalacja przez sideloading: `.github/README.md`, „Instalacja”, i opis wydania.
+- Plik IPA: wydanie `ios-v0.1.0` (albo nowsze `ios-v…`) w repozytorium (strona Releases); przy sprawdzaniu poprawek — wydanie wstępne `ios-build-manual-…` (dawniej `ios-cm-…`) podane w opisie pull requesta. Instalacja przez sideloading: `.github/README.md`, „Instalacja”, i opis wydania.
 - Ustawienia → Dostępność → VoiceOver: włączony, język polski. Pokrętło powinno mieć pozycje „Nagłówki” i „Akcje” (są domyślnie).
 - Dane w przykładach (stacje, godziny) pochodzą z testów; na telefonie będą prawdziwe programy. Liczy się kolejność, rodzaj elementu i sposób czytania.
 
@@ -178,10 +178,10 @@ Najważniejsze punkty na pierwsze uruchomienie. Jeśli któryś się nie uda, za
 
 ## O programie
 
-79. Zrób: „Więcej” → „O programie”. Usłyszysz po kolei: „Programista na iOS” (nagłówek), informację o nieoficjalnym porcie, nagłówek „Wersje” z wierszami „Aplikacja: wersja 0.1.0, kompilacja 4” (od kroku 20), rdzeń, Python, „Paczki dostawców”, informację o aktualizacjach, „Autor i podziękowania”, „Licencje”, „Plik logu”, „Polityka prywatności”. Nagłówki działają z pokrętłem.
-80. Zrób: „Programista, licencja MIT, pełny tekst”. Usłyszysz: akapity licencji po angielsku — zapisz, czy da się je zrozumieć polskim głosem.
+79. Zrób: „Więcej” → „O programie”. Usłyszysz po kolei: „Programista na iOS” (nagłówek), „Port aplikacji Programista na iPhone'a i iPada.” (od wersji 0.1.1, bez słowa „nieoficjalny”), nagłówek „Wersje” z wierszami „Aplikacja: wersja 0.1.1, kompilacja 7” (od kroku 27), rdzeń, Python, „Paczki dostawców”, informację o aktualizacjach, „Autor i podziękowania” z wierszami: autor oryginalnej aplikacji, „Aplikację na iOS przygotował Adrian Potrzebowski z użyciem Claude, asystenta AI firmy Anthropic.” (od 0.1.1), podziękowania; „Licencje”, „Plik logu”, „Polityka prywatności”. Nagłówki działają z pokrętłem. Poza polityką prywatności na ekranie nie ma adresów ani innych danych kontaktowych.
+80. Zrób: „Programista, licencja MIT, pełny tekst”. Usłyszysz: akapity licencji po angielsku, w tym dwie osobne linie praw autorskich — „Copyright (c) 2026 Michał Dziwisz” i „Copyright (c) 2026 Adrian Potrzebowski (iOS port)” (od 0.1.1) — zapisz, czy da się je zrozumieć polskim głosem.
 81. Zrób: „Pokaż log”, potem „Udostępnij log”. Usłyszysz: podsumowanie („Liczba wierszy: …” albo „Końcówka pliku: …”) i wiersze logu po kolei; „Udostępnij log” otwiera arkusz z plikiem `.log`.
-82. Zrób: „Polityka prywatności”. Usłyszysz: sekcje z nagłówkami, każde zdanie osobnym elementem.
+82. Zrób: „Polityka prywatności”. Usłyszysz: „Ostatnia aktualizacja: 2026-12-11”, sekcje z nagłówkami, każde zdanie osobnym elementem. Od 0.1.1: w „Kto odpowiada za aplikację” port za zgodą autora i administrator — autor aplikacji na iOS; w „Kontakt” zdanie z adresem kontaktowym administratora (jedyne miejsce w aplikacji z danymi kontaktowymi).
 
 ## Błędy i brak internetu
 

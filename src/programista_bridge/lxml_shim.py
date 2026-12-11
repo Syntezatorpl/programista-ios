@@ -29,7 +29,7 @@ class LxmlCompatTreeBuilder(HTMLParserTreeBuilder):
     """Parser `html.parser`, który w rejestrze `bs4` występuje jako `"lxml"`.
 
     Różnice wobec `lxml` znalezione na żywych stronach i wyrównane tutaj
-    (raport: `docs/ios/DZIENNIK.md`, krok 3):
+    (raport: dziennik prac kroku 3 w prywatnym archiwum, `docs/ios/PLAN.md`, sekcja 2):
 
     - powtórzony atrybut w jednym znaczniku (np. dwa `class` w `<h2>` na
       telemagazyn.pl, z którego korzysta dostawca Kanału Zero): `lxml`, zgodnie
