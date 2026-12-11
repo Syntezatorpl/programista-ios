@@ -34,7 +34,7 @@ from tvguide_app.core.models import AccessibilityFeature, ScheduleItem, Source
 from tvguide_app.core.providers.base import ScheduleProvider
 from tvguide_app.core.settings import TvAccessibilityFilters
 
-from programista_bridge import clock
+from programista_bridge import clock, past_days
 from programista_bridge.codec import bool_arg, source_to_json, str_arg
 from programista_bridge.errors import A11Y_INDEX_NOT_READY, BAD_ARGS, BridgeError
 from programista_bridge.jobs import MAX_WAIT_MS, RUNNING, Job
@@ -107,6 +107,8 @@ class A11yIndex:
     # None = nieznane (błąd dostawcy); para nieobecna w słowniku też jest nieznana.
     pairs: dict[PairKey, frozenset[AccessibilityFeature] | None]
     elapsed_ms: int = 0
+    # Krok 28: ten sam indeks z minionymi dniami (`past_index`), liczony raz, na prośbę.
+    past: A11yIndex | None = field(default=None, repr=False)
 
     def matches(self, source: Source, day: date, selected: frozenset[AccessibilityFeature]) -> bool:
         """`_pair_matches`: nieznana para jest pokazywana."""
@@ -146,6 +148,8 @@ class A11yState:
     lock: threading.Lock = field(default_factory=threading.Lock)
     job: Job | None = None
     index: A11yIndex | None = None
+    # Krok 28: liczenie minionych dni indeksu — jedno naraz (`past_index`).
+    past_lock: threading.Lock = field(default_factory=threading.Lock)
 
     def invalidate(self) -> None:
         """Po `update_providers` i `clear_cache` (desktop wtedy liczy indeks od nowa)."""
@@ -235,6 +239,112 @@ def compute_pair_features(
             out[key] = frozenset(features)
             job.advance()
     return out
+
+
+# --- minione dni (krok 28) -------------------------------------------------------
+
+
+def _past_days_by_provider(index: A11yIndex) -> dict[str, list[date]]:
+    """Minione dni spoza indeksu, które most dokłada dostawcom stacji indeksu (`past_days.py`)."""
+    out: dict[str, list[date]] = {}
+    known = set(index.days)
+    for pid in sorted({str(s.provider_id) for s in index.sources}):
+        days = [d for d in past_days.extension_days("tv_accessibility", pid, index.today) if d not in known]
+        if days:
+            out[pid] = days
+    return out
+
+
+def has_past_candidates(index: A11yIndex, source: Source | None = None) -> bool:
+    """Czy prośba o minione dni może coś dołożyć (przycisk „Pokaż wcześniejsze dni”).
+
+    Bez liczenia: ile minionych dni ma pasujące udogodnienia, wiadomo dopiero po `past_index`.
+    """
+    if index.past is not None:
+        days = set(index.past.days) - set(index.days)
+        if source is None:
+            return bool(days)
+        return any(index.past.pairs.get(pair_key(source, d)) != frozenset() for d in days)
+    candidates = _past_days_by_provider(index)
+    if source is None:
+        return bool(candidates)
+    return str(source.provider_id) in candidates
+
+
+def compute_past_pairs(
+    provider: ScheduleProvider,
+    index: A11yIndex,
+    *,
+    workers: int = WARM_UP_WORKERS,
+) -> tuple[list[date], dict[PairKey, frozenset[AccessibilityFeature] | None]]:
+    """Pary stacja×dzień dla minionych dni — jak `compute_pair_features`: rozgrzanie cache
+    w 4 wątkach (pierwsza stacja dostawcy na każdy dzień), potem odczyt par. Stacje
+    dostawców bez minionych dni dostają w tych dniach pusty zbiór."""
+    by_provider = _past_days_by_provider(index)
+    new_days = sorted({d for days in by_provider.values() for d in days})
+    sources_by_provider: dict[str, list[Source]] = {}
+    for src in index.sources:
+        sources_by_provider.setdefault(str(src.provider_id), []).append(src)
+
+    warm_tasks = [
+        (sources_by_provider[pid][0], d) for pid, days in by_provider.items() if sources_by_provider.get(pid) for d in days
+    ]
+
+    def warm_up(sample: Source, day: date) -> None:
+        try:
+            provider.get_schedule(sample, day, force_refresh=False)
+        except Exception:  # noqa: BLE001 - jak w analizie: rozgrzewanie nie zgłasza błędów
+            pass
+
+    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="programista-minione-dni") as ex:
+        for f in [ex.submit(warm_up, src, d) for src, d in warm_tasks]:
+            f.result()
+
+    pairs: dict[PairKey, frozenset[AccessibilityFeature] | None] = {}
+    for src in index.sources:
+        own = set(by_provider.get(str(src.provider_id), []))
+        for d in new_days:
+            key = pair_key(src, d)
+            if d not in own:
+                pairs[key] = frozenset()
+                continue
+            try:
+                items = provider.get_schedule(src, d, force_refresh=False)
+            except Exception:  # noqa: BLE001 - błąd dostawcy = para nieznana (pokazywana)
+                pairs[key] = None
+                continue
+            features: set[AccessibilityFeature] = set()
+            for it in items:
+                if it.accessibility:
+                    features.update(it.accessibility)
+            pairs[key] = frozenset(features)
+    return new_days, pairs
+
+
+def past_index(rt: Any, index: A11yIndex) -> A11yIndex:
+    """Indeks z minionymi dniami (krok 28), liczony przy pierwszej prośbie i zapamiętany przy
+    indeksie — nowa analiza (nowy indeks) liczy je od nowa. Trwa kilka sekund (most pobiera
+    po jednej stronie TVP na dzień), więc aplikacja ogłasza start i wynik (zasada 5)."""
+    from programista_bridge import methods  # cykl importów: methods importuje ten moduł
+
+    state: A11yState = rt.a11y
+    with state.past_lock:
+        if index.past is not None:
+            return index.past
+        started = time.monotonic()
+        provider = methods.kind_provider(rt, methods.KINDS["tv_accessibility"])
+        new_days, pairs = compute_past_pairs(provider, index)
+        elapsed = round((time.monotonic() - started) * 1000)
+        index.past = A11yIndex(
+            job_id=index.job_id,
+            today=index.today,
+            sources=list(index.sources),
+            days=sorted(set(index.days) | set(new_days)),
+            pairs={**index.pairs, **pairs},
+            elapsed_ms=index.elapsed_ms + elapsed,
+        )
+        _LOG.info("Udogodnienia, minione dni: %d dni, %d par w %d ms", len(new_days), len(pairs), elapsed)
+        return index.past
 
 
 def ready_index(rt: Any, today: date) -> A11yIndex:

@@ -24,7 +24,7 @@ from typing import Any
 
 from tvguide_app.core.models import NowTvItem, ProviderId, ScheduleItem, Source
 
-from programista_bridge import clock, full_day
+from programista_bridge import clock, full_day, past_days
 from programista_bridge.codec import (
     bool_arg,
     date_arg,
@@ -179,12 +179,15 @@ def tv_categories(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
     # `_start_category_metadata_load`: kategorie i dni z tego samego dostawcy.
     categories = methods.provider_call(lambda: provider.list_tv_categories(force_refresh=force))
     days = methods.provider_call(lambda: provider.list_days(force_refresh=force))
+    today = clock.today()
     return {
-        "today": clock.today().isoformat(),
+        "today": today.isoformat(),
         "count": len(categories),
         "empty_message": CATEGORIES_EMPTY if not categories else None,
         # Dni wszystkich stacji kategorii (poza „sport” z filtrem na żywo).
         "days": [d.isoformat() for d in days],
+        # Krok 28: minione dni Teleman.pl (przycisk „Pokaż wcześniejsze dni”, `past_days.py`).
+        "earlier_days": [d.isoformat() for d in past_days.teleman_earlier_days(today) if d not in days],
         "categories": [
             {
                 "id": category.id,

@@ -24,7 +24,10 @@
       "days": [
         "2026-12-08",
         "2026-12-09"
-      ]
+      ],
+      "can_load_earlier": false,
+      "past_days": false,
+      "earlier_count": 0
     }
   }
 }

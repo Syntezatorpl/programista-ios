@@ -154,7 +154,7 @@ def test_diagnostics_has_versions_and_no_personal_data(initialized, app_dirs, we
     result = ok("diagnostics")
     assert result["app"]["version"] == "0.0.1-test"
     assert result["app"]["user_agent"] == "programista-ios/0.0.1-test (+ios)"
-    assert result["app"]["bridge_api_version"] == 5
+    assert result["app"]["bridge_api_version"] == 6
     assert result["app"]["core_version"]
     assert {p["kind"] for p in result["providers"]} == {"tv", "tv_accessibility", "radio", "archive"}
     assert result["settings"]["favorites_count"] == 1

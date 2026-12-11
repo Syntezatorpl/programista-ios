@@ -440,6 +440,9 @@ def _scenario(rec: Recorder, work: Path, mp: pytest.MonkeyPatch) -> None:  # noq
     rec.call("days_for_source", {"kind": "tv", "source": tvp1}, variant="tv", description="Dni stacji TV.")
     rec.call("sources_for_day", {"kind": "tv", "day": today.isoformat()}, variant="tv",
              description="Stacje TV w danym dniu.")
+    # Krok 28: wcześniejsze dni (`past_days`, wersja 6).
+    rec.call("list_days", {"kind": "tv", "past_days": True}, variant="tv-past",
+             description="Dni TV z minionymi dniami Teleman.pl (krok 28).")
     schedule = rec.call("get_schedule", {"kind": "tv", "source": tvp1, "day": today.isoformat()}, variant="tv",
                         description="Ramówka stacji TV.")
     rec.call("get_details", {"kind": "tv", "item": schedule["items"][0]}, variant="tv",
@@ -479,6 +482,11 @@ def _scenario(rec: Recorder, work: Path, mp: pytest.MonkeyPatch) -> None:  # noq
              description="Dni stacji radiowej (dni jej dostawcy).")
     rec.call("sources_for_day", {"kind": "radio", "day": date.fromordinal(today.toordinal() + 2).isoformat()},
              variant="radio", description="Stacje radiowe mające dany dzień.")
+    rec.call("days_for_source", {"kind": "radio", "source": jedynka, "past_days": True}, variant="radio-past",
+             description="Dni stacji radiowej z minionymi dniami jej dostawcy (krok 28).")
+    rec.call("sources_for_day",
+             {"kind": "radio", "day": date.fromordinal(today.toordinal() - 1).isoformat(), "past_days": True},
+             variant="radio-past", description="Stacje radiowe mające miniony dzień (krok 28).")
     radio_schedule = rec.call("get_schedule", {"kind": "radio", "source": jedynka, "day": today.isoformat()},
                               variant="radio", description="Ramówka stacji radiowej.")
     rec.call("get_details", {"kind": "radio", "item": radio_schedule["items"][0]}, variant="radio",

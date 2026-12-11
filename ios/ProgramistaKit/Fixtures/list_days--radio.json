@@ -13,7 +13,10 @@
         "2026-12-08",
         "2026-12-09",
         "2026-12-10"
-      ]
+      ],
+      "can_load_earlier": true,
+      "past_days": false,
+      "earlier_count": 0
     }
   }
 }

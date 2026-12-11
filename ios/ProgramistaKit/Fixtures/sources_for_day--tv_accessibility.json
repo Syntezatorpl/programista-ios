@@ -26,6 +26,7 @@
           "is_favorite": false
         }
       ],
+      "past_days": false,
       "a11y_index": {
         "job_id": "a11y_index-2",
         "today": "2026-12-08",

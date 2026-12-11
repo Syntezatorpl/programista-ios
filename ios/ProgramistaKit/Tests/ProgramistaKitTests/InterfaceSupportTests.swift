@@ -116,7 +116,9 @@ struct InterfaceSupportTests {
         #expect(days.preferredFocusRowID == "dzien:2026-12-08")
         days.selectedDay = day("2026-12-09")
         #expect(days.preferredFocusRowID == "dzien:2026-12-09")
-        #expect(days.rowFocusIDs.count == 14)
+        // Krok 28: przycisk „Pokaż wcześniejsze dni” przed 14 dniami (przykład: `can_load_earlier`).
+        #expect(days.rowFocusIDs.count == 15)
+        #expect(days.rowFocusIDs.first == EarlierDays.buttonFocusID)
 
         let stations = DayStationsModel(kind: .radio, day: day("2026-12-10"), context: env.context)
         await stations.loadIfNeeded()

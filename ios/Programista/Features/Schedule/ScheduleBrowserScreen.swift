@@ -72,7 +72,7 @@ struct ScheduleBrowserScreen<Extras: View, CategoryContent: View>: View {
             planner: planner,
             focus: $focusedRow,
             isSettled: !currentListIsLoading,
-            settleToken: "\(model.viewMode.rawValue)|\(model.stations.phase)|\(model.days.phase)",
+            settleToken: model.focusSettleToken,
             preferredRow: model.preferredFocusRowID,
             rows: model.visibleRowFocusIDs
         )
@@ -145,6 +145,12 @@ struct ScheduleBrowserScreen<Extras: View, CategoryContent: View>: View {
 
     @ViewBuilder
     private var daysContent: some View {
+        // Krok 28: „Pokaż wcześniejsze dni” na początku listy dni.
+        EarlierDaysSection(
+            isShown: model.showsEarlierDaysButton, isLoading: model.isLoadingEarlierDays, focus: $focusedRow
+        ) {
+            Task { await model.loadEarlierDays() }
+        }
         LoadStateSection(state: model.days, loadingText: AnnouncementTexts.loadingDays) {
             Task { await model.load() }
         }

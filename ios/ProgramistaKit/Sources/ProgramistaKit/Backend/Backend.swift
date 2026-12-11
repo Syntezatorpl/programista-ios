@@ -8,9 +8,10 @@ public protocol Backend: Sendable {
     func initialize(_ arguments: InitArguments) async throws -> InitResult
     // ramówki: rodzaje `tv`, `tv_accessibility`, `radio`, `favorites`
     func listSources(kind: ScheduleKind, forceRefresh: Bool) async throws -> SourceList
-    func listDays(kind: ScheduleKind, forceRefresh: Bool) async throws -> DayList
-    func daysForSource(kind: ScheduleKind, source: Station, forceRefresh: Bool) async throws -> StationDays
-    func sourcesForDay(kind: ScheduleKind, day: CalendarDay, forceRefresh: Bool) async throws -> DayStations
+    /// Krok 28: `pastDays` — z minionymi dniami (`past_days`).
+    func listDays(kind: ScheduleKind, forceRefresh: Bool, pastDays: Bool) async throws -> DayList
+    func daysForSource(kind: ScheduleKind, source: Station, forceRefresh: Bool, pastDays: Bool) async throws -> StationDays
+    func sourcesForDay(kind: ScheduleKind, day: CalendarDay, forceRefresh: Bool, pastDays: Bool) async throws -> DayStations
     /// Krok 20: `fullDay` — z wcześniejszymi programami dzisiejszej ramówki (`full_day`).
     func schedule(kind: ScheduleKind, source: Station, day: CalendarDay, forceRefresh: Bool, fullDay: Bool) async throws -> ScheduleResult
     func details(kind: ScheduleKind, item: ScheduleItem, forceRefresh: Bool) async throws -> ScheduleDetails
@@ -56,7 +57,20 @@ public protocol Backend: Sendable {
 }
 
 /// Krok 20: wywołania bez wcześniejszych programów (`full_day`) — jak przed krokiem 20.
+/// Krok 28: listy dni bez minionych dni (`past_days`) — jak przed krokiem 28.
 extension Backend {
+    public func listDays(kind: ScheduleKind, forceRefresh: Bool) async throws -> DayList {
+        try await listDays(kind: kind, forceRefresh: forceRefresh, pastDays: false)
+    }
+
+    public func daysForSource(kind: ScheduleKind, source: Station, forceRefresh: Bool) async throws -> StationDays {
+        try await daysForSource(kind: kind, source: source, forceRefresh: forceRefresh, pastDays: false)
+    }
+
+    public func sourcesForDay(kind: ScheduleKind, day: CalendarDay, forceRefresh: Bool) async throws -> DayStations {
+        try await sourcesForDay(kind: kind, day: day, forceRefresh: forceRefresh, pastDays: false)
+    }
+
     public func schedule(kind: ScheduleKind, source: Station, day: CalendarDay, forceRefresh: Bool) async throws -> ScheduleResult {
         try await schedule(kind: kind, source: source, day: day, forceRefresh: forceRefresh, fullDay: false)
     }
@@ -108,16 +122,30 @@ extension TransportBackend {
         try await invoke(.listSources, ["kind": kind, "force_refresh": forceRefresh] as BridgeArguments)
     }
 
-    public func listDays(kind: ScheduleKind, forceRefresh: Bool) async throws -> DayList {
-        try await invoke(.listDays, ["kind": kind, "force_refresh": forceRefresh] as BridgeArguments)
+    // Krok 28: `past_days` tylko wtedy, gdy prawda — wywołania bez minionych dni są takie jak
+    // przed krokiem 28 (te same argumenty, te same przykłady atrapy).
+    public func listDays(kind: ScheduleKind, forceRefresh: Bool, pastDays: Bool) async throws -> DayList {
+        var arguments: BridgeArguments = ["kind": kind, "force_refresh": forceRefresh]
+        if pastDays {
+            arguments["past_days"] = true
+        }
+        return try await invoke(.listDays, arguments)
     }
 
-    public func daysForSource(kind: ScheduleKind, source: Station, forceRefresh: Bool) async throws -> StationDays {
-        try await invoke(.daysForSource, ["kind": kind, "source": source, "force_refresh": forceRefresh] as BridgeArguments)
+    public func daysForSource(kind: ScheduleKind, source: Station, forceRefresh: Bool, pastDays: Bool) async throws -> StationDays {
+        var arguments: BridgeArguments = ["kind": kind, "source": source, "force_refresh": forceRefresh]
+        if pastDays {
+            arguments["past_days"] = true
+        }
+        return try await invoke(.daysForSource, arguments)
     }
 
-    public func sourcesForDay(kind: ScheduleKind, day: CalendarDay, forceRefresh: Bool) async throws -> DayStations {
-        try await invoke(.sourcesForDay, ["kind": kind, "day": day, "force_refresh": forceRefresh] as BridgeArguments)
+    public func sourcesForDay(kind: ScheduleKind, day: CalendarDay, forceRefresh: Bool, pastDays: Bool) async throws -> DayStations {
+        var arguments: BridgeArguments = ["kind": kind, "day": day, "force_refresh": forceRefresh]
+        if pastDays {
+            arguments["past_days"] = true
+        }
+        return try await invoke(.sourcesForDay, arguments)
     }
 
     public func schedule(kind: ScheduleKind, source: Station, day: CalendarDay, forceRefresh: Bool, fullDay: Bool) async throws -> ScheduleResult {

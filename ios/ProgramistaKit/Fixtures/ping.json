@@ -4,7 +4,7 @@
   "response": {
     "ok": true,
     "result": {
-      "bridge_api_version": 5,
+      "bridge_api_version": 6,
       "python_version": "3.13.18",
       "python": "3.13.18 (main, …) [Clang …]",
       "platform": "ios",
