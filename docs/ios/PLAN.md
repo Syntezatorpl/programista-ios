@@ -651,6 +651,19 @@ Każdy krok kończy się pull requestem. Od kroku 23 zapis pracy jest w opisie p
   - ekran „O programie”: informacja o porcie (`AboutText.unofficialPort`) i podziękowania dla autora — do przejrzenia po zgodzie autora (6.4), bez słowa „nieoficjalny”, jeśli przestaje być prawdziwe;
   - licencja na ekranie „O programie” (`LicenseCatalog.programistaMIT` w `Licenses.swift`) z obiema liniami praw autorskich, jak w pliku `LICENSE` od kroku 23; razem z tym test `programistaLicenseIsVerbatimCopyOfLicenseFile` wraca do porównania z całym plikiem (dziś pomija linię portu);
   - polityka prywatności w aplikacji (`PrivacyPolicy.swift`) według `docs/ios/polityka-prywatnosci.md`: administrator — autor aplikacji na iOS, w części „Kontakt” adres kontaktowy administratora z dokumentu (podany przez właściciela 2026-12-11), nowa data; potem usunięcie części „Tekst w aplikacji w wersji 0.1.0” z dokumentu.
+- **Krok 28 — Wcześniejsze dni (wersja 0.2.0)** — zaplanowany po wydaniu 0.1.1, decyzja właściciela z 2026-12-11. Nie należy do kroku 27.
+  - **Propozycja właściciela:** na listach dni w całej aplikacji możliwość wczytania minionych dni („historii”), na wzór „Pokaż wcześniejsze programy” z kroku 20.
+  - **Fakty z rozpoznania koordynatora:**
+    - teleman.pl podaje ramówki do 13 dni wstecz, dzień 14. wstecz przekierowuje (sprawdzone 2026-12-11);
+    - wiele paczek radiowych ma już do 7 dni wstecz, ale ukrywa je filtr „od dziś”: `filter_days` w `src/programista_bridge/kinds.py` (jak w desktopie `RadioTab`) oraz `favorites.py` w rdzeniu dla Ulubionych;
+    - desktop nie ma tej funkcji, więc to rozszerzenie tylko na iOS, jak w kroku 20;
+    - Telewizja, Radio, Ulubione i udogodnienia mają wspólny `ScheduleBrowserModel`, a Kategorie i Szukaj osobne modele;
+    - w zakładce udogodnień indeks wydłużyłby analizę.
+  - **Propozycja koordynatora do potwierdzenia przy kroku:**
+    - przycisk „Pokaż wcześniejsze dni” na początku list dni, który wczytuje wszystkie dostępne minione dni naraz i ogłasza ich liczbę;
+    - zakres: Telewizja, Radio, Ulubione, Kategorie;
+    - o udogodnieniach decyzja przy kroku;
+    - zmiana kontraktu mostu (`bridge_api_version`).
 - Krok 13 (TestFlight) — pominięty decyzją właściciela z 2026-12-10 („Krok 13 pomijamy.”); zastępuje go krok 24.
 - Kontakt z autorem przed udostępnieniem aplikacji (6.4; sekcja 9, punkt 8) — zrobione: zgoda autora (stan na 2026-12-11).
 - Polityka prywatności (`docs/ios/polityka-prywatnosci.md`) — administrator i adres kontaktowy ustalone 2026-12-11 (decyzje właściciela). To jedyne miejsce z danymi kontaktowymi; pozostałe dokumenty podają samo imię i nazwisko.
