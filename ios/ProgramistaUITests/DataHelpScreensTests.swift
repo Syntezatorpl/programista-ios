@@ -106,7 +106,10 @@ final class DataHelpScreensTests: XCTestCase {
         session.goBack()
 
         session.scrollAndTap("showLog", "Pokaż log")
-        session.wait(session.element("errorText"), "błąd odczytu logu z atrapy")
+        // Krok 27: 30 s zamiast 15 — na maszynie macos-26-intel (symulator x86_64, przebieg
+        // 48802955909) komunikat pojawił się po ponad 15 s (transkrypt o-programie-log zgodny
+        // chwilę później); w 48793062788 zdążył.
+        session.wait(session.element("errorText"), "błąd odczytu logu z atrapy", timeout: 30)
         session.checkScreen("o-programie-log")
         session.goBack()
 
