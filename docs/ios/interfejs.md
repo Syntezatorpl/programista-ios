@@ -268,10 +268,12 @@ Pliki `Support/AuditExceptions+<Funkcja>.swift`, dołączone do `AuditExceptions
   - Udogodnienia (`+Udogodnienia`): nagłówki „Stacje”, „Dni”, „Analiza udogodnień”, teksty postępu „Analizowanie udogodnień…”, „22 procent, krok 4 z 18”;
   - Szukaj (`+Szukaj`): etykieta wyboru „Widok” i od kroku 19 wybrany widok („wg kanałów”, „wg dni” — drugi napis menu „Widok”, przebieg 22), „Pokaż więcej”, nagłówki „Wyniki: 0” i „Wyniki: 2”, podpowiedź o wyszukiwaniu online (krok 11: „Wyniki: 100”, „Wyniki: 104” usunięte; „Wyniki: 2” usunięty i przywrócony po pełnym przebiegu 12);
   - Pomoc (`+Pomoc`): nagłówki formularza „Zgłoszenie”, „Log”, komunikaty walidacji, uwaga o adresie e-mail; nagłówki „Wersje”, „Paczki dostawców” i „Dane zapisywane na urządzeniu” (krok 11: „Programista na iOS” i „Kto odpowiada za aplikację” u góry ekranów usunięte).
+  - Pomoc (`+Pomoc`), od kroku 26: wybór „Kategoria” i wybrana wartość „Błąd” (drugi napis `ChoiceMenu`, jak „Widok”) na formularzu zgłoszenia (`zglos-blad-formularz`, `-ciemny`, `-brak-tytulu`, `-brak-opisu`, `-gotowe`; bez `-ax5`, gdzie wybór jest poza ekranem) — przebieg GitHub 48690973501: 3 z 3 prób na trzech ekranach, 2 z 3 na `zglos-blad-brak-opisu`.
 - Szukaj, ekran wyników z pobranych danych (`szukaj-bez-sieci`): Dynamic Type „unsupported” wierszy „TVP 1 (Telewizja)” i „TVP 1 (TV z udogodnieniami)” — ten sam widok wiersza na ekranie wyników online przechodzi; uwagi Dynamic Type i obciętego tekstu bez wskazanego elementu — tylko na tym ekranie.
 - Szukaj, ekran błędu (`szukaj-blad`): Dynamic Type i obcięty tekst przycisku „Spróbuj ponownie” — jak wyjątek `tv-blad-listy` z kroku 7 (ten sam przycisk nisko na ekranie wchodzi przy powiększaniu pod pasek zakładek).
 - Szukaj, wyniki wg dni (`szukaj-wg-dni`): kontrast nagłówka „Dni” — wyjątek usunięty w kroku 11 (nie zadziałał w żadnym z trzech ostatnich pełnych przebiegów).
 - Formularz zgłoszenia po stuknięciu „Wyślij” (`zglos-blad-brak-tytulu`, `zglos-blad-brak-opisu`, `zglos-blad-gotowe`): Dynamic Type i obcięty tekst przycisku „Wyślij”, który leży tuż nad paskiem zakładek — jak `tv-blad-listy`; uwaga Dynamic Type bez wskazanego elementu.
+- Formularz gotowy do wysłania (`zglos-blad-gotowe`, krok 26): kontrast wybranej kategorii „Błąd” u góry przewiniętego formularza, tuż pod przyciskiem „Więcej” paska nawigacji (górna strefa wygaszania treści, ale dalej niż 24 pt ogólnego wyjątku); ten sam napis niżej na ekranie przechodzi.
 
 ### Wyjątki kroku 16b (przypomnienia)
 
@@ -282,6 +284,7 @@ Plik `Support/AuditExceptions+Reminders.swift`, każdy wpis z uwagi powtarzalnej
 - `przypomnienia-lista` (także `-ciemny`, `-ax5`): nagłówek „Jutro, środa, 9 grudnia”;
 - `przypomnienia-arkusz` (także `-ciemny`, `-ax5`): „Powtórzenia”, „Odstęp” i podsumowanie z godzinami;
 - `przypomnienia-ustawienia-odmowa`: przycisk „Otwórz Ustawienia”.
+- `tv-szczegoly-ciemny` (krok 26, przebieg GitHub 48690973501): nagłówek „Przypomnienie” i „Przypomnienie niedostępne: program jest emitowany teraz.” — te same uwagi co na jasnym `tv-szczegoly`; `tv-szczegoly-ax5` przechodzi (sekcja pod paskiem zakładek).
 
 Zrzuty `przypomnienia-*-ax5` i `-ciemny` (test `RemindersScreensTests.test10`) pokazują te teksty w pełnym powiększeniu, bez obcięcia. Wyjątki dla szczegółów z ekranów innych klas niż `TelevisionScreensTests` i `RemindersScreensTests` dopisane przed przebiegiem 27 (ten sam układ): przebieg 27 pokazał te same uwagi na `kategorie-`, `szukaj-`, `udogodnienia-`, `radio-` i `teraz-w-tv-szczegoly` (19–157 pt nad paskiem zakładek) i wyjątki je objęły.
 

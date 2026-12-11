@@ -28,6 +28,11 @@ extension AuditExceptions {
             note: "Szczegóły programu: nagłówek i stan sekcji „Przypomnienie” (przebieg 25: tv-szczegoly 91 i 19 pt, przypomnienia-szczegoly 91 i 39 pt nad paskiem zakładek)."
         )
         + systemTextStyle(
+            ["Przypomnienie", "Przypomnienie niedostępne: program jest emitowany teraz."],
+            screens: ["tv-szczegoly-ciemny"],
+            note: "Krok 26: wariant ciemny ekranu tv-szczegoly (AccessibilitySettingsTests.test02). Przebieg 48690973501 (GitHub): te same uwagi co na jasnym, 3 z 3 prób, 91 i 19 pt nad paskiem zakładek; zrzut tv-szczegoly-ciemny pokazuje sekcję bez obcięcia. Jedyny inny audytowany wariant ekranów tej listy, tv-szczegoly-ax5, przeszedł bez uwag (przy AX5 sekcja jest pod paskiem zakładek, zrzut tv-szczegoly-opis-ax5), więc wyjątku nie ma."
+        )
+        + systemTextStyle(
             ["Załadowano programy: 3. Emitowane teraz: 2.", "Teraz, 2 programy", "Za chwilę, 1 program"],
             screens: ["przypomnienia-teraz-w-tv"],
             note: "Teraz w TV z przypomnieniem: te same teksty i ten sam wyjątek co na ekranie teraz-w-tv (AuditExceptions+TerazWTV.swift)."

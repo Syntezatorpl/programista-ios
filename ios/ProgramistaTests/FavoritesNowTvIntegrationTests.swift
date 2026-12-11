@@ -94,7 +94,11 @@ final class TvFavoritesScreensIntegrationTests: XCTestCase {
         announcer.removeAll()
         await favorites.remove(favorite)
         XCTAssertFalse(favorites.displayedStations.contains { $0.id == favorite.id }, "usunięta z listy")
-        XCTAssertEqual(announcer.texts.first, "Usunięto z ulubionych: \(name)")
+        // Krok 20 (decyzja właściciela): ogłoszenie w zakładce Ulubione bez prefiksu rodzaju —
+        // „Usunięto z ulubionych: TVP 1”, nie „…: TV: TVP 1” (`FavoriteRows.displayName`,
+        // komentarz przy `remove` w ScheduleBrowserModel.swift). Krok 26: oczekiwanie dopasowane
+        // po pierwszym pełnym przebiegu na GitHubie (przebieg 48690973501).
+        XCTAssertEqual(announcer.texts.first, "Usunięto z ulubionych: \(station.name)", "ogłoszenie bez prefiksu „TV: ” (krok 20)")
         let list = try await TestBackend.shared.favoritesList()
         XCTAssertFalse(list.favorites.contains { $0.kind == .tv && $0.stationID == station.id }, "usunięta w moście")
     }
