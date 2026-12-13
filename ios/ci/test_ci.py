@@ -632,6 +632,33 @@ class CodemagicYamlRulesTests(unittest.TestCase):
 
 
 
+class ToolsStepTests(unittest.TestCase):
+    """Krok 30: krok `narzedzia` pobiera uv dla Maca z procesorem Apple (arm64) i Intel (x86_64)."""
+
+    REPO = Path(__file__).resolve().parents[2]
+
+    def setUp(self) -> None:
+        self.script = (self.REPO / "ios/ci/macos-ci.sh").read_text(encoding="utf-8")
+
+    def test_uv_pinned_for_both_architectures(self) -> None:
+        import re  # noqa: PLC0415
+
+        sums = dict(re.findall(r'^UV_SHA256_(ARM64|X86_64)="([0-9a-f]{64})"', self.script, flags=re.MULTILINE))
+        self.assertEqual(set(sums), {"ARM64", "X86_64"})
+        self.assertNotEqual(sums["ARM64"], sums["X86_64"])
+        self.assertNotIn('UV_SHA256="', self.script)
+
+    def test_tools_step_picks_archive_by_architecture(self) -> None:
+        self.assertIn('uv_cel="aarch64-apple-darwin"', self.script)
+        self.assertIn('uv_cel="x86_64-apple-darwin"', self.script)
+        self.assertIn('uv_sha="$UV_SHA256_ARM64"', self.script)
+        self.assertIn('uv_sha="$UV_SHA256_X86_64"', self.script)
+        self.assertIn("/uv-${uv_cel}.tar.gz", self.script)
+        self.assertIn('echo "${uv_sha}  $tmp/uv.tar.gz" | shasum -a 256 -c -', self.script)
+        # Na Intelu krok już się nie przerywa.
+        self.assertNotIn('if [ "$arch" != "arm64" ]', self.script)
+
+
 class TimeLimitsTests(unittest.TestCase):
     """Krok 20: pełny zestaw testów po przypomnieniach (krok 16b) trwa około 71 minut — limit
     kroku testów 100 minut, limit przebiegu 120 (najwięcej, ile pozwala Codemagic)."""
@@ -646,10 +673,19 @@ class TimeLimitsTests(unittest.TestCase):
         self.assertIn('koniec_limitu "$rc" "$LIMIT_TESTOW"', script)
         self.assertNotIn("limit 4200", script)
 
+    def test_single_test_limit_is_10_minutes_by_default(self) -> None:
+        script = (self.REPO / "ios/ci/macos-ci.sh").read_text(encoding="utf-8")
+        # Krok 30: limit pojedynczego testu ze zmiennej (lokalny Mac ustawia 30 minut).
+        self.assertIn('LIMIT_TESTU="${PROGRAMISTA_LIMIT_TESTU_SEKUNDY:-600}"', script)
+        self.assertIn('-maximum-test-execution-time-allowance "$LIMIT_TESTU"', script)
+        self.assertNotIn("-maximum-test-execution-time-allowance 600", script)
+
     def test_local_script_runs_all_steps_with_longer_limit(self) -> None:
         script = (self.REPO / "ios/ci/lokalnie.sh").read_text(encoding="utf-8")
-        self.assertIn("limit_min=240", script)
+        # Krok 30: 300 minut na krok testów i 30 minut na pojedynczy test (docs/ios/mac-lokalnie.md).
+        self.assertIn("limit_min=300", script)
         self.assertIn("PROGRAMISTA_LIMIT_TESTOW_SEKUNDY=$((limit_min * 60))", script)
+        self.assertIn("PROGRAMISTA_LIMIT_TESTU_SEKUNDY=1800", script)
         for step in ("wejscia", "symulator", "budowanie-symulator", "testy", "budowanie-urzadzenie", "ipa", "podsumowanie"):
             self.assertIn(f" {step}", script)
         self.assertIn("bash ios/ci/macos-ci.sh wynik", script)
