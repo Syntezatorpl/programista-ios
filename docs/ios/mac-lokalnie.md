@@ -8,7 +8,7 @@ Stan na 2026-12-11. Od tego dnia kod, uruchamianie, testy i kompilacja aplikacji
 
 ## Wymagania
 
-- Mac z procesorem Apple (arm64). Krok `narzedzia` pobiera `uv` w wersji przypiętej dla arm64; na Macu z Intelem przerywa się z komunikatem.
+- Mac z procesorem Intel. Krok `narzedzia` pobiera `uv` w wersji przypiętej dla x64.
 - Xcode 26.6 ze środowiskiem symulatora iOS 26.5 i narzędziami wiersza poleceń (`xcode-select -p`). Na tym środowisku nagrano wzorce transkryptów i wyjątki audytu dostępności.
   - Z nowszym Xcode albo innym środowiskiem symulatora aplikacja też się zbuduje, ale transkrypty i uwagi audytu mogą się różnić od wzorców. Krok `symulator` ostrzega wtedy w logu. Oczekiwane środowisko zmienia zmienna `PROGRAMISTA_SRODOWISKO_SYMULATORA` (np. `"iOS 27.2"`), ale wzorce trzeba wtedy nagrać od nowa i przejrzeć.
 - `git` i `python3` (są w narzędziach wiersza poleceń Xcode), `curl`, `unzip`, `perl` (są w macOS).
@@ -30,7 +30,7 @@ Skrypt `ios/ci/lokalnie.sh` wykonuje po kolei kroki `ios/ci/macos-ci.sh` — te 
 - `bash ios/ci/lokalnie.sh --bez-testow` — sama kompilacja i IPA (poprawka, którą właściciel sprawdza na telefonie; decyzja z 2026-12-10).
 - `bash ios/ci/lokalnie.sh --tylko-testy "ProgramistaUITests/FavoritesScreensTests ProgramistaTests/FavoritesNowTvIntegrationTests"` — wybrane klasy albo metody testów (nazwy jak w `-only-testing`).
 - `bash ios/ci/lokalnie.sh --tylko-testy "…" --nagraj --zapisz-wzorce` — nowe wzorce transkryptów: nagranie i kopia do `ios/ProgramistaUITests/Transkrypty`. Każdą zmianę wzorca przejrzyj w `git diff` przed commitem.
-- `--limit-testow <minuty>` — limit kroku testów (domyślnie 240 minut; pojedynczy test przerywa się po 10 minutach).
+- `--limit-testow <minuty>` — limit kroku testów (domyślnie 300 minut; pojedynczy test przerywa się po 30 minutach).
 - `bash ios/ci/lokalnie.sh --help` — opis opcji.
 
 Przebieg zawsze zaczyna od czystego stanu (`ios/build/ci-stan`, `ios/build/logs`, `ios/build/artefakty`). Katalog `ios/build/` jest w `.gitignore`.
