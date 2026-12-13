@@ -8,7 +8,7 @@ Stan na 2026-12-11. Od tego dnia kod, uruchamianie, testy i kompilacja aplikacji
 
 ## Wymagania
 
-- Mac z procesorem Intel. Krok `narzedzia` pobiera `uv` w wersji przypiętej dla x64.
+- Mac z procesorem Intel (x86_64) albo Apple (arm64). Krok `narzedzia` pobiera `uv` w wersji przypiętej dla architektury Maca, każdą wersję z własną sumą SHA-256 (krok 30).
 - Xcode 26.6 ze środowiskiem symulatora iOS 26.5 i narzędziami wiersza poleceń (`xcode-select -p`). Na tym środowisku nagrano wzorce transkryptów i wyjątki audytu dostępności.
   - Z nowszym Xcode albo innym środowiskiem symulatora aplikacja też się zbuduje, ale transkrypty i uwagi audytu mogą się różnić od wzorców. Krok `symulator` ostrzega wtedy w logu. Oczekiwane środowisko zmienia zmienna `PROGRAMISTA_SRODOWISKO_SYMULATORA` (np. `"iOS 27.2"`), ale wzorce trzeba wtedy nagrać od nowa i przejrzeć.
 - `git` i `python3` (są w narzędziach wiersza poleceń Xcode), `curl`, `unzip`, `perl` (są w macOS).

@@ -632,6 +632,33 @@ class CodemagicYamlRulesTests(unittest.TestCase):
 
 
 
+class ToolsStepTests(unittest.TestCase):
+    """Krok 30: krok `narzedzia` pobiera uv dla Maca z procesorem Apple (arm64) i Intel (x86_64)."""
+
+    REPO = Path(__file__).resolve().parents[2]
+
+    def setUp(self) -> None:
+        self.script = (self.REPO / "ios/ci/macos-ci.sh").read_text(encoding="utf-8")
+
+    def test_uv_pinned_for_both_architectures(self) -> None:
+        import re  # noqa: PLC0415
+
+        sums = dict(re.findall(r'^UV_SHA256_(ARM64|X86_64)="([0-9a-f]{64})"', self.script, flags=re.MULTILINE))
+        self.assertEqual(set(sums), {"ARM64", "X86_64"})
+        self.assertNotEqual(sums["ARM64"], sums["X86_64"])
+        self.assertNotIn('UV_SHA256="', self.script)
+
+    def test_tools_step_picks_archive_by_architecture(self) -> None:
+        self.assertIn('uv_cel="aarch64-apple-darwin"', self.script)
+        self.assertIn('uv_cel="x86_64-apple-darwin"', self.script)
+        self.assertIn('uv_sha="$UV_SHA256_ARM64"', self.script)
+        self.assertIn('uv_sha="$UV_SHA256_X86_64"', self.script)
+        self.assertIn("/uv-${uv_cel}.tar.gz", self.script)
+        self.assertIn('echo "${uv_sha}  $tmp/uv.tar.gz" | shasum -a 256 -c -', self.script)
+        # Na Intelu krok już się nie przerywa.
+        self.assertNotIn('if [ "$arch" != "arm64" ]', self.script)
+
+
 class TimeLimitsTests(unittest.TestCase):
     """Krok 20: pełny zestaw testów po przypomnieniach (krok 16b) trwa około 71 minut — limit
     kroku testów 100 minut, limit przebiegu 120 (najwięcej, ile pozwala Codemagic)."""

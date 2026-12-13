@@ -53,7 +53,8 @@ REPO=$(cd "$SKRYPT_KATALOG/../.." && pwd)
 cd "$REPO"
 
 UV_VERSION="0.13.9"
-UV_SHA256="5aeca67f2283f75235de40d0bd9c0a5bbc5fce23b6d48b3bf9fa1b2db08382ca" # uv-aarch64-apple-darwin.tar.gz
+UV_SHA256_ARM64="5aeca67f2283f75235de40d0bd9c0a5bbc5fce23b6d48b3bf9fa1b2db08382ca"  # uv-aarch64-apple-darwin.tar.gz
+UV_SHA256_X86_64="617a3211261b0fc739562f0071aa34e9739797c510208ede8e2977c30903d041" # uv-x86_64-apple-darwin.tar.gz
 XCODEGEN_VERSION="2.49.0"
 XCODEGEN_SHA256="ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53"
 export SIMULATOR_NAME="${SIMULATOR_NAME:-iPhone SE (3rd generation)}"
@@ -287,19 +288,31 @@ krok_symulator() {
 }
 
 krok_narzedzia() {
-    local arch tmp
+    local arch uv_cel uv_sha tmp
     arch=$(uname -m)
-    if [ "$arch" != "arm64" ]; then
-        echo "Architektura $arch: przypięty jest uv dla arm64 (uv-aarch64-apple-darwin)."
-        exit 1
-    fi
+    # Krok 30: Mac z procesorem Apple (arm64) albo Intel (x86_64), każdy z własną sumą SHA-256.
+    case "$arch" in
+        arm64)
+            uv_cel="aarch64-apple-darwin"
+            uv_sha="$UV_SHA256_ARM64"
+            ;;
+        x86_64)
+            uv_cel="x86_64-apple-darwin"
+            uv_sha="$UV_SHA256_X86_64"
+            ;;
+        *)
+            echo "Architektura $arch: uv jest przypięty tylko dla arm64 i x86_64."
+            exit 1
+            ;;
+    esac
+    echo "Architektura $arch: uv-$uv_cel"
     tmp=$(mktemp -d)
     mkdir -p "$NARZEDZIA"
     curl -fsSL --retry 3 -o "$tmp/uv.tar.gz" \
-        "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-aarch64-apple-darwin.tar.gz"
-    echo "${UV_SHA256}  $tmp/uv.tar.gz" | shasum -a 256 -c -
+        "https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/uv-${uv_cel}.tar.gz"
+    echo "${uv_sha}  $tmp/uv.tar.gz" | shasum -a 256 -c -
     tar -xzf "$tmp/uv.tar.gz" -C "$tmp"
-    install -m 0755 "$tmp/uv-aarch64-apple-darwin/uv" "$UV"
+    install -m 0755 "$tmp/uv-${uv_cel}/uv" "$UV"
     "$UV" --version
     curl -fsSL --retry 3 -o "$tmp/xcodegen.zip" \
         "https://github.com/yonaskolb/XcodeGen/releases/download/${XCODEGEN_VERSION}/xcodegen.zip"
