@@ -1,5 +1,7 @@
 # Przebiegi macOS w Codemagic
 
+> **Od 2026-12-11 (wieczór) przebiegi macOS idą na lokalnym Macu właściciela** (`docs/ios/mac-lokalnie.md`); przebiegi GitHub okazały się płatne, a `ios-build` jest wyłączony.
+>
 > **Od 2026-12-11 Codemagic nie jest używany.** Repozytorium jest publiczne, a przebiegi macOS idą bezpłatnie przez workflow GitHub `ios-build` (decyzja właściciela: „Nie podpinam code magic. Upewnij się, że przebiegi MacOS są darmowe na publicznych repo. Jeśli tak, testujemy na GH.”). Ten dokument opisuje drogę z kroków 15–22; zasady obecne: `CLAUDE.md`, „CI i koszty”, i `docs/ios/PLAN.md`, 6.5.
 
 Stan na: 2026-12-08 (krok 15). Codemagic był wtedy **podstawową drogą** budowania i testów aplikacji na macOS, a workflow GitHub `ios-build` **drogą zapasową**.

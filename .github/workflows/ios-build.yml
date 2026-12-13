@@ -1,5 +1,10 @@
 # Budowanie aplikacji iOS na macOS: test na symulatorze i niepodpisany plik IPA.
 #
+# WYŁĄCZONY od 2026-12-11 (gh workflow disable): przebiegi GitHub okazały się płatne także
+# w repozytorium publicznym (ponad 50 USD). Przebiegi macOS idą na lokalnym Macu właściciela:
+# bash ios/ci/lokalnie.sh (docs/ios/mac-lokalnie.md). Nie włączaj bez decyzji właściciela.
+# Opis niżej („bezpłatna”) to błędne założenie z kroków 25–27, zostawione jako historia.
+#
 # Od 2026-12-11 repozytorium jest publiczne: standardowa maszyna macos-26 jest bezpłatna
 # i bez limitu minut (dokumentacja GitHub). To podstawowa droga przebiegów macOS
 # (Codemagic nie jest używany). Przebieg nadal uruchamia się wyłącznie świadomie, ręcznie
