@@ -12,7 +12,8 @@
 #   --nagraj              transkrypty w trybie nagrywania (nowe wzorce)
 #   --zapisz-wzorce       po przebiegu skopiuj transkrypty z ios/build/logs/transkrypty
 #                         do ios/ProgramistaUITests/Transkrypty (do przejrzenia w git diff)
-#   --limit-testow <min>  limit kroku testów w minutach (domyślnie 240)
+#   --limit-testow <min>  limit kroku testów w minutach (domyślnie 300; pojedynczy test
+#                         przerywa się po 30 minutach)
 #
 # Wyniki: ios/build/logs/summary.txt (podsumowanie), ios/build/artefakty/wynik.txt (wynik
 # kroków), ios/build/logs/transkrypty.txt (porównanie z wzorcami), plik IPA w ios/build/.
@@ -28,7 +29,7 @@ testy="uruchom"
 tylko=""
 transkrypty="porownaj"
 zapisz=0
-limit_min=240
+limit_min=300
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -73,6 +74,7 @@ export PROGRAMISTA_TESTY="$testy"
 export PROGRAMISTA_TYLKO_TESTY="$tylko"
 export PROGRAMISTA_TRANSKRYPTY="$transkrypty"
 export PROGRAMISTA_LIMIT_TESTOW_SEKUNDY=$((limit_min * 60))
+export PROGRAMISTA_LIMIT_TESTU_SEKUNDY=1800
 PROGRAMISTA_IPA_NAZWA="${PROGRAMISTA_IPA_NAZWA:-Programista-lokalny-$(git rev-parse --short=7 HEAD).ipa}"
 export PROGRAMISTA_IPA_NAZWA
 

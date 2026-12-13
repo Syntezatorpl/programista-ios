@@ -38,7 +38,7 @@
 # także po błędzie kompilacji albo testów.
 #
 # Zmienne (opcjonalne): PROGRAMISTA_TRANSKRYPTY (porownaj|nagraj), PROGRAMISTA_TYLKO_TESTY,
-# PROGRAMISTA_TESTY (uruchom|pomin), PROGRAMISTA_IPA_NAZWA, PROGRAMISTA_LIMIT_TESTOW_SEKUNDY, PROGRAMISTA_CACHE, PROGRAMISTA_NARZEDZIA, SIMULATOR_NAME, SIMULATOR_TYPE.
+# PROGRAMISTA_TESTY (uruchom|pomin), PROGRAMISTA_IPA_NAZWA, PROGRAMISTA_LIMIT_TESTOW_SEKUNDY, PROGRAMISTA_LIMIT_TESTU_SEKUNDY, PROGRAMISTA_CACHE, PROGRAMISTA_NARZEDZIA, SIMULATOR_NAME, SIMULATOR_TYPE.
 #
 # Zgodność: /bin/bash 3.2 z macOS (bez tablic asocjacyjnych i bez pustych tablic przy `set -u`).
 #
@@ -67,8 +67,11 @@ LOGS="ios/build/logs"
 STAN="ios/build/ci-stan"
 ARTEFAKTY="ios/build/artefakty"
 WYNIKI_TESTOW="ios/build/TestResults.xcresult"
-# Limit kroku testów (domyślnie 100 minut, jak w Codemagic); lokalnie ios/ci/lokalnie.sh ustawia 240.
+# Limit kroku testów (domyślnie 100 minut, jak w Codemagic); lokalnie ios/ci/lokalnie.sh ustawia 300.
 LIMIT_TESTOW="${PROGRAMISTA_LIMIT_TESTOW_SEKUNDY:-6000}"
+# Limit pojedynczego testu (-maximum-test-execution-time-allowance; domyślnie 10 minut, jak
+# w Codemagic i `ios-build`); lokalnie ios/ci/lokalnie.sh ustawia 30 minut (krok 30).
+LIMIT_TESTU="${PROGRAMISTA_LIMIT_TESTU_SEKUNDY:-600}"
 CACHE="${PROGRAMISTA_CACHE:-$HOME/.cache/programista-ios}"
 NARZEDZIA="${PROGRAMISTA_NARZEDZIA:-$HOME/programista-ci}"
 UV="$NARZEDZIA/uv"
@@ -388,7 +391,7 @@ krok_testy() {
         -derivedDataPath "$DERIVED" \
         -resultBundlePath "$WYNIKI_TESTOW" \
         -parallel-testing-enabled NO \
-        -test-timeouts-enabled YES -maximum-test-execution-time-allowance 600 \
+        -test-timeouts-enabled YES -maximum-test-execution-time-allowance "$LIMIT_TESTU" \
         ${only[@]+"${only[@]}"} \
         2>&1 | tee "$LOGS/xcodebuild-test.log" \
         | { grep -E "PROGRAMISTA-|Test Case|error:|XCTAssert|Executed|\*\* " || true; } \

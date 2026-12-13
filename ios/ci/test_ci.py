@@ -673,10 +673,19 @@ class TimeLimitsTests(unittest.TestCase):
         self.assertIn('koniec_limitu "$rc" "$LIMIT_TESTOW"', script)
         self.assertNotIn("limit 4200", script)
 
+    def test_single_test_limit_is_10_minutes_by_default(self) -> None:
+        script = (self.REPO / "ios/ci/macos-ci.sh").read_text(encoding="utf-8")
+        # Krok 30: limit pojedynczego testu ze zmiennej (lokalny Mac ustawia 30 minut).
+        self.assertIn('LIMIT_TESTU="${PROGRAMISTA_LIMIT_TESTU_SEKUNDY:-600}"', script)
+        self.assertIn('-maximum-test-execution-time-allowance "$LIMIT_TESTU"', script)
+        self.assertNotIn("-maximum-test-execution-time-allowance 600", script)
+
     def test_local_script_runs_all_steps_with_longer_limit(self) -> None:
         script = (self.REPO / "ios/ci/lokalnie.sh").read_text(encoding="utf-8")
-        self.assertIn("limit_min=240", script)
+        # Krok 30: 300 minut na krok testów i 30 minut na pojedynczy test (docs/ios/mac-lokalnie.md).
+        self.assertIn("limit_min=300", script)
         self.assertIn("PROGRAMISTA_LIMIT_TESTOW_SEKUNDY=$((limit_min * 60))", script)
+        self.assertIn("PROGRAMISTA_LIMIT_TESTU_SEKUNDY=1800", script)
         for step in ("wejscia", "symulator", "budowanie-symulator", "testy", "budowanie-urzadzenie", "ipa", "podsumowanie"):
             self.assertIn(f" {step}", script)
         self.assertIn("bash ios/ci/macos-ci.sh wynik", script)
