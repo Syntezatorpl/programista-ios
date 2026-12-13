@@ -26,7 +26,12 @@ final class EarlierProgramsAndShowMoreTests: XCTestCase {
         let info = session.element("wynik:tv/teleman/TVP-Info")
         session.scrollTo("wynik:tv/teleman/TVP-Info", "TVP Info")
         session.waitForLabel(info, "label == %@", "TVP Info, 96 wyników")
-        session.scrollBackTo("showMoreButton", "Pokaż więcej").tap()
+        // Krok 28 (przebieg na Macu): wolne przewijanie. W pełnych przebiegach na symulatorze x86_64
+        // (lokalny Mac z Intelem, 2026-12-13, 36 minut po starcie testów, i GitHub 48849052129)
+        // test nie znalazł „Pokaż więcej”: hierarchia z chwili błędu pokazuje listę na samej górze
+        // (0%), a przycisk tuż pod widocznym obszarem — zwykłe przewinięcia minęły go. Osobno test
+        // przechodzi także bez tej zmiany; wolne przewinięcie zmniejsza ryzyko przeskoczenia.
+        session.scrollBackTo("showMoreButton", "Pokaż więcej", velocity: .slow).tap()
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: session.element("showMoreButton"))
         XCTWaiter().wait(for: [gone], timeout: 10)
         let lines = session.transcriptLines("krok20-szukaj-nowe-stacje", containing: ["Dodano", "Kanał 01", "Kanał 20"])

@@ -161,16 +161,20 @@ final class AppSession {
     /// Przewija listę w górę, aż element będzie widoczny (gdy leży nad bieżącym miejscem
     /// listy, np. przycisk nad listą po powrocie z ekranu przy największym tekście). Bez
     /// przewijania, gdy już jest widoczny: przeciągnięcie w dół na samej górze listy odświeża.
+    /// `velocity: .slow` (krok 28, przebieg na Macu): krótsze przewinięcie, które nie przeskakuje niskiego
+    /// elementu — na symulatorze x86_64 zwykłe przeciągnięcie potrafi przewinąć listę o więcej
+    /// niż ekran i minąć przycisk aż do samej góry listy.
     @discardableResult
     func scrollBackTo(
         _ identifier: String, _ description: String, maxSwipes: Int = 10,
+        velocity: XCUIGestureVelocity = .default,
         file: StaticString = #filePath, line: UInt = #line
     ) -> XCUIElement {
         let target = element(identifier)
         _ = target.waitForExistence(timeout: 3)
         var swipes = 0
         while (!target.exists || !target.isHittable), swipes < maxSwipes {
-            app.swipeDown()
+            app.swipeDown(velocity: velocity)
             swipes += 1
         }
         wait(target, "\(description) (po \(swipes) przewinięciach w górę)", timeout: 3, file: file, line: line)
