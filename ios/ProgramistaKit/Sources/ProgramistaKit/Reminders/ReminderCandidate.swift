@@ -205,3 +205,20 @@ public enum ReminderCandidates {
         return (ReminderStationKey(kind: .favorites, providerId: item.source.providerId, sourceId: item.source.sourceId), name)
     }
 }
+
+extension ReminderCandidates {
+    /// Kandydat odpowiadający zapisanemu przypomnieniu: szczegóły programu otwierane z listy
+    /// przypomnień albo z powiadomienia mają sekcję „Przypomnienie” z tymi samymi przyciskami
+    /// co szczegóły otwierane z ramówki („Usuń przypomnienie”, „Edytuj przypomnienie…”).
+    public static func forReminder(_ reminder: Reminder, zone: PolishTimeZone = .standard) -> ReminderCandidate {
+        let broadcastDay = zone.day(of: reminder.startDate)
+        let end = endDate(
+            start: reminder.startDate, day: broadcastDay, startTime: reminder.start, end: reminder.program.end, zone: zone
+        )
+        return ReminderCandidate(
+            program: reminder.program, source: reminder.source, stationKey: reminder.stationKey,
+            stationName: reminder.stationName, day: reminder.day, broadcastDay: broadcastDay,
+            startDate: reminder.startDate, endDate: end, isVerified: true
+        )
+    }
+}

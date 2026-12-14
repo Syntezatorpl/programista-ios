@@ -9,9 +9,6 @@ import Foundation
 public enum ReminderText {
     // MARK: odmiana czasu
 
-    static let minuteNoun = CountedNoun(one: "minuta", oneAccusative: "minutę", few: "minuty", many: "minut")
-    static let hourNoun = CountedNoun(one: "godzina", oneAccusative: "godzinę", few: "godziny", many: "godzin")
-
     /// Czas w bierniku — po „za”, „co” i przed „przed”: „minutę”, „2 minuty”, „5 minut”,
     /// „22 minuty”, „godzinę”, „godzinę i 5 minut”, „półtorej godziny”, „2 godziny”,
     /// „6 godzin”, „dzień”, „dzień i 2 godziny”. Zero daje pusty tekst.
@@ -28,10 +25,10 @@ public enum ReminderText {
             parts.append(days == 1 ? "dzień" : "\(days) dni")
         }
         if hours > 0 {
-            parts.append(hours == 1 ? "godzinę" : PolishPlural.accusative(hours, hourNoun))
+            parts.append(hours == 1 ? "godzinę" : PolishPlural.accusative(hours, .hour))
         }
         if rest > 0 {
-            parts.append(rest == 1 ? "minutę" : PolishPlural.accusative(rest, minuteNoun))
+            parts.append(rest == 1 ? "minutę" : PolishPlural.accusative(rest, .minute))
         }
         return listJoined(parts)
     }
@@ -329,12 +326,28 @@ public enum ReminderText {
     public static func timesChanged(_ count: Int) -> String {
         "Zmieniono godziny przypomnień: \(count)."
     }
-}
 
-extension PolishNames {
-    /// Pierwsza litera wielka (początek zdania).
-    static func uppercasingFirst(_ text: String) -> String {
-        guard let first = text.first else { return text }
-        return first.uppercased() + text.dropFirst()
+    // MARK: sprawdzanie w tle (ekran „Ustawienia powiadomień”)
+
+    /// Nagłówek sekcji na ekranie „Ustawienia powiadomień”.
+    public static let backgroundHeading = "Sprawdzanie w tle"
+    public static let backgroundNever = "Ramówka przypomnień nie była jeszcze sprawdzana w tle."
+    public static let backgroundUnavailable =
+        "Odświeżanie w tle jest wyłączone w Ustawieniach. Ramówka jest sprawdzana tylko przy otwartej aplikacji."
+
+    /// „Ostatnie sprawdzanie w tle: dziś, środa, 9 grudnia, 14:05. Sprawdzone przypomnienia: 3.”
+    /// z dopiskami o zmianach godzin, nieudanych zapytaniach i przerwaniu przez system.
+    public static func backgroundLastRun(when: String, checked: Int, changed: Int, failedQueries: Int, interrupted: Bool) -> String {
+        var text = "Ostatnie sprawdzanie w tle: \(when). Sprawdzone przypomnienia: \(checked)."
+        if changed > 0 {
+            text += " Zmienione godziny: \(changed)."
+        }
+        if failedQueries > 0 {
+            text += " Nieudane zapytania: \(failedQueries)."
+        }
+        if interrupted {
+            text += " Przerwane przez system."
+        }
+        return text
     }
 }

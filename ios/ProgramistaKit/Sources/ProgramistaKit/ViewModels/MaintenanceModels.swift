@@ -15,6 +15,60 @@ public struct ProviderRow: Identifiable, Hashable, Sendable {
     }
 }
 
+/// Wiersz paczki zaktualizowanej przez ostatnią aktualizację dostawców.
+public struct ProviderUpdateRow: Identifiable, Hashable, Sendable {
+    public let kind: ContentKind
+    /// „Telewizja: wersja 0.1.46”.
+    public let accessibilityLabel: String
+
+    public var id: ContentKind { kind }
+
+    public init(update: ProviderUpdate) {
+        self.kind = update.kind
+        self.accessibilityLabel = DataMenuText.updatedRow(update)
+    }
+}
+
+/// Wiersz błędu ładowania paczki (`load_errors` wyniku `update_providers`).
+public struct ProviderLoadErrorRow: Identifiable, Hashable, Sendable {
+    public let kind: ContentKind
+    /// „Radio: <komunikat>”.
+    public let accessibilityLabel: String
+
+    public var id: ContentKind { kind }
+
+    public init(kind: ContentKind, message: String) {
+        self.kind = kind
+        self.accessibilityLabel = DataMenuText.loadErrorRow(kind: kind, message: message)
+    }
+
+    /// Wiersze w kolejności rodzajów paczek (Telewizja, udogodnienia, Radio, archiwum),
+    /// nieznane rodzaje na końcu, alfabetycznie.
+    public static func makeRows(_ errors: [String: String]) -> [ProviderLoadErrorRow] {
+        let order = [ContentKind.tv, .tvAccessibility, .radio, .archive].map(\.rawValue)
+        let keys = errors.keys.sorted { first, second in
+            let firstIndex = order.firstIndex(of: first) ?? order.count
+            let secondIndex = order.firstIndex(of: second) ?? order.count
+            return firstIndex == secondIndex ? first < second : firstIndex < secondIndex
+        }
+        return keys.map { ProviderLoadErrorRow(kind: ContentKind(rawValue: $0), message: errors[$0] ?? "") }
+    }
+}
+
+/// Wiersz wyboru pliku logu w formularzu zgłoszenia.
+public struct LogFileRow: Identifiable, Hashable, Sendable {
+    public let file: LogFileInfo
+    /// „Dziś, wtorek, 8 grudnia, 12:00”.
+    public let label: String
+
+    public var id: String { file.path }
+
+    public init(file: LogFileInfo, today: CalendarDay) {
+        self.file = file
+        self.label = FeedbackText.logFileLabel(name: file.name, today: today)
+    }
+}
+
 /// Menu Dane i ekran „O programie”: aktualizacja dostawców, stan paczek, czyszczenie
 /// cache, pliki logów (`MainFrame` desktopu).
 @MainActor

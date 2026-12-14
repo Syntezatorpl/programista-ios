@@ -72,15 +72,3 @@ extension ArchiveModel {
         stationRows(on: day).map { Self.focusID(station: $0.id) }
     }
 }
-
-/// Wiersz, na który ma trafić fokus VoiceOver po wejściu na ekran listy albo po powrocie
-/// na niego (PLAN.md, 6.1, punkt 6): ostatnio otwarty, jeśli nadal jest na liście,
-/// a bez niego pierwszy; pusta lista — brak (fokus zostaje na tytule ekranu).
-public enum ListFocusChoice {
-    public static func preferred(selected: String?, rows: [String]) -> String? {
-        if let selected, rows.contains(selected) {
-            return selected
-        }
-        return rows.first
-    }
-}

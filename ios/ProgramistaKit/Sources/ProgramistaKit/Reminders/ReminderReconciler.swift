@@ -154,3 +154,70 @@ public enum ReminderReconciler {
         return updated
     }
 }
+
+/// Tożsamość pełnej ramówki stacji: rodzaj stacji, dostawca, stacja i dzień ramówki. Lista
+/// z ekranu i zapytanie uzgadniania z tą samą tożsamością dają tę samą ramówkę.
+struct ListIdentity: Hashable {
+    let kind: ScheduleKind
+    let providerId: String
+    let sourceId: String
+    let day: CalendarDay
+    /// Źródło przypomnienia po zastąpieniu pozycji pozycją z tej listy.
+    let source: ReminderSource
+
+    static func == (lhs: ListIdentity, rhs: ListIdentity) -> Bool {
+        (lhs.kind, lhs.providerId, lhs.sourceId, lhs.day) == (rhs.kind, rhs.providerId, rhs.sourceId, rhs.day)
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(kind)
+        hasher.combine(providerId)
+        hasher.combine(sourceId)
+        hasher.combine(day)
+    }
+
+    init?(_ listSource: ProgramListModel.Source) {
+        switch listSource {
+        case .schedule(let kind, let station, let day):
+            if kind == .favorites {
+                guard let favorite = station.favorite else { return nil }
+                self.kind = ScheduleKind(rawValue: favorite.kind.rawValue)
+                self.providerId = favorite.providerId
+                self.sourceId = favorite.sourceId
+                // Pozycje Ulubionych mają dostawcę `favorites` — szczegóły tylko przez ten rodzaj.
+                self.source = .schedule(kind: .favorites)
+            } else {
+                self.kind = kind
+                self.providerId = station.providerId
+                self.sourceId = station.sourceId
+                self.source = .schedule(kind: kind)
+            }
+            self.day = day
+        case .category(let categoryId, let station, let day, let liveOnly):
+            guard !liveOnly else { return nil }
+            self.kind = .tv
+            self.providerId = station.providerId
+            self.sourceId = station.sourceId
+            self.day = day
+            self.source = .category(categoryId: categoryId)
+        case .search, .archive:
+            return nil
+        }
+    }
+
+    init(_ query: ReminderReconciler.Query) {
+        switch query {
+        case .schedule(let kind, let station, let day):
+            self.kind = kind
+            self.providerId = station.providerId
+            self.sourceId = station.sourceId
+            self.day = day
+        case .category(_, let station, let day):
+            self.kind = .tv
+            self.providerId = station.providerId
+            self.sourceId = station.sourceId
+            self.day = day
+        }
+        self.source = query.reminderSource
+    }
+}

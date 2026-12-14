@@ -33,6 +33,11 @@ public struct CountedNoun: Hashable, Sendable {
     /// Tylko w mianowniku (etykiety): „2 dostawcy”, „5 dostawców”.
     public static let provider = CountedNoun(one: "dostawca", few: "dostawcy", many: "dostawców")
     public static let file = CountedNoun(one: "plik", few: "pliki", many: "plików")
+    /// „1 wiersz”, „2 wiersze”, „5 wierszy” (podgląd logu).
+    public static let line = CountedNoun(one: "wiersz", few: "wiersze", many: "wierszy")
+    /// Czas przypomnień.
+    static let minute = CountedNoun(one: "minuta", oneAccusative: "minutę", few: "minuty", many: "minut")
+    static let hour = CountedNoun(one: "godzina", oneAccusative: "godzinę", few: "godziny", many: "godzin")
 }
 
 /// Odmiana po liczebniku.
@@ -112,6 +117,12 @@ public enum PolishNames {
     public static func lowercasingFirst(_ text: String) -> String {
         guard let first = text.first else { return text }
         return first.lowercased() + text.dropFirst()
+    }
+
+    /// Pierwsza litera wielka (początek zdania).
+    static func uppercasingFirst(_ text: String) -> String {
+        guard let first = text.first else { return text }
+        return first.uppercased() + text.dropFirst()
     }
 }
 
