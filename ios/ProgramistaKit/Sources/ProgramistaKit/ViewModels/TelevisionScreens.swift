@@ -241,10 +241,7 @@ public final class CategoryScreensModel {
     }
 
     private func applyingFavorite(_ station: Station) -> Station {
-        guard let flag = favoriteOverrides[station.id] else { return station }
-        var copy = station
-        copy.isFavorite = flag
-        return copy
+        favoriteOverrides[station.id].map(station.markedFavorite) ?? station
     }
 }
 
@@ -408,8 +405,7 @@ public final class CategoryDaysModel {
     }
 
     public var rowFocusIDs: [String] {
-        let rows = dayRows.map { ScheduleBrowserModel.focusID($0.day) }
-        return showsEarlierDaysButton ? [EarlierDays.buttonFocusID] + rows : rows
+        EarlierDays.focusIDs(dayRows.map { ScheduleBrowserModel.focusID($0.day) }, showsButton: showsEarlierDaysButton)
     }
 
     /// Fokus: otwierany dzień, a bez niego pierwszy.

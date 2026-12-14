@@ -45,16 +45,16 @@ public final class SearchSourceDaysModel {
     public var showsLiveToggle: Bool { liveChannel != nil }
 
     /// Stan przełącznika (wspólny filtr).
-    public var liveOnly: Bool { showsLiveToggle && context.liveSportFilter.isOn }
+    public var liveOnly: Bool { context.liveSportFilter.isOn(for: liveChannel) }
 
     /// Trwa pobieranie listy transmisji albo liczenie dni.
     public var isLoadingLive: Bool {
-        showsLiveToggle && (context.liveSportFilter.isLoading || liveDays.isLoading)
+        context.liveSportFilter.isLoading(for: liveChannel) || (showsLiveToggle && liveDays.isLoading)
     }
 
     /// Lista pokazuje dni z wynikami na żywo.
     public var isLiveActive: Bool {
-        showsLiveToggle && context.liveSportFilter.isActive && liveDays.value != nil
+        context.liveSportFilter.isActive(for: liveChannel) && liveDays.value != nil
     }
 
     /// Komunikat pustej listy przy działającym filtrze.
@@ -110,14 +110,13 @@ public final class SearchSourceDaysModel {
     /// sportowych na żywo.” i znów wszystkie dni z wynikami.
     public func setLiveOnly(_ enabled: Bool) async {
         guard showsLiveToggle else { return }
-        let filter = context.liveSportFilter
-        guard enabled else {
+        if !enabled {
             requests.invalidate()
-            await filter.setOn(false, announcesResult: false)
-            return
         }
-        guard await filter.setOn(true, announcesResult: false), await computeLiveDays() else { return }
-        context.announce(.finished(liveItemCount == 0 ? UIText.noLiveSearchResults : UIText.liveBroadcastsFetched(liveItemCount)))
+        await context.liveSportFilter.setOnForChannel(enabled) { isOn in
+            guard isOn, await computeLiveDays() else { return }
+            context.announce(.finished(liveItemCount == 0 ? UIText.noLiveSearchResults : UIText.liveBroadcastsFetched(liveItemCount)))
+        }
     }
 
     /// Klucz danych liczenia: lista transmisji i wyniki wyszukiwania.

@@ -111,33 +111,30 @@ public final class ScheduleBrowserModel {
             if let first = list.first {
                 return Self.focusID(first)
             }
-            // Krok 28: pusta lista dni z przyciskiem „Pokaż wcześniejsze dni” — przycisk.
+            // Pusta lista dni z przyciskiem „Pokaż wcześniejsze dni” — przycisk.
             return showsEarlierDaysButton ? EarlierDays.buttonFocusID : nil
         case .byCategory:
             return nil
         }
     }
 
-    /// Identyfikatory wierszy bieżącego widoku (do `FocusPlanner`).
-    /// Krok 28: w widoku „wg dni” z przyciskiem „Pokaż wcześniejsze dni” przed dniami — gdy
-    /// znika po użyciu, fokus idzie na dzień z modelu (najbliższy miniony dzień).
+    /// Identyfikatory wierszy bieżącego widoku (do `FocusPlanner`); w widoku „wg dni”
+    /// z przyciskiem „Pokaż wcześniejsze dni” przed dniami.
     public var visibleRowFocusIDs: [String] {
         switch viewMode {
         case .byChannel: return stationRows.map { Self.focusID($0.id) }
-        case .byDay:
-            let rows = (days.value ?? []).map(Self.focusID)
-            return showsEarlierDaysButton ? [EarlierDays.buttonFocusID] + rows : rows
+        case .byDay: return EarlierDays.focusIDs((days.value ?? []).map(Self.focusID), showsButton: showsEarlierDaysButton)
         case .byCategory: return []
         }
     }
 
-    /// Zmienia się przy każdej zmianie list, po której trzeba sprawdzić fokus (krok 28: także
-    /// po wczytaniu minionych dni).
+    /// Zmienia się przy każdej zmianie list, po której trzeba sprawdzić fokus (także po
+    /// wczytaniu minionych dni).
     public var focusSettleToken: String {
         "\(viewMode.rawValue)|\(stations.phase)|\(days.phase)|\(showsPastDays)"
     }
 
-    // MARK: wcześniejsze dni (krok 28)
+    // MARK: wcześniejsze dni
 
     /// Przycisk „Pokaż wcześniejsze dni” na początku listy dni (widok „wg dni”): most ma minione
     /// dni, lista jest wczytana (także pusta) i jeszcze ich nie pokazuje.
@@ -148,31 +145,21 @@ public final class ScheduleBrowserModel {
     /// „Pokaż wcześniejsze dni” (`EarlierDays`): lista dni z minionymi dniami od mostu.
     public func loadEarlierDays() async {
         guard showsEarlierDaysButton, !isLoadingEarlierDays else { return }
-        let previous = days.value ?? []
         isLoadingEarlierDays = true
         defer { isLoadingEarlierDays = false }
-        let request = dayRequests.begin()
         daysAnnouncement = PendingAnnouncement()
         let backend = context.backend
         let kind = self.kind
-        let outcome = await context.run(dayRequests, request, startAnnouncement: UIText.loadingEarlierDays) {
-            try await backend.listDays(kind: kind, forceRefresh: false, pastDays: true)
-        }
-        switch outcome {
-        case .superseded:
-            return
-        case .failure(let error, _):
-            context.announce(.failed(AnnouncementTexts.error(error.message)))
-        case .success(let list, _):
+        await EarlierDays.load(
+            previous: days.value ?? [], context: context, requests: dayRequests, days: \DayList.days,
+            fetch: { try await backend.listDays(kind: kind, forceRefresh: false, pastDays: true) }
+        ) { list, focusDay in
             showsPastDays = true
             canLoadEarlierDays = false
             today = list.today
             accessibilityIndex = list.a11yIndex ?? accessibilityIndex
-            selectedDay = EarlierDays.focusDay(previousFirst: previous.first, days: list.days)
-            // `focusSettleToken` zawiera `showsPastDays`, a przycisk znika spod fokusu, więc
-            // `FocusPlanner` przenosi fokus na dzień z modelu (`selectedDay`).
+            selectedDay = focusDay
             days = list.days.isEmpty ? .empty(message: UIText.noDays) : .loaded(list.days)
-            context.announce(.finished(EarlierDays.resultText(EarlierDays.addedCount(before: previous, after: list.days))))
         }
     }
 
@@ -234,86 +221,103 @@ public final class ScheduleBrowserModel {
     }
 
     func loadStations(forceRefresh: Bool, announce: Bool) async {
-        let request = stationRequests.begin()
-        stations = stations.startingLoad()
         let backend = context.backend
         let kind = self.kind
         let favoritesRevision = context.favoritesRevision
-        // Żądanie zastępujące ogłaszane wcześniej przejmuje jego ogłoszenie (krok 7).
-        let inherited = stationsAnnouncement
-        let announcing = announce || inherited.pending
-        stationsAnnouncement = PendingAnnouncement(pending: announcing, startAnnounced: inherited.startAnnounced)
-        let startText = announcing && !inherited.startAnnounced ? AnnouncementTexts.loadingStations : nil
-        let outcome = await context.run(
-            stationRequests, request, startAnnouncement: startText,
-            onStartAnnounced: { [weak self] in self?.stationsAnnouncement.startAnnounced = true }
-        ) {
-            try await backend.listSources(kind: kind, forceRefresh: forceRefresh)
-        }
-        switch outcome {
-        case .superseded(let cancelled):
-            if cancelled {
-                stations = stations.cancellingLoad()
-                stationsAnnouncement = PendingAnnouncement()
+        guard let loaded = await loadList(
+            \.stations, announcement: .stations, requests: stationRequests,
+            announce: announce, startText: AnnouncementTexts.loadingStations, {
+                try await backend.listSources(kind: kind, forceRefresh: forceRefresh)
             }
+        ) else {
             return
-        case .failure(let error, _):
-            stationsAnnouncement = PendingAnnouncement()
-            stations = stations.failing(with: error)
-            if announcing {
-                context.announce(.failed(AnnouncementTexts.error(error.message)))
-            }
-        case .success(let list, _):
-            stationsAnnouncement = PendingAnnouncement()
-            loadedFavoritesRevision = favoritesRevision
-            accessibilityIndex = list.a11yIndex ?? accessibilityIndex
-            applyStations(list.sources)
-            if announcing {
-                context.announce(.finished(AnnouncementTexts.loaded(list.sources.count, .station, emptyText: emptyStationsText)))
-            }
+        }
+        let list = loaded.value
+        loadedFavoritesRevision = favoritesRevision
+        accessibilityIndex = list.a11yIndex ?? accessibilityIndex
+        applyStations(list.sources)
+        if loaded.announcing {
+            context.announce(.finished(AnnouncementTexts.loaded(list.sources.count, .station, emptyText: emptyStationsText)))
         }
     }
 
     func loadDays(forceRefresh: Bool, announce: Bool) async {
-        let request = dayRequests.begin()
-        days = days.startingLoad()
         let backend = context.backend
         let kind = self.kind
-        let inherited = daysAnnouncement
-        let announcing = announce || inherited.pending
-        daysAnnouncement = PendingAnnouncement(pending: announcing, startAnnounced: inherited.startAnnounced)
-        let startText = announcing && !inherited.startAnnounced ? AnnouncementTexts.loadingDays : nil
         let pastDays = showsPastDays
-        let outcome = await context.run(
-            dayRequests, request, startAnnouncement: startText,
-            onStartAnnounced: { [weak self] in self?.daysAnnouncement.startAnnounced = true }
-        ) {
-            try await backend.listDays(kind: kind, forceRefresh: forceRefresh, pastDays: pastDays)
+        guard let loaded = await loadList(
+            \.days, announcement: .days, requests: dayRequests,
+            announce: announce, startText: AnnouncementTexts.loadingDays, {
+                try await backend.listDays(kind: kind, forceRefresh: forceRefresh, pastDays: pastDays)
+            }
+        ) else {
+            return
         }
+        let list = loaded.value
+        today = list.today
+        accessibilityIndex = list.a11yIndex ?? accessibilityIndex
+        canLoadEarlierDays = list.canLoadEarlier ?? false
+        days = list.days.isEmpty ? .empty(message: UIText.noDays) : .loaded(list.days)
+        if let selectedDay, !list.days.contains(selectedDay) {
+            self.selectedDay = nil
+        }
+        if loaded.announcing {
+            context.announce(.finished(AnnouncementTexts.loaded(list.days.count, .day, emptyText: UIText.noDays)))
+        }
+    }
+
+    /// Wczytanie listy stacji albo dni. Żądanie zastępujące (np. ponowne wczytanie po
+    /// sprawdzeniu dostawców przy starcie) przejmuje ogłoszenie tego, które zastępuje, żeby
+    /// użytkownik usłyszał wynik dokładnie raz, a start — najwyżej raz. Zwraca odpowiedź
+    /// i to, czy ogłosić wynik; `nil` — odpowiedź nieaktualna albo błąd (stan już ustawiony).
+    private func loadList<Shown: Sendable, Value: Sendable>(
+        _ state: ReferenceWritableKeyPath<ScheduleBrowserModel, LoadState<Shown>>,
+        announcement: ListAnnouncement,
+        requests: RequestSequence,
+        announce: Bool,
+        startText: String,
+        _ fetch: @escaping @Sendable () async throws -> Value
+    ) async -> (value: Value, announcing: Bool)? {
+        let request = requests.begin()
+        self[keyPath: state] = self[keyPath: state].startingLoad()
+        let inherited = self[announcement]
+        let announcing = announce || inherited.pending
+        self[announcement] = PendingAnnouncement(pending: announcing, startAnnounced: inherited.startAnnounced)
+        let outcome = await context.run(
+            requests, request, startAnnouncement: announcing && !inherited.startAnnounced ? startText : nil,
+            onStartAnnounced: { [weak self] in self?[announcement].startAnnounced = true },
+            fetch
+        )
         switch outcome {
         case .superseded(let cancelled):
             if cancelled {
-                days = days.cancellingLoad()
-                daysAnnouncement = PendingAnnouncement()
+                self[keyPath: state] = self[keyPath: state].cancellingLoad()
+                self[announcement] = PendingAnnouncement()
             }
-            return
+            return nil
         case .failure(let error, _):
-            daysAnnouncement = PendingAnnouncement()
-            days = days.failing(with: error)
+            self[announcement] = PendingAnnouncement()
+            self[keyPath: state] = self[keyPath: state].failing(with: error)
             if announcing {
                 context.announce(.failed(AnnouncementTexts.error(error.message)))
             }
-        case .success(let list, _):
-            daysAnnouncement = PendingAnnouncement()
-            today = list.today
-            accessibilityIndex = list.a11yIndex ?? accessibilityIndex
-            canLoadEarlierDays = list.canLoadEarlier ?? false
-            days = list.days.isEmpty ? .empty(message: UIText.noDays) : .loaded(list.days)
-            if let selectedDay, !list.days.contains(selectedDay) {
-                self.selectedDay = nil
-            }
-            if announcing {
-                context.announce(.finished(AnnouncementTexts.loaded(list.days.count, .day, emptyText: UIText.noDays)))
+            return nil
+        case .success(let value, _):
+            self[announcement] = PendingAnnouncement()
+            return (value, announcing)
+        }
+    }
+
+    private enum ListAnnouncement: Sendable {
+        case stations, days
+    }
+
+    private subscript(announcement: ListAnnouncement) -> PendingAnnouncement {
+        get { announcement == .stations ? stationsAnnouncement : daysAnnouncement }
+        set {
+            switch announcement {
+            case .stations: stationsAnnouncement = newValue
+            case .days: daysAnnouncement = newValue
             }
         }
     }
@@ -352,11 +356,7 @@ public final class ScheduleBrowserModel {
         do {
             let list = try await context.backend.favoritesList()
             let ids = Set(list.favorites.filter { $0.kind == favoriteKind }.map(\.stationID))
-            applyStations(current.map { station in
-                var copy = station
-                copy.isFavorite = ids.contains(station.id)
-                return copy
-            })
+            applyStations(current.map { $0.markedFavorite(ids.contains($0.id)) })
             loadedFavoritesRevision = revision
         } catch {
             // Stan ulubionych zostaje; kolejne wejście na ekran spróbuje ponownie.
@@ -388,12 +388,7 @@ public final class ScheduleBrowserModel {
 
     private func setFavoriteFlag(_ id: StationID, _ isFavorite: Bool) {
         guard let current = stations.value else { return }
-        applyStations(current.map { station in
-            guard station.id == id else { return station }
-            var copy = station
-            copy.isFavorite = isFavorite
-            return copy
-        })
+        applyStations(current.markingFavorite(id, isFavorite))
     }
 }
 
@@ -447,13 +442,13 @@ public final class StationDaysModel {
     public var showsLiveToggle: Bool { liveChannel != nil }
 
     /// Stan przełącznika (wspólny filtr).
-    public var liveOnly: Bool { showsLiveToggle && context.liveSportFilter.isOn }
+    public var liveOnly: Bool { context.liveSportFilter.isOn(for: liveChannel) }
 
     /// Trwa pobieranie listy transmisji.
-    public var isLoadingLive: Bool { showsLiveToggle && context.liveSportFilter.isLoading }
+    public var isLoadingLive: Bool { context.liveSportFilter.isLoading(for: liveChannel) }
 
     /// Lista pokazuje dni z transmisjami na żywo.
-    public var isLiveActive: Bool { showsLiveToggle && context.liveSportFilter.isActive }
+    public var isLiveActive: Bool { context.liveSportFilter.isActive(for: liveChannel) }
 
     /// Dni z transmisjami na żywo kanału (gdy filtr działa).
     public var liveDays: [CalendarDay] {
@@ -489,7 +484,7 @@ public final class StationDaysModel {
         if let day = preferredFocusDay {
             return ScheduleBrowserModel.focusID(day)
         }
-        // Krok 28: pusta lista dni z przyciskiem „Pokaż wcześniejsze dni” — przycisk.
+        // Pusta lista dni z przyciskiem „Pokaż wcześniejsze dni” — przycisk.
         if showsEarlierDaysButton {
             return EarlierDays.buttonFocusID
         }
@@ -498,19 +493,15 @@ public final class StationDaysModel {
         return showsLiveToggle && (isLiveActive || days.phase == .empty) ? LiveSportChannels.toggleFocusID : nil
     }
 
-    /// Identyfikatory do `FocusPlanner`: przełącznik (gdy jest) i wiersze dni. Przełącznik jest
-    /// na liście, żeby zmiana listy po jego przełączeniu nie przenosiła z niego fokusu.
-    /// Krok 28: przycisk „Pokaż wcześniejsze dni” przed dniami (gdy znika po użyciu, fokus
-    /// idzie na najbliższy miniony dzień).
+    /// Identyfikatory do `FocusPlanner`: przełącznik (gdy jest), przycisk „Pokaż wcześniejsze
+    /// dni” (gdy jest) i wiersze dni. Przełącznik jest na liście, żeby zmiana listy po jego
+    /// przełączeniu nie przenosiła z niego fokusu.
     public var rowFocusIDs: [String] {
-        var rows = visibleDays.map(ScheduleBrowserModel.focusID)
-        if showsEarlierDaysButton {
-            rows.insert(EarlierDays.buttonFocusID, at: 0)
-        }
+        let rows = EarlierDays.focusIDs(visibleDays.map(ScheduleBrowserModel.focusID), showsButton: showsEarlierDaysButton)
         return showsLiveToggle ? [LiveSportChannels.toggleFocusID] + rows : rows
     }
 
-    // MARK: wcześniejsze dni (krok 28)
+    // MARK: wcześniejsze dni
 
     /// Przycisk „Pokaż wcześniejsze dni” na początku listy: most ma minione dni stacji, lista
     /// jest wczytana (także pusta), bez filtra na żywo (dni transmisji to wycinek listy
@@ -522,28 +513,20 @@ public final class StationDaysModel {
     /// „Pokaż wcześniejsze dni” (`EarlierDays`): dni stacji z minionymi dniami od mostu.
     public func loadEarlierDays() async {
         guard showsEarlierDaysButton, !isLoadingEarlierDays else { return }
-        let previous = days.value ?? []
         isLoadingEarlierDays = true
         defer { isLoadingEarlierDays = false }
-        let request = requests.begin()
         let backend = context.backend
         let kind = self.kind
         let station = self.station
-        let outcome = await context.run(requests, request, startAnnouncement: UIText.loadingEarlierDays) {
-            try await backend.daysForSource(kind: kind, source: station, forceRefresh: false, pastDays: true)
-        }
-        switch outcome {
-        case .superseded:
-            return
-        case .failure(let error, _):
-            context.announce(.failed(AnnouncementTexts.error(error.message)))
-        case .success(let result, _):
+        await EarlierDays.load(
+            previous: days.value ?? [], context: context, requests: requests, days: \StationDays.days,
+            fetch: { try await backend.daysForSource(kind: kind, source: station, forceRefresh: false, pastDays: true) }
+        ) { result, focusDay in
             showsPastDays = true
             canLoadEarlierDays = false
             today = result.today
-            selectedDay = EarlierDays.focusDay(previousFirst: previous.first, days: result.days)
+            selectedDay = focusDay
             days = result.days.isEmpty ? .empty(message: UIText.noDays) : .loaded(result.days)
-            context.announce(.finished(EarlierDays.resultText(EarlierDays.addedCount(before: previous, after: result.days))))
         }
     }
 
@@ -564,14 +547,10 @@ public final class StationDaysModel {
     /// Wyłączenie: „Wyłączono filtr programów sportowych na żywo.” i znów wszystkie dni.
     public func setLiveOnly(_ enabled: Bool) async {
         guard showsLiveToggle else { return }
-        let filter = context.liveSportFilter
-        if enabled {
-            if await filter.setOn(true, announcesResult: false) {
+        await context.liveSportFilter.setOnForChannel(enabled) { isOn in
+            if isOn {
                 announceLiveResult()
-            }
-        } else {
-            await filter.setOn(false, announcesResult: false)
-            if days.phase == .idle {
+            } else if days.phase == .idle {
                 await load()
             }
         }
@@ -611,32 +590,25 @@ public final class StationDaysModel {
             }
             return
         }
-        let request = requests.begin()
-        days = days.startingLoad()
         let backend = context.backend
         let kind = self.kind
         let station = self.station
         let force = context.consumeForceRefresh(forceRefresh)
         let pastDays = showsPastDays
-        let outcome = await context.run(requests, request, startAnnouncement: AnnouncementTexts.loadingDays) {
-            try await backend.daysForSource(kind: kind, source: station, forceRefresh: force, pastDays: pastDays)
-        }
-        switch outcome {
-        case .superseded(let cancelled):
-            if cancelled { days = days.cancellingLoad() }
-            return
-        case .failure(let error, _):
-            days = days.failing(with: error)
-            context.announce(.failed(AnnouncementTexts.error(error.message)))
-        case .success(let result, _):
-            today = result.today
-            canLoadEarlierDays = result.canLoadEarlier ?? false
-            days = result.days.isEmpty ? .empty(message: UIText.noDays) : .loaded(result.days)
-            if let selectedDay, !result.days.contains(selectedDay) {
-                self.selectedDay = nil
+        guard let result = await context.load(
+            \.days, of: self, requests: requests, startAnnouncement: AnnouncementTexts.loadingDays, {
+                try await backend.daysForSource(kind: kind, source: station, forceRefresh: force, pastDays: pastDays)
             }
-            context.announce(.finished(AnnouncementTexts.loaded(result.days.count, .day, emptyText: UIText.noDays)))
+        ) else {
+            return
         }
+        today = result.today
+        canLoadEarlierDays = result.canLoadEarlier ?? false
+        days = result.days.isEmpty ? .empty(message: UIText.noDays) : .loaded(result.days)
+        if let selectedDay, !result.days.contains(selectedDay) {
+            self.selectedDay = nil
+        }
+        context.announce(.finished(AnnouncementTexts.loaded(result.days.count, .day, emptyText: UIText.noDays)))
     }
 
     public func makeProgramList(day: CalendarDay) -> ProgramListModel {
@@ -696,40 +668,28 @@ public final class DayStationsModel {
     }
 
     public func load(forceRefresh: Bool = false) async {
-        let request = requests.begin()
-        stations = stations.startingLoad()
         let backend = context.backend
         let kind = self.kind
         let day = self.day
         let force = context.consumeForceRefresh(forceRefresh)
-        // Krok 28: dzień miniony (z listy po „Pokaż wcześniejsze dni”) — stacje, których dostawca go ma.
+        // Dzień miniony (z listy po „Pokaż wcześniejsze dni”) — stacje, których dostawca go ma.
         let pastDays = day < today
-        let outcome = await context.run(requests, request, startAnnouncement: AnnouncementTexts.loadingStations) {
-            try await backend.sourcesForDay(kind: kind, day: day, forceRefresh: force, pastDays: pastDays)
-        }
-        switch outcome {
-        case .superseded(let cancelled):
-            if cancelled { stations = stations.cancellingLoad() }
+        guard let result = await context.load(
+            \.stations, of: self, requests: requests, startAnnouncement: AnnouncementTexts.loadingStations, {
+                try await backend.sourcesForDay(kind: kind, day: day, forceRefresh: force, pastDays: pastDays)
+            }
+        ) else {
             return
-        case .failure(let error, _):
-            stations = stations.failing(with: error)
-            context.announce(.failed(AnnouncementTexts.error(error.message)))
-        case .success(let result, _):
-            today = result.today
-            apply(result.sources)
-            context.announce(.finished(AnnouncementTexts.loaded(result.sources.count, .station, emptyText: UIText.noStations)))
         }
+        today = result.today
+        apply(result.sources)
+        context.announce(.finished(AnnouncementTexts.loaded(result.sources.count, .station, emptyText: UIText.noStations)))
     }
 
     public func toggleFavorite(_ station: Station) async {
         guard supportsFavorites else { return }
         guard let change = await FavoriteActions.toggle(station, kind: kind, context: context) else { return }
-        apply((stations.value ?? []).map { item in
-            guard item.id == station.id else { return item }
-            var copy = item
-            copy.isFavorite = change.isFavorite
-            return copy
-        })
+        apply((stations.value ?? []).markingFavorite(station.id, change.isFavorite))
     }
 
     public func makeProgramList(station: Station) -> ProgramListModel {

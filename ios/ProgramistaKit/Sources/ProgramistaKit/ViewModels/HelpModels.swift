@@ -72,36 +72,21 @@ public final class AboutModel {
     }
 
     private func loadDiagnostics() async {
-        let request = diagnosticsRequests.begin()
-        diagnostics = diagnostics.startingLoad()
         let backend = context.backend
-        let outcome = await context.run(diagnosticsRequests, request, startAnnouncement: nil) {
+        if let result = await context.load(\.diagnostics, of: self, requests: diagnosticsRequests, startAnnouncement: nil, {
             try await backend.diagnostics()
-        }
-        switch outcome {
-        case .superseded(let cancelled):
-            if cancelled { diagnostics = diagnostics.cancellingLoad() }
-        case .failure(let error, _):
-            diagnostics = diagnostics.failing(with: error)
-            context.announce(.failed(AnnouncementTexts.error(error.message)))
-        case .success(let result, _):
+        }) {
             diagnostics = .loaded(result)
         }
     }
 
     private func loadLogFiles() async {
-        let request = logRequests.begin()
-        logFiles = logFiles.startingLoad()
         let backend = context.backend
-        let outcome = await context.run(logRequests, request, startAnnouncement: nil) {
-            try await backend.logPath()
-        }
-        switch outcome {
-        case .superseded(let cancelled):
-            if cancelled { logFiles = logFiles.cancellingLoad() }
-        case .failure(let error, _):
-            logFiles = logFiles.failing(with: error)
-        case .success(let files, _):
+        if let files = await context.load(
+            \.logFiles, of: self, requests: logRequests, startAnnouncement: nil, announcesFailure: false, {
+                try await backend.logPath()
+            }
+        ) {
             logFiles = .loaded(files)
         }
     }
@@ -185,11 +170,10 @@ public final class LogViewerModel {
 
     /// Wczytuje końcówkę pliku poza wątkiem głównym i ogłasza liczbę wierszy.
     public func load() async {
-        let request = requests.begin()
-        state = state.startingLoad()
         let path = self.path
         let read = self.read
-        let outcome = await context.run(requests, request, startAnnouncement: nil) { () async throws -> LogPreview in
+        guard let preview = await context.load(\.state, of: self, requests: requests, startAnnouncement: nil, {
+            () async throws -> LogPreview in
             let text: String
             do {
                 text = try read(path)
@@ -197,21 +181,15 @@ public final class LogViewerModel {
                 throw BridgeError(code: .io, message: AboutText.logReadError, details: "\(error)")
             }
             return LogPreview.make(text: text)
+        }) else {
+            return
         }
-        switch outcome {
-        case .superseded(let cancelled):
-            if cancelled { state = state.cancellingLoad() }
-        case .failure(let error, _):
-            state = state.failing(with: error)
-            context.announce(.failed(AnnouncementTexts.error(error.message)))
-        case .success(let preview, _):
-            if preview.lines.isEmpty {
-                state = .empty(message: AboutText.logEmpty)
-                context.announce(.finished(AboutText.logEmpty))
-            } else {
-                state = .loaded(preview)
-                context.announce(.finished(AnnouncementTexts.loaded(preview.lines.count, .line, emptyText: AboutText.logEmpty)))
-            }
+        if preview.lines.isEmpty {
+            state = .empty(message: AboutText.logEmpty)
+            context.announce(.finished(AboutText.logEmpty))
+        } else {
+            state = .loaded(preview)
+            context.announce(.finished(AnnouncementTexts.loaded(preview.lines.count, .line, emptyText: AboutText.logEmpty)))
         }
     }
 }

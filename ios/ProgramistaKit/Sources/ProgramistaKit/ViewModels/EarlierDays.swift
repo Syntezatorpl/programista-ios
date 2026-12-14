@@ -44,4 +44,36 @@ public enum EarlierDays {
     public static func merged(_ days: [CalendarDay], earlier: [CalendarDay]) -> [CalendarDay] {
         Array(Set(days).union(earlier)).sorted()
     }
+
+    /// Identyfikatory wierszy do `FocusPlanner` z przyciskiem przed dniami — gdy przycisk
+    /// znika po użyciu, fokus idzie na dzień wskazany przez model (najbliższy miniony).
+    static func focusIDs(_ rows: [String], showsButton: Bool) -> [String] {
+        showsButton ? [buttonFocusID] + rows : rows
+    }
+
+    /// Wczytanie minionych dni na liście dni z mostu (dni zakładki i dni stacji): start
+    /// ogłaszany z opóźnieniem, błąd ogłaszany (przycisk zostaje). Po wczytaniu `apply`
+    /// dostaje odpowiedź i dzień do fokusu, a potem pada ogłoszenie z liczbą dołożonych dni.
+    /// `focusSettleToken` modelu zawiera stan minionych dni, a przycisk znika spod fokusu,
+    /// więc `FocusPlanner` przenosi fokus na dzień z modelu.
+    @MainActor
+    static func load<List: Sendable>(
+        previous: [CalendarDay],
+        context: ModelContext,
+        requests: RequestSequence,
+        days: (List) -> [CalendarDay],
+        fetch: @escaping @Sendable () async throws -> List,
+        apply: (List, _ focusDay: CalendarDay?) -> Void
+    ) async {
+        switch await context.run(requests, requests.begin(), startAnnouncement: UIText.loadingEarlierDays, fetch) {
+        case .superseded:
+            return
+        case .failure(let error, _):
+            context.announce(.failed(AnnouncementTexts.error(error.message)))
+        case .success(let list, _):
+            let loaded = days(list)
+            apply(list, focusDay(previousFirst: previous.first, days: loaded))
+            context.announce(.finished(resultText(addedCount(before: previous, after: loaded))))
+        }
+    }
 }

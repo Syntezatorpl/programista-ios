@@ -74,6 +74,44 @@ public enum FavoriteRows {
         return emptyFocusID
     }
 
+    /// Identyfikatory wierszy listy (do `FocusPlanner`): stacje albo komunikat pustej listy.
+    static func rowFocusIDs(_ displayed: [Station], isEmpty: Bool) -> [String] {
+        isEmpty ? [emptyFocusID] : displayed.map { focusID($0) }
+    }
+
+    /// Fokus po przeładowaniu listy: sąsiad usuniętej stacji, otwierana stacja albo pierwszy
+    /// wiersz. Pusta lista bez usuwania (np. przy wejściu) — `nil`: fokus zostaje tam, gdzie jest.
+    static func preferredFocusID(
+        _ displayed: [Station], isEmpty: Bool, afterRemoval: String?, selected: StationID?
+    ) -> String? {
+        let ids = rowFocusIDs(displayed, isEmpty: isEmpty)
+        if let afterRemoval, ids.contains(afterRemoval) {
+            return afterRemoval
+        }
+        if let selected, let station = displayed.first(where: { $0.id == selected }) {
+            return focusID(station)
+        }
+        return isEmpty ? nil : ids.first
+    }
+
+    /// Usuwa stację z fokusem na sąsiednim wierszu. Cel fokusu jest ustawiany przed zmianą
+    /// listy (widok czyta go w chwili, gdy wiersz znika); gdy stacja nie zniknęła z listy —
+    /// wraca poprzedni. `remove` zwraca, czy stacja zniknęła.
+    @MainActor
+    static func remove<Model: AnyObject>(
+        _ station: Station,
+        from displayed: [Station],
+        focus: ReferenceWritableKeyPath<Model, String?>,
+        of model: Model,
+        _ remove: () async -> Bool
+    ) async {
+        let previous = model[keyPath: focus]
+        model[keyPath: focus] = focusAfterRemoving(station, from: displayed)
+        if await !remove() {
+            model[keyPath: focus] = previous
+        }
+    }
+
     /// Stacje wskazane w trybie edycji listy (`onDelete` podaje pozycje w sekcji).
     public static func stations(at offsets: IndexSet, in section: FavoriteSection) -> [Station] {
         offsets.compactMap { index in
@@ -129,28 +167,15 @@ public final class FavoritesModel {
     /// Identyfikatory wierszy bieżącego widoku (do `FocusPlanner`).
     public var rowFocusIDs: [String] {
         guard browser.viewMode == .byChannel else { return browser.visibleRowFocusIDs }
-        if showsEmptyMessage {
-            return [FavoriteRows.emptyFocusID]
-        }
-        return displayedStations.map { FavoriteRows.focusID($0) }
+        return FavoriteRows.rowFocusIDs(displayedStations, isEmpty: showsEmptyMessage)
     }
 
     /// Fokus po przeładowaniu: sąsiad usuniętej stacji, otwierana stacja albo pierwszy wiersz.
     public var preferredFocusRowID: String? {
         guard browser.viewMode == .byChannel else { return browser.preferredFocusRowID }
-        let ids = rowFocusIDs
-        if let focusAfterRemoval, ids.contains(focusAfterRemoval) {
-            return focusAfterRemoval
-        }
-        if let selected = browser.selectedStationID,
-           let station = displayedStations.first(where: { $0.id == selected }) {
-            return FavoriteRows.focusID(station)
-        }
-        if showsEmptyMessage {
-            // Pusta lista bez usuwania (np. przy wejściu): fokus zostaje tam, gdzie jest.
-            return nil
-        }
-        return ids.first
+        return FavoriteRows.preferredFocusID(
+            displayedStations, isEmpty: showsEmptyMessage, afterRemoval: focusAfterRemoval, selected: browser.selectedStationID
+        )
     }
 
     /// Zmienia się przy każdej zmianie wierszy bieżącego widoku (wczytanie, usunięcie).
@@ -163,12 +188,9 @@ public final class FavoritesModel {
     /// niestandardową, menu kontekstowe, tryb edycji). Ogłoszenie z nazwą stacji daje
     /// `ScheduleBrowserModel.removeFavorite`. Fokus — na sąsiedni wiersz.
     public func remove(_ station: Station) async {
-        let previous = focusAfterRemoval
-        // Przed zmianą listy: widok czyta cel fokusu w chwili, gdy wiersz znika.
-        focusAfterRemoval = FavoriteRows.focusAfterRemoving(station, from: displayedStations)
-        await browser.removeFavorite(station)
-        if (browser.stations.value ?? []).contains(where: { $0.id == station.id }) {
-            focusAfterRemoval = previous
+        await FavoriteRows.remove(station, from: displayedStations, focus: \.focusAfterRemoval, of: self) {
+            await browser.removeFavorite(station)
+            return !(browser.stations.value ?? []).contains { $0.id == station.id }
         }
     }
 
@@ -216,25 +238,13 @@ public final class FavoriteDayStationsModel {
     public var showsEmptyMessage: Bool { stations.phase == .empty }
 
     public var rowFocusIDs: [String] {
-        if showsEmptyMessage {
-            return [FavoriteRows.emptyFocusID]
-        }
-        return displayedStations.map { FavoriteRows.focusID($0) }
+        FavoriteRows.rowFocusIDs(displayedStations, isEmpty: showsEmptyMessage)
     }
 
     public var preferredFocusRowID: String? {
-        let ids = rowFocusIDs
-        if let focusAfterRemoval, ids.contains(focusAfterRemoval) {
-            return focusAfterRemoval
-        }
-        if let selectedStationID,
-           let station = displayedStations.first(where: { $0.id == selectedStationID }) {
-            return FavoriteRows.focusID(station)
-        }
-        if showsEmptyMessage {
-            return nil
-        }
-        return ids.first
+        FavoriteRows.preferredFocusID(
+            displayedStations, isEmpty: showsEmptyMessage, afterRemoval: focusAfterRemoval, selected: selectedStationID
+        )
     }
 
     public var focusSettleToken: String {
@@ -248,39 +258,28 @@ public final class FavoriteDayStationsModel {
     }
 
     public func load(forceRefresh: Bool = false) async {
-        let request = requests.begin()
-        stations = stations.startingLoad()
         let backend = context.backend
         let day = self.day
         let force = context.consumeForceRefresh(forceRefresh)
-        let outcome = await context.run(requests, request, startAnnouncement: AnnouncementTexts.loadingStations) {
-            try await backend.sourcesForDay(kind: .favorites, day: day, forceRefresh: force)
-        }
-        switch outcome {
-        case .superseded(let cancelled):
-            if cancelled { stations = stations.cancellingLoad() }
+        guard let result = await context.load(
+            \.stations, of: self, requests: requests, startAnnouncement: AnnouncementTexts.loadingStations, {
+                try await backend.sourcesForDay(kind: .favorites, day: day, forceRefresh: force)
+            }
+        ) else {
             return
-        case .failure(let error, _):
-            stations = stations.failing(with: error)
-            context.announce(.failed(AnnouncementTexts.error(error.message)))
-        case .success(let result, _):
-            today = result.today
-            apply(result.sources)
-            context.announce(.finished(
-                AnnouncementTexts.loaded(result.sources.count, .station, emptyText: UIText.noFavorites)
-            ))
         }
+        today = result.today
+        apply(result.sources)
+        context.announce(.finished(AnnouncementTexts.loaded(result.sources.count, .station, emptyText: UIText.noFavorites)))
     }
 
     /// Usuwa stację z ulubionych; ogłoszenie z nazwą stacji, fokus na sąsiedni wiersz.
     public func remove(_ station: Station) async {
-        let previous = focusAfterRemoval
-        focusAfterRemoval = FavoriteRows.focusAfterRemoving(station, from: displayedStations)
-        guard await FavoriteActions.remove(station, kind: .favorites, context: context) != nil else {
-            focusAfterRemoval = previous
-            return
+        await FavoriteRows.remove(station, from: displayedStations, focus: \.focusAfterRemoval, of: self) {
+            guard await FavoriteActions.remove(station, kind: .favorites, context: context) != nil else { return false }
+            apply((stations.value ?? []).filter { $0.id != station.id })
+            return true
         }
-        apply((stations.value ?? []).filter { $0.id != station.id })
     }
 
     public func makeProgramList(station: Station) -> ProgramListModel {

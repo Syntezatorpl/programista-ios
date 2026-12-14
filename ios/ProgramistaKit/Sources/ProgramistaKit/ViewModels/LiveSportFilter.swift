@@ -331,11 +331,33 @@ public final class LiveSportFilter {
     }
 }
 
-/// Krok 19: kanał z przełącznikiem jednego ekranu. Lista stacji kategorii Sport może dotrzeć
-/// po wejściu na ekran — wtedy przełącznik się pojawia (nad listą, bez ruszania fokusu
-/// VoiceOver i bez ogłoszenia). Raz pokazany nie znika, dopóki ekran istnieje (gdyby kanał
-/// spełniał tylko zapasową regułę po nazwie, a lista kategorii go nie miała): zniknięcie
-/// zabrałoby fokus z przełącznika. Przy następnym wejściu obowiązuje już reguła kategorii.
+extension LiveSportFilter {
+    /// Stan filtra widziany z ekranu kanału sportowego (lista programów, dni stacji, dni
+    /// wyników wyszukiwania): bez kanału z przełącznikiem (`nil`) — wyłączony.
+    func isOn(for channel: LiveSportChannel?) -> Bool { channel != nil && isOn }
+
+    /// Trwa pobieranie listy transmisji dla ekranu kanału z przełącznikiem.
+    func isLoading(for channel: LiveSportChannel?) -> Bool { channel != nil && isLoading }
+
+    /// Filtr działa (jest lista transmisji) na ekranie kanału z przełącznikiem.
+    func isActive(for channel: LiveSportChannel?) -> Bool { channel != nil && isActive }
+
+    /// Przełącznik na ekranie kanału: lista transmisji bez ogłoszenia wyniku — ekran ogłasza
+    /// wynik liczony dla swojego kanału; wyłączenie ogłasza „Wyłączono filtr programów
+    /// sportowych na żywo.”. `then` — dalszy ciąg na ekranie po udanym włączeniu (`true`)
+    /// albo po wyłączeniu (`false`); po nieudanym włączeniu (przełącznik wraca) nie jest wołany.
+    func setOnForChannel(_ enabled: Bool, then: (_ isOn: Bool) async -> Void) async {
+        if await setOn(enabled, announcesResult: false) || !enabled {
+            await then(enabled)
+        }
+    }
+}
+
+/// Kanał z przełącznikiem jednego ekranu. Lista stacji kategorii Sport może dotrzeć po wejściu
+/// na ekran — wtedy przełącznik się pojawia (nad listą, bez ruszania fokusu VoiceOver i bez
+/// ogłoszenia). Raz pokazany nie znika, dopóki ekran istnieje (gdyby kanał spełniał tylko
+/// zapasową regułę po nazwie, a lista kategorii go nie miała): zniknięcie zabrałoby fokus
+/// z przełącznika. Przy następnym wejściu obowiązuje już reguła kategorii.
 @MainActor
 final class LiveChannelLatch {
     private var shown: LiveSportChannel?

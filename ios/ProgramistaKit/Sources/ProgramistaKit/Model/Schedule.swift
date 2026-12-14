@@ -44,6 +44,13 @@ public struct Station: Hashable, Sendable, Codable, Identifiable {
 
     public var id: StationID { StationID(providerId: providerId, sourceId: sourceId) }
 
+    /// Kopia stacji ze znacznikiem ulubionej (`is_favorite`).
+    func markedFavorite(_ isFavorite: Bool) -> Station {
+        var copy = self
+        copy.isFavorite = isFavorite
+        return copy
+    }
+
     enum CodingKeys: String, CodingKey {
         case providerId = "provider_id"
         case sourceId = "id"
@@ -51,6 +58,13 @@ public struct Station: Hashable, Sendable, Codable, Identifiable {
         case isFavorite = "is_favorite"
         case favorite
         case days
+    }
+}
+
+extension [Station] {
+    /// Stacje ze znacznikiem ulubionej zmienionym dla stacji `id`.
+    func markingFavorite(_ id: StationID, _ isFavorite: Bool) -> [Station] {
+        map { $0.id == id ? $0.markedFavorite(isFavorite) : $0 }
     }
 }
 

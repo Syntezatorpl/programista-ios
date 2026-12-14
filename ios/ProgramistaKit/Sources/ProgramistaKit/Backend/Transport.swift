@@ -1,6 +1,6 @@
 import Foundation
 
-/// Wszystkie 38 metod mostu w wersji 3 kontraktu (`docs/ios/bridge-api.md`, „Metody”).
+/// Wszystkie 38 metod mostu w bieżącej wersji kontraktu (`docs/ios/bridge-api.md`, „Metody”).
 public enum BridgeMethod: String, CaseIterable, Sendable {
     // start
     case ping
@@ -48,7 +48,7 @@ public enum BridgeMethod: String, CaseIterable, Sendable {
     // zgłoszenia
     case diagnostics
     case feedbackPrepare = "feedback_prepare"
-    // testy własne z kroku 2
+    // testy własne mostu
     case selftestCache = "selftest_cache"
     case selftestHttps = "selftest_https"
 
@@ -57,8 +57,8 @@ public enum BridgeMethod: String, CaseIterable, Sendable {
 }
 
 /// Wąski transport do mostu: jedno wywołanie — nazwa metody i argumenty JSON,
-/// wynik to cała odpowiedź JSON (`{"ok": …}`). W kroku 6 prawdziwe zaplecze Pythona
-/// będzie wyłącznie implementacją tego protokołu.
+/// wynik to cała odpowiedź JSON (`{"ok": …}`). Prawdziwe zaplecze Pythona
+/// (`PythonTransport` w aplikacji) jest implementacją tego protokołu.
 ///
 /// Implementacja musi wywoływać most poza wątkiem głównym. Odpowiedzi z kodem błędu
 /// mostu zwraca normalnie (to zwykły JSON); rzuca tylko wtedy, gdy wywołanie nie doszło
@@ -87,26 +87,22 @@ public enum BridgeCoding {
         }
     }
 
-    /// Odczyt pola `result` odpowiedzi albo zamiana `error` na `BridgeError`.
+    /// Odczyt pola `result` odpowiedzi albo zamiana `error` na `BridgeError`. Odpowiedź jest
+    /// parsowana raz: pole `result` tylko wtedy, gdy `ok` jest prawdą.
     public static func decodeResult<Result: Decodable>(_ type: Result.Type, from data: Data, method: String) throws -> Result {
-        let decoder = makeDecoder()
-        let header: ResponseHeader
+        let envelope: Envelope<Result>
         do {
-            header = try decoder.decode(ResponseHeader.self, from: data)
+            envelope = try makeDecoder().decode(Envelope<Result>.self, from: data)
         } catch {
             throw badResponse(method: method, data: data, error: error)
         }
-        if !header.ok {
-            guard let payload = header.error else {
-                throw BridgeError(code: .badResponse, message: "Odpowiedź metody „\(method)” bez wyniku i bez błędu.")
-            }
-            throw payload.bridgeError
+        if let result = envelope.result {
+            return result
         }
-        do {
-            return try decoder.decode(ResultBody<Result>.self, from: data).result
-        } catch {
-            throw badResponse(method: method, data: data, error: error)
+        guard let payload = envelope.error else {
+            throw BridgeError(code: .badResponse, message: "Odpowiedź metody „\(method)” bez wyniku i bez błędu.")
         }
+        throw payload.bridgeError
     }
 
     static func describe(_ error: Error) -> String {
@@ -138,13 +134,22 @@ public enum BridgeCoding {
         )
     }
 
-    private struct ResponseHeader: Decodable {
-        let ok: Bool
+    /// Koperta odpowiedzi: `{"ok": true, "result": …}` albo `{"ok": false, "error": …}`.
+    private struct Envelope<Value: Decodable>: Decodable {
+        /// Wynik — tylko przy `ok`; jego brak jest wtedy błędem odczytu.
+        let result: Value?
         let error: BridgeErrorPayload?
-    }
 
-    private struct ResultBody<Value: Decodable>: Decodable {
-        let result: Value
+        enum CodingKeys: String, CodingKey {
+            case ok, result, error
+        }
+
+        init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            let ok = try container.decode(Bool.self, forKey: .ok)
+            error = try container.decodeIfPresent(BridgeErrorPayload.self, forKey: .error)
+            result = ok ? try container.decode(Value.self, forKey: .result) : nil
+        }
     }
 }
 
@@ -165,6 +170,14 @@ public struct BridgeArguments: Encodable, Sendable, ExpressibleByDictionaryLiter
         entries.removeAll { $0.key == key }
         if let value {
             entries.append((key: key, value: value))
+        }
+    }
+
+    /// Flaga tylko wtedy, gdy prawdziwa: most przyjmuje jej brak jako `false`, a zwykłe
+    /// wywołanie ma wtedy te same argumenty co przykładowe odpowiedzi atrapy.
+    mutating func setFlag(_ key: String, _ isOn: Bool) {
+        if isOn {
+            set(key, true)
         }
     }
 

@@ -85,10 +85,10 @@ public final class ProgramListModel {
     public var showsLiveToggle: Bool { liveChannel != nil }
 
     /// Stan przełącznika (wspólny filtr aplikacji).
-    public var liveOnly: Bool { showsLiveToggle && context.liveSportFilter.isOn }
+    public var liveOnly: Bool { context.liveSportFilter.isOn(for: liveChannel) }
 
     /// Trwa pobieranie listy transmisji.
-    public var isLoadingLive: Bool { showsLiveToggle && context.liveSportFilter.isLoading }
+    public var isLoadingLive: Bool { context.liveSportFilter.isLoading(for: liveChannel) }
 
     /// Przełącznik: włączenie pobiera listę transmisji, a lista pokazuje tylko pozycje na żywo
     /// z ogłoszeniem „Pobrano transmisje na żywo: N.” albo komunikatem pustej listy;
@@ -96,13 +96,8 @@ public final class ProgramListModel {
     /// Przy błędzie pobierania przełącznik wraca, a lista zostaje bez zmian.
     public func setLiveOnly(_ enabled: Bool) async {
         guard showsLiveToggle else { return }
-        let filter = context.liveSportFilter
-        if enabled {
-            guard await filter.setOn(true, announcesResult: false) else { return }
-            await load(liveToggled: true)
-        } else {
-            await filter.setOn(false, announcesResult: false)
-            await load()
+        await context.liveSportFilter.setOnForChannel(enabled) { isOn in
+            await load(liveToggled: isOn)
         }
     }
 
@@ -163,8 +158,6 @@ public final class ProgramListModel {
         if forceRefresh, liveOnly, context.liveSportFilter.broadcasts.value != nil {
             await context.liveSportFilter.reload(forceRefresh: true, announcesResult: false)
         }
-        let request = requests.begin()
-        state = state.startingLoad()
         let backend = context.backend
         let source = self.source
         let force = context.consumeForceRefresh(forceRefresh)
@@ -173,41 +166,36 @@ public final class ProgramListModel {
             context.liveSportFilter.activeList.map { LiveSlice(channel: channel, list: $0) }
         }
         let liveRevision = context.liveSportFilter.revision
-        // Krok 20: po „Pokaż wcześniejsze programy” każde kolejne wczytanie (także „Odśwież”)
-        // prosi o całą dobę.
+        // Po „Pokaż wcześniejsze programy” każde kolejne wczytanie (także „Odśwież”) prosi
+        // o całą dobę.
         let fullDay = showsEarlier
-        let outcome = await context.run(requests, request, startAnnouncement: AnnouncementTexts.loadingPrograms) {
-            try await Self.fetch(source, backend: backend, forceRefresh: force, live: live, fullDay: fullDay)
-        }
-        switch outcome {
-        case .superseded(let cancelled):
-            if cancelled { state = state.cancellingLoad() }
+        guard let listing = await context.load(
+            \.state, of: self, requests: requests, startAnnouncement: AnnouncementTexts.loadingPrograms, {
+                try await Self.fetch(source, backend: backend, forceRefresh: force, live: live, fullDay: fullDay)
+            }
+        ) else {
             return
-        case .failure(let error, _):
-            state = state.failing(with: error)
-            context.announce(.failed(AnnouncementTexts.error(error.message)))
-        case .success(let listing, _):
-            loadedFiltersRevision = filtersRevision
-            showsLiveOnly = live != nil
-            loadedLiveRevision = live != nil ? liveRevision : nil
-            allCount = listing.allCount
-            canLoadEarlier = listing.canLoadEarlier
-            let rows = ProgramRow.makeRows(listing.items, style: rowStyle)
-            if rows.isEmpty {
-                let message = listing.emptyMessage ?? emptyText
-                state = .empty(message: message)
-                selectedRowID = nil
-                context.announce(.finished(message))
+        }
+        loadedFiltersRevision = filtersRevision
+        showsLiveOnly = live != nil
+        loadedLiveRevision = live != nil ? liveRevision : nil
+        allCount = listing.allCount
+        canLoadEarlier = listing.canLoadEarlier
+        let rows = ProgramRow.makeRows(listing.items, style: rowStyle)
+        if rows.isEmpty {
+            let message = listing.emptyMessage ?? emptyText
+            state = .empty(message: message)
+            selectedRowID = nil
+            context.announce(.finished(message))
+        } else {
+            state = .loaded(rows)
+            if let selectedRowID, !rows.contains(where: { $0.id == selectedRowID }) {
+                self.selectedRowID = nil
+            }
+            if liveToggled, live != nil {
+                context.announce(.finished(UIText.liveBroadcastsFetched(rows.count)))
             } else {
-                state = .loaded(rows)
-                if let selectedRowID, !rows.contains(where: { $0.id == selectedRowID }) {
-                    self.selectedRowID = nil
-                }
-                if liveToggled, live != nil {
-                    context.announce(.finished(UIText.liveBroadcastsFetched(rows.count)))
-                } else {
-                    context.announce(.finished(AnnouncementTexts.loaded(rows.count, .program, emptyText: emptyText)))
-                }
+                context.announce(.finished(AnnouncementTexts.loaded(rows.count, .program, emptyText: emptyText)))
             }
         }
     }

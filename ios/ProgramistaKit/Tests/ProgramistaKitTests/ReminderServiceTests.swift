@@ -438,7 +438,7 @@ struct ReminderScreenModelTests {
         let sheet = ReminderSheetModel(candidate: tvCandidate(reminderItem("19:30")), service: env.service)
         #expect(sheet.title == "Przypomnienie")
         #expect(sheet.headerLabel == "Wiadomości, TVP 1, dziś 19:30")
-        #expect(sheet.leadIndex == 3)
+        #expect(sheet.draftLeadIndex == 3)
         #expect(sheet.leadValueText == "15 minut przed emisją")
         #expect(sheet.confirmTitle == "Ustaw przypomnienie")
         #expect(!sheet.showsRemove)
@@ -468,7 +468,7 @@ struct ReminderScreenModelTests {
         let sheet = try #require(ReminderSheetModel(reminderID: id, service: env.service))
         #expect(sheet.confirmTitle == "Zapisz")
         #expect(sheet.showsRemove)
-        #expect(sheet.leadMinutes == 30)
+        #expect(sheet.draftLeadMinutes == 30)
         #expect(sheet.repeats)
         #expect(sheet.intervalMinutes == 10)
         #expect(sheet.intervalValueText == "10 minut")
@@ -529,5 +529,20 @@ struct ReminderScreenModelTests {
         settings.leadPosition = 0
         #expect(!settings.canRepeat)
         #expect(settings.repeatDisabledHint == "Odstępy działają, gdy przypomnienie jest przed emisją.")
+    }
+
+    /// Widoki wiążą suwak przez `$model.leadPosition` (`Bindable`), więc wspólna pozycja suwaka
+    /// musi być zapisywalna przez ścieżkę klucza w obu modelach.
+    @Test func leadPositionIsWritableThroughKeyPath() async throws {
+        let env = ReminderEnvironment()
+        await env.service.start()
+        let sheetPosition: ReferenceWritableKeyPath<ReminderSheetModel, Double> = \.leadPosition
+        let settingsPosition: ReferenceWritableKeyPath<NotificationSettingsModel, Double> = \.leadPosition
+        let sheet = ReminderSheetModel(candidate: tvCandidate(reminderItem("19:30")), service: env.service)
+        sheet[keyPath: sheetPosition] = 40
+        #expect(sheet.draftLeadIndex == ReminderScale.maximumLeadIndex)
+        let settings = NotificationSettingsModel(service: env.service)
+        settings[keyPath: settingsPosition] = -3
+        #expect(settings.draftLeadIndex == 0)
     }
 }

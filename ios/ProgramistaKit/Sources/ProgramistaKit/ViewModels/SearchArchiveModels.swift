@@ -303,24 +303,17 @@ public final class ArchiveModel {
     }
 
     public func loadYears(forceRefresh: Bool = false) async {
-        let request = yearRequests.begin()
-        years = years.startingLoad()
         let backend = context.backend
-        let outcome = await context.run(yearRequests, request, startAnnouncement: AnnouncementTexts.loading) {
-            try await backend.archiveYears()
-        }
-        switch outcome {
-        case .superseded(let cancelled):
-            if cancelled { years = years.cancellingLoad() }
+        guard let result = await context.load(
+            \.years, of: self, requests: yearRequests, startAnnouncement: AnnouncementTexts.loading, {
+                try await backend.archiveYears()
+            }
+        ) else {
             return
-        case .failure(let error, _):
-            years = years.failing(with: error)
-            context.announce(.failed(AnnouncementTexts.error(error.message)))
-        case .success(let result, _):
-            today = context.today()
-            years = result.years.isEmpty ? .empty(message: UIText.noData) : .loaded(result)
-            context.announce(.finished(AnnouncementTexts.loaded(result.years.count, .year, emptyText: UIText.noData)))
         }
+        today = context.today()
+        years = result.years.isEmpty ? .empty(message: UIText.noData) : .loaded(result)
+        context.announce(.finished(AnnouncementTexts.loaded(result.years.count, .year, emptyText: UIText.noData)))
     }
 
     /// Dni miesiąca; już wczytane nie są pobierane ponownie bez `forceRefresh`.
@@ -330,25 +323,16 @@ public final class ArchiveModel {
         }
         let sequence = monthRequests[key] ?? RequestSequence()
         monthRequests[key] = sequence
-        let request = sequence.begin()
-        monthDays[key] = (monthDays[key] ?? .idle).startingLoad()
         let backend = context.backend
         let monthName = years.value?.months.first(where: { $0.month == key.month })?.name
         let start = AnnouncementTexts.loadingArchiveDays(year: key.year, month: key.month, monthName: monthName)
-        let outcome = await context.run(sequence, request, startAnnouncement: start) {
+        guard let result = await context.load(\.[month: key], of: self, requests: sequence, startAnnouncement: start, {
             try await backend.archiveDaysInMonth(year: key.year, month: key.month, forceRefresh: forceRefresh)
-        }
-        switch outcome {
-        case .superseded(let cancelled):
-            if cancelled { monthDays[key] = (monthDays[key] ?? .idle).cancellingLoad() }
+        }) else {
             return
-        case .failure(let error, _):
-            monthDays[key] = (monthDays[key] ?? .idle).failing(with: error)
-            context.announce(.failed(AnnouncementTexts.error(error.message)))
-        case .success(let result, _):
-            monthDays[key] = result.days.isEmpty ? .empty(message: UIText.noData) : .loaded(result.days)
-            context.announce(.finished(AnnouncementTexts.loaded(result.days.count, .day, emptyText: UIText.noData)))
         }
+        monthDays[key] = result.days.isEmpty ? .empty(message: UIText.noData) : .loaded(result.days)
+        context.announce(.finished(AnnouncementTexts.loaded(result.days.count, .day, emptyText: UIText.noData)))
     }
 
     /// Stacje dnia; już wczytane nie są pobierane ponownie bez `forceRefresh`.
@@ -358,27 +342,30 @@ public final class ArchiveModel {
         }
         let sequence = dayRequests[day] ?? RequestSequence()
         dayRequests[day] = sequence
-        let request = sequence.begin()
-        dayStations[day] = (dayStations[day] ?? .idle).startingLoad()
         let backend = context.backend
         let start = AnnouncementTexts.loadingArchiveStations(day: day, today: today)
-        let outcome = await context.run(sequence, request, startAnnouncement: start) {
+        guard let result = await context.load(\.[stationsOn: day], of: self, requests: sequence, startAnnouncement: start, {
             try await backend.archiveSourcesForDay(day: day, forceRefresh: forceRefresh)
-        }
-        switch outcome {
-        case .superseded(let cancelled):
-            if cancelled { dayStations[day] = (dayStations[day] ?? .idle).cancellingLoad() }
+        }) else {
             return
-        case .failure(let error, _):
-            dayStations[day] = (dayStations[day] ?? .idle).failing(with: error)
-            context.announce(.failed(AnnouncementTexts.error(error.message)))
-        case .success(let result, _):
-            dayStations[day] = result.sources.isEmpty ? .empty(message: UIText.noData) : .loaded(result.sources)
-            context.announce(.finished(AnnouncementTexts.loaded(result.sources.count, .station, emptyText: UIText.noData)))
         }
+        dayStations[day] = result.sources.isEmpty ? .empty(message: UIText.noData) : .loaded(result.sources)
+        context.announce(.finished(AnnouncementTexts.loaded(result.sources.count, .station, emptyText: UIText.noData)))
     }
 
     public func makeProgramList(station: Station, day: CalendarDay) -> ProgramListModel {
         ProgramListModel(source: .archive(station: station, day: day), context: context)
+    }
+
+    /// Stan dni miesiąca (bez wpisu — bezczynny), do `ModelContext.load`.
+    private subscript(month key: MonthKey) -> LoadState<[CalendarDay]> {
+        get { monthDays[key] ?? .idle }
+        set { monthDays[key] = newValue }
+    }
+
+    /// Stan stacji dnia (bez wpisu — bezczynny), do `ModelContext.load`.
+    private subscript(stationsOn day: CalendarDay) -> LoadState<[Station]> {
+        get { dayStations[day] ?? .idle }
+        set { dayStations[day] = newValue }
     }
 }

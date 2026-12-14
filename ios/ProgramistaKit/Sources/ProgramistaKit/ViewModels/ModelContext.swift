@@ -275,6 +275,41 @@ public final class ModelContext {
     }
 }
 
+extension ModelContext {
+    /// Wczytanie stanu ekranu (`LoadState`) wspólne dla większości modeli:
+    /// - dane zostają na ekranie w czasie wczytywania (`startingLoad`), start jest ogłaszany
+    ///   z opóźnieniem (`run`);
+    /// - odpowiedź nieaktualna jest pomijana, a po anulowaniu wraca poprzedni stan;
+    /// - błąd trafia do stanu i — gdy `announcesFailure` — do ogłoszenia.
+    /// Zwraca wynik do pokazania albo `nil`, gdy stan jest już ustawiony.
+    func load<Model: AnyObject, Shown: Sendable, Value: Sendable>(
+        _ state: ReferenceWritableKeyPath<Model, LoadState<Shown>>,
+        of model: Model,
+        requests: RequestSequence,
+        startAnnouncement: String?,
+        announcesFailure: Bool = true,
+        _ operation: @escaping @Sendable () async throws -> Value
+    ) async -> Value? {
+        let request = requests.begin()
+        model[keyPath: state] = model[keyPath: state].startingLoad()
+        switch await run(requests, request, startAnnouncement: startAnnouncement, operation) {
+        case .superseded(let cancelled):
+            if cancelled {
+                model[keyPath: state] = model[keyPath: state].cancellingLoad()
+            }
+            return nil
+        case .failure(let error, _):
+            model[keyPath: state] = model[keyPath: state].failing(with: error)
+            if announcesFailure {
+                announce(.failed(AnnouncementTexts.error(error.message)))
+            }
+            return nil
+        case .success(let value, _):
+            return value
+        }
+    }
+}
+
 /// Stan ogłoszenia startu jednej operacji (tylko na głównym aktorze).
 @MainActor
 final class StartAnnouncementState {

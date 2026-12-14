@@ -8,11 +8,11 @@ public protocol Backend: Sendable {
     func initialize(_ arguments: InitArguments) async throws -> InitResult
     // ramówki: rodzaje `tv`, `tv_accessibility`, `radio`, `favorites`
     func listSources(kind: ScheduleKind, forceRefresh: Bool) async throws -> SourceList
-    /// Krok 28: `pastDays` — z minionymi dniami (`past_days`).
+    /// `pastDays` — z minionymi dniami (`past_days`).
     func listDays(kind: ScheduleKind, forceRefresh: Bool, pastDays: Bool) async throws -> DayList
     func daysForSource(kind: ScheduleKind, source: Station, forceRefresh: Bool, pastDays: Bool) async throws -> StationDays
     func sourcesForDay(kind: ScheduleKind, day: CalendarDay, forceRefresh: Bool, pastDays: Bool) async throws -> DayStations
-    /// Krok 20: `fullDay` — z wcześniejszymi programami dzisiejszej ramówki (`full_day`).
+    /// `fullDay` — z wcześniejszymi programami dzisiejszej ramówki (`full_day`).
     func schedule(kind: ScheduleKind, source: Station, day: CalendarDay, forceRefresh: Bool, fullDay: Bool) async throws -> ScheduleResult
     func details(kind: ScheduleKind, item: ScheduleItem, forceRefresh: Bool) async throws -> ScheduleDetails
     // Teraz w TV i widok „wg kategorii”
@@ -51,13 +51,12 @@ public protocol Backend: Sendable {
     // zgłoszenia
     func diagnostics() async throws -> Diagnostics
     func feedbackPrepare(_ request: FeedbackRequest) async throws -> PreparedFeedback
-    // testy własne z kroku 2
+    // testy własne mostu
     func selftestCache() async throws -> CacheSelftest
     func selftestHTTPS(url: String?) async throws -> HttpsSelftest
 }
 
-/// Krok 20: wywołania bez wcześniejszych programów (`full_day`) — jak przed krokiem 20.
-/// Krok 28: listy dni bez minionych dni (`past_days`) — jak przed krokiem 28.
+/// Wywołania bez minionych dni (`past_days`) i bez wcześniejszych programów (`full_day`).
 extension Backend {
     public func listDays(kind: ScheduleKind, forceRefresh: Bool) async throws -> DayList {
         try await listDays(kind: kind, forceRefresh: forceRefresh, pastDays: false)
@@ -86,7 +85,7 @@ extension Backend {
 
 /// Zaplecze zbudowane na transporcie: koduje argumenty, woła transport i odczytuje
 /// odpowiedź. Wszystkie metody `Backend` mają tu wspólną implementację, więc atrapa
-/// (`MockBackend`) i prawdziwe zaplecze (krok 6) przechodzą przez ten sam kod.
+/// (`MockBackend`) i prawdziwe zaplecze (`PythonBackend` w aplikacji) przechodzą przez ten sam kod.
 public protocol TransportBackend: Backend {
     var transport: any BridgeTransport { get }
 }
@@ -122,38 +121,27 @@ extension TransportBackend {
         try await invoke(.listSources, ["kind": kind, "force_refresh": forceRefresh] as BridgeArguments)
     }
 
-    // Krok 28: `past_days` tylko wtedy, gdy prawda — wywołania bez minionych dni są takie jak
-    // przed krokiem 28 (te same argumenty, te same przykłady atrapy).
     public func listDays(kind: ScheduleKind, forceRefresh: Bool, pastDays: Bool) async throws -> DayList {
         var arguments: BridgeArguments = ["kind": kind, "force_refresh": forceRefresh]
-        if pastDays {
-            arguments.set("past_days", true)
-        }
+        arguments.setFlag("past_days", pastDays)
         return try await invoke(.listDays, arguments)
     }
 
     public func daysForSource(kind: ScheduleKind, source: Station, forceRefresh: Bool, pastDays: Bool) async throws -> StationDays {
         var arguments: BridgeArguments = ["kind": kind, "source": source, "force_refresh": forceRefresh]
-        if pastDays {
-            arguments.set("past_days", true)
-        }
+        arguments.setFlag("past_days", pastDays)
         return try await invoke(.daysForSource, arguments)
     }
 
     public func sourcesForDay(kind: ScheduleKind, day: CalendarDay, forceRefresh: Bool, pastDays: Bool) async throws -> DayStations {
         var arguments: BridgeArguments = ["kind": kind, "day": day, "force_refresh": forceRefresh]
-        if pastDays {
-            arguments.set("past_days", true)
-        }
+        arguments.setFlag("past_days", pastDays)
         return try await invoke(.sourcesForDay, arguments)
     }
 
     public func schedule(kind: ScheduleKind, source: Station, day: CalendarDay, forceRefresh: Bool, fullDay: Bool) async throws -> ScheduleResult {
         var arguments: BridgeArguments = ["kind": kind, "source": source, "day": day, "force_refresh": forceRefresh]
-        if fullDay {
-            // Tylko gdy potrzeba — argumenty zwykłego wywołania bez zmian (przykłady, atrapy).
-            arguments.set("full_day", true)
-        }
+        arguments.setFlag("full_day", fullDay)
         return try await invoke(.getSchedule, arguments)
     }
 
@@ -184,9 +172,7 @@ extension TransportBackend {
             "category_id": categoryId, "source": source, "day": day,
             "live_only": liveOnly, "force_refresh": forceRefresh,
         ]
-        if fullDay {
-            arguments.set("full_day", true)
-        }
+        arguments.setFlag("full_day", fullDay)
         return try await invoke(.categorySchedule, arguments)
     }
 
@@ -295,7 +281,8 @@ extension TransportBackend {
     }
 }
 
-/// Zaplecze nad dowolnym transportem. W kroku 6: `BridgeBackend(transport: PythonTransport())`.
+/// Zaplecze nad dowolnym transportem (np. kontrola na Linuksie nad `PythonTransport`;
+/// aplikacja używa `PythonBackend`).
 public struct BridgeBackend: TransportBackend {
     public let transport: any BridgeTransport
 

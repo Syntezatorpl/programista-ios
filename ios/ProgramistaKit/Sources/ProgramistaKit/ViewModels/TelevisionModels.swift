@@ -59,38 +59,31 @@ public final class CategoryBrowserModel {
     }
 
     public func load(forceRefresh: Bool = false) async {
-        let request = requests.begin()
-        state = state.startingLoad()
         let backend = context.backend
         let force = context.consumeForceRefresh(forceRefresh)
-        let outcome = await context.run(requests, request, startAnnouncement: AnnouncementTexts.loadingCategories) {
-            try await backend.tvCategories(forceRefresh: force)
-        }
-        switch outcome {
-        case .superseded(let cancelled):
-            if cancelled { state = state.cancellingLoad() }
+        guard let result = await context.load(
+            \.state, of: self, requests: requests, startAnnouncement: AnnouncementTexts.loadingCategories, {
+                try await backend.tvCategories(forceRefresh: force)
+            }
+        ) else {
             return
-        case .failure(let error, _):
-            state = state.failing(with: error)
-            context.announce(.failed(AnnouncementTexts.error(error.message)))
-        case .success(let result, _):
-            today = result.today
-            if result.categories.isEmpty {
-                let message = result.emptyMessage ?? UIText.noCategories
-                state = .empty(message: message)
-                context.announce(.finished(message))
-            } else {
-                state = .loaded(result)
-                // Krok 19: ta sama lista stacji kategorii Sport co reguła przełącznika przy kanałach.
-                context.liveSportFilter.updateSportStations(from: result)
-                context.announce(.finished(
-                    AnnouncementTexts.loaded(result.categories.count, .category, emptyText: UIText.noCategories)
-                ))
-            }
-            // „Odśwież” w kategorii Sport z filtrem pobiera też listę transmisji.
-            if liveOnly, force {
-                await context.liveSportFilter.reload(forceRefresh: true, announcesResult: true)
-            }
+        }
+        today = result.today
+        if result.categories.isEmpty {
+            let message = result.emptyMessage ?? UIText.noCategories
+            state = .empty(message: message)
+            context.announce(.finished(message))
+        } else {
+            state = .loaded(result)
+            // Ta sama lista stacji kategorii Sport co reguła przełącznika przy kanałach.
+            context.liveSportFilter.updateSportStations(from: result)
+            context.announce(.finished(
+                AnnouncementTexts.loaded(result.categories.count, .category, emptyText: UIText.noCategories)
+            ))
+        }
+        // „Odśwież” w kategorii Sport z filtrem pobiera też listę transmisji.
+        if liveOnly, force {
+            await context.liveSportFilter.reload(forceRefresh: true, announcesResult: true)
         }
     }
 

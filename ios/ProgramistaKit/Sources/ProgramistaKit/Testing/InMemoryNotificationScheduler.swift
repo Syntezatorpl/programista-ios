@@ -42,9 +42,7 @@ public actor InMemoryNotificationScheduler: NotificationScheduling {
     }
 
     public func pending() async -> [PendingNotification] {
-        pendingByID.values
-            .sorted { ($0.fireDate, $0.identifier) < ($1.fireDate, $1.identifier) }
-            .map { PendingNotification(identifier: $0.identifier, userInfo: $0.userInfo) }
+        pendingSorted.map { PendingNotification(identifier: $0.identifier, userInfo: $0.userInfo) }
     }
 
     public func add(_ notification: PlannedNotification) async throws {
@@ -55,8 +53,7 @@ public actor InMemoryNotificationScheduler: NotificationScheduling {
         pendingByID[notification.identifier] = notification
         if pendingByID.count > capacity {
             // System zachowuje najwcześniejsze — odrzuca najpóźniejsze.
-            let sorted = pendingByID.values.sorted { ($0.fireDate, $0.identifier) < ($1.fireDate, $1.identifier) }
-            for dropped in sorted.dropFirst(capacity) {
+            for dropped in pendingSorted.dropFirst(capacity) {
                 pendingByID[dropped.identifier] = nil
             }
         }
