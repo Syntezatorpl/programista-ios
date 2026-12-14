@@ -19,6 +19,11 @@ extension AuditExceptions {
             "szukaj", ["wg kanałów", "wg dni"], screens: searchScreens,
             note: "Wybrany widok wyników „Widok” (zrzuty widok-menu-ax5 i szukaj-wyniki-ax5)."
         )
+        + systemTextStyle(
+            "szukaj-bez-sieci", ["TVP 1 (Telewizja)", "TVP 1 (TV z udogodnieniami)", "1 wynik"],
+            screens: ["szukaj-bez-sieci"],
+            note: "Wiersze stacji w wynikach z pobranych danych (nazwa i liczba wyników, tekst .body). Te same wiersze tym samym widokiem na ekranie wyników online (szukaj-wyniki) przechodzą audyt, a zrzut szukaj-wyniki-ax5 pokazuje je w pełnym powiększeniu. Uwaga „unsupported” pojawia się, gdy lista wyników leży niżej na ekranie i wiersze są 36–56 pt nad paskiem zakładek."
+        )
         + noElement(
             "szukaj-bez-sieci", screens: ["szukaj-bez-sieci"], types: [.dynamicType, .textClipped],
             reason: "Uwaga Dynamic Type albo o obciętym tekście bez wskazanego elementu, tylko na ekranie wyników z pobranych danych; wszystkie teksty tego ekranu mają style systemowe, wiersze nie mają limitu linii, a te same wiersze na ekranie wyników online przechodzą audyt. Zrzut szukaj-wyniki-ax5 pokazuje wyniki zawinięte bez obcięcia."

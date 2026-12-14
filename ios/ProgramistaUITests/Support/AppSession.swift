@@ -49,10 +49,13 @@ final class AppSession {
 
     /// Długość przytrzymania, które otwiera menu kontekstowe wiersza.
     static let pressDuration: TimeInterval = 1.2
-    /// Najdłuższe czekanie na element przed pierwszym przewinięciem listy. Element, który już
-    /// jest na ekranie albo właśnie się wczytuje, pojawia się w ciągu około sekundy; dłuższe
-    /// czekanie traci czas przy wierszach poniżej ekranu, których lista leniwa jeszcze nie utworzyła.
-    static let scrollWait: TimeInterval = 2
+    /// Najdłuższe czekanie na element przed pierwszym przewinięciem listy w dół (`scrollTo`)
+    /// i w górę (`scrollBackTo`). Przy wierszu poniżej ekranu, którego lista leniwa jeszcze nie
+    /// utworzyła, to czas stracony, ale krótsze czekanie zaczyna przewijać listę, która jeszcze
+    /// się wczytuje (np. wyniki wyszukiwania przy dwóch symulatorach naraz), i audyt widzi wtedy
+    /// inny fragment ekranu niż we wzorcowym przebiegu.
+    static let scrollWait: TimeInterval = 5
+    static let scrollBackWait: TimeInterval = 3
 
     init(
         mock: Bool = true,
@@ -237,7 +240,7 @@ final class AppSession {
         file: StaticString = #filePath, line: UInt = #line
     ) -> XCUIElement {
         let target = element(identifier)
-        _ = target.waitForExistence(timeout: Self.scrollWait)
+        _ = target.waitForExistence(timeout: Self.scrollBackWait)
         var swipes = 0
         while !Self.isReady(target, requireHittable: requireHittable), swipes < maxSwipes {
             app.swipeDown(velocity: velocity)

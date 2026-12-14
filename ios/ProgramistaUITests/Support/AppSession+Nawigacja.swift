@@ -74,7 +74,7 @@ extension AppSession {
     func openFromMenu(_ title: String, file: StaticString = #filePath, line: UInt = #line) {
         tap("moreMenu", "menu Więcej", file: file, line: line)
         let item = button(title)
-        _ = item.waitForExistence(timeout: Self.scrollWait)
+        _ = item.waitForExistence(timeout: 3)
         var swipes = 0
         while !(item.exists && item.isHittable), swipes < 4 {
             app.swipeUp()

@@ -180,7 +180,8 @@ final class RemindersScreensTests: XCTestCase {
         session.wait(state, "sekcja „Przypomnienie” programu, który trwa")
         session.waitForLabel(state, "label == %@", "Przypomnienie niedostępne: program jest emitowany teraz.")
         XCTAssertFalse(session.element("reminderOption-quickAdd").exists, "program trwa — bez przycisków")
-        session.checkScreen("przypomnienia-szczegoly-niedostepne")
+        // Układ jak `tv-szczegoly` (ten sam program, sekcja z innym stanem) — sam transkrypt.
+        session.checkTranscript("przypomnienia-szczegoly-niedostepne")
     }
 
     // MARK: - Teraz w TV, widok kategorii, wyszukiwanie
