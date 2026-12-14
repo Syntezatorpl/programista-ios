@@ -36,8 +36,8 @@ struct FormValidationMessage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(text)
-            // Bez tej cechy element jest „inny” i audyt sprawdzał go jak kontrolkę („Hit area
-            // is too small”, 184×18 pt); to tylko tekst komunikatu, bez akcji.
+            // Bez tej cechy element jest „inny” i audyt sprawdza go jak kontrolkę („Hit area
+            // is too small”); to tylko tekst komunikatu, bez akcji.
             .accessibilityAddTraits(.isStaticText)
             .accessibilityIdentifier("validationMessage")
     }

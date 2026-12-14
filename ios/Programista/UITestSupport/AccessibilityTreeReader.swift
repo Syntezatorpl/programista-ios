@@ -102,65 +102,7 @@ enum AccessibilityTreeReader {
         return "\(UITestRequest.failed): brak elementu „\(label)” z akcją „\(name)”. Elementy: \(labels)"
     }
 
-    // MARK: - Diagnostyka
-
-    /// Elementy dostępności pasków (klasa obiektu, etykieta, cechy) i klasy widoków paska
-    /// zakładek — do logu CI, gdy transkrypt pokazuje coś nieoczekiwanego w paskach.
-    static func diagnostics() -> String {
-        guard let root = rootView() else { return "brak okna" }
-        var lines: [String] = []
-        for node in collect(root, scroll: nil) where node.element.area != .content {
-            lines.append("\(node.element.area.rawValue) | \(type(of: node.object)) | \(node.element.label) | cechy \(node.object.accessibilityTraits.rawValue) | rama \(node.frame)")
-        }
-        var stack: [(UIView, Int)] = [(root, 0)]
-        while let (view, depth) = stack.popLast() {
-            if view is UITabBar || depth > 0 {
-                lines.append(String(repeating: "  ", count: depth) + "widok \(type(of: view)) etykieta=\(view.accessibilityLabel ?? "-") element=\(view.isAccessibilityElement)")
-                if depth < 5 {
-                    stack.append(contentsOf: view.subviews.reversed().map { ($0, depth + 1) })
-                }
-            } else {
-                stack.append(contentsOf: view.subviews.map { ($0, 0) })
-            }
-        }
-        return lines.joined(separator: "\n")
-    }
-
-    // MARK: - Kontrolki (krok 18, część B)
-
-    /// Surowe dane dostępności kontrolek o podanych identyfikatorach (`viewModePicker`,
-    /// `moreMenu`, dla porównania `refreshButton` i `liveOnlyToggle`) — do logu CI. Punkt 11
-    /// testu na telefonie: VoiceOver na iOS 27 mówi przy „Widok” i „Więcej” „przycisk,
-    /// przycisk”, przy zwykłym „Odśwież” — raz. Pokazuje: klasę i jej nadklasy, wszystkie
-    /// bity cech (także niepubliczne, numerami), elementy w środku elementu, kontener, ramy,
-    /// a dla widoku UIKit z tym identyfikatorem — jego podwidoki i przodków. Niczego nie zmienia.
-    static func controlDiagnostics(_ identifiers: [String]) -> String {
-        guard let root = rootView() else { return "brak okna" }
-        var lines: [String] = []
-        var found = Set<String>()
-        for node in collect(root, scroll: nil) {
-            guard let id = identifier(of: node.object), identifiers.contains(id) else { continue }
-            found.insert(id)
-            lines.append("== element dostępności „\(id)” (obszar \(node.element.area.rawValue), linia transkryptu: \(node.element.line))")
-            lines += describe(node.object, depth: 1)
-        }
-        var stack: [UIView] = [root]
-        while let view = stack.popLast() {
-            if let id = view.accessibilityIdentifier, identifiers.contains(id) {
-                found.insert(id)
-                lines.append("== widok UIKit „\(id)”")
-                lines += describe(view, depth: 1)
-                lines += subviewLines(view, depth: 1)
-                lines.append("  przodkowie: " + ancestors(of: view).joined(separator: " < "))
-            }
-            stack.append(contentsOf: view.subviews)
-        }
-        let missing = identifiers.filter { !found.contains($0) }
-        if !missing.isEmpty {
-            lines.append("nie znaleziono: \(missing.joined(separator: ", "))")
-        }
-        return lines.joined(separator: "\n")
-    }
+    // MARK: - Aktywacja i dostosowanie
 
     /// Aktywuje element o identyfikatorze jak VoiceOver przy stuknięciu dwukrotnym:
     /// `accessibilityActivate()`. Gdy zwraca `false`, VoiceOver dotyka punktu aktywacji —
@@ -168,8 +110,8 @@ enum AccessibilityTreeReader {
     static func activate(identifier wanted: String) -> String {
         guard let root = rootView() else { return "\(UITestRequest.failed): brak okna aplikacji" }
         for node in collect(root, scroll: nil) where identifier(of: node.object) == wanted {
-            // Krok 19: `Menu` SwiftUI w wierszu listy miał punkt aktywacji (inf, inf) — zamiana
-            // na liczbę całkowitą kończyła aplikację (przebieg 21). Wtedy środek ramy elementu.
+            // Element bez własnego punktu aktywacji (np. `Menu` SwiftUI w wierszu listy) ma punkt
+            // (inf, inf), a zamiana go na liczbę całkowitą kończy aplikację. Wtedy środek ramy.
             var point = node.object.accessibilityActivationPoint
             var note = ""
             if !point.x.isFinite || !point.y.isFinite {
@@ -183,7 +125,7 @@ enum AccessibilityTreeReader {
         return "\(UITestRequest.failed): brak elementu „\(wanted)”"
     }
 
-    /// Krok 16b: dostosowanie elementu tak, jak robi to VoiceOver przy ruchu jednym palcem
+    /// Dostosowanie elementu tak, jak robi to VoiceOver przy ruchu jednym palcem
     /// w górę albo w dół (`accessibilityIncrement` / `accessibilityDecrement`) — XCUITest na iOS
     /// nie ma `increment()`. Wynik z wartością elementu po zmianie.
     static func adjust(identifier wanted: String, increment: Bool) -> String {
@@ -208,88 +150,6 @@ enum AccessibilityTreeReader {
         let selector = NSSelectorFromString("accessibilityIdentifier")
         guard object.responds(to: selector) else { return nil }
         return object.perform(selector)?.takeUnretainedValue() as? String
-    }
-
-    static func describe(_ object: NSObject, depth: Int) -> [String] {
-        let pad = String(repeating: "  ", count: depth)
-        let traits = object.accessibilityTraits
-        var lines = [
-            "\(pad)klasa: \(classChain(of: object))",
-            "\(pad)etykieta: \(object.accessibilityLabel ?? "-") | wartość: \(object.accessibilityValue ?? "-") | podpowiedź: \(object.accessibilityHint ?? "-")",
-            "\(pad)cechy: 0x\(String(traits.rawValue, radix: 16)) bity \(bitIndices(traits.rawValue)) publiczne \(publicTraitNames(traits))",
-            "\(pad)element: \(object.isAccessibilityElement) | reaguje na interakcję: \(object.accessibilityRespondsToUserInteraction) | kontener: \(object.accessibilityContainerType.rawValue) | ukryte dzieci: \(object.accessibilityElementsHidden) | modalny: \(object.accessibilityViewIsModal)",
-            "\(pad)rama: \(object.accessibilityFrame) | punkt aktywacji: \(object.accessibilityActivationPoint)",
-            "\(pad)akcje: \((object.accessibilityCustomActions ?? []).map(\.name)) | etykiety wprowadzania: \(object.accessibilityUserInputLabels ?? [])",
-        ]
-        if let button = object as? UIButton {
-            lines.append("\(pad)UIButton: menu jako główna akcja \(button.showsMenuAsPrimaryAction), menu \(button.menu != nil), rola \(button.role.rawValue), interakcja menu kontekstowego \(button.contextMenuInteraction != nil)")
-        }
-        let children = childElements(of: object)
-        lines.append("\(pad)elementy w środku: \(children.count)")
-        if depth < 3 {
-            for child in children {
-                lines += describe(child, depth: depth + 1)
-            }
-        }
-        return lines
-    }
-
-    private static func childElements(of object: NSObject) -> [NSObject] {
-        if let elements = object.accessibilityElements, !elements.isEmpty {
-            return elements.compactMap { $0 as? NSObject }
-        }
-        let count = object.accessibilityElementCount()
-        guard count != NSNotFound, count > 0 else { return [] }
-        return (0..<count).compactMap { object.accessibilityElement(at: $0) as? NSObject }
-    }
-
-    private static func subviewLines(_ view: UIView, depth: Int) -> [String] {
-        guard depth <= 4 else { return [] }
-        var lines: [String] = []
-        for subview in view.subviews {
-            let pad = String(repeating: "  ", count: depth)
-            lines.append("\(pad)podwidok \(type(of: subview)) | element \(subview.isAccessibilityElement) | etykieta \(subview.accessibilityLabel ?? "-") | cechy 0x\(String(subview.accessibilityTraits.rawValue, radix: 16)) | ukryty \(subview.isHidden)")
-            lines += subviewLines(subview, depth: depth + 1)
-        }
-        return lines
-    }
-
-    private static func ancestors(of view: UIView) -> [String] {
-        var names: [String] = []
-        var current = view.superview
-        while let ancestor = current, names.count < 8 {
-            names.append("\(type(of: ancestor))")
-            current = ancestor.superview
-        }
-        return names
-    }
-
-    static func classChain(of object: NSObject) -> String {
-        var names: [String] = []
-        var current: AnyClass? = type(of: object)
-        while let cls = current, names.count < 6 {
-            names.append(NSStringFromClass(cls))
-            current = class_getSuperclass(cls)
-        }
-        return names.joined(separator: " : ")
-    }
-
-    private static func bitIndices(_ raw: UInt64) -> [Int] {
-        (0..<64).filter { raw & (UInt64(1) << UInt64($0)) != 0 }
-    }
-
-    private static func publicTraitNames(_ traits: UIAccessibilityTraits) -> [String] {
-        let names: [(UIAccessibilityTraits, String)] = [
-            (.button, "button"), (.link, "link"), (.image, "image"), (.selected, "selected"),
-            (.playsSound, "playsSound"), (.keyboardKey, "keyboardKey"), (.staticText, "staticText"),
-            (.summaryElement, "summaryElement"), (.notEnabled, "notEnabled"),
-            (.updatesFrequently, "updatesFrequently"), (.searchField, "searchField"),
-            (.startsMediaSession, "startsMediaSession"), (.adjustable, "adjustable"),
-            (.allowsDirectInteraction, "allowsDirectInteraction"), (.causesPageTurn, "causesPageTurn"),
-            (.header, "header"), (.tabBar, "tabBar"), (.toggleButton, "toggleButton"),
-            (.supportsZoom, "supportsZoom"),
-        ]
-        return names.filter { traits.contains($0.0) }.map(\.1)
     }
 
     // MARK: - Drzewo

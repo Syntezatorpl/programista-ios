@@ -262,7 +262,7 @@ public final class FavoriteDayStationsModel {
         let force = context.consumeForceRefresh(forceRefresh)
         guard let result = await context.load(
             \.stations, of: self, requests: requests, startAnnouncement: AnnouncementTexts.loadingStations, {
-                try await backend.sourcesForDay(kind: .favorites, day: day, forceRefresh: force)
+                try await backend.sourcesForDay(kind: .favorites, day: day, forceRefresh: force, pastDays: false)
             }
         ) else {
             return

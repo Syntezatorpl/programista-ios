@@ -1,7 +1,7 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Krok 16b: ekran „Przypomnienia” (`docs/ios/powiadomienia.md`, sekcja 8) — z menu „Więcej”,
+/// Ekran „Przypomnienia” (`docs/ios/powiadomienia.md`) — z menu „Więcej”,
 /// ze stuknięcia powiadomienia strażnika i przypomnienia już usuniętego.
 /// - Pierwszy wiersz: łącze „Ustawienia powiadomień” z wartością („15 minut przed emisją”).
 /// - Sekcje po dniach z nagłówkami („Dziś, środa, 9 grudnia”), w każdej przypomnienia rosnąco;
@@ -12,7 +12,7 @@ import SwiftUI
 ///   poprzednim, albo na „Ustawieniach powiadomień”).
 /// - „Usuń wszystkie przypomnienia” z natywnym potwierdzeniem; potem fokus na „Ustawieniach
 ///   powiadomień”.
-/// - Krok 20: przeniesienia fokusu po usunięciu idą próbami `FocusPlanner` (prośba `FocusRequest`
+/// - Przeniesienia fokusu po usunięciu idą próbami `FocusPlanner` (prośba `FocusRequest`
 ///   do `listFocus`), a ogłoszenie czeka na zamknięcie okna potwierdzenia (`holdForOverlay`);
 ///   po zamknięciu arkusza „Edytuj przypomnienie…” fokus wraca na wiersz (a gdy przypomnienie
 ///   usunięto w arkuszu — na następny).
@@ -147,7 +147,7 @@ private struct RemindersList: View {
         }
     }
 
-    /// Krok 20: próbami `FocusPlanner` (jak po przejściu), nie jednym ustawieniem po 300 ms —
+    /// Próbami `FocusPlanner` (jak po przejściu), nie jednym ustawieniem po 300 ms —
     /// okno potwierdzenia i menu kontekstowe zamykają się z animacją, po której VoiceOver sam
     /// przenosi fokus.
     private func moveFocus(to target: String) {
@@ -159,28 +159,18 @@ private struct RemindersList: View {
 /// w kolejnych; dla VoiceOver jedna etykieta z pakietu.
 struct ReminderListRowView: View {
     let row: ReminderListRow
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        layout {
-            Text(row.timeText)
-                .font(.body.monospacedDigit())
-                .fontWeight(.semibold)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(row.titleText)
-                Text(row.stationText)
+        TimeColumnRow(time: row.timeText) {
+            Text(row.titleText)
+            Text(row.stationText)
+                .font(.subheadline)
+            Text(row.timingText)
+                .font(.subheadline)
+            ForEach(row.annotations, id: \.self) { annotation in
+                Text(annotation)
                     .font(.subheadline)
-                Text(row.timingText)
-                    .font(.subheadline)
-                ForEach(row.annotations, id: \.self) { annotation in
-                    Text(annotation)
-                        .font(.subheadline)
-                }
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
 }

@@ -1,16 +1,21 @@
 import ProgramistaKit
 import SwiftUI
 
-/// „wg dni”, drugi poziom: stacje dnia (`sources_for_day`), z filtrem stacji
-/// i ulubionymi jak na ekranie głównym.
+/// „wg dni”, drugi poziom: stacje dnia (`sources_for_day`).
+///
+/// Telewizja i Radio: z filtrem stacji, ulubionymi i komunikatem pustej listy, jak na ekranie
+/// głównym. Zakładka udogodnień (`accessibilityTab`, rodzaj `tv_accessibility`): stacje dnia
+/// z pasującymi programami, bez pola „Filtr stacji” i bez ulubionych — desktop nie ma ich
+/// w tej zakładce, a pole, które niczego nie filtruje, myliłoby.
 struct DayStationsScreen: View {
-    @Environment(AppServices.self) private var services
     @State private var model: DayStationsModel
     @State private var planner = FocusPlanner()
     @AccessibilityFocusState private var focusedRow: String?
+    private let accessibilityTab: Bool
 
-    init(model: DayStationsModel) {
+    init(model: DayStationsModel, accessibilityTab: Bool = false) {
         _model = State(initialValue: model)
+        self.accessibilityTab = accessibilityTab
     }
 
     var body: some View {
@@ -32,7 +37,7 @@ struct DayStationsScreen: View {
                 } header: {
                     SectionHeader(ShellText.stationsHeader)
                 }
-            } else if model.stations.phase == .loaded {
+            } else if !accessibilityTab, model.stations.phase == .loaded {
                 Section {
                     Text(UIText.noStations)
                         .accessibilityIdentifier("emptyText")
@@ -41,11 +46,7 @@ struct DayStationsScreen: View {
         }
         .navigationTitle(model.title)
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(
-            text: filterBinding,
-            placement: .navigationBarDrawer(displayMode: .always),
-            prompt: Text(UIText.stationFilter)
-        )
+        .modifier(StationFilterField(isOn: !accessibilityTab, text: filterBinding))
         .refreshable {
             await model.load(forceRefresh: true)
         }
@@ -77,10 +78,29 @@ struct DayStationsScreen: View {
     }
 
     private func favoriteAction(for row: StationRow) -> (() -> Void)? {
-        guard row.favoriteActionName != nil else { return nil }
+        guard !accessibilityTab, row.favoriteActionName != nil else { return nil }
         let station = row.station
         return {
             Task { await model.toggleFavorite(station) }
+        }
+    }
+}
+
+/// Pole „Filtr stacji” w pasku nawigacji (zawsze widoczne).
+private struct StationFilterField: ViewModifier {
+    let isOn: Bool
+    let text: Binding<String>
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isOn {
+            content.searchable(
+                text: text,
+                placement: .navigationBarDrawer(displayMode: .always),
+                prompt: Text(UIText.stationFilter)
+            )
+        } else {
+            content
         }
     }
 }

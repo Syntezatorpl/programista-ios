@@ -100,6 +100,7 @@ public enum UIText {
     // MARK: widok „wg kategorii” (`TvTab`)
     public static let loadingCategories = "Ładowanie kategorii kanałów z Teleman.pl…"
     public static let noCategories = "Brak kategorii kanałów."
+    /// Pole wyboru desktopu (bez znaku skrótu „&”).
     public static let liveOnlyToggle = "Pokaż tylko programy na żywo"
     public static let liveOnlyHint = "Ogranicz kategorię Sport do transmisji oznaczonych jako na żywo w Teleman.pl"
     public static let loadingLiveSport = "Pobieranie transmisji sportowych na żywo…"
@@ -200,7 +201,8 @@ public enum UIText {
 
     // MARK: zgłoszenie (`gui/feedback_dialog.py`)
     /// Adaptacja: zgłoszenie trafia do osoby utrzymującej port, nie do autora
-    /// (desktop: „Zgłoszenie do autora”; menu: „Zgłoś błąd / sugestię…”).
+    /// (desktop: „Zgłoszenie do autora”; menu: „Zgłoś błąd / sugestię…” — ukośnik byłby
+    /// czytany na głos). Także pozycja menu „Więcej”.
     public static let feedbackTitle = "Zgłoś błąd lub sugestię"
     public static let feedbackKindLabel = "Kategoria"
     public static let feedbackTitleField = "Tytuł"

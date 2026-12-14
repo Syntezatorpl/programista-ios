@@ -1,29 +1,26 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Krok 20, część C — wspólny wybór z menu: „Widok” (krok 19), „Odstęp” (arkusz „Przypomnienie”
-/// i „Ustawienia powiadomień”), „Kategoria” i „Plik logu” (formularz zgłoszenia).
+/// Wspólny wybór z menu: „Widok”, „Odstęp” (arkusz „Przypomnienie” i „Ustawienia
+/// powiadomień”), „Kategoria” i „Plik logu” (formularz zgłoszenia).
 ///
-/// `Picker` w stylu `.menu` jest w liście platformowym `UIButton` z menu i VoiceOver na iPhonie
-/// (iOS 27) czyta go „…, przycisk przycisk” — tak brzmiał „Widok” do kroku 18 i „Odstęp”
-/// w trzecim teście (punkt 121). `Menu` SwiftUI z systemowym wyborem w środku (`Picker` w stylu
+/// `Picker` w stylu `.menu` jest w liście platformowym `UIButton` z menu i VoiceOver czyta go
+/// „…, przycisk przycisk”. `Menu` SwiftUI z systemowym wyborem w środku (`Picker` w stylu
 /// `.inline`: wybrana pozycja ma znacznik i cechę „wybrany”) i bez publicznej cechy przycisku
-/// (`MenuControlKind`) brzmi „Widok, wg kanałów, przycisk” — potwierdzone przez właściciela
-/// w trzecim teście (punkt 11). Etykieta dla VoiceOver: „<nazwa>, <wybrana wartość>”, nazwa dla
-/// Sterowania głosem: sama nazwa; punkt aktywacji na środku (bez tego `Menu` w wierszu listy ma
-/// punkt (inf, inf) — przebieg 21).
+/// (`menuControlAccessibility`) brzmi „Widok, wg kanałów, przycisk”. Etykieta dla VoiceOver:
+/// „<nazwa>, <wybrana wartość>”, nazwa dla Sterowania głosem: sama nazwa; punkt aktywacji na
+/// środku (bez tego `Menu` w wierszu listy ma punkt (inf, inf)).
 ///
-/// `keepsFocusAfterChoice` (krok 20, drugie odczytanie punktu 121): po wyborze pozycji menu się
-/// zamyka, a fokus VoiceOver ma zostać na kontrolce — jeśli system przeniesie go gdzie indziej
-/// (np. na „Wróć”, gdy lista pod spodem się przebuduje), wraca próbami `FocusPlanner`. „Widok”
-/// tego nie używa: zmiana widoku zmienia listę i fokus ustawia ekran (bez zmian od kroku 19).
+/// `keepsFocusAfterChoice`: po wyborze pozycji menu się zamyka, a fokus VoiceOver ma zostać na
+/// kontrolce — jeśli system przeniesie go gdzie indziej (np. na „Wróć”, gdy lista pod spodem się
+/// przebuduje), wraca próbami `FocusPlanner`. „Widok” tego nie używa: zmiana widoku zmienia
+/// listę i fokus ustawia ekran.
 struct ChoiceMenu<Value: Hashable>: View {
     let title: String
     let values: [Value]
     @Binding var selection: Value
     let valueTitle: (Value) -> String
     let identifier: String
-    var kind: MenuControlKind = .choice
     var keepsFocusAfterChoice = false
     /// Rośnie przy każdym wyborze (tylko z `keepsFocusAfterChoice`).
     @State private var choices = 0
@@ -45,12 +42,11 @@ struct ChoiceMenu<Value: Hashable>: View {
         .accessibilityLabel(Text(verbatim: "\(title), \(valueTitle(selection))"))
         .accessibilityInputLabels([Text(verbatim: title)])
         .accessibilityActivationPoint(UnitPoint.center)
-        .menuControlAccessibility(kind)
+        .menuControlAccessibility()
         .accessibilityIdentifier(identifier)
-        // Przebieg 30: audyt dostępności na ekranie Szukaj (z „Widok” w tej samej sekcji co
-        // wiersz stanu i „Pokaż więcej” z własnymi stanami fokusu) zawieszał się — „Widok” jest
-        // więc dokładnie taki jak w kroku 19, a stan fokusu ma tylko kontrolka z
-        // `keepsFocusAfterChoice`.
+        // Stan fokusu ma tylko kontrolka z `keepsFocusAfterChoice`: z nim na „Widok” (w tej samej
+        // sekcji co wiersz stanu i „Pokaż więcej” z własnymi stanami fokusu) audyt dostępności
+        // ekranu Szukaj się zawiesza.
         .modifier(ChoiceFocusKeeper(isOn: keepsFocusAfterChoice, identifier: identifier, choices: choices))
     }
 
@@ -67,7 +63,7 @@ struct ChoiceMenu<Value: Hashable>: View {
     }
 }
 
-/// Krok 20: po wyborze pozycji menu się zamyka, a fokus VoiceOver ma zostać na kontrolce — jeśli
+/// Po wyborze pozycji menu się zamyka, a fokus VoiceOver ma zostać na kontrolce — jeśli
 /// system przeniesie go gdzie indziej (np. na „Wróć”, gdy lista pod spodem się przebuduje),
 /// wraca próbami `FocusPlanner`; ogłoszenie zmiany czeka (`focusWillMove`). Bez `isOn` —
 /// kontrolka bez zmian.
@@ -128,10 +124,7 @@ struct ChoiceMenuLabel: View {
 
     var body: some View {
         let large = dynamicTypeSize.isAccessibilitySize
-        let layout = large
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        layout {
+        dynamicTypeSize.rowLayout {
             Text(title)
                 .foregroundStyle(Color(uiColor: .label))
                 .fixedSize(horizontal: false, vertical: true)
@@ -139,8 +132,8 @@ struct ChoiceMenuLabel: View {
                 Spacer(minLength: 0)
             }
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                // Krok 16b (uwaga z kroku 19, część C): przy największym tekście napis łamie się
-                // w dwóch liniach — wyrównany do lewej, nie wyśrodkowany.
+                // Przy największym tekście napis łamie się w dwóch liniach — wyrównany do lewej,
+                // nie wyśrodkowany.
                 Text(value)
                     .foregroundStyle(Color(uiColor: .label))
                     .multilineTextAlignment(.leading)

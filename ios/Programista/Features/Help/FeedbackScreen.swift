@@ -1,14 +1,13 @@
 import ProgramistaKit
 import SwiftUI
 
-/// „Zgłoś błąd lub sugestię” (krok 10; `FeedbackDialog` desktopu, PLAN.md, sekcja 5:
-/// zamiennik). Ten sam formularz co w oryginale — kategoria, tytuł, opis, e-mail
-/// (opcjonalnie), „Dołącz log” z wyborem pliku logu — i ta sama walidacja („Tytuł jest
-/// wymagany.”, potem „Opis jest wymagany.”). „Wyślij” przygotowuje zgłoszenie w moście
-/// (`feedback_prepare`) i otwiera systemowy arkusz udostępniania: użytkownik wybiera
-/// aplikację i odbiorcę. Nic nie trafia do usługi Sygnalista autora, a aplikacja nie zna
-/// żadnego adresu odbiorcy. „Anuluj” desktopu zastępuje przycisk Wstecz i gest
-/// „szorowania”.
+/// „Zgłoś błąd lub sugestię” (zamiennik `FeedbackDialog` desktopu). Ten sam formularz co
+/// w oryginale — kategoria, tytuł, opis, e-mail (opcjonalnie), „Dołącz log” z wyborem pliku
+/// logu — i ta sama walidacja („Tytuł jest wymagany.”, potem „Opis jest wymagany.”).
+/// „Wyślij” przygotowuje zgłoszenie w moście (`feedback_prepare`) i otwiera systemowy arkusz
+/// udostępniania: użytkownik wybiera aplikację i odbiorcę. Nic nie trafia do usługi Sygnalista
+/// autora, a aplikacja nie zna żadnego adresu odbiorcy. „Anuluj” desktopu zastępuje przycisk
+/// Wstecz i gest „szorowania”.
 struct FeedbackScreen: View {
     @Environment(AppServices.self) private var services
 
@@ -18,7 +17,7 @@ struct FeedbackScreen: View {
 
     /// W testach interfejsu na atrapie arkusz udostępniania nie jest pokazywany: pliki
     /// z przykładowych odpowiedzi nie istnieją, a arkusz działa poza procesem aplikacji
-    /// (nie da się go odczytać w transkrypcie). Arkusz sprawdza lista kontrolna na telefonie.
+    /// (nie da się go odczytać w transkrypcie). Arkusz sprawdza się ręcznie na urządzeniu.
     private var presentsShareSheet: Bool {
         #if DEBUG
         return !services.launch.usesMock
@@ -28,11 +27,10 @@ struct FeedbackScreen: View {
     }
 }
 
-/// Krok 17 (punkt 76 testu na telefonie: po „Wyślij” bez tytułu komunikat nie został
-/// wypowiedziany, a fokus nie przeszedł na pole): pola „Tytuł (wymagane)” i „Opis
-/// (wymagane)”; po błędzie walidacji formularz przewija się do pola (lista tworzy wiersze
-/// leniwie, więc pole poza ekranem nie mogło dostać fokusu), fokus przechodzi na pole,
-/// a ogłoszenie komunikatu czeka, aż VoiceOver przeczyta pole (`focusWillMove`).
+/// Pola „Tytuł (wymagane)” i „Opis (wymagane)”; po błędzie walidacji formularz przewija się
+/// do pola (lista tworzy wiersze leniwie, więc pole poza ekranem nie może dostać fokusu),
+/// fokus przechodzi na pole, a ogłoszenie komunikatu czeka, aż VoiceOver przeczyta pole
+/// (`focusWillMove`) — inaczej po „Wyślij” bez tytułu komunikat nie zostaje wypowiedziany.
 struct FeedbackFormScreen: View {
     @State private var model: FeedbackFormModel
     private let presentsShareSheet: Bool
@@ -65,8 +63,8 @@ struct FeedbackFormScreen: View {
                     .accessibilityIdentifier("feedbackIntro")
             }
             Section {
-                // Krok 20: wybór z menu jak „Widok” i „Odstęp” (`ChoiceMenu`) — `Picker` w stylu
-                // `.menu` VoiceOver na iPhonie czytał „…, przycisk przycisk”.
+                // Wybór z menu jak „Widok” i „Odstęp” (`ChoiceMenu`) — `Picker` w stylu
+                // `.menu` VoiceOver na iPhonie czyta „…, przycisk przycisk”.
                 ChoiceMenu(
                     title: UIText.feedbackKindLabel,
                     values: FeedbackFormModel.kinds,
@@ -96,7 +94,7 @@ struct FeedbackFormScreen: View {
                         .textInputAutocapitalization(.sentences)
                         .frame(minHeight: 44)
                         // Pole wielowierszowe to `UITextView`, który nie dostaje nazwy z tytułu
-                        // pola: transkrypt pokazał je bez etykiety, z „Opis” tylko jako wartością.
+                        // pola: bez tej etykiety jest bez nazwy, z „Opis” tylko jako wartością.
                         .accessibilityLabel(Text(FeedbackText.descriptionField))
                         .accessibilityFocused($focusedField, equals: .description)
                         .accessibilityHint(Text(validationMessage(for: .description) ?? ""))
@@ -196,8 +194,8 @@ struct FeedbackFormScreen: View {
     /// potem fokus VoiceOver na pole z błędem albo arkusz udostępniania. Po ukończonym
     /// udostępnieniu formularz się zamyka, jak okno desktopu po wysłaniu.
     private func send(_ proxy: ScrollViewProxy) {
-        // Krok 17: ogłoszenie walidacji poczeka, aż fokus stanie na polu i VoiceOver je
-        // przeczyta — inaczej przeniesienie fokusu przerywało ogłoszenie.
+        // Ogłoszenie walidacji poczeka, aż fokus stanie na polu i VoiceOver je przeczyta
+        // — inaczej przeniesienie fokusu przerwałoby ogłoszenie.
         services?.announcer.focusWillMove(after: .milliseconds(600))
         Task {
             guard let prepared = await model.prepare() else {
@@ -209,7 +207,7 @@ struct FeedbackFormScreen: View {
             guard presentsShareSheet else { return }
             let shown = ShareSheetPresenter.present(items: prepared.shareItems) { completed in
                 if completed {
-                    // Krok 20: arkusz udostępniania się zamyka, a formularz znika — ogłoszenie
+                    // Arkusz udostępniania się zamyka, a formularz znika — ogłoszenie
                     // „Zgłoszenie przekazano…” czeka na fokus po powrocie (jak po zamknięciu
                     // arkusza „Przypomnienie”).
                     services?.announcer.focusWillMove(after: FocusPlanner.defaultFocusAttempts[0])

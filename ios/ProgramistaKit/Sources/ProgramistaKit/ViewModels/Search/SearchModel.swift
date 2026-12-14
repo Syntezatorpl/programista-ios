@@ -124,7 +124,7 @@ public final class SearchModel {
         state = state.startingLoad()
         statusText = UIText.searching
         let backend = context.backend
-        let outcome = await context.run(requests, request, startAnnouncement: AnnouncementTexts.searching) {
+        let outcome = await context.run(requests, request, startAnnouncement: UIText.searching) {
             try await backend.search(query: text, kinds: kinds)
         }
         switch outcome {

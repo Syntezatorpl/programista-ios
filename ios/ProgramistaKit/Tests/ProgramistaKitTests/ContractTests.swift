@@ -312,9 +312,9 @@ struct EncodingTests {
         typealias Call = (file: String, run: () async throws -> Void)
         let calls: [Call] = [
             ("list_sources--tv.json", { _ = try await backend.listSources(kind: .tv, forceRefresh: false) }),
-            ("list_days--radio.json", { _ = try await backend.listDays(kind: .radio, forceRefresh: false) }),
-            ("days_for_source--tv.json", { _ = try await backend.daysForSource(kind: .tv, source: tvp1, forceRefresh: false) }),
-            ("sources_for_day--tv.json", { _ = try await backend.sourcesForDay(kind: .tv, day: fixtureToday, forceRefresh: false) }),
+            ("list_days--radio.json", { _ = try await backend.listDays(kind: .radio, forceRefresh: false, pastDays: false) }),
+            ("days_for_source--tv.json", { _ = try await backend.daysForSource(kind: .tv, source: tvp1, forceRefresh: false, pastDays: false) }),
+            ("sources_for_day--tv.json", { _ = try await backend.sourcesForDay(kind: .tv, day: fixtureToday, forceRefresh: false, pastDays: false) }),
             ("get_schedule--tv.json", { _ = try await backend.schedule(kind: .tv, source: tvp1, day: fixtureToday, forceRefresh: false) }),
             ("get_details--tv.json", { _ = try await backend.details(kind: .tv, item: tvSchedule.items[0], forceRefresh: false) }),
             ("now_tv_details.json", { _ = try await backend.nowTvDetails(item: now.items[0], forceRefresh: false) }),

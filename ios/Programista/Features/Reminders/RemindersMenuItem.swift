@@ -1,7 +1,7 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Pozycja „Przypomnienia” w menu „Więcej” (krok 16b, decyzja właściciela 7): zaraz pod
+/// Pozycja „Przypomnienia” w menu „Więcej”: zaraz pod
 /// „Programy archiwalne”, poza sekcjami — obie otwierają ekran z treścią. Bez skrótu
 /// klawiatury (aplikacja jest obsługiwana dotykiem i gestami).
 struct RemindersMenuItem: View {

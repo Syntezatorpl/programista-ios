@@ -1,8 +1,8 @@
 import Foundation
 
 /// Ustawienia aplikacji uruchomionej przez test interfejsu (zmienne środowiska
-/// `launchEnvironment`; ustawia je wyłącznie test). Atrapę, jej wariant i kanał wymiany
-/// aplikacja obsługuje tylko w konfiguracji Debug; zakładkę i wygląd czyta w każdej.
+/// `launchEnvironment`; ustawia je wyłącznie test). Zmienne są czytane tylko w konfiguracji
+/// Debug; w wydaniu wszystkie ustawienia mają wartości domyślne.
 ///
 /// - `PROGRAMISTA_UI_ATRAPA=1` — zaplecze z przykładowych odpowiedzi (`UITestTransport`)
 ///   zamiast Pythona: powtarzalne dane, bez sieci.
@@ -47,14 +47,20 @@ public struct UITestLaunchOptions: Hashable, Sendable {
     public var channelDirectory: String?
 
     public init(environment: [String: String]) {
-        usesMock = environment[Self.mockKey] == "1"
         #if DEBUG
+        usesMock = environment[Self.mockKey] == "1"
         scenario = environment[Self.scenarioKey].flatMap(UITestScenario.init(rawValue:)) ?? .standard
-        #endif
         initialTab = environment[Self.tabKey].flatMap(AppTab.init(launchValue:))
         appearance = environment[Self.appearanceKey].flatMap(Appearance.init(rawValue:))
         textSize = environment[Self.textSizeKey].flatMap(TextSize.init(rawValue:)) ?? .standard
         channelDirectory = environment[Self.channelKey].flatMap { $0.isEmpty ? nil : $0 }
+        #else
+        usesMock = false
+        initialTab = nil
+        appearance = nil
+        textSize = .standard
+        channelDirectory = nil
+        #endif
     }
 
     #if DEBUG
@@ -78,17 +84,11 @@ public struct UITestRequest: Codable, Hashable, Sendable {
         case transcript = "transkrypt"
         /// Wykonanie akcji niestandardowej VoiceOver na elemencie o danej etykiecie.
         case customAction = "akcja"
-        /// Diagnostyka: klasy i etykiety elementów paska zakładek i nawigacji (do logu testu).
-        case diagnostics = "diagnostyka"
-        /// Surowe dane dostępności kontrolek o identyfikatorach z pola `element` (oddzielonych
-        /// przecinkami) — klasa, bity cech, elementy w środku (do logu testu).
-        case controls = "kontrolki"
         /// Aktywacja elementu o identyfikatorze z pola `element` tak, jak robi to VoiceOver
         /// przy stuknięciu dwukrotnym (`accessibilityActivate`); wynik i punkt aktywacji.
         case activate = "aktywuj"
-        /// Akcje niestandardowe wiersza o identyfikatorze z pola `element` i jego przodków
-        /// (kontenery dostępności, komórka listy, widok kolekcji) z liczbą akcji o nazwie
-        /// z pola `akcja`.
+        /// Akcje niestandardowe elementu wiersza o identyfikatorze z pola `element` z liczbą akcji
+        /// o nazwie z pola `akcja`.
         case rowActions = "akcje-wiersza"
         /// Oczekujące powiadomienia przypomnień (centrum atrapy albo systemu) — identyfikator,
         /// chwila czasu polskiego, tytuł, treść, kategoria; na końcu stan zgody.

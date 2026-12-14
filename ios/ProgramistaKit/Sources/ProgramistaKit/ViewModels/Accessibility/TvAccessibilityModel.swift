@@ -101,7 +101,7 @@ public final class TvAccessibilityModel {
         analysisError = nil
         lastAnnouncedPercent = nil
         // Start z opóźnieniem (na ciepłym cache analiza trwa około sekundy).
-        let announceTask = context.scheduleStartAnnouncement(AnnouncementTexts.analyzing) { [weak self] in
+        let announceTask = context.scheduleStartAnnouncement(UIText.analyzing) { [weak self] in
             guard let self else { return false }
             return self.announcesWork && self.analysis == .running && self.analysisRequests.isCurrent(request)
         }

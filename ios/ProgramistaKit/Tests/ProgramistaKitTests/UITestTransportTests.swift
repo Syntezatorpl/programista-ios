@@ -181,10 +181,10 @@ struct EarlierProgramsScenarioTests {
 struct EarlierDaysScenarioTests {
     @Test func standardScenarioHasNoButton() async throws {
         let plain = UITestBackend(catalog: fixtureCatalog, scenario: .standard)
-        let days = try await plain.listDays(kind: .tv, forceRefresh: false)
+        let days = try await plain.listDays(kind: .tv, forceRefresh: false, pastDays: false)
         #expect(days.canLoadEarlier == false, "w zwykłej atrapie bez przycisku — transkrypty innych ekranów bez minionych dni")
         #expect(days.days.count == 14)
-        let station = try await plain.daysForSource(kind: .tv, source: Stations.tvp1, forceRefresh: false)
+        let station = try await plain.daysForSource(kind: .tv, source: Stations.tvp1, forceRefresh: false, pastDays: false)
         #expect(station.canLoadEarlier == false)
         let categories = try await plain.tvCategories(forceRefresh: false)
         #expect(categories.earlierDays == [])
@@ -192,7 +192,7 @@ struct EarlierDaysScenarioTests {
 
     @Test func earlierDaysScenarioAddsTwoDays() async throws {
         let backend = UITestBackend(catalog: fixtureCatalog, scenario: .earlierDays)
-        let days = try await backend.listDays(kind: .radio, forceRefresh: false)
+        let days = try await backend.listDays(kind: .radio, forceRefresh: false, pastDays: false)
         #expect(days.canLoadEarlier == true)
         let past = try await backend.listDays(kind: .radio, forceRefresh: false, pastDays: true)
         #expect(past.days.prefix(2) == [day("2026-12-06"), day("2026-12-07")])
@@ -207,7 +207,7 @@ struct EarlierDaysScenarioTests {
     @Test func pastFixturesOnlyForPastRequests() async throws {
         let mock = MockTransport(catalog: fixtureCatalog)
         let backend = MockBackend(mock)
-        let jedynka = try await backend.daysForSource(kind: .radio, source: Stations.jedynka, forceRefresh: false)
+        let jedynka = try await backend.daysForSource(kind: .radio, source: Stations.jedynka, forceRefresh: false, pastDays: false)
         #expect(jedynka.pastDays == false, "zwykłe wywołanie nie dostaje przykładu z minionymi dniami")
         let past = try await backend.daysForSource(kind: .radio, source: Stations.jedynka, forceRefresh: false, pastDays: true)
         #expect(past.pastDays == true)

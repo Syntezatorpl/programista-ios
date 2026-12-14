@@ -22,10 +22,10 @@ struct FavoritesInterfaceTests {
     // MARK: teksty
 
     @Test func textsAreLiteralShortAndReadable() {
-        #expect(FavoritesText.remove == "Usuń z ulubionych")
+        #expect(UIText.removeFavorite == "Usuń z ulubionych")
         #expect(FavoritesText.sectionTitle(.radio) == "Radio")
         #expect(FavoritesText.sectionTitle(.tv) == "Telewizja")
-        #expect(FavoritesText.empty == "Brak ulubionych stacji.")
+        #expect(UIText.noFavorites == "Brak ulubionych stacji.")
         #expect(FavoritesText.editModeRowLabel("TVP 1") == "Usuń, TVP 1")
         for text in [FavoritesText.emptyHint] {
             expectBrailleFriendly(text)

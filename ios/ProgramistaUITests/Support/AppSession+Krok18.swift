@@ -1,6 +1,6 @@
 import XCTest
 
-/// Pomocnicze kroki testów interfejsu kroku 18 (kanały sportowe, kontrolki z menu).
+/// Pomocnicze kroki testów interfejsu: kanały sportowe, aktywacja jak VoiceOver, wyszukiwanie.
 extension AppSession {
     /// Przełącznik „Pokaż tylko programy na żywo” (przy kanale i w kategorii Sport).
     var liveToggle: XCUIElement {
@@ -14,21 +14,6 @@ extension AppSession {
         let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: liveToggle)
         let result = XCTWaiter().wait(for: [gone], timeout: 6)
         XCTAssertEqual(result, .completed, "Przełącznik na żywo nie powinien być na ekranie: \(description)", file: file, line: line)
-    }
-
-    /// Surowe dane dostępności kontrolek (klasa, bity cech, elementy w środku) do logu przebiegu.
-    func printControlDiagnostics(_ title: String, _ identifiers: [String]) {
-        let text = send(["rodzaj": "kontrolki", "element": identifiers.joined(separator: ",")]) ?? "brak odpowiedzi"
-        print("PROGRAMISTA-KONTROLKI \(title)\n\(text.prefix(12_000))")
-        for identifier in identifiers {
-            let control = element(identifier)
-            guard control.exists else {
-                print("PROGRAMISTA-KONTROLKA-XCUI \(title) \(identifier): brak")
-                continue
-            }
-            print("PROGRAMISTA-KONTROLKA-XCUI \(title) \(identifier): typ \(control.elementType.rawValue), etykieta „\(control.label)”, wartość „\(control.value as? String ?? "-")”, rama \(control.frame), trafialny \(control.isHittable)")
-            print(control.debugDescription.prefix(2_000))
-        }
     }
 
     /// Aktywuje element jak VoiceOver przy stuknięciu dwukrotnym: `accessibilityActivate()`

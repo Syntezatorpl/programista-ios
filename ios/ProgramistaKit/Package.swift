@@ -11,7 +11,7 @@ import PackageDescription
 
 let package = Package(
     name: "ProgramistaKit",
-    platforms: [.iOS(.v17), .macOS(.v14)],
+    platforms: [.iOS(.v18), .macOS(.v14)],
     products: [
         // Biblioteka statyczna: kontrola na Linuksie (ios/linux-checks) linkuje pakiet razem
         // z kodem mostu aplikacji.

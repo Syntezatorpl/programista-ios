@@ -536,12 +536,12 @@ struct RealChecks {
 
         let sources = try await backend.listSources(kind: .radio, forceRefresh: false)
         check(sources.count == 6, "6 wbudowanych stacji radiowych: \(sources.count)")
-        let days = try await backend.listDays(kind: .radio, forceRefresh: false)
+        let days = try await backend.listDays(kind: .radio, forceRefresh: false, pastDays: false)
         check(days.days.first == days.today, "dni radia od dziś")
         if let station = sources.sources.first {
-            let stationDays = try await backend.daysForSource(kind: .radio, source: station, forceRefresh: false)
+            let stationDays = try await backend.daysForSource(kind: .radio, source: station, forceRefresh: false, pastDays: false)
             check(!stationDays.days.isEmpty, "days_for_source: \(stationDays.count)")
-            let dayStations = try await backend.sourcesForDay(kind: .radio, day: days.today, forceRefresh: false)
+            let dayStations = try await backend.sourcesForDay(kind: .radio, day: days.today, forceRefresh: false, pastDays: false)
             check(dayStations.count > 0, "sources_for_day: \(dayStations.count)")
 
             let added = try await backend.favoriteAdd(kind: .radio, source: station)
@@ -650,7 +650,7 @@ struct RealChecks {
         check(sources.count > 6, "po aktualizacji więcej stacji: \(sources.count)")
 
         // Wyszukiwanie lokalne: po obejrzeniu ramówki, z zablokowanym serwerem autora.
-        let days = try await backend.listDays(kind: .radio, forceRefresh: false)
+        let days = try await backend.listDays(kind: .radio, forceRefresh: false, pastDays: false)
         var title: String?
         for station in sources.sources.prefix(8) where title == nil {
             if let schedule = try? await backend.schedule(kind: .radio, source: station, day: days.today, forceRefresh: false),

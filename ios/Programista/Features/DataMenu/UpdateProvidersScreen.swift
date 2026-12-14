@@ -1,7 +1,7 @@
 import ProgramistaKit
 import SwiftUI
 
-/// „Aktualizuj dostawców” (Ctrl+U desktopu, krok 10): ekran otwierany z menu „Więcej”.
+/// „Aktualizuj dostawców” (Ctrl+U desktopu): ekran otwierany z menu „Więcej”.
 /// Przy pierwszym pojawieniu się od razu uruchamia aktualizację
 /// (`services.maintenance`, wspólny model z ekranem „O programie” i sprawdzeniem przy
 /// starcie) i pokazuje to, co desktop pokazuje na pasku stanu, oraz więcej:
@@ -68,7 +68,7 @@ struct UpdateProvidersScreen: View {
                 }
             }
         }
-        .navigationTitle(ShellText.updateProviders)
+        .navigationTitle(UIText.updateProviders)
         .navigationBarTitleDisplayMode(.inline)
         .refreshable {
             await Task { await maintenance.updateProviders() }.value

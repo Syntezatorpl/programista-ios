@@ -89,7 +89,7 @@ public final class ArchiveModel {
     public func loadYears(forceRefresh: Bool = false) async {
         let backend = context.backend
         guard let result = await context.load(
-            \.years, of: self, requests: yearRequests, startAnnouncement: AnnouncementTexts.loading, {
+            \.years, of: self, requests: yearRequests, startAnnouncement: UIText.loading, {
                 try await backend.archiveYears()
             }
         ) else {

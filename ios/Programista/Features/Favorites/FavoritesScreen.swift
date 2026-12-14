@@ -1,18 +1,15 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Ekran główny zakładki Ulubione (krok 8; desktop: `FavoritesTab`):
+/// Ekran główny zakładki Ulubione (desktop: `FavoritesTab`):
 /// - wybór widoku „wg kanałów” albo „wg dni”, jak w pozostałych zakładkach ramówek;
-/// - „wg kanałów”: sekcje Radio i Telewizja ze stacjami (bez prefiksu „Radio: ” / „TV: ”,
-///   krok 17) → dni stacji → programy → szczegóły (ekrany wspólnej przeglądarki
-///   z `Features/Schedule/`);
+/// - „wg kanałów”: sekcje Radio i Telewizja ze stacjami (bez prefiksu „Radio: ” / „TV: ”)
+///   → dni stacji → programy → szczegóły (ekrany wspólnej przeglądarki z `Features/Schedule/`);
 /// - „wg dni”: dni → ulubione stacje dnia → programy → szczegóły;
-/// - usuwanie: drogi z `FavoriteActionsModifier` (bez VoiceOver przesunięcie w bok i menu
-///   kontekstowe, przy VoiceOver menu kontekstowe i akcja nazwana na pokrętle „Czynności”)
-///   i tryb edycji (przycisk „Edytuj”); ogłoszenie z nazwą stacji, fokus na sąsiedni
-///   wiersz albo komunikat pustej listy. Krok 17: bez przycisku „Usuń z ulubionych: …”
-///   nad listą i bez klawisza Delete (działały na wierszu ostatnio wskazanym fokusem,
-///   więc mogły usunąć nie tę stację — punkt 52 testu na telefonie; PLAN.md, sekcja 5);
+/// - usuwanie: drogi z `FavoriteActionsModifier` i tryb edycji (przycisk „Edytuj”);
+///   ogłoszenie z nazwą stacji, fokus na sąsiedni wiersz albo komunikat pustej listy. Bez
+///   przycisku „Usuń z ulubionych: …” nad listą i bez klawisza Delete: działałyby na wierszu
+///   ostatnio wskazanym fokusem, więc mogłyby usunąć nie tę stację;
 /// - pusta lista: komunikat z podpowiedzią, jak dodać stację.
 struct FavoritesScreen: View {
     @Environment(AppServices.self) private var services
@@ -23,7 +20,7 @@ struct FavoritesScreen: View {
     /// zostanie pusta i przycisk zniknie.
     @State private var editMode: EditMode = .inactive
     @AccessibilityFocusState private var focusedRow: String?
-    /// Krok 27: przy VoiceOver tryb edycji bez systemowego usuwania (`systemDeleteInFavoritesEditMode`).
+    /// Przy VoiceOver tryb edycji bez systemowego usuwania (`RowActionWays`).
     @Environment(\.accessibilityVoiceOverEnabled) private var voiceOverEnabled
 
     /// Typ z nazwą modułu: `ModelContext` ma też SwiftData.
@@ -125,16 +122,11 @@ struct FavoritesScreen: View {
                     }
                     .accessibilityFocused($focusedRow, equals: FavoriteRows.focusID(row.station))
                 }
-                // Krok 20: usuwanie systemowe tylko w trybie edycji („Usuń, TVP 1”). Poza nim
-                // `onDelete` dawałby wierszowi systemowe przesunięcie „Usuń” — na iPhonie
-                // (`ios-cm-27`) najpewniej jedyna pozycja na pokrętle w Ulubionych — czyli drugą
-                // pozycję obok akcji nazwanej „Usuń z ulubionych” (krok 21; jedna czynność —
-                // jedno źródło); bez VoiceOver przesunięcie i tak daje „Usuń z ulubionych”
-                // (`FavoriteActionsModifier`).
-                // Krok 27: przy VoiceOver także w trybie edycji bez `onDelete` — jego czynność
-                // „Usuń” była na pokrętle obok „Usuń z ulubionych” i aktywacji wiersza
-                // (zgłoszenie właściciela z telefonu, 2026-12-11). Wiersz podaje wtedy sam
-                // etykietę „Usuń, TVP 1” (`FavoriteStationRow`).
+                // Systemowe usuwanie tylko w trybie edycji i tylko bez VoiceOver. Poza trybem
+                // edycji `onDelete` dawałby wierszowi systemowe przesunięcie „Usuń”, a przy
+                // VoiceOver jego czynność „Usuń” — drugą pozycję na pokrętle obok akcji nazwanej
+                // „Usuń z ulubionych”. Przy VoiceOver etykietę „Usuń, TVP 1” w trybie edycji
+                // podaje wiersz (`FavoriteStationRow`).
                 .onDelete(perform: editMode.isEditing && systemDeleteInEditMode ? { (offsets: IndexSet) in
                     removeInEditMode(offsets, in: section)
                 } : nil)
@@ -146,35 +138,16 @@ struct FavoritesScreen: View {
 
     // MARK: - wg dni
 
-    @ViewBuilder
     private var daysContent: some View {
-        // Krok 28: „Pokaż wcześniejsze dni” na początku listy dni.
-        EarlierDaysSection(
-            isShown: model.browser.showsEarlierDaysButton, isLoading: model.browser.isLoadingEarlierDays,
-            focus: $focusedRow
-        ) {
-            Task { await model.browser.loadEarlierDays() }
-        }
-        LoadStateSection(state: model.browser.days, loadingText: AnnouncementTexts.loadingDays) {
+        DayListSections(browser: model.browser, focus: $focusedRow) {
             Task { await model.browser.load() }
-        }
-        let rows = model.browser.dayRows
-        if !rows.isEmpty {
-            Section {
-                ForEach(rows) { row in
-                    DayRowView(row: row, route: DayRoute(day: row.day))
-                        .accessibilityFocused($focusedRow, equals: ScheduleBrowserModel.focusID(row.day))
-                }
-            } header: {
-                SectionHeader(ShellText.daysHeader)
-            }
         }
     }
 
     // MARK: - Usuwanie
 
     private var systemDeleteInEditMode: Bool {
-        FavoriteActionsVariant.systemDeleteInFavoritesEditMode(voiceOverEnabled: voiceOverEnabled)
+        RowActionWays(voiceOverEnabled: voiceOverEnabled).systemDeleteInEditMode
     }
 
     private func remove(_ station: Station) {

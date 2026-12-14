@@ -2,7 +2,7 @@ import ProgramistaKit
 import UIKit
 
 /// Systemowy arkusz udostępniania (`UIActivityViewController`) pokazany nad najwyższym
-/// ekranem aplikacji (krok 10: wysyłka zgłoszenia i udostępnianie logu). Pokazywany
+/// ekranem aplikacji (wysyłka zgłoszenia i udostępnianie logu). Pokazywany
 /// z UIKit, a nie jako treść arkusza SwiftUI: po wybraniu aplikacji kontroler sam się
 /// zamyka, a w arkuszu SwiftUI zostawiałby pusty arkusz. Zamykanie gestem „szorowania”
 /// VoiceOver i przyciskiem zapewnia system.

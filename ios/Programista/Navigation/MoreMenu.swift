@@ -12,10 +12,9 @@ struct MoreMenuActions {
     let open: (MoreDestination) -> Void
 }
 
-/// Menu „Więcej” w pasku nawigacji (PLAN.md, sekcja 5): Programy archiwalne oraz
-/// polecenia menu Dane i Pomoc wersji desktop. Plik wspólny — kroki 8–10 go nie
-/// zmieniają: każda pozycja jest osobnym widokiem w pliku swojej funkcji
-/// (`Features/…/<Nazwa>MenuItem.swift`) i krok podmienia tylko jego treść.
+/// Menu „Więcej” w pasku nawigacji: Programy archiwalne, Przypomnienia oraz polecenia menu
+/// Dane i Pomoc wersji desktop. Każda pozycja jest osobnym widokiem w pliku swojej funkcji
+/// (`Features/…/<Nazwa>MenuItem.swift`).
 struct MoreMenu: View {
     let actions: MoreMenuActions
 
@@ -24,8 +23,8 @@ struct MoreMenu: View {
             ArchiveMenuItem(actions: actions)
             RemindersMenuItem(actions: actions)
             Section(ShellText.dataSection) {
-                RefreshMenuItem(actions: actions)
-                ForceRefreshMenuItem(actions: actions)
+                RefreshMenuItem(actions: actions, force: false)
+                RefreshMenuItem(actions: actions, force: true)
                 UpdateProvidersMenuItem(actions: actions)
                 ClearCacheMenuItem(actions: actions)
             }
@@ -36,7 +35,7 @@ struct MoreMenu: View {
         } label: {
             Text(ShellText.moreMenu)
         }
-        .menuControlAccessibility(.moreMenu)
+        .menuControlAccessibility()
         .accessibilityIdentifier("moreMenu")
     }
 }

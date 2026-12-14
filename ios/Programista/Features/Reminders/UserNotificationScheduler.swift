@@ -2,9 +2,9 @@ import Foundation
 import ProgramistaKit
 import UserNotifications
 
-/// Krok 16b: centrum powiadomień systemu widziane przez pakiet (`NotificationScheduling`,
-/// `docs/ios/powiadomienia.md`, sekcje 6.1–6.3, 6.9 i 6.10). Plan, kolejność, budżet 60
-/// miejsc, strażnik i treść liczy pakiet (krok 16a); adapter tylko tłumaczy je na żądania
+/// Centrum powiadomień systemu widziane przez pakiet (`NotificationScheduling`,
+/// `docs/ios/powiadomienia.md`). Plan, kolejność, budżet 60 miejsc, strażnik i treść
+/// liczy pakiet; adapter tylko tłumaczy je na żądania
 /// `UNNotificationRequest`:
 /// - wyzwalacz kalendarzowy z pełną datą w strefie `Europe/Warsaw` (kalendarz i strefa
 ///   w składnikach daty), żeby powiadomienie przyszło w tej samej bezwzględnej chwili także
@@ -13,7 +13,8 @@ import UserNotifications
 /// - kategoria serii z jedną czynnością „Nie przypominaj więcej” (bez `.foreground` —
 ///   wykonuje się w tle), kategoria pojedyncza bez czynności, tekst przy ukrytych podglądach;
 /// - dźwięk domyślny, bez plakietki, wątek = przypomnienie, poziom przerwania z planu
-///   („Pilne” tylko w wariancie TestFlight — krok 13).
+///   („Pilne”, czyli „Time Sensitive”, jest wyłączone: wymaga uprawnienia dostępnego tylko
+///   z płatnym kontem Apple, więc aplikacja nie włącza `timeSensitiveEnabled`).
 /// Stany `provisional` i `ephemeral` liczą się jak zgoda (aplikacja o nie nie prosi).
 final class UserNotificationScheduler: NotificationScheduling, @unchecked Sendable {
     private let center: UNUserNotificationCenter
@@ -22,7 +23,7 @@ final class UserNotificationScheduler: NotificationScheduling, @unchecked Sendab
         self.center = center
     }
 
-    // MARK: zgoda (sekcja 6.1)
+    // MARK: zgoda
 
     func authorization() async -> NotificationAuthorization {
         let settings = await center.notificationSettings()
@@ -49,7 +50,7 @@ final class UserNotificationScheduler: NotificationScheduling, @unchecked Sendab
         }
     }
 
-    // MARK: żądania (sekcja 6.2)
+    // MARK: żądania
 
     func pending() async -> [PendingNotification] {
         let requests = await center.pendingNotificationRequests()
@@ -74,7 +75,7 @@ final class UserNotificationScheduler: NotificationScheduling, @unchecked Sendab
 
     // MARK: tłumaczenie planu
 
-    /// Żądanie z planu pakietu (sekcja 6.10).
+    /// Żądanie z planu pakietu.
     static func request(for notification: PlannedNotification) -> UNNotificationRequest {
         let content = UNMutableNotificationContent()
         content.title = notification.title
@@ -100,7 +101,7 @@ final class UserNotificationScheduler: NotificationScheduling, @unchecked Sendab
         )
     }
 
-    /// Kalendarz gregoriański w strefie `Europe/Warsaw` (sekcja 6.3).
+    /// Kalendarz gregoriański w strefie `Europe/Warsaw`.
     static var warsawCalendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: PolishTimeZone.identifier) ?? TimeZone(secondsFromGMT: 3600)!
@@ -131,7 +132,7 @@ final class UserNotificationScheduler: NotificationScheduling, @unchecked Sendab
         return result
     }
 
-    // MARK: kategorie (sekcja 6.9)
+    // MARK: kategorie
 
     /// Kategorie z czynnością „Nie przypominaj więcej” i tekstem przy ukrytych podglądach.
     /// Rejestrowane przy starcie, przed końcem uruchamiania aplikacji.

@@ -8,7 +8,7 @@ ProgramistaKit to pakiet Swift w `ios/ProgramistaKit/` z całą logiką aplikacj
 
 - Tylko `Foundation` i `Observation`. Żadnego `SwiftUI` ani `UIKit`, żeby pakiet kompilował się i testował na Linuksie.
 - Toolchain: Swift 6.3.3 — ta sama wersja, którą ma Xcode 26.6 na runnerze macOS z kroku 2. Na Linuksie przypięty obrazem `swift:6.3.3-noble` (także skrótem SHA-256) w `.github/workflows/ios-kit-tests.yml`. Domyślny Swift w `ubuntu-latest` to już 6.4.3, dlatego obraz, a nie toolchain z runnera.
-- Tryb języka Swift 6 (pełne sprawdzanie współbieżności). Minimalne platformy: iOS 17, macOS 14.
+- Tryb języka Swift 6 (pełne sprawdzanie współbieżności). Minimalne platformy: iOS 18, macOS 14.
 - Daty i godziny jako własne proste typy, bez `Date` zależnego od strefy. Nazwy dni i miesięcy z własnych tabel, nie z formatterów, więc teksty są identyczne na Linuksie i na iOS.
 - `Observation` (makro `@Observable`) sprawdzone w CI na Linuksie: kompiluje się w 6.3.3, a `withObservationTracking` zgłasza zmiany (test `modelsAreObservable`). Modele widoków są więc obserwowalne bezpośrednio przez SwiftUI na iOS 17 — bez dodatkowej warstwy w aplikacji.
 - Każda kompilacja to przebieg CI (lokalnie nie ma Swifta). Workflow `ios-kit-tests` działa tylko na Linuksie: jeden przebieg to około 1,5 minuty (32 s pobranie obrazu, 43 s kompilacja, 3 s testy).
@@ -346,7 +346,7 @@ Dodatki w pakiecie (od kroku 34 rozdzielone: kandydat do `ReminderCandidate.swif
 ## Dodatki kroku 22 (odświeżenie czynności wiersza)
 
 - `RowActionRefresh` (`VoiceOver/RowActionRefresh.swift`): reguły odświeżenia czynności wiersza po akcji nazwanej z pokrętła „Czynności” (piąty test na telefonie: VoiceOver trzymał starą czynność, aż fokus zszedł z wiersza i wrócił). `actionPerformed(names:opensOverlay:)` przed czynnością (czynności z arkuszem — nic), `namesChanged(to:overlayPresented:)` — opóźnienie odświeżenia (`Timing.afterChange`, 450 ms) albo `nil` (bez akcji z pokrętła, te same nazwy, nakładka, ponad `Timing.window` = 30 s od akcji), `cancel()` — czynność z menu kontekstowego. Kolejność „odświeżenie, potem ogłoszenie”: aplikacja woła z tym samym opóźnieniem `AnnouncementScheduler.focusWillMove(after:)`.
-- W aplikacji: `RowActionsRefresher` i `RowActionsRefreshMode` (`ios/Programista/Shared/RowActionsRefresh.swift`; opis w `docs/ios/interfejs.md`, „Akcje na wierszach”).
+- W aplikacji: `RowActionsRefresher` (`ios/Programista/Shared/RowActionsRefresh.swift`; opis w `docs/ios/interfejs.md`, „Akcje na wierszach”).
 - Testy: `RowActionRefreshTests` (reguły, teksty czynności, kolejność z `AnnouncementScheduler` dla ulubionych i przypomnień, ogłoszenie przerwane odświeżeniem).
 
 ## Dodatki kroku 28 (wcześniejsze dni)

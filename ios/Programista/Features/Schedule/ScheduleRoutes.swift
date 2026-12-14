@@ -1,8 +1,8 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Poziomy nawigacji w głąb przeglądarki ramówek (PLAN.md, sekcja 5: „Drzewo nawigacji
-/// z rozwijaniem → nawigacja w głąb”). Każdy ekran rejestruje cel następnego poziomu.
+/// Poziomy nawigacji w głąb przeglądarki ramówek (zamiast drzewa z rozwijaniem z desktopu).
+/// Każdy ekran rejestruje cel następnego poziomu.
 
 /// „wg kanałów”: stacja → dni stacji.
 struct StationRoute: Hashable {

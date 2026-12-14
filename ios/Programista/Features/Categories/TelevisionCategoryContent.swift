@@ -1,7 +1,7 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Treść trybu „wg kategorii” na ekranie głównym Telewizji (krok 8; desktop: `TvTab`,
+/// Treść trybu „wg kategorii” na ekranie głównym Telewizji (desktop: `TvTab`,
 /// „Widok: wg kategorii”) — sekcja „Kategorie” listy ekranu głównego: „Popularne,
 /// 3 stacje”, „Sportowe, 2 stacje”. Filtr stacji zakładki (`browser.stationFilter`)
 /// ukrywa kategorie bez pasujących stacji i przechodzi do stacji kategorii (jak do stacji

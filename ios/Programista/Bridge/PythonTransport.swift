@@ -35,8 +35,8 @@ struct PythonTransport: BridgeTransport {
         return try await raw(method: method, arguments: arguments)
     }
 
-    /// Wywołanie bez przechwytywania metod (atrapy i testy).
-    func raw(method: String, arguments: Data) async throws -> Data {
+    /// Wywołanie bez przechwytywania metod.
+    private func raw(method: String, arguments: Data) async throws -> Data {
         let text = arguments.isEmpty ? "{}" : String(decoding: arguments, as: UTF8.self)
         let response = try await interpreter.call(method: method, argumentsJSON: text, configuration: configuration)
         if let failure = PythonFailure.layerError(in: response) {

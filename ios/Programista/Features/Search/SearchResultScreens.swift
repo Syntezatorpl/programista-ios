@@ -1,8 +1,8 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Poziomy nawigacji w głąb wyników wyszukiwania (PLAN.md, sekcja 5: „Wyniki w drzewie
-/// stacja/dzień → adaptacja”, jak drzewo `_SearchResultsProvider` desktopu).
+/// Poziomy nawigacji w głąb wyników wyszukiwania (adaptacja drzewa stacja/dzień
+/// `_SearchResultsProvider` desktopu).
 
 /// „wg kanałów”: stacja z wynikami → dni z wynikami.
 struct SearchSourceRoute: Hashable {
@@ -23,7 +23,7 @@ struct SearchProgramsRoute: Hashable {
 /// Dni z wynikami jednej stacji. Dane są już w wynikach wyszukiwania — bez filtra na żywo
 /// ekran niczego nie wczytuje, więc fokus od razu trafia na wybrany dzień albo pierwszy.
 ///
-/// Krok 18: przy stacji typu „Telewizja” ze słowem „sport” w nazwie — przełącznik „Pokaż
+/// Przy stacji typu „Telewizja” ze słowem „sport” w nazwie — przełącznik „Pokaż
 /// tylko programy na żywo”; gdy działa, lista to dni, w których wśród znalezionych
 /// programów stacji jest transmisja na żywo (`SearchSourceDaysModel`).
 struct SearchSourceDaysScreen: View {
@@ -54,7 +54,7 @@ struct SearchSourceDaysScreen: View {
                             .accessibilityFocused($focusedRow, equals: SearchModel.focusID(row.day))
                     }
                 } header: {
-                    SectionHeader(SearchTabText.daysHeader)
+                    SectionHeader(ShellText.daysHeader)
                 }
             } else if let text = model.liveEmptyText {
                 LiveEmptySection(text: text)
@@ -110,7 +110,7 @@ struct SearchDayStationsScreen: View {
                     .accessibilityFocused($focusedRow, equals: SearchModel.focusID(row.id))
                 }
             } header: {
-                SectionHeader(SearchTabText.stationsHeader)
+                SectionHeader(ShellText.stationsHeader)
             }
         }
         .navigationTitle(search.stationsTitle(for: day))
@@ -142,12 +142,13 @@ struct SearchDayStationsScreen: View {
 
 /// Wyniki w stacji i dniu (desktop: lista z kolumnami Od, Tytuł, Typ, Udogodnienia).
 /// Jak `ProgramListScreen`, ale wiersz pokazuje też typ; etykieta VoiceOver z pakietu:
-/// „19:30, Wiadomości, magazyn informacyjny, Telewizja”. Krok 18: przy stacji sportowej typu
+/// „19:30, Wiadomości, magazyn informacyjny, Telewizja”. Przy stacji sportowej typu
 /// „Telewizja” przełącznik „Pokaż tylko programy na żywo” — gdy działa, tylko znalezione
 /// pozycje, które są transmisjami na żywo (także w widoku „wg dni”).
 struct SearchProgramListScreen: View {
     @State private var model: ProgramListModel
     @State private var planner = FocusPlanner()
+    @State private var reminderRows = ReminderRowsCache()
     @AccessibilityFocusState private var focusedRow: String?
     @Environment(AppServices.self) private var services
 
@@ -169,26 +170,12 @@ struct SearchProgramListScreen: View {
             LoadStateSection(state: model.state, loadingText: AnnouncementTexts.loadingPrograms) {
                 Task { @MainActor in await model.load() }
             }
-            let rows = model.rows
-            if !rows.isEmpty {
-                Section {
-                    // Krok 16b: opcje przypomnienia jak na wspólnej liście programów; wyniki typu
-                    // „Archiwum” — bez opcji (pakiet: brak klucza stacji).
-                    ForEach(services.reminders.reminderRows(rows, source: model.source, showsLiveOnly: model.showsLiveOnly)) { entry in
-                        let row = entry.row
-                        let options = services.reminders.options(for: entry.candidate)
-                        NavigationLink(value: DetailsRoute(row: row)) {
-                            SearchResultRowView(row: row, reminderState: options.stateText)
-                        }
-                        .accessibilityLabel(services.reminders.rowLabel(row.accessibilityLabel, for: entry.candidate))
-                        .accessibilityIdentifier("program:\(row.id)")
-                        .accessibilityFocused($focusedRow, equals: row.id)
-                        .modifier(ReminderActionsModifier(options: options.options) { option in
-                            services.perform(option, for: entry.candidate)
-                        })
-                    }
-                } header: {
-                    SectionHeader(ShellText.programsHeader)
+            ReminderProgramsSection(
+                entries: reminderRows.entries(for: model, reminders: services.reminders),
+                focus: $focusedRow
+            ) { entry, label in
+                NavigationLink(value: DetailsRoute(row: entry.row)) {
+                    label
                 }
             }
         }
@@ -203,9 +190,7 @@ struct SearchProgramListScreen: View {
         .navigationDestination(for: DetailsRoute.self) { route in
             ProgramDetailsScreen(
                 model: model.makeDetails(for: route.row),
-                reminder: services.reminders.reminderCandidate(
-                    for: route.row, in: model.rows, source: model.source, showsLiveOnly: model.showsLiveOnly
-                )
+                reminder: reminderRows.candidate(for: route.row, in: model, reminders: services.reminders)
             )
             .onAppear { model.selectedRowID = route.row.id }
         }
@@ -220,44 +205,5 @@ struct SearchProgramListScreen: View {
         .task {
             await model.loadIfNeeded()
         }
-    }
-}
-
-/// Wiersz wyniku: kolumny desktopu Od, Tytuł, Typ, Udogodnienia jako tekst na ekranie;
-/// przy rozmiarach dostępności Dynamic Type godzina nad tytułem (jak `ProgramRowView`).
-struct SearchResultRowView: View {
-    let row: ProgramRow
-    /// Krok 16b: linia „z przypomnieniem”.
-    var reminderState: String? = nil
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
-            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-        layout {
-            if !row.timeText.isEmpty {
-                Text(row.timeText)
-                    .font(.body.monospacedDigit())
-                    .fontWeight(.semibold)
-            }
-            VStack(alignment: .leading, spacing: 2) {
-                Text(row.titleText)
-                if let subtitle = row.subtitleText {
-                    Text(subtitle)
-                        .font(.subheadline)
-                }
-                if let kind = row.kindText {
-                    Text(kind)
-                        .font(.subheadline)
-                }
-                if let features = row.featuresText {
-                    Text(features)
-                        .font(.subheadline)
-                }
-                ReminderStateLine(text: reminderState)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     }
 }

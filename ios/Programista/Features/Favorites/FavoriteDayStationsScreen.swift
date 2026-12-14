@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Zakładka Ulubione, widok „wg dni”, drugi poziom: ulubione stacje dnia
 /// (`sources_for_day` rodzaju `favorites`) w sekcjach Radio i Telewizja (wiersze bez
-/// prefiksu rodzaju — krok 17), z usuwaniem jak na liście zakładki (desktop: Delete działa
+/// prefiksu rodzaju), z usuwaniem jak na liście zakładki (desktop: Delete działa
 /// na każdej stacji drzewa) — drogi z `FavoriteActionsModifier` (bez VoiceOver przesunięcie
 /// w bok i menu kontekstowe, przy VoiceOver menu kontekstowe i akcja nazwana na pokrętle
 /// „Czynności”). Bez filtru stacji: desktop nie ma go w zakładce Ulubione.

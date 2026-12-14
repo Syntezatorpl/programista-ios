@@ -371,7 +371,7 @@ Kontrakt mostu (stan po kroku 4; pełny i zamrożony w `docs/ios/bridge-api.md`,
 
 Po stronie Swift: protokół `Backend` z metodami `async throws`; `PythonBackend` (produkcja) i `MockBackend` (testy i podglądy, zasilany zapisanymi odpowiedziami JSON). Stan po kroku 5: pakiet `ios/ProgramistaKit/` z typami, zapleczem nad transportem (`BridgeBackend`), atrapą, modelami widoków i tekstami VoiceOver — opis w `docs/ios/programistakit.md`. Stan po kroku 6: aplikacja używa wyłącznie pakietu, a produkcyjne zaplecze to `PythonBackend` w `ios/Programista/Bridge/` (transport Pythona, start raz, pula wątków, anulowanie, flaga paczek wbudowanych) — opis w tym samym dokumencie.
 
-Parametry: Python 3.13, minimalny iOS 17.0, iPhone i iPad, tylko orientacja zgodna z systemem, język `pl`. Testy interfejsu w CI działają na symulatorze „iPhone SE (3rd generation)”, żeby transkrypty dostępności odpowiadały prawdziwemu urządzeniu testowemu. Układy muszą się mieścić na szerokości 375 pt także przy największych rozmiarach Dynamic Type.
+Parametry: Python 3.13, minimalny iOS 18.0, iPhone i iPad, tylko orientacja zgodna z systemem, język `pl`. Testy interfejsu w CI działają na symulatorze „iPhone SE (3rd generation)”, żeby transkrypty dostępności odpowiadały prawdziwemu urządzeniu testowemu. Układy muszą się mieścić na szerokości 375 pt także przy największych rozmiarach Dynamic Type.
 
 ---
 

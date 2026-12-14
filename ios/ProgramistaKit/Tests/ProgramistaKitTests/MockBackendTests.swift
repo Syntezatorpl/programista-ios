@@ -20,7 +20,7 @@ struct MockBackendTests {
         #expect(radio.sources.map(\.name) == ["Polskie Radio Dwójka", "Polskie Radio Jedynka", "Radio 357"])
         let tv = try await backend.listSources(kind: .tv, forceRefresh: true)
         #expect(tv.count == 5)
-        let favorites = try await backend.listDays(kind: .favorites, forceRefresh: false)
+        let favorites = try await backend.listDays(kind: .favorites, forceRefresh: false, pastDays: false)
         #expect(favorites.count == 14)
         let schedule = try await backend.schedule(kind: .tv, source: Stations.tvp1, day: fixtureToday, forceRefresh: false)
         #expect(schedule.items.map(\.title) == ["Kawa czy herbata?", "Wiadomości", "Pogoda"])
@@ -82,7 +82,7 @@ struct MockBackendTests {
         await mock.enqueue(.listSources, .fixture("list_sources--radio.json"))
         #expect(try await backend.listSources(kind: .tv, forceRefresh: false).kind == .radio)
         await mock.enqueue(.listDays, .fixture("nie-ma.json"))
-        await #expect(throws: BridgeError.self) { _ = try await backend.listDays(kind: .tv, forceRefresh: false) }
+        await #expect(throws: BridgeError.self) { _ = try await backend.listDays(kind: .tv, forceRefresh: false, pastDays: false) }
     }
 
     @Test func delaysUseInjectedSleep() async throws {

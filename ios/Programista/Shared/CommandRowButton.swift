@@ -5,11 +5,8 @@ import SwiftUI
 /// „Przerwij analizę”, „Analizuj udogodnienia”, „Wyślij”, „Udostępnij log”, „Wyczyść cache”.
 /// Tekst w kolorze etykiety systemu i ikona jako dodatek — nazwę niesie tekst; cel dotyku
 /// co najmniej 44 pt. Przycisk listy w kolorze akcentu iOS 26 i przycisk z obramowaniem nie
-/// miały wystarczającego kontrastu, a audyt zgłaszał też częściowy brak Dynamic Type
-/// (przebiegi 1–3 kroku 7).
-///
-/// Krok 11: jeden składnik zamiast trzech identycznych (`RetryButton` z kroku 7,
-/// `TextRowButton` z kroku 9, `CommandRowButton` z kroku 10).
+/// mają wystarczającego kontrastu, a audyt dostępności zgłasza przy nich też częściowy brak
+/// Dynamic Type.
 struct CommandRowButton: View {
     let title: String
     let systemImage: String

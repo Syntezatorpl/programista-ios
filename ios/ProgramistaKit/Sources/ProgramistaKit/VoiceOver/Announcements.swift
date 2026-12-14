@@ -87,17 +87,8 @@ public enum AnnouncementTexts {
     public static let loadingDays = "Ładowanie listy dni…"
     /// Adaptacja „Pobieranie: <stacja> <data>…” — stacja i dzień są już w tytule ekranu.
     public static let loadingPrograms = "Pobieranie programów…"
-    public static let loadingDetails = UIText.loadingDetails
-    public static let loadingNowTv = UIText.nowTvLoadingStatus
-    public static let loadingCategories = UIText.loadingCategories
-    public static let loadingLiveSport = UIText.loadingLiveSport
-    public static let analyzing = UIText.analyzing
-    public static let searching = UIText.searching
     /// Nowy.
     public static let loadingMoreResults = "Pobieranie kolejnych wyników…"
-    public static let loading = UIText.loading
-    public static let updatingProviders = UIText.updatingProviders
-    public static let checkingProviders = UIText.checkingProviders
     /// Nowy.
     public static let preparingFeedback = "Przygotowywanie zgłoszenia…"
 

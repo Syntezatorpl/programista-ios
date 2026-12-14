@@ -1,14 +1,14 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Krok 16b: sekcja „Przypomnienie” w szczegółach programu (`docs/ios/powiadomienia.md`, 4.2
-/// i 4.5): stan („Bez przypomnienia.”, „15 minut przed emisją, o 19:15.”, „Przypomnienie
-/// niedostępne: …”) i te same opcje co na wierszu, w tej samej kolejności, jako zwykłe przyciski
-/// — droga dla Sterowania głosem („Stuknij Przypomnij 15 minut przed”) i dla osób, które nie
-/// używają pokrętła. Archiwum — bez sekcji (`detailsState` daje `nil`).
+/// Sekcja „Przypomnienie” w szczegółach programu (`docs/ios/powiadomienia.md`): stan („Bez
+/// przypomnienia.”, „15 minut przed emisją, o 19:15.”, „Przypomnienie niedostępne: …”) i te
+/// same opcje co na wierszu, w tej samej kolejności, jako zwykłe przyciski — droga dla
+/// Sterowania głosem („Stuknij Przypomnij 15 minut przed”) i dla osób, które nie używają
+/// pokrętła. Archiwum — bez sekcji (`detailsState` daje `nil`).
 ///
-/// Krok 20: przyciski w kolejności opcji z identyfikatorem fokusu według miejsca
-/// (`focusID(_:)`) — po zmianie opcji (np. „Przypomnij 15 minut przed” → „Usuń przypomnienie”)
+/// Przyciski w kolejności opcji z identyfikatorem fokusu według miejsca (`focusID(_:)`)
+/// — po zmianie opcji (np. „Przypomnij 15 minut przed” → „Usuń przypomnienie”)
 /// przycisk w tym miejscu zostaje tym samym elementem, więc fokus VoiceOver nie ginie,
 /// a po zamknięciu arkusza wraca na przycisk, który go otworzył.
 struct ReminderDetailsSection: View {

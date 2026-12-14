@@ -28,7 +28,8 @@ char *programista_python_start(const char *resource_path);
 /// `pycache_prefix` (np. `Library/Caches/Programista/pycache`) włącza zapis
 /// skompilowanych modułów wyłącznie do tego katalogu (`PyConfig.pycache_prefix`),
 /// nigdy obok źródeł w podpisanej paczce aplikacji; kolejne uruchomienia czytają
-/// je stamtąd. NULL albo pusty tekst — bez zapisu kodu bajtowego (jak w kroku 2).
+/// je stamtąd. NULL albo pusty tekst — bez zapisu kodu bajtowego (jak
+/// `programista_python_start`).
 char *programista_python_start_with_cache(const char *resource_path, const char *pycache_prefix);
 
 /// Wywołuje `programista_bridge.bridge.call(method, args_json)`.

@@ -1,7 +1,7 @@
 import Foundation
 import ProgramistaKit
 
-/// Wariant „paczki wbudowane” (PLAN.md, 6.3): paczki dostawców dołączone do aplikacji
+/// Wariant „paczki wbudowane”: paczki dostawców dołączone do aplikacji
 /// podczas budowania (`ios/python/fetch_provider_packs.py`, krok budowania
 /// `ios/scripts/install-python-in-app.sh` z `PROGRAMISTA_PROVIDER_PACKS=bundled`).
 ///
@@ -11,9 +11,10 @@ import ProgramistaKit
 /// — raz na wersję aplikacji (znacznik `bundled-installed.json`). Most niczego tu nie
 /// zmienia: ładuje je jak paczki pobrane wcześniej.
 ///
-/// Uwaga prawna (PLAN.md, 6.4): repozytorium `programista-providers` nie ma licencji;
-/// wbudowanie paczek w aplikację rozdawaną innym wymaga zgody autora. Paczek nie ma
-/// w repozytorium — pobiera je skrypt budowania.
+/// Uwaga prawna: repozytorium `programista-providers` nie ma licencji; na wbudowanie
+/// paczek w aplikację rozdawaną innym autor wersji desktop wyraził zgodę (port
+/// i udostępnienie paczek dostawców). Paczek nie ma w repozytorium — pobiera je skrypt
+/// budowania.
 enum BundledProviderPacks {
     static let directoryName = "provider_packs"
     static let manifestName = "bundled.json"

@@ -4,7 +4,7 @@ import UIKit
 /// Nagłówek sekcji listy: cecha nagłówka (pokrętło VoiceOver „Nagłówki”), pełny kontrast
 /// i bez zamiany na wielkie litery. Kolor to konkretny kolor etykiety systemu
 /// (`UIColor.label`): styl `.primary` lista przyciemnia w nagłówku do szarego, co audyt
-/// dostępności zgłaszał jako za słaby kontrast (kroki 6 i 7).
+/// dostępności zgłasza jako za słaby kontrast.
 struct SectionHeader: View {
     let title: String
 

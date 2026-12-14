@@ -24,8 +24,8 @@ struct ProgramistaApp: App {
                     }
             }
         }
-        // Krok 16b: przypomnienia — uzgodnienie i sprawdzenie ramówek po powrocie na pierwszy
-        // plan, żądanie sprawdzania w tle po przejściu w tło (`docs/ios/powiadomienia.md`, 6.2, 6.6).
+        // Przypomnienia — uzgodnienie i sprawdzenie ramówek po powrocie na pierwszy plan,
+        // żądanie sprawdzania w tle po przejściu w tło (`docs/ios/powiadomienia.md`).
         .onChange(of: scenePhase) { _, phase in
             guard !AppServices.isHostingUnitTests else { return }
             switch phase {
@@ -40,10 +40,10 @@ struct ProgramistaApp: App {
     }
 }
 
-/// Krok 16b: to, co Apple każe zrobić przed końcem uruchamiania aplikacji — delegat centrum
+/// To, co Apple każe zrobić przed końcem uruchamiania aplikacji — delegat centrum
 /// powiadomień (powiadomienie przy otwartej aplikacji, stuknięcie, czynność „Nie przypominaj
 /// więcej”; także gdy powiadomienie uruchomiło aplikację), kategorie z czynnością i obsługa
-/// zadania sprawdzania ramówki w tle (`docs/ios/powiadomienia.md`, 6.6, 6.7, 6.9).
+/// zadania sprawdzania ramówki w tle (`docs/ios/powiadomienia.md`).
 final class ProgramistaAppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _ application: UIApplication,

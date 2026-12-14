@@ -1,7 +1,7 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Ekran główny zakładki udogodnień (PLAN.md, sekcja 5: „TV z udogodnieniami”):
+/// Ekran główny zakładki udogodnień:
 /// - wybór widoku „wg kanałów” albo „wg dni” (jak w Telewizji, bez „wg kategorii”);
 /// - filtry „Audiodeskrypcja”, „Język migowy”, „Napisy” jako przełączniki, zapisywane
 ///   w ustawieniach przy każdej zmianie; po zmianie listy wczytują się od nowa, a VoiceOver
@@ -14,7 +14,7 @@ import SwiftUI
 /// Odśwież, pociągnięcie w dół i polecenia menu liczą indeks od nowa (`refresh_all`).
 struct AccessibilityScreen: View {
     @Environment(AppServices.self) private var services
-    /// Wspólny model z `AppServices` (krok 11): analiza mogła ruszyć przy starcie aplikacji.
+    /// Wspólny model z `AppServices`: analiza mogła ruszyć przy starcie aplikacji.
     let model: AccessibilityTabModel
     @State private var planner = FocusPlanner(focusOnAppear: false)
     @AccessibilityFocusState private var focusedRow: String?
@@ -64,7 +64,7 @@ struct AccessibilityScreen: View {
                 .onAppear { model.browser.selectedStationID = route.station.id }
         }
         .navigationDestination(for: DayRoute.self) { route in
-            AccessibilityDayStationsScreen(model: model.browser.makeDayStations(for: route.day))
+            DayStationsScreen(model: model.browser.makeDayStations(for: route.day), accessibilityTab: true)
                 .onAppear { model.browser.selectedDay = route.day }
         }
         .listFocus(
@@ -79,9 +79,9 @@ struct AccessibilityScreen: View {
             // Nie `.task`: SwiftUI anuluje je, gdy ekran znika (zmiana zakładki, ekran z menu
             // „Więcej”), a pętla odpytywania analizy kończy się wtedy po cichu w stanie
             // „trwa” i `loadIfNeeded()` po powrocie nic nie robi. Analiza biegnie w tle
-            // niezależnie od ekranu, jak na desktopie (od kroku 11 rusza już przy starcie
-            // aplikacji; tu tylko wtedy, gdy zakładka otwarta jest przed końcem sprawdzania
-            // dostawców albo po zmianie danych).
+            // niezależnie od ekranu, jak na desktopie (rusza już przy starcie aplikacji; tu
+            // tylko wtedy, gdy zakładka otwarta jest przed końcem sprawdzania dostawców albo
+            // po zmianie danych).
             Task { @MainActor in await model.loadIfNeeded() }
         }
         .onChange(of: services.context.dataRevision) {
@@ -135,29 +135,11 @@ struct AccessibilityScreen: View {
 
     // MARK: - wg dni
 
-    @ViewBuilder
+    /// „Pokaż wcześniejsze dni” trwa tu dłużej: most liczy wtedy udogodnienia minionych dni TVP
+    /// (kilkanaście sekund przy pierwszym użyciu po analizie).
     private var daysContent: some View {
-        // Krok 28: „Pokaż wcześniejsze dni” na początku listy dni (most liczy wtedy udogodnienia
-        // minionych dni TVP — kilkanaście sekund przy pierwszym użyciu po analizie).
-        EarlierDaysSection(
-            isShown: model.browser.showsEarlierDaysButton, isLoading: model.browser.isLoadingEarlierDays,
-            focus: $focusedRow
-        ) {
-            Task { @MainActor in await model.browser.loadEarlierDays() }
-        }
-        LoadStateSection(state: model.browser.days, loadingText: AnnouncementTexts.loadingDays) {
+        DayListSections(browser: model.browser, focus: $focusedRow) {
             Task { @MainActor in await model.retryLists() }
-        }
-        let rows = model.browser.dayRows
-        if !rows.isEmpty {
-            Section {
-                ForEach(rows) { row in
-                    DayRowView(row: row, route: DayRoute(day: row.day))
-                        .accessibilityFocused($focusedRow, equals: ScheduleBrowserModel.focusID(row.day))
-                }
-            } header: {
-                SectionHeader(ShellText.daysHeader)
-            }
         }
     }
 }

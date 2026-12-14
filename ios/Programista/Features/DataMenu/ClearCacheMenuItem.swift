@@ -5,23 +5,17 @@ import SwiftUI
 /// o potwierdzenie (`MainFrame._on_clear_cache` nie pyta). Wynik jest ogłaszany
 /// („Wyczyszczono cache.”), a otwarte listy wczytują się ponownie z pominięciem cache
 /// (`MaintenanceModel.clearCache()` → `context.dataRevision`).
-///
-/// Zaplecze jest czytane jako opcjonalne: gdyby menu w pasku narzędzi nie dostało
-/// środowiska aplikacji, pozycja otwiera ekran `ClearCacheScreen` zamiast się wywrócić.
 struct ClearCacheMenuItem: View {
     let actions: MoreMenuActions
     @Environment(AppServices.self) private var services: AppServices?
 
     var body: some View {
-        Button(ShellText.clearCache) {
-            guard let maintenance = services?.maintenance else {
-                actions.open(.clearCache)
-                return
-            }
-            // Krok 20: menu się zamyka, a VoiceOver wraca na „Więcej” — „Wyczyszczono cache.”
-            // czeka, żeby tego nie przerwało.
-            services?.menuItemChosen()
-            Task { await maintenance.clearCache() }
+        Button(UIText.clearCache) {
+            guard let services else { return }
+            // Menu się zamyka, a VoiceOver wraca na „Więcej” — „Wyczyszczono cache.” czeka,
+            // żeby tego nie przerwało.
+            services.menuItemChosen()
+            Task { await services.maintenance.clearCache() }
         }
         .disabled(services?.maintenance.isClearingCache == true)
     }

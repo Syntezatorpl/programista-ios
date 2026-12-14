@@ -111,7 +111,7 @@ enum Live {
         for station in ordered.prefix(6) {
             let context = "\(kind.rawValue) „\(station.name)” (\(station.providerId))"
             do {
-                let days = try await backend.daysForSource(kind: kind, source: station, forceRefresh: false)
+                let days = try await backend.daysForSource(kind: kind, source: station, forceRefresh: false, pastDays: false)
                 guard let day = days.days.contains(days.today) ? days.today : days.days.first else {
                     problems.append("\(context): brak dni")
                     continue

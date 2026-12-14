@@ -309,7 +309,7 @@ public final class LiveSportFilter {
         let previous = Self.settled(broadcasts)
         broadcasts = broadcasts.startingLoad()
         let backend = context.backend
-        let outcome = await context.run(requests, request, startAnnouncement: AnnouncementTexts.loadingLiveSport) {
+        let outcome = await context.run(requests, request, startAnnouncement: UIText.loadingLiveSport) {
             try await backend.liveSport(forceRefresh: forceRefresh)
         }
         switch outcome {

@@ -1,11 +1,10 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Krok 20 — sugestia właściciela z trzeciego testu (rozszerzenie spoza wersji desktop):
-/// „Ramówka pokazuje tylko programy bliskie aktualnej godzinie. Zaimplementować możliwość
-/// wczytania wcześniejszych pozycji.” Natywny przycisk „Pokaż wcześniejsze programy” na górze
+/// Rozszerzenie spoza wersji desktop: natywny przycisk „Pokaż wcześniejsze programy” na górze
 /// dzisiejszej listy programów, gdy dostawca ucina dzień do trwającego programu (Teleman.pl;
-/// `ProgramListModel.showsEarlierButton`). Po użyciu wcześniejsze programy są nad dotychczasowymi,
+/// `ProgramListModel.showsEarlierButton`) — bez niego ramówka pokazuje tylko programy bliskie
+/// aktualnej godzinie. Po użyciu wcześniejsze programy są nad dotychczasowymi,
 /// ogłoszenie podaje ich liczbę, fokus trafia na najbliższy wcześniejszy program, a przycisk znika.
 /// Wspólny dla `ProgramListScreen` (Telewizja, Ulubione) i `CategoryProgramsScreen`.
 struct EarlierProgramsSection: View {

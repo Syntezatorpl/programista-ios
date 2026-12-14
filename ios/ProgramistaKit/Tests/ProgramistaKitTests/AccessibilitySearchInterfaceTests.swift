@@ -406,17 +406,17 @@ struct AccessibilitySearchInterfaceTests {
         // „Fraza” dla Sterowania głosem.
         #expect(SearchTabText.queryField == "Szukaj")
         #expect(SearchTabText.queryVoiceAlias == "Fraza")
-        #expect(SearchTabText.searchButton == "Szukaj")
-        #expect(SearchTabText.kindsHeader == "Typy")
-        #expect(SearchTabText.showMore == "Pokaż więcej")
-        #expect(SearchTabText.hint == "Wyszukiwanie online (jeśli dostępne) z fallbackiem na lokalny cache.")
+        #expect(UIText.searchButton == "Szukaj")
+        #expect(UIText.kindsGroup == "Typy")
+        #expect(UIText.showMore == "Pokaż więcej")
+        #expect(UIText.searchHint == "Wyszukiwanie online (jeśli dostępne) z fallbackiem na lokalny cache.")
         #expect(ContentKind.all.map(UIText.contentKindLabel) == ["Telewizja", "Radio", "TV z udogodnieniami", "Archiwum"])
         #expect(ContentKind.all.map(SearchTabText.kindIdentifier) == ["typ-tv", "typ-radio", "typ-tv_accessibility", "typ-archive"])
         let texts = [
             AccessibilityTabText.filtersHeader, AccessibilityTabText.analysisHeader, AccessibilityTabText.cancelling,
             AccessibilityTabText.cancelled, AccessibilityTabText.notAnalyzed, SearchTabText.queryField,
-            SearchTabText.queryVoiceAlias, SearchTabText.searchButton, SearchTabText.kindsHeader, SearchTabText.hint,
-            SearchTabText.showMore, SearchTabText.searching, SearchTabText.loadingMore,
+            SearchTabText.queryVoiceAlias, UIText.searchButton, UIText.kindsGroup, UIText.searchHint,
+            UIText.showMore, UIText.searching, AnnouncementTexts.loadingMoreResults,
             AnalysisSection.Action.cancel.title, AnalysisSection.Action.start.title, AnalysisSection.Action.retry.title,
             "Brak wyników (w pobranych danych). Nie udało się połączyć z serwerem wyszukiwania.",
         ]

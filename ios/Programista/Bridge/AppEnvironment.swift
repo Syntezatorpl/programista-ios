@@ -1,7 +1,7 @@
 import Foundation
 import ProgramistaKit
 
-/// Flaga budowania z PLAN.md, 6.3: skąd aplikacja bierze paczki dostawców.
+/// Flaga budowania: skąd aplikacja bierze paczki dostawców.
 ///
 /// Ustawiana w `ios/project.yml` (ustawienie budowania `PROGRAMISTA_PROVIDER_PACKS`)
 /// i zapisywana w Info.plist pod kluczem `ProgramistaProviderPacks`.

@@ -86,13 +86,6 @@ final class PythonInterpreter: @unchecked Sendable {
         return state
     }
 
-    /// Czy start już się zakończył (powodzeniem albo błędem).
-    var hasStarted: Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        return startOutcome != nil
-    }
-
     /// Uruchamia interpreter (tylko raz na proces) i zwraca czas startu w sekundach.
     @discardableResult
     func start(_ configuration: Configuration) async throws -> Double {

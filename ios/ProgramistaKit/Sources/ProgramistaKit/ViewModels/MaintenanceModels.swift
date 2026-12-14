@@ -153,7 +153,7 @@ public final class MaintenanceModel {
         announcesRunningUpdate = !automatic
         updateError = nil
         defer { isUpdatingProviders = false }
-        let startText = automatic ? AnnouncementTexts.checkingProviders : AnnouncementTexts.updatingProviders
+        let startText = automatic ? UIText.checkingProviders : UIText.updatingProviders
         providersMessage = startText
         let request = updateRequests.begin()
         let backend = context.backend

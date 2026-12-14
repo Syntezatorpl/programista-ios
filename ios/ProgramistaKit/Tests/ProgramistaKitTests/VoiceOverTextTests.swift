@@ -259,14 +259,14 @@ struct AnnouncementTextTests {
         #expect(AnnouncementTexts.loadingStations == "Ładowanie listy kanałów…")
         #expect(AnnouncementTexts.loadingDays == "Ładowanie listy dni…")
         #expect(AnnouncementTexts.loadingPrograms == "Pobieranie programów…")
-        #expect(AnnouncementTexts.loadingDetails == "Ładowanie szczegółów…")
-        #expect(AnnouncementTexts.loadingNowTv == "Pobieranie danych z Teleman.pl…")
-        #expect(AnnouncementTexts.loadingCategories == "Ładowanie kategorii kanałów z Teleman.pl…")
-        #expect(AnnouncementTexts.loadingLiveSport == "Pobieranie transmisji sportowych na żywo…")
-        #expect(AnnouncementTexts.analyzing == "Analizowanie udogodnień…")
-        #expect(AnnouncementTexts.searching == "Wyszukiwanie…")
-        #expect(AnnouncementTexts.updatingProviders == "Aktualizowanie dostawców…")
-        #expect(AnnouncementTexts.checkingProviders == "Sprawdzanie aktualizacji dostawców…")
+        #expect(UIText.loadingDetails == "Ładowanie szczegółów…")
+        #expect(UIText.nowTvLoadingStatus == "Pobieranie danych z Teleman.pl…")
+        #expect(UIText.loadingCategories == "Ładowanie kategorii kanałów z Teleman.pl…")
+        #expect(UIText.loadingLiveSport == "Pobieranie transmisji sportowych na żywo…")
+        #expect(UIText.analyzing == "Analizowanie udogodnień…")
+        #expect(UIText.searching == "Wyszukiwanie…")
+        #expect(UIText.updatingProviders == "Aktualizowanie dostawców…")
+        #expect(UIText.checkingProviders == "Sprawdzanie aktualizacji dostawców…")
         #expect(AnnouncementTexts.loadingArchiveDays(year: 1995, month: 3, monthName: "Marzec") == "Ładowanie dni: marzec 1995…")
         #expect(AnnouncementTexts.loadingArchiveStations(day: day("1995-03-01"), today: fixtureToday) == "Ładowanie stacji: środa, 1 marca 1995…")
         #expect(AnnouncementTexts.loadingArchiveStations(day: fixtureToday, today: fixtureToday) == "Ładowanie stacji: dziś, wtorek, 8 grudnia…")
@@ -385,14 +385,14 @@ struct ShellTextTests {
 
     @Test func shellTextsHaveNoEmojiOrSlashes() {
         let texts = [
-            ShellText.moreMenu, ShellText.dataSection, ShellText.helpSection, ShellText.refresh,
-            ShellText.forceRefresh, ShellText.updateProviders, ShellText.clearCache, ShellText.feedback,
-            ShellText.about, ShellText.archive,
+            ShellText.moreMenu, ShellText.dataSection, ShellText.helpSection, UIText.refresh,
+            UIText.forceRefresh, UIText.updateProviders, UIText.clearCache, UIText.feedbackTitle,
+            ShellText.about, UIText.archiveTabTitle,
         ] + AppTab.allCases.flatMap { [$0.title, $0.accessibilityLabel] }
         for text in texts {
             expectBrailleFriendly(text)
             #expect(!text.contains("/"), "ukośnik byłby czytany na głos: \(text)")
         }
-        #expect(ShellText.feedback == "Zgłoś błąd lub sugestię")
+        #expect(UIText.feedbackTitle == "Zgłoś błąd lub sugestię")
     }
 }
