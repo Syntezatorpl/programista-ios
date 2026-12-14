@@ -1,7 +1,7 @@
 import Foundation
 
 /// Dowolna wartość JSON. Służy do porównywania argumentów wywołań z przykładowymi
-/// odpowiedziami (`MockTransport`) i do budowania odpowiedzi w testach.
+/// odpowiedziami (`MockTransport`) i do budowania odpowiedzi w atrapie i testach.
 public enum JSONValue: Hashable, Sendable, Codable {
     case null
     case bool(Bool)
@@ -76,23 +76,5 @@ public enum JSONValue: Hashable, Sendable, Codable {
     public var objectValue: [String: JSONValue]? {
         if case .object(let value) = self { return value }
         return nil
-    }
-
-    /// Czy ta wartość „zawiera się” w innej: każdy klucz obiektu istnieje w drugim
-    /// obiekcie z wartością, w której zawiera się wartość tego klucza. Listy i wartości
-    /// proste muszą być równe. Pozwala dopasować argumenty z przykładu do wywołania,
-    /// które ma dodatkowe pola (np. `force_refresh` albo `is_favorite` stacji).
-    public func isContained(in other: JSONValue) -> Bool {
-        switch (self, other) {
-        case (.object(let mine), .object(let theirs)):
-            for (key, value) in mine {
-                guard let counterpart = theirs[key], value.isContained(in: counterpart) else {
-                    return false
-                }
-            }
-            return true
-        default:
-            return self == other
-        }
     }
 }

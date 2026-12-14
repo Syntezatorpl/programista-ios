@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 
 /// Przykładowe odpowiedzi mostu z katalogu `ios/ProgramistaKit/Fixtures/`
@@ -8,8 +9,6 @@ public struct FixtureCatalog: Sendable {
         public let file: String
         public let method: String
         public let ok: Bool
-        /// Opis po polsku z `index.json`.
-        public let description: String
         /// Argumenty, z którymi nagrano odpowiedź.
         public let arguments: JSONValue
         /// Cała odpowiedź `call` (`{"ok": …}`).
@@ -23,7 +22,7 @@ public struct FixtureCatalog: Sendable {
     /// Kolejność jak w `index.json`.
     public let entries: [Entry]
 
-    public init(contractVersion: Int, today: CalendarDay, entries: [Entry]) {
+    private init(contractVersion: Int, today: CalendarDay, entries: [Entry]) {
         self.contractVersion = contractVersion
         self.today = today
         self.entries = entries
@@ -45,7 +44,6 @@ public struct FixtureCatalog: Sendable {
                 file: item.file,
                 method: file.method,
                 ok: item.ok,
-                description: item.description,
                 arguments: file.args,
                 response: try file.response.data()
             ))
@@ -57,7 +55,7 @@ public struct FixtureCatalog: Sendable {
         entries.first { $0.file == file }
     }
 
-    public func entries(for method: String) -> [Entry] {
+    private func entries(for method: String) -> [Entry] {
         entries.filter { $0.method == method }
     }
 
@@ -70,8 +68,8 @@ public struct FixtureCatalog: Sendable {
     /// Dlatego np. `get_schedule` dla TVP 2 daje przykład błędu sieci (nagrany dla TVP 2),
     /// a dla innych stacji TV — ramówkę TVP 1.
     public func bestMatch(method: String, arguments: JSONValue) -> Entry? {
-        // Krok 28: przykład z minionymi dniami (`past_days: true`) tylko dla wywołania z nimi —
-        // inaczej zgodna stacja przeważyłaby i zwykła lista dostałaby minione dni.
+        // Przykład z minionymi dniami (`past_days: true`) tylko dla wywołania z nimi — inaczej
+        // zgodna stacja przeważyłaby i zwykła lista dostałaby minione dni.
         let wantsPast = arguments["past_days"] == .bool(true)
         let all = entries(for: method).filter { entry in
             entry.arguments["past_days"] == .bool(true) ? wantsPast : true
@@ -113,7 +111,6 @@ public struct FixtureCatalog: Sendable {
             let file: String
             let method: String
             let ok: Bool
-            let description: String
         }
 
         let bridgeApiVersion: Int
@@ -132,3 +129,24 @@ public struct FixtureCatalog: Sendable {
         let response: JSONValue
     }
 }
+
+extension JSONValue {
+    /// Czy ta wartość „zawiera się” w innej: każdy klucz obiektu istnieje w drugim
+    /// obiekcie z wartością, w której zawiera się wartość tego klucza. Listy i wartości
+    /// proste muszą być równe. Pozwala dopasować argumenty z przykładu do wywołania,
+    /// które ma dodatkowe pola (np. `force_refresh` albo `is_favorite` stacji).
+    func isContained(in other: JSONValue) -> Bool {
+        switch (self, other) {
+        case (.object(let mine), .object(let theirs)):
+            for (key, value) in mine {
+                guard let counterpart = theirs[key], value.isContained(in: counterpart) else {
+                    return false
+                }
+            }
+            return true
+        default:
+            return self == other
+        }
+    }
+}
+#endif

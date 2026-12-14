@@ -193,27 +193,9 @@ public enum AnnouncementTexts {
     }
 }
 
-/// Odbiorca ogłoszeń. Aplikacja (krok 7) publikuje je przez `UIAccessibility`;
-/// testy i podglądy zapisują je w `RecordingAnnouncer`.
+/// Odbiorca ogłoszeń. Aplikacja publikuje je przez `UIAccessibility`; testy zapisują je
+/// w `RecordingAnnouncer`.
 @MainActor
 public protocol Announcer: AnyObject {
     func announce(_ announcement: Announcement)
-}
-
-/// Zapisuje ogłoszenia (testy, podglądy).
-@MainActor
-public final class RecordingAnnouncer: Announcer {
-    public private(set) var announcements: [Announcement] = []
-
-    public init() {}
-
-    public func announce(_ announcement: Announcement) {
-        announcements.append(announcement)
-    }
-
-    public var texts: [String] { announcements.map(\.text) }
-
-    public func removeAll() {
-        announcements.removeAll()
-    }
 }

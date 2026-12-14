@@ -197,35 +197,3 @@ public protocol BackgroundRefreshScheduling: Sendable {
     /// Anuluje oczekujące żądanie o tym identyfikatorze.
     func cancel(identifier: String) async
 }
-
-/// Planista zadań w tle w pamięci: testy i atrapa interfejsu.
-public actor InMemoryBackgroundRefreshScheduler: BackgroundRefreshScheduling {
-    public struct Failure: Error, Hashable, Sendable {
-        public init() {}
-    }
-
-    /// Bieżące żądanie (jedno na identyfikator, jak w systemie).
-    public private(set) var pending: [String: BackgroundRefreshRequest] = [:]
-    public private(set) var submitCount = 0
-    public private(set) var cancelCount = 0
-    public private(set) var failsSubmit = false
-
-    public init() {}
-
-    public func submit(_ request: BackgroundRefreshRequest) async throws {
-        if failsSubmit { throw Failure() }
-        submitCount += 1
-        pending[request.identifier] = request
-    }
-
-    public func cancel(identifier: String) async {
-        cancelCount += 1
-        pending[identifier] = nil
-    }
-
-    public func setFailsSubmit(_ fails: Bool) {
-        failsSubmit = fails
-    }
-
-    public var current: BackgroundRefreshRequest? { pending[BackgroundRefreshIdentifiers.task] }
-}

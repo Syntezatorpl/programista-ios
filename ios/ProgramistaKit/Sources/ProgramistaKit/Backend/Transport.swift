@@ -109,16 +109,6 @@ public enum BridgeCoding {
         }
     }
 
-    /// Cała odpowiedź z wynikiem (do budowania odpowiedzi atrapy).
-    public static func successResponse(resultJSON: Data) -> Data {
-        Data("{\"ok\":true,\"result\":".utf8) + resultJSON + Data("}".utf8)
-    }
-
-    /// Cała odpowiedź z błędem.
-    public static func errorResponse(_ error: BridgeError) throws -> Data {
-        try makeEncoder().encode(ErrorResponse(ok: false, error: BridgeErrorPayload(error)))
-    }
-
     static func describe(_ error: Error) -> String {
         guard let decoding = error as? DecodingError else {
             return String(describing: error)
@@ -155,11 +145,6 @@ public enum BridgeCoding {
 
     private struct ResultBody<Value: Decodable>: Decodable {
         let result: Value
-    }
-
-    private struct ErrorResponse: Encodable {
-        let ok: Bool
-        let error: BridgeErrorPayload
     }
 }
 

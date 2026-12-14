@@ -47,7 +47,7 @@ public enum FavoriteRows {
 
     /// Nazwa stacji bez prefiksu „TV: ” / „Radio: ” rodzaju `favorites`.
     public static func displayName(_ station: Station) -> String {
-        for prefix in ["TV: ", "Radio: "] where station.name.hasPrefix(prefix) {
+        for prefix in FavoriteKind.namePrefixes where station.name.hasPrefix(prefix) {
             return String(station.name.dropFirst(prefix.count))
         }
         return station.name
@@ -82,7 +82,7 @@ public enum FavoriteRows {
     }
 
     static func favoriteKind(of station: Station) -> FavoriteKind {
-        station.favorite?.kind ?? (station.name.hasPrefix("Radio: ") ? .radio : .tv)
+        station.favorite?.kind ?? (station.name.hasPrefix(FavoriteKind.radio.namePrefix) ? .radio : .tv)
     }
 }
 

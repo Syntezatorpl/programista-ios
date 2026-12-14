@@ -234,9 +234,6 @@ public enum ReminderNormalization {
         return collapsed
     }
 
-    /// Prefiksy Ulubionych.
-    static let favoritePrefixes = ["TV: ", "Radio: "]
-
     /// Nazwa stacji bez prefiksu „TV: ”/„Radio: ” i dopisku typu z wyszukiwania
     /// („TVP 1 (Telewizja)”), małymi literami.
     public static func stationName(_ name: String) -> String {
@@ -246,7 +243,7 @@ public enum ReminderNormalization {
     /// Nazwa do pokazania: bez prefiksu Ulubionych i bez dopisku typu z wyszukiwania.
     public static func displayStationName(_ name: String) -> String {
         var text = name.trimmingCharacters(in: .whitespaces)
-        for prefix in favoritePrefixes where text.hasPrefix(prefix) {
+        for prefix in FavoriteKind.namePrefixes where text.hasPrefix(prefix) {
             text = String(text.dropFirst(prefix.count))
         }
         for kind in ContentKind.all {

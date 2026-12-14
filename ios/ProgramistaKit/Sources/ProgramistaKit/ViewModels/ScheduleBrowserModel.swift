@@ -74,10 +74,10 @@ public final class ScheduleBrowserModel {
     public var title: String { UIText.tabTitle(kind) }
 
     /// Ulubione można zmieniać w zakładkach Telewizja i Radio.
-    public var supportsFavorites: Bool { kind == .tv || kind == .radio }
+    public var supportsFavorites: Bool { kind.favoriteKind != nil }
 
     /// Desktop ma filtr stacji w zakładkach Telewizja i Radio (`_supports_source_filter`).
-    public var supportsStationFilter: Bool { kind == .tv || kind == .radio }
+    public var supportsStationFilter: Bool { kind.favoriteKind != nil }
 
     /// Pozycje wyboru „Widok:” — jak desktop: „wg kategorii” tylko w Telewizji.
     public var availableViewModes: [ViewMode] {
@@ -350,13 +350,12 @@ public final class ScheduleBrowserModel {
             await load(announce: false)
             return
         }
-        guard supportsFavorites, let current = stations.value else {
+        guard let favoriteKind = kind.favoriteKind, let current = stations.value else {
             loadedFavoritesRevision = revision
             return
         }
         do {
             let list = try await context.backend.favoritesList()
-            let favoriteKind: FavoriteKind = kind == .radio ? .radio : .tv
             let ids = Set(list.favorites.filter { $0.kind == favoriteKind }.map(\.stationID))
             applyStations(current.map { station in
                 var copy = station
@@ -676,11 +675,11 @@ public final class DayStationsModel {
     /// „Dziś, wtorek, 8 grudnia”.
     public var title: String { DayLabels.label(for: day, today: today) }
 
-    public var supportsFavorites: Bool { kind == .tv || kind == .radio }
+    public var supportsFavorites: Bool { kind.favoriteKind != nil }
 
     public var stationRows: [StationRow] {
         let all = stations.value ?? []
-        let filtered = (kind == .tv || kind == .radio) ? StationFilter.apply(stationFilter, to: all) : all
+        let filtered = kind.favoriteKind != nil ? StationFilter.apply(stationFilter, to: all) : all
         return filtered.map { StationRow(station: $0, supportsFavorites: supportsFavorites) }
     }
 

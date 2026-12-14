@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 
 /// Odpowiedź atrapy na jedno wywołanie.
@@ -25,7 +26,7 @@ public actor MockGate {
     private var isOpen = false
     private var waiting: [CheckedContinuation<Void, Never>] = []
     private var arrivalWaiters: [CheckedContinuation<Void, Never>] = []
-    public private(set) var arrived = false
+    private var arrived = false
 
     public init() {}
 
@@ -80,7 +81,7 @@ public actor MockTransport: BridgeTransport {
     private var delays: [String: Duration] = [:]
     private var pendingGates: [String: [MockGate]] = [:]
     /// Opóźnienie każdej odpowiedzi (domyślnie brak).
-    public private(set) var defaultDelay: Duration = .zero
+    private var defaultDelay: Duration = .zero
     private let sleep: @Sendable (Duration) async throws -> Void
 
     public init(
@@ -188,7 +189,7 @@ public actor MockTransport: BridgeTransport {
 }
 
 /// Zaplecze-atrapa: typowane metody `Backend` nad `MockTransport`, czyli ten sam kod
-/// kodowania i dekodowania co w prawdziwym zapleczu. Dla testów i podglądów SwiftUI.
+/// kodowania i dekodowania co w prawdziwym zapleczu.
 public struct MockBackend: TransportBackend {
     public let mock: MockTransport
 
@@ -205,3 +206,35 @@ public struct MockBackend: TransportBackend {
         self.mock = MockTransport(catalog: catalog, sleep: sleep)
     }
 }
+
+extension BridgeCoding {
+    /// Cała odpowiedź z wynikiem (do budowania odpowiedzi atrapy).
+    public static func successResponse(resultJSON: Data) -> Data {
+        Data("{\"ok\":true,\"result\":".utf8) + resultJSON + Data("}".utf8)
+    }
+
+    /// Cała odpowiedź z błędem.
+    public static func errorResponse(_ error: BridgeError) throws -> Data {
+        try makeEncoder().encode(ErrorResponse(ok: false, error: BridgeErrorPayload(error)))
+    }
+
+    /// Odpowiedź z polem `result` zmienionym przez `edit`. Bez zmian, gdy odpowiedź nie ma
+    /// wyniku albo `edit` zwraca `false`.
+    static func editingResult(_ data: Data, _ edit: (inout [String: JSONValue]) -> Bool) -> Data {
+        guard let response = try? JSONValue(data: data),
+              case .object(var envelope) = response,
+              case .object(var result)? = envelope["result"],
+              edit(&result)
+        else {
+            return data
+        }
+        envelope["result"] = .object(result)
+        return (try? JSONValue.object(envelope).data()) ?? data
+    }
+
+    private struct ErrorResponse: Encodable {
+        let ok: Bool
+        let error: BridgeErrorPayload
+    }
+}
+#endif

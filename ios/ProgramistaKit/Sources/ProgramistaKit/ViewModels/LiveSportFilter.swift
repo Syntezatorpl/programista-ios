@@ -123,7 +123,7 @@ public enum LiveSportChannels {
     }
 
     private static func withoutFavoritePrefix(_ name: String) -> String {
-        let prefix = "TV: "
+        let prefix = FavoriteKind.tv.namePrefix
         return name.hasPrefix(prefix) ? String(name.dropFirst(prefix.count)) : name
     }
 }
