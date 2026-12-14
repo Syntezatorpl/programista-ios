@@ -1,27 +1,12 @@
 import Foundation
 
-/// Krok 16a: etykiety VoiceOver przypomnień (`docs/ios/powiadomienia.md`, sekcje 4.3, 4.4 i 8).
-/// Nowe funkcje obok istniejących — `programRow`, `searchResultRow` i `nowTvRow` bez zmian.
+/// Etykiety VoiceOver przypomnień (`docs/ios/powiadomienia.md`). Stan przypomnienia dopisuje
+/// się do etykiet wierszy (`programRow`, `searchResultRow`, `nowTvRow`) przez `withReminderState`.
 extension VoiceOverLabels {
     /// Dopisek stanu na końcu etykiety, po udogodnieniach: „19:30, Wiadomości, magazyn
     /// informacyjny, audiodeskrypcja, z przypomnieniem”. Wiersz pozostaje jednym elementem.
     public static func withReminderState(_ label: String, hasReminder: Bool) -> String {
         hasReminder ? "\(label), \(ReminderText.rowState)" : label
-    }
-
-    /// Wiersz programu ze stanem przypomnienia.
-    public static func programRow(_ item: ScheduleItem, hasReminder: Bool) -> String {
-        withReminderState(programRow(item), hasReminder: hasReminder)
-    }
-
-    /// Wynik wyszukiwania ze stanem przypomnienia.
-    public static func searchResultRow(_ item: ScheduleItem, hasReminder: Bool) -> String {
-        withReminderState(searchResultRow(item), hasReminder: hasReminder)
-    }
-
-    /// Wiersz „Teraz w TV” ze stanem przypomnienia.
-    public static func nowTvRow(_ item: NowTvItem, hasReminder: Bool) -> String {
-        withReminderState(nowTvRow(item), hasReminder: hasReminder)
     }
 
     /// Wiersz listy przypomnień: „19:30, Wiadomości, TVP 1, 15 minut przed, potem co 5 minut”,

@@ -123,3 +123,10 @@ func scheduleItem(
         accessibility: features, kind: kind, kindLabel: kindLabel, displayTitle: displayTitle
     )
 }
+
+/// Tekst interfejsu zwięzły dla monitora brajlowskiego (najwyżej
+/// `TranscriptText.longLabelThreshold` znaków) i bez emoji (reguły dostępności 2 i 9).
+func expectBrailleFriendly(_ text: String, sourceLocation: SourceLocation = #_sourceLocation) {
+    #expect(!TranscriptText.containsEmoji(text), "emoji: \(text)", sourceLocation: sourceLocation)
+    #expect(text.count <= TranscriptText.longLabelThreshold, "za długi tekst: \(text)", sourceLocation: sourceLocation)
+}

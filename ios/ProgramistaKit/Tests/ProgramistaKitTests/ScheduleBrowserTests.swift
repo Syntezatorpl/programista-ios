@@ -32,7 +32,7 @@ struct ScheduleBrowserTests {
         await model.load()
         #expect(env.texts == ["Wczytano 3 dni."])
         #expect(model.dayRows.map(\.accessibilityLabel) == ["Dziś, wtorek, 8 grudnia", "Jutro, środa, 9 grudnia", "czwartek, 10 grudnia"])
-        // Krok 7: „wg kategorii” tylko w Telewizji, jak w `TvTab` desktopu.
+        // „wg kategorii” tylko w Telewizji, jak w `TvTab` desktopu.
         #expect(model.availableViewModes.map(\.title) == ["wg kanałów", "wg dni"])
         let tv = ScheduleBrowserModel(kind: .tv, context: env.context)
         #expect(tv.availableViewModes.map(\.title) == ["wg kanałów", "wg dni", "wg kategorii"])
@@ -125,7 +125,7 @@ struct ScheduleBrowserTests {
         #expect(model.title == "Ulubione")
         #expect(!model.supportsFavorites)
         #expect(model.favoriteSections.map(\.title) == ["Radio", "Telewizja"])
-        // Krok 17: bez prefiksu rodzaju — podaje go nagłówek sekcji.
+        // Bez prefiksu rodzaju — podaje go nagłówek sekcji.
         #expect(model.favoriteSections.map { $0.rows.map(\.accessibilityLabel) } == [
             ["Polskie Radio Jedynka"], ["TVP 1"],
         ])
@@ -133,7 +133,7 @@ struct ScheduleBrowserTests {
         env.announcer.removeAll()
         let radio = try #require(model.stations.value?.first)
         await model.removeFavorite(radio)
-        #expect(env.texts == ["Usunięto z ulubionych: Polskie Radio Jedynka"], "krok 20: bez przedrostka rodzaju")
+        #expect(env.texts == ["Usunięto z ulubionych: Polskie Radio Jedynka"], "bez przedrostka rodzaju")
         #expect(model.stationRows.map(\.accessibilityLabel) == ["TV: TVP 1"])
         #expect(await env.mock.callCount(of: .listDays) == 2)
         #expect(env.context.favoritesRevision == 1)
@@ -193,7 +193,7 @@ struct ScheduleBrowserTests {
         let model = ScheduleBrowserModel(kind: .tvAccessibility, context: env.context)
         await model.load()
         #expect(model.needsAccessibilityAnalysis)
-        #expect(model.stations.error?.recovery == .startAccessibilityAnalysis)
+        #expect(model.stations.error?.code == .a11yIndexNotReady)
         #expect(env.texts == ["Błąd: Udogodnienia nie zostały jeszcze przeanalizowane. Najpierw uruchom analizę."])
         #expect(!model.supportsFavorites)
     }
@@ -213,7 +213,7 @@ struct ScheduleBrowserTests {
         #expect(model.stations.phase == .loaded)
     }
 
-    /// Krok 17 (punkt 7 testu na telefonie): pierwsze wczytanie bez sieci i każde
+    /// Pierwsze wczytanie bez sieci i każde
     /// „Spróbuj ponownie” z tym samym błędem ogłaszają „Błąd: …” — za każdym razem.
     /// W czasie ponownego wczytywania ekran pokazuje dalej błąd z „Spróbuj ponownie”.
     @Test func repeatedSameErrorIsAnnouncedEveryTime() async throws {
@@ -296,7 +296,6 @@ struct ScheduleBrowserTests {
         await stations.load()
         #expect(stations.title == "czwartek, 10 grudnia")
         #expect(stations.stationRows.map(\.accessibilityLabel) == ["Polskie Radio Dwójka", "Polskie Radio Jedynka"])
-        #expect(stations.dayListed)
         #expect(env.texts.last == "Wczytano 2 stacje.")
         stations.stationFilter = "dwójka"
         #expect(stations.stationRows.count == 1)
@@ -352,5 +351,111 @@ final class ChangeFlag: @unchecked Sendable {
         lock.lock()
         defer { lock.unlock() }
         return value
+    }
+}
+
+/// Przeglądarka na ekranie: wczytanie przy pojawieniu się ekranu, ogłoszenia przy
+/// ponownym wczytaniu po sprawdzeniu dostawców, tryby widoku i fokus VoiceOver.
+@MainActor
+@Suite("Przeglądarka ramówek: ekrany")
+struct ScheduleBrowserScreenTests {
+    @Test func loadIfNeededLoadsOnceThenOnlyRefreshesAfterChanges() async {
+        let env = TestEnvironment()
+        let model = ScheduleBrowserModel(kind: .radio, context: env.context)
+        await model.loadIfNeeded()
+        #expect(model.stations.phase == .loaded)
+        #expect(await env.mock.callCount(of: .listSources) == 1)
+        await model.loadIfNeeded()
+        #expect(await env.mock.callCount(of: .listSources) == 1, "powrót na ekran nie wczytuje ponownie")
+        env.context.dataDidChange(cacheCleared: false)
+        await model.loadIfNeeded()
+        #expect(await env.mock.callCount(of: .listSources) == 2, "po zmianie danych — ponowne wczytanie")
+        #expect(env.texts == ["Wczytano 3 stacje."], "ponowne wczytanie po zmianie danych jest ciche")
+    }
+
+    @Test func refreshDuringAnnouncedLoadAnnouncesResultOnce() async {
+        let env = TestEnvironment(sleep: immediateSleep)
+        let model = ScheduleBrowserModel(kind: .tv, context: env.context)
+        let gate = await env.mock.holdNext(.listSources)
+        let first = Task { await model.load() }
+        await gate.waitForArrival()
+        #expect(await waitUntil { env.texts.contains(AnnouncementTexts.loadingStations) })
+        // Sprawdzenie dostawców przy starcie skończyło się, zanim lista się wczytała.
+        env.context.dataDidChange(cacheCleared: false)
+        await model.refreshIfNeeded()
+        await gate.open()
+        await first.value
+        #expect(env.texts == ["Ładowanie listy kanałów…", "Wczytano 5 stacji."])
+        #expect(model.stationRows.count == 5)
+    }
+
+    @Test func refreshWithoutPendingLoadStaysSilent() async {
+        let env = TestEnvironment(sleep: immediateSleep)
+        let model = ScheduleBrowserModel(kind: .tv, context: env.context)
+        await model.load()
+        env.announcer.removeAll()
+        env.context.dataDidChange(cacheCleared: false)
+        await model.refreshIfNeeded()
+        #expect(env.texts.isEmpty)
+    }
+
+    @Test func byCategoryModeDoesNotAnnounceBrowserLists() async {
+        let env = TestEnvironment()
+        let model = ScheduleBrowserModel(kind: .tv, context: env.context)
+        model.viewMode = .byCategory
+        await model.load()
+        #expect(env.texts.isEmpty)
+        #expect(model.preferredFocusRowID == nil)
+        #expect(model.visibleRowFocusIDs.isEmpty)
+    }
+
+    @Test func focusIdentifiersFollowSelection() async {
+        let env = TestEnvironment()
+        let model = ScheduleBrowserModel(kind: .tv, context: env.context)
+        await model.load()
+        #expect(model.preferredFocusRowID == "stacja:teleman/Polsat")
+        model.selectedStationID = Stations.tvp1.id
+        #expect(model.preferredFocusRowID == "stacja:teleman/TVP-1")
+        #expect(model.visibleRowFocusIDs.count == 5)
+        model.viewMode = .byDay
+        #expect(model.preferredFocusRowID == "dzien:2026-12-08")
+        model.selectedDay = day("2026-12-10")
+        #expect(model.preferredFocusRowID == "dzien:2026-12-10")
+        model.viewMode = .byChannel
+        model.stationFilter = "polsat"
+        #expect(model.preferredFocusRowID == "stacja:teleman/Polsat", "wybrana stacja odfiltrowana — pierwszy wiersz")
+    }
+
+    @Test func deeperScreensLoadOnlyOnFirstAppearance() async {
+        let env = TestEnvironment()
+        let days = StationDaysModel(kind: .tv, station: Stations.tvp1, context: env.context)
+        await days.loadIfNeeded()
+        await days.loadIfNeeded()
+        #expect(await env.mock.callCount(of: .daysForSource) == 1)
+        #expect(days.preferredFocusRowID == "dzien:2026-12-08")
+        days.selectedDay = day("2026-12-09")
+        #expect(days.preferredFocusRowID == "dzien:2026-12-09")
+        // Przycisk „Pokaż wcześniejsze dni” przed 14 dniami (przykład: `can_load_earlier`).
+        #expect(days.rowFocusIDs.count == 15)
+        #expect(days.rowFocusIDs.first == EarlierDays.buttonFocusID)
+
+        let stations = DayStationsModel(kind: .radio, day: day("2026-12-10"), context: env.context)
+        await stations.loadIfNeeded()
+        await stations.loadIfNeeded()
+        #expect(await env.mock.callCount(of: .sourcesForDay) == 1)
+        #expect(stations.preferredFocusRowID == "stacja:polskieradio/dwojka")
+        #expect(stations.rowFocusIDs == ["stacja:polskieradio/dwojka", "stacja:polskieradio/jedynka"])
+
+        let list = ProgramListModel(source: .schedule(kind: .tv, station: Stations.tvp1, day: fixtureToday), context: env.context)
+        await list.loadIfNeeded()
+        await list.loadIfNeeded()
+        #expect(await env.mock.callCount(of: .getSchedule) == 1)
+        #expect(list.rowFocusIDs.count == 4, "przycisk „Pokaż wcześniejsze programy” i 3 programy")
+        #expect(list.rowFocusIDs.first == ProgramListModel.earlierButtonFocusID)
+
+        let details = list.makeDetails(for: list.rows[0])
+        await details.loadIfNeeded()
+        await details.loadIfNeeded()
+        #expect(await env.mock.callCount(of: .getDetails) == 1)
     }
 }

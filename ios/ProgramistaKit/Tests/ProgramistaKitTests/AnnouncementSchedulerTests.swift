@@ -3,9 +3,8 @@ import Testing
 
 @testable import ProgramistaKit
 
-/// Krok 17: kiedy aplikacja publikuje ogłoszenia VoiceOver (punkty 7, 48 i 100 testu na
-/// telefonie — ogłoszenia ginęły po starcie, po wejściu na ekran z danymi z pamięci
-/// i po „Spróbuj ponownie”).
+/// Kiedy aplikacja publikuje ogłoszenia VoiceOver, żeby nie ginęły po starcie, po wejściu
+/// na ekran z danymi z pamięci i po „Spróbuj ponownie”.
 @MainActor
 @Suite("Harmonogram ogłoszeń")
 struct AnnouncementSchedulerTests {

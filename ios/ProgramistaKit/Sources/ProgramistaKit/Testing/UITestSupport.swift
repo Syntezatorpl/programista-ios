@@ -1,11 +1,12 @@
 import Foundation
 
 /// Ustawienia aplikacji uruchomionej przez test interfejsu (zmienne środowiska
-/// `launchEnvironment`). Aplikacja w wydaniu (konfiguracja Release) ich nie czyta.
+/// `launchEnvironment`; ustawia je wyłącznie test). Atrapę, jej wariant i kanał wymiany
+/// aplikacja obsługuje tylko w konfiguracji Debug; zakładkę i wygląd czyta w każdej.
 ///
 /// - `PROGRAMISTA_UI_ATRAPA=1` — zaplecze z przykładowych odpowiedzi (`UITestTransport`)
 ///   zamiast Pythona: powtarzalne dane, bez sieci.
-/// - `PROGRAMISTA_UI_SCENARIUSZ` — wariant atrapy (`UITestScenario`).
+/// - `PROGRAMISTA_UI_SCENARIUSZ` — wariant atrapy (`UITestScenario`, tylko Debug).
 /// - `PROGRAMISTA_UI_ZAKLADKA` — zakładka na starcie (`AppTab.rawValue`).
 /// - `PROGRAMISTA_UI_WYGLAD=ciemny` — tryb ciemny.
 /// - `PROGRAMISTA_UI_TEKST=najwiekszy` — największy rozmiar Dynamic Type (z argumentem
@@ -37,7 +38,9 @@ public struct UITestLaunchOptions: Hashable, Sendable {
     public static let channelKey = "PROGRAMISTA_UI_KANAL"
 
     public var usesMock: Bool
+    #if DEBUG
     public var scenario: UITestScenario
+    #endif
     public var initialTab: AppTab?
     public var appearance: Appearance?
     public var textSize: TextSize
@@ -45,13 +48,16 @@ public struct UITestLaunchOptions: Hashable, Sendable {
 
     public init(environment: [String: String]) {
         usesMock = environment[Self.mockKey] == "1"
+        #if DEBUG
         scenario = environment[Self.scenarioKey].flatMap(UITestScenario.init(rawValue:)) ?? .standard
+        #endif
         initialTab = environment[Self.tabKey].flatMap(AppTab.init(launchValue:))
         appearance = environment[Self.appearanceKey].flatMap(Appearance.init(rawValue:))
         textSize = environment[Self.textSizeKey].flatMap(TextSize.init(rawValue:)) ?? .standard
         channelDirectory = environment[Self.channelKey].flatMap { $0.isEmpty ? nil : $0 }
     }
 
+    #if DEBUG
     /// Czy aplikacja działa pod kontrolą testu interfejsu.
     public var isUITest: Bool { usesMock || channelDirectory != nil }
 
@@ -59,7 +65,10 @@ public struct UITestLaunchOptions: Hashable, Sendable {
     public var transcriptSettings: [String] {
         ["tekst: \(textSize.title)", "wygląd: \((appearance ?? .light) == .dark ? "ciemny" : "jasny")"]
     }
+    #endif
 }
+
+#if DEBUG
 
 /// Zlecenie testu interfejsu dla aplikacji (plik `zadanie-<n>.json` w katalogu wymiany).
 /// Aplikacja odpowiada plikiem `wynik-<n>.txt`.
@@ -69,33 +78,33 @@ public struct UITestRequest: Codable, Hashable, Sendable {
         case transcript = "transkrypt"
         /// Wykonanie akcji niestandardowej VoiceOver na elemencie o danej etykiecie.
         case customAction = "akcja"
-        /// Diagnostyka: klasy i etykiety elementów paska zakładek i nawigacji (do logu CI).
+        /// Diagnostyka: klasy i etykiety elementów paska zakładek i nawigacji (do logu testu).
         case diagnostics = "diagnostyka"
-        /// Krok 18: surowe dane dostępności kontrolek o identyfikatorach z pola `element`
-        /// (oddzielonych przecinkami) — klasa, bity cech, elementy w środku (do logu CI).
+        /// Surowe dane dostępności kontrolek o identyfikatorach z pola `element` (oddzielonych
+        /// przecinkami) — klasa, bity cech, elementy w środku (do logu testu).
         case controls = "kontrolki"
-        /// Krok 18: aktywacja elementu o identyfikatorze z pola `element` tak, jak robi to
-        /// VoiceOver przy stuknięciu dwukrotnym (`accessibilityActivate`); wynik i punkt aktywacji.
+        /// Aktywacja elementu o identyfikatorze z pola `element` tak, jak robi to VoiceOver
+        /// przy stuknięciu dwukrotnym (`accessibilityActivate`); wynik i punkt aktywacji.
         case activate = "aktywuj"
-        /// Krok 19: akcje niestandardowe wiersza o identyfikatorze z pola `element` i jego
-        /// przodków (kontenery dostępności, komórka listy, widok kolekcji) z liczbą akcji o nazwie
-        /// z pola `akcja` — skąd na pokrętle VoiceOver są dwie pozycje (do logu CI).
+        /// Akcje niestandardowe wiersza o identyfikatorze z pola `element` i jego przodków
+        /// (kontenery dostępności, komórka listy, widok kolekcji) z liczbą akcji o nazwie
+        /// z pola `akcja`.
         case rowActions = "akcje-wiersza"
-        /// Krok 16b: oczekujące powiadomienia przypomnień (centrum atrapy albo systemu) —
-        /// identyfikator, chwila czasu polskiego, tytuł, treść, kategoria; na końcu stan zgody.
+        /// Oczekujące powiadomienia przypomnień (centrum atrapy albo systemu) — identyfikator,
+        /// chwila czasu polskiego, tytuł, treść, kategoria; na końcu stan zgody.
         case notificationPlan = "plan-powiadomien"
-        /// Krok 16b: reakcja na powiadomienie przypomnienia, jak stuknięcie albo czynność w samym
+        /// Reakcja na powiadomienie przypomnienia, jak stuknięcie albo czynność w samym
         /// powiadomieniu (`didReceive`). Pole `element`: `pierwsze` (pierwsze przypomnienie z
         /// listy), `usuniete` (przypomnienie, którego już nie ma), `straznik` albo identyfikator
         /// powiadomienia; pole `akcja`: `otworz` albo `stop` („Nie przypominaj więcej”).
         case notificationResponse = "powiadomienie"
-        /// Krok 16b: dostosowanie elementu o identyfikatorze z pola `element` jak ruch jednym
-        /// palcem VoiceOver (`accessibilityIncrement`, a przy `akcja` = `minus` —
+        /// Dostosowanie elementu o identyfikatorze z pola `element` jak ruch jednym palcem
+        /// VoiceOver (`accessibilityIncrement`, a przy `akcja` = `minus` —
         /// `accessibilityDecrement`); XCUITest na iOS nie ma `increment()` ani `decrement()`.
         case adjust = "dostosuj"
-        /// Krok 16b: próba limitu oczekujących powiadomień i adaptera na prawdziwym centrum
-        /// powiadomień w procesie aplikacji (po zgodzie z okna systemu — w gospodarzu testów
-        /// jednostkowych bez zgody system nie zatrzymuje żadnego żądania, przebieg 25).
+        /// Próba limitu oczekujących powiadomień i adaptera na prawdziwym centrum powiadomień
+        /// w procesie aplikacji — po zgodzie z okna systemu, bo bez zgody system nie
+        /// zatrzymuje żadnego żądania.
         case notificationProbe = "proba-powiadomien"
     }
 
@@ -131,3 +140,4 @@ public struct UITestRequest: Codable, Hashable, Sendable {
     /// Prefiks wyniku nieudanego zlecenia.
     public static let failed = "BŁĄD"
 }
+#endif

@@ -1,7 +1,7 @@
 import Foundation
 
-/// Krok 16a: uzgadnianie przypomnienia z odświeżoną ramówką (`docs/ios/powiadomienia.md`,
-/// sekcja 6.6) — czysta funkcja. Reguły w kolejności:
+/// Uzgadnianie przypomnienia z odświeżoną ramówką (`docs/ios/powiadomienia.md`) — czysta
+/// funkcja. Reguły w kolejności:
 /// 1. ten sam tytuł znormalizowany i ta sama chwila — bez zmian;
 /// 2. ten sam tytuł, inna chwila w oknie ±3 godzin — zmiana godziny (przy kilku kandydatach
 ///    najbliższy pierwotnej chwili);
@@ -61,24 +61,45 @@ public enum ReminderReconciler {
         }
     }
 
-    /// Uzgodnienie z ramówkami (każda w kolejności dostawcy — reguła dnia emisji liczy się
-    /// w obrębie jednej listy).
-    public static func reconcile(_ reminder: Reminder, lists: [[ScheduleItem]], zone: PolishTimeZone = .standard) -> Outcome {
+    /// Ramówki przygotowane do uzgadniania: dzień emisji, chwila i znormalizowany tytuł każdej
+    /// pozycji — liczone raz dla wszystkich przypomnień z tych samych list.
+    struct Schedule {
         struct Entry {
             let item: ScheduleItem
             let broadcastDay: CalendarDay
             let date: Date
+            let title: String
         }
-        var entries: [Entry] = []
-        for items in lists {
-            let days = BroadcastDayResolver.calendarDays(for: items)
-            for (item, day) in zip(items, days) {
-                guard let start = item.start else { continue }
-                entries.append(Entry(item: item, broadcastDay: day, date: zone.date(day: day, time: start)))
+
+        let entries: [Entry]
+
+        /// Każda lista w kolejności dostawcy — reguła dnia emisji liczy się w obrębie jednej listy.
+        init(lists: [[ScheduleItem]], zone: PolishTimeZone) {
+            var entries: [Entry] = []
+            for items in lists {
+                let days = BroadcastDayResolver.calendarDays(for: items)
+                for (item, day) in zip(items, days) {
+                    guard let start = item.start else { continue }
+                    entries.append(Entry(
+                        item: item, broadcastDay: day, date: zone.date(day: day, time: start),
+                        title: ReminderNormalization.title(item.title)
+                    ))
+                }
             }
+            self.entries = entries
         }
+    }
+
+    /// Uzgodnienie z ramówkami (każda w kolejności dostawcy — reguła dnia emisji liczy się
+    /// w obrębie jednej listy).
+    public static func reconcile(_ reminder: Reminder, lists: [[ScheduleItem]], zone: PolishTimeZone = .standard) -> Outcome {
+        reconcile(reminder, in: Schedule(lists: lists, zone: zone))
+    }
+
+    static func reconcile(_ reminder: Reminder, in schedule: Schedule) -> Outcome {
+        let entries = schedule.entries
         let title = ReminderNormalization.title(reminder.title)
-        let sameTitle = entries.filter { ReminderNormalization.title($0.item.title) == title }
+        let sameTitle = entries.filter { $0.title == title }
         if sameTitle.contains(where: { $0.date == reminder.startDate }) {
             return .matches
         }
@@ -131,5 +152,72 @@ public enum ReminderReconciler {
             updated.check = ReminderCheck(date: now, result: .missing)
         }
         return updated
+    }
+}
+
+/// Tożsamość pełnej ramówki stacji: rodzaj stacji, dostawca, stacja i dzień ramówki. Lista
+/// z ekranu i zapytanie uzgadniania z tą samą tożsamością dają tę samą ramówkę.
+struct ListIdentity: Hashable {
+    let kind: ScheduleKind
+    let providerId: String
+    let sourceId: String
+    let day: CalendarDay
+    /// Źródło przypomnienia po zastąpieniu pozycji pozycją z tej listy.
+    let source: ReminderSource
+
+    static func == (lhs: ListIdentity, rhs: ListIdentity) -> Bool {
+        (lhs.kind, lhs.providerId, lhs.sourceId, lhs.day) == (rhs.kind, rhs.providerId, rhs.sourceId, rhs.day)
+    }
+
+    func hash(into hasher: inout Hasher) {
+        hasher.combine(kind)
+        hasher.combine(providerId)
+        hasher.combine(sourceId)
+        hasher.combine(day)
+    }
+
+    init?(_ listSource: ProgramListModel.Source) {
+        switch listSource {
+        case .schedule(let kind, let station, let day):
+            if kind == .favorites {
+                guard let favorite = station.favorite else { return nil }
+                self.kind = ScheduleKind(rawValue: favorite.kind.rawValue)
+                self.providerId = favorite.providerId
+                self.sourceId = favorite.sourceId
+                // Pozycje Ulubionych mają dostawcę `favorites` — szczegóły tylko przez ten rodzaj.
+                self.source = .schedule(kind: .favorites)
+            } else {
+                self.kind = kind
+                self.providerId = station.providerId
+                self.sourceId = station.sourceId
+                self.source = .schedule(kind: kind)
+            }
+            self.day = day
+        case .category(let categoryId, let station, let day, let liveOnly):
+            guard !liveOnly else { return nil }
+            self.kind = .tv
+            self.providerId = station.providerId
+            self.sourceId = station.sourceId
+            self.day = day
+            self.source = .category(categoryId: categoryId)
+        case .search, .archive:
+            return nil
+        }
+    }
+
+    init(_ query: ReminderReconciler.Query) {
+        switch query {
+        case .schedule(let kind, let station, let day):
+            self.kind = kind
+            self.providerId = station.providerId
+            self.sourceId = station.sourceId
+            self.day = day
+        case .category(_, let station, let day):
+            self.kind = .tv
+            self.providerId = station.providerId
+            self.sourceId = station.sourceId
+            self.day = day
+        }
+        self.source = query.reminderSource
     }
 }

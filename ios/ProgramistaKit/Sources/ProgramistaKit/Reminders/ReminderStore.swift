@@ -1,6 +1,6 @@
 import Foundation
 
-/// Krok 16a: zawartość pliku `przypomnienia.json` (`docs/ios/powiadomienia.md`, sekcja 7).
+/// Zawartość pliku `przypomnienia.json` (`docs/ios/powiadomienia.md`).
 public struct ReminderFile: Hashable, Sendable, Codable {
     public var version: Int
     public var settings: ReminderSettings
@@ -45,7 +45,7 @@ public struct ReminderMigrations: Sendable {
         self.steps = steps
     }
 
-    /// Wersja 1 — pierwsza (krok 16a), bez migracji.
+    /// Wersja 1 — pierwsza, bez migracji.
     public static let standard = ReminderMigrations(currentVersion: 1)
 
     struct MissingStep: Error {
@@ -107,19 +107,21 @@ public struct ReminderStore: Sendable {
         }
         do {
             let data = try Data(contentsOf: fileURL)
-            let json = try JSONValue(data: data)
-            guard case .number(let rawVersion)? = json["wersja"] else {
-                throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "Brak pola „wersja”."))
-            }
-            let version = Int(rawVersion)
             let decoder = JSONDecoder()
+            let version = Int(try decoder.decode(VersionField.self, from: data).version)
             if version > migrations.currentVersion {
                 var file = try decoder.decode(ReminderFile.self, from: data)
                 file.version = version
                 return ReminderStoreLoad(file: file, isReadOnly: true)
             }
-            let migrated = version < migrations.currentVersion ? try migrations.migrate(json, from: version) : json
-            var file = try decoder.decode(ReminderFile.self, from: try migrated.data())
+            var file: ReminderFile
+            if version < migrations.currentVersion {
+                let migrated = try migrations.migrate(try JSONValue(data: data), from: version)
+                file = try decoder.decode(ReminderFile.self, from: try migrated.data())
+            } else {
+                // Bieżąca wersja — wprost, bez przejścia przez `JSONValue`.
+                file = try decoder.decode(ReminderFile.self, from: data)
+            }
             file.version = migrations.currentVersion
             return ReminderStoreLoad(file: file, isReadOnly: false)
         } catch {
@@ -146,6 +148,15 @@ public struct ReminderStore: Sendable {
         try data.write(to: fileURL, options: options)
     }
 
+    /// Pole `wersja` pliku (liczba; bez niego plik jest nieczytelny).
+    private struct VersionField: Decodable {
+        let version: Double
+
+        enum CodingKeys: String, CodingKey {
+            case version = "wersja"
+        }
+    }
+
     /// `przypomnienia-uszkodzone-RRRR-MM-DD-GGMMSS.json` (czas polski).
     func backupURL(now: Date, zone: PolishTimeZone) -> URL {
         let stamp = ReminderDateFormat.string(now, zone: zone)
@@ -153,7 +164,7 @@ public struct ReminderStore: Sendable {
         return directory.appendingPathComponent("przypomnienia-uszkodzone-\(compact).json")
     }
 
-    /// Sprzątanie (decyzja 15): przypomnienia 6 godzin po rozpoczęciu programu znikają.
+    /// Sprzątanie: przypomnienia 6 godzin po rozpoczęciu programu znikają.
     public static let retention: TimeInterval = 6 * 3600
 
     public static func removingExpired(_ reminders: [Reminder], now: Date) -> [Reminder] {

@@ -1,16 +1,15 @@
 import Foundation
 
-/// Krok 22 — piąty test na telefonie (2026-12-10, `ios-cm-32`): po czynności wybranej z pokrętła
-/// „Czynności” (akcja nazwana wiersza) VoiceOver ogłaszał wynik („Dodano do ulubionych: TVP 1”),
-/// ale przesunięcie w górę albo w dół nadal podawało starą czynność („Dodaj do ulubionych”), aż
-/// fokus zszedł z wiersza i na niego wrócił. Tak samo przy przypomnieniach. Menu kontekstowe
-/// działało.
+/// Po czynności wybranej z pokrętła „Czynności” (akcja nazwana wiersza) VoiceOver ogłasza wynik
+/// („Dodano do ulubionych: TVP 1”), ale przesunięcie w górę albo w dół nadal podaje starą
+/// czynność („Dodaj do ulubionych”), aż fokus zejdzie z wiersza i na niego wróci. Tak samo przy
+/// przypomnieniach. Menu kontekstowe działa.
 ///
 /// Przyczyna: VoiceOver pobiera listę czynności elementu, gdy stawia na nim fokus, i trzyma ją,
 /// dopóki fokus na element nie wróci. Akcja nazwana nie zabiera fokusu z wiersza, a zmiana nazwy
 /// w `.accessibilityAction(named:)` sama listy nie odświeża. Menu kontekstowe zabiera fokus —
 /// po jego zamknięciu VoiceOver stawia fokus na wierszu od nowa i pobiera nowe czynności, dlatego
-/// tam działało.
+/// tam działa.
 ///
 /// Rozwiązanie: po akcji nazwanej, kiedy wiersz ma już nowe czynności, aplikacja prosi VoiceOver
 /// o ponowne postawienie fokusu na tym samym elemencie (w aplikacji: `RowActionsRefresher`).
@@ -18,12 +17,12 @@ import Foundation
 /// - `actionPerformed(names:opensOverlay:)` — akcja nazwana wiersza, wołana przed czynnością;
 ///   zapamiętuje nazwy czynności sprzed akcji. Akcja otwierająca arkusz („Wybierz czas
 ///   przypomnienia…”, „Edytuj przypomnienie…”) niczego nie zapamiętuje: arkusz zabiera fokus,
-///   a po jego zamknięciu fokus wraca na wiersz (krok 20) i VoiceOver pobiera czynności od nowa.
+///   a po jego zamknięciu fokus wraca na wiersz (`FocusPlanner`) i VoiceOver pobiera czynności od nowa.
 /// - `namesChanged(to:overlayPresented:)` — wiersz ma inne nazwy czynności: zwraca opóźnienie, po
 ///   którym odświeżyć; `nil` — nie odświeżać (nie było akcji z pokrętła, te same nazwy, minęło za
 ///   dużo czasu albo nad ekranem jest nakładka — np. okno „Powiadomienia są wyłączone”, po którego
 ///   zamknięciu fokus wraca na wiersz sam).
-/// - `cancel()` — czynność z menu kontekstowego albo przesunięcia (droga z kroku 20 bez zmian).
+/// - `cancel()` — czynność z menu kontekstowego albo przesunięcia (fokus wraca sam, jak po nakładce).
 ///
 /// Kolejność „odświeżenie, potem ogłoszenie”: przy odświeżeniu aplikacja woła
 /// `AnnouncementScheduler.focusWillMove(after:)` z tym samym opóźnieniem. Ogłoszenie wyniku czeka
@@ -31,15 +30,15 @@ import Foundation
 /// czynności zmieniają się najpóźniej razem z ogłoszeniem (ulubione: w tym samym kroku; przypomnienia:
 /// wiersz przed planowaniem powiadomień, ogłoszenie po nim), więc cisza zaczyna się, zanim
 /// ogłoszenie będzie gotowe. Gdyby odświeżenie przerwało ogłoszenie, wraca ono raz do kolejki
-/// (`AnnouncementScheduler.finished`, krok 17).
+/// (`AnnouncementScheduler.finished`).
 ///
 /// Usunięcie wiersza (Ulubione, ekran „Przypomnienia”) nie dochodzi tutaj: wiersz znika razem ze
-/// swoim stanem, a fokus przenosi ekran na sąsiada (`FocusPlanner`, krok 20).
+/// swoim stanem, a fokus przenosi ekran na sąsiada (`FocusPlanner`).
 public struct RowActionRefresh: Sendable {
     public struct Timing: Hashable, Sendable {
         /// Od zmiany wiersza do prośby o ponowny fokus — 450 ms, tyle co pierwsza próba
-        /// przeniesienia fokusu (`FocusPlanner.defaultFocusAttempts`, sprawdzone na telefonie
-        /// w krokach 17 i 20): SwiftUI zdąży przekazać nowe czynności, a VoiceOver skończyć obsługę
+        /// przeniesienia fokusu (`FocusPlanner.defaultFocusAttempts`): SwiftUI zdąży przekazać
+        /// nowe czynności, a VoiceOver skończyć obsługę
         /// akcji (powiadomienie wysłane tuż po innym bywa przez VoiceOver pomijane).
         public var afterChange: Duration
         /// Najdłużej od akcji do zmiany wiersza. Przypomnienie może czekać na okno zgody systemu

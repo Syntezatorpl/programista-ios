@@ -343,7 +343,7 @@ public struct PreparedFeedback: Hashable, Sendable, Codable {
     }
 }
 
-// MARK: - Testy własne z kroku 2
+// MARK: - Testy własne mostu
 
 public struct CacheSelftest: Hashable, Sendable, Codable {
     public var path: String

@@ -3,10 +3,9 @@ import Testing
 
 @testable import ProgramistaKit
 
-/// Krok 9: logika ekranów zakładek „Programy TV z udogodnieniami” i Wyszukiwanie bez
-/// SwiftUI — model zakładki udogodnień (`AccessibilityTabModel`), wiersz stanu i przyciski
-/// wyszukiwania, identyfikatory wierszy, teksty oraz nowe warianty atrapy testów interfejsu
-/// (także zachowanie przy braku sieci).
+/// Logika ekranów zakładek „Programy TV z udogodnieniami” i Wyszukiwanie bez SwiftUI — model
+/// zakładki udogodnień (`AccessibilityTabModel`), wiersz stanu i przyciski wyszukiwania,
+/// identyfikatory wierszy, teksty i zachowanie przy braku sieci.
 @MainActor
 @Suite("Udogodnienia i wyszukiwanie w interfejsie")
 struct AccessibilitySearchInterfaceTests {
@@ -325,8 +324,8 @@ struct AccessibilitySearchInterfaceTests {
         #expect(announcer.texts.last == "Dodano 4 wyniki. Razem: 104. Bez nowych stacji, wyniki doszły do stacji z listy.")
     }
 
-    /// PLAN.md, krok 9: „zachowanie przy braku sieci sprawdzone testem” — wariant atrapy,
-    /// który odpowiada tak jak most bez dostępu do serwera wyszukiwania.
+    /// Zachowanie przy braku sieci — wariant atrapy, który odpowiada tak jak most bez dostępu
+    /// do serwera wyszukiwania.
     @Test func offlineSearchSaysWhereResultsComeFrom() async throws {
         let backend = UITestBackend(catalog: fixtureCatalog, scenario: .searchOffline)
         let announcer = RecordingAnnouncer()
@@ -368,52 +367,9 @@ struct AccessibilitySearchInterfaceTests {
         #expect(SearchModel.focusID(fixtureToday) == "dzien:2026-12-08")
     }
 
-    // MARK: - Atrapa testów interfejsu
-
-    @Test func uiTestScenariosForAccessibilityTab() async throws {
-        // Każdy wariant: gotowy indeks, a nowa analiza kończy się przy pierwszym odpytaniu.
-        let standard = UITestBackend(catalog: fixtureCatalog)
-        let announcer = RecordingAnnouncer()
-        let context = ModelContext(backend: standard, dayClock: FixedDayClock(fixtureToday), announcer: announcer, sleep: neverEndingSleep)
-        let model = AccessibilityTabModel(context: context)
-        await model.loadIfNeeded()
-        #expect(model.browser.stationRows.count == 3)
-        #expect(announcer.texts == ["Wczytano 3 stacje."])
-        await model.refresh(force: true)
-        #expect(model.analysis.analysis == .finished)
-        #expect(announcer.texts.last == "Analiza udogodnień zakończona: 3 stacje, 4 dni.")
-
-        // „analiza-udogodnien”: postęp 22 procent i przerwanie przyjęte przez most.
-        let slow = UITestBackend(catalog: fixtureCatalog, scenario: .accessibilityAnalysis)
-        let slowMock = await slow.uiTransport.mock
-        let slowContext = ModelContext(backend: slow, dayClock: FixedDayClock(fixtureToday), announcer: RecordingAnnouncer(), sleep: neverEndingSleep)
-        let running = AccessibilityTabModel(context: slowContext)
-        let task = Task { await running.loadIfNeeded() }
-        // Stan bez indeksu, start i postęp; trzecie odpytanie czeka (analiza w toku).
-        #expect(await waitForCalls(slowMock, .a11yIndexStatus, atLeast: 3))
-        #expect(running.analysisSection?.progressValue == "22 procent, krok 4 z 18")
-        #expect(running.analysisSection?.text == "Analizowanie udogodnień…")
-        // Sprawdzenie dostawców przy starcie skończone po starcie analizy → analiza od nowa
-        // (przebieg 4 na Codemagic). Po ponownym starcie i pierwszym jego odpytaniu (które
-        // w atrapie czeka) analiza nadal trwa z postępem 22 procent: nie wraca do 0 procent
-        // i nie kończy się odpowiedzią „gotowe” (test na Linuksie, 1 z 2 uruchomień).
-        slowContext.dataDidChange(cacheCleared: false)
-        let restart = Task { await running.loadIfNeeded() }
-        #expect(await waitForCalls(slowMock, .a11yIndexStart, atLeast: 2))
-        #expect(await waitForCalls(slowMock, .a11yIndexStatus, atLeast: 4))
-        #expect(running.analysis.analysis == .running)
-        #expect(running.analysisSection?.progressValue == "22 procent, krok 4 z 18")
-        await running.perform(.cancel)
-        #expect(running.analysisSection?.text == "Przerywanie analizy…")
-        #expect(running.analysisSection?.progressValue == "22 procent, krok 4 z 18")
-        restart.cancel()
-        task.cancel()
-        await restart.value
-        await task.value
-    }
 
     @Test func backgroundAnalysisAtLaunchIsSilentUntilTabIsShown() async {
-        // Krok 11: analiza startuje w tle po sprawdzeniu dostawców przy starcie aplikacji,
+        // Analiza startuje w tle po sprawdzeniu dostawców przy starcie aplikacji,
         // także gdy na ekranie jest inna zakładka — wtedy bez ogłoszeń.
         let standard = UITestBackend(catalog: fixtureCatalog)
         let announcer = RecordingAnnouncer()
@@ -440,32 +396,13 @@ struct AccessibilitySearchInterfaceTests {
         #expect(announcer.texts.last == "Analiza udogodnień zakończona: 3 stacje, 4 dni.")
     }
 
-    /// Czeka, aż atrapa dostanie co najmniej `count` wywołań metody — na stan zamiast
-    /// stałej liczby `Task.yield()`, której wynik zależał od szeregowania zadań.
-    private func waitForCalls(_ mock: MockTransport, _ method: BridgeMethod, atLeast count: Int) async -> Bool {
-        for _ in 0..<2000 {
-            if await mock.callCount(of: method) >= count { return true }
-            try? await Task.sleep(for: .milliseconds(2))
-        }
-        return await mock.callCount(of: method) >= count
-    }
-
-    @Test func newScenariosParseFromLaunchEnvironment() {
-        #expect(UITestScenario.allCases.map(\.rawValue) == [
-            "standardowy", "blad-listy", "wolny", "analiza-udogodnien", "szukaj-bez-sieci", "szukaj-bledy",
-            "kategoria-sport", "wczesniejsze-programy", "szukaj-nowe-stacje", "wczesniejsze-dni",
-        ])
-        let options = UITestLaunchOptions(environment: ["PROGRAMISTA_UI_SCENARIUSZ": "szukaj-bez-sieci"])
-        #expect(options.scenario == .searchOffline)
-    }
-
     // MARK: - Teksty
 
     @Test func textsAreLiteralShortAndWithoutEmoji() {
         #expect(AccessibilityTabText.filtersHeader == "Udogodnienia")
         #expect(AccessibilityTabText.filterOrder.map(UIText.featureFilterLabel) == ["Audiodeskrypcja", "Język migowy", "Napisy"])
         #expect(AccessibilityTabText.filterOrder.map(AccessibilityTabText.filterIdentifier) == ["filtr-AD", "filtr-JM", "filtr-N"])
-        // Krok 11: pole frazy nazywa się jak na desktopie („Szukaj:”), z dodatkową nazwą
+        // Pole frazy nazywa się jak na desktopie („Szukaj:”), z dodatkową nazwą
         // „Fraza” dla Sterowania głosem.
         #expect(SearchTabText.queryField == "Szukaj")
         #expect(SearchTabText.queryVoiceAlias == "Fraza")
@@ -484,8 +421,7 @@ struct AccessibilitySearchInterfaceTests {
             "Brak wyników (w pobranych danych). Nie udało się połączyć z serwerem wyszukiwania.",
         ]
         for text in texts {
-            #expect(!TranscriptText.containsEmoji(text), "emoji: \(text)")
-            #expect(text.count <= TranscriptText.longLabelThreshold, "za długie dla brajla: \(text)")
+            expectBrailleFriendly(text)
             #expect(!text.contains("/") && !text.contains("•"), "symbol czytany na głos: \(text)")
         }
     }

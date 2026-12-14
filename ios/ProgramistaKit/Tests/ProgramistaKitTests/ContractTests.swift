@@ -26,7 +26,7 @@ struct FixtureDecodingTests {
     @Test func pingListsExactlyTheseMethods() throws {
         let ping: PingInfo = try fixtureResult("ping.json")
         #expect(ping.methods.sorted() == BridgeMethod.allCases.map(\.rawValue).sorted())
-        #expect(ping.bridgeApiVersion == 6, "krok 28: wersja 6")
+        #expect(ping.bridgeApiVersion == 6)
     }
 
     @Test(arguments: FixtureDecodingTests.successFiles)
@@ -59,10 +59,17 @@ struct FixtureDecodingTests {
         }
     }
 
+    /// Kody zwracane przez most (kontrakt, „Kody błędów”).
+    static let bridgeCodes: [BridgeErrorCode] = [
+        .badArgs, .unknownMethod, .notInitialized, .unsupported, .invalidInput,
+        .a11yIndexNotReady, .jobNotFound, .searchNotFound, .network, .provider,
+        .providerPack, .storage, .io, .internalError, .selftestFailed,
+    ]
+
     @Test func everyBridgeErrorCodeHasFixture() {
         let codes = Set(Self.errorFiles.map { $0.replacingOccurrences(of: "error--", with: "").replacingOccurrences(of: ".json", with: "") })
-        #expect(codes == Set(BridgeErrorCode.bridgeCodes.map(\.rawValue)))
-        #expect(BridgeErrorCode.bridgeCodes.count == 15)
+        #expect(codes == Set(Self.bridgeCodes.map(\.rawValue)))
+        #expect(Self.bridgeCodes.count == 15)
     }
 
     @Test func unknownErrorCodeKeepsPolishMessage() throws {
@@ -74,19 +81,13 @@ struct FixtureDecodingTests {
             #expect(error.code == .unknown("nowy_kod"))
             #expect(!error.code.isKnown)
             #expect(error.message == "Coś nowego się nie udało.")
-            #expect(error.recovery == .retry)
         }
     }
 
-    @Test func errorCodesRoundTripAndSuggestRecovery() {
-        for code in BridgeErrorCode.bridgeCodes {
+    @Test func errorCodesRoundTrip() {
+        for code in Self.bridgeCodes {
             #expect(BridgeErrorCode(rawValue: code.rawValue) == code)
         }
-        #expect(BridgeError(code: .a11yIndexNotReady, message: "x").recovery == .startAccessibilityAnalysis)
-        #expect(BridgeError(code: .jobNotFound, message: "x").recovery == .startAccessibilityAnalysis)
-        #expect(BridgeError(code: .searchNotFound, message: "x").recovery == .searchAgain)
-        #expect(BridgeError(code: .invalidInput, message: "x").recovery == .correctInput)
-        #expect(BridgeError(code: .network, message: "x").recovery == .retry)
     }
 
     @Test func malformedResponseIsBadResponseWithMethodName() {

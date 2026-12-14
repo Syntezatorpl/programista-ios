@@ -15,14 +15,16 @@ ProgramistaKit to pakiet Swift w `ios/ProgramistaKit/` z całą logiką aplikacj
 
 ## Układ pakietu
 
-- `Package.swift` — dwie biblioteki: `ProgramistaKit` (cała logika) i `ProgramistaFixtures` (przykładowe odpowiedzi jako zasoby, dla testów i podglądów SwiftUI). Cel `ProgramistaFixtures` ma ścieżkę „.” z jawną listą źródeł, bo SwiftPM przyjmuje zasoby tylko z katalogu celu, a `Fixtures/` leży obok `Sources/` i jest generowany po stronie Pythona.
+- `Package.swift` — biblioteki `ProgramistaKit` (statyczna, kontrola na Linuksie) i `ProgramistaKitDynamic` (framework aplikacji) z całą logiką oraz cel `ProgramistaFixtures` (przykładowe odpowiedzi jako zasoby, tylko dla testów pakietu). Cel `ProgramistaFixtures` ma ścieżkę „.” z jawną listą źródeł, bo SwiftPM przyjmuje zasoby tylko z katalogu celu, a `Fixtures/` leży obok `Sources/` i jest generowany po stronie Pythona.
 - `Fixtures/` — przykładowe odpowiedzi mostu (krok 4; generowane, nie edytuje się ich ręcznie).
 - `Sources/ProgramistaKit/Core/` — `JSONValue`, `CalendarDay`, `ClockTime`, `DayClock`, `BridgeError`.
 - `Sources/ProgramistaKit/Model/` — typy kontraktu.
 - `Sources/ProgramistaKit/Backend/` — `BridgeMethod`, `BridgeTransport`, `BridgeCoding`, `BridgeArguments`, `Backend`, `TransportBackend`, `BridgeBackend`.
-- `Sources/ProgramistaKit/Mock/` — `FixtureCatalog`, `MockTransport`, `MockGate`, `MockResponse`, `MockBackend`.
-- `Sources/ProgramistaKit/VoiceOver/` — `PolishPlural`, `CountedNoun`, `PolishNames`, `DayLabels`, `VoiceOverLabels`, `Announcement`, `AnnouncementPolicy`, `AnnouncementTexts`, `Announcer`, `RecordingAnnouncer`, `UIText`.
-- `Sources/ProgramistaKit/ViewModels/` — `ModelContext`, `LoadState`, `RequestSequence`, wiersze list i modele widoków.
+- `Sources/ProgramistaKit/Mock/` — `FixtureCatalog`, `MockTransport`, `MockGate`, `MockResponse`, `MockBackend`, `UITestTransport` (tylko konfiguracja Debug).
+- `Sources/ProgramistaKit/Testing/` — `UITestLaunchOptions`; tylko w Debug: transkrypty, zlecenia testów interfejsu, `RecordingAnnouncer`, planiści w pamięci, ustawienia przypomnień testów.
+- `Sources/ProgramistaKit/VoiceOver/` — `PolishPlural`, `CountedNoun`, `PolishNames`, `DayLabels`, `VoiceOverLabels`, `Announcement`, `AnnouncementPolicy`, `AnnouncementTexts`, `Announcer`, `AnnouncementScheduler`, `RowActionRefresh`.
+- `Sources/ProgramistaKit/Texts/` — `UIText` i teksty ekranów, jeden plik na typ (`ShellText`, `ReminderText`…).
+- `Sources/ProgramistaKit/ViewModels/` — `ModelContext`, `LoadState`, `RequestSequence`, wiersze list i modele widoków (podkatalogi `Categories/`, `Accessibility/`, `Search/`, `Archive/`).
 - `Sources/ProgramistaFixtures/` — `ProgramistaFixtures.directoryURL`.
 - `Tests/ProgramistaKitTests/` — testy (Swift Testing).
 
@@ -48,7 +50,7 @@ Typy wspólne:
 - `ScheduleItem` — pozycja ramówki, także wyniku wyszukiwania (`kind`, `kindLabel`) i archiwum (`displayTitle`, `detailsText`). Koduje puste pola jako `null`, więc wraca do metod szczegółów dokładnie w postaci z kontraktu. `NowTvItem` tak samo.
 - Wartości tekstowe z otwartą listą (`ScheduleKind`, `ContentKind`, `AccessibilityFeature`, `FavoriteKind`, `A11yJobState`, `A11yJobPhase`, `SearchMode`, `SearchDetailsSource`, `FeedbackKind`, `PackSource`) to struktury ze stałymi, np. `ScheduleKind.tvAccessibility`. Nieznana wartość z nowszego mostu nie psuje dekodowania całej odpowiedzi. Wartość kontraktu `none` ma w Swifcie nazwy `A11yJobState.notStarted` i `SearchDetailsSource.noDetails` (uniknięcie pomyłki z `Optional.none`).
 - `CalendarDay` — dzień `RRRR-MM-DD` (dzień tygodnia, dodawanie dni, różnica dni liczone arytmetyką kalendarza gregoriańskiego). `ClockTime` — godzina `GG:MM`. `DayClock` — źródło „dziś”: `SystemDayClock` (zegar i kalendarz wstrzykiwane) albo `FixedDayClock` (testy). Modele widoków biorą „dziś” z pola `today` odpowiedzi mostu, a zegar tylko tam, gdzie odpowiedź go nie ma.
-- `BridgeError` — kod (`BridgeErrorCode`), polski komunikat do pokazania, `type` i `details` (ślad stosu tylko do logów). `BridgeErrorCode` ma 15 kodów mostu, 2 kody Swifta (`badResponse` — nieczytelna odpowiedź, `transport` — wywołanie nie doszło do mostu) i `unknown(String)` dla kodów nieznanych tej wersji aplikacji. `recovery` podpowiada działanie: `retry`, `startAccessibilityAnalysis`, `searchAgain`, `correctInput`.
+- `BridgeError` — kod (`BridgeErrorCode`), polski komunikat do pokazania, `type` i `details` (ślad stosu tylko do logów). `BridgeErrorCode` ma 15 kodów mostu, 2 kody Swifta (`badResponse` — nieczytelna odpowiedź, `transport` — wywołanie nie doszło do mostu) i `unknown(String)` dla kodów nieznanych tej wersji aplikacji.
 
 ## Transport i zaplecze
 
@@ -78,12 +80,12 @@ Modele dla ekranów z sekcji 5 planu:
 - `StationDaysModel` — dni stacji (`days_for_source`). `DayStationsModel` — stacje dnia (`sources_for_day`), z filtrem i ulubionymi.
 - `ProgramListModel(source:)` — lista programów, wspólna dla ramówek zakładek, widoku kategorii, wyników wyszukiwania i archiwum (`Source.schedule`, `.category`, `.search`, `.archive`). Wiersze `ProgramRow` z kolumnami desktopu i etykietą VoiceOver, tytuł ekranu „TVP 1, Dziś, wtorek, 8 grudnia”, komunikat pustej listy (np. „Brak programów spełniających wybrane udogodnienia.”). `makeDetails(for:)` → `ProgramDetailsModel`.
 - `ProgramDetailsModel` — szczegóły: najpierw skrót albo „Ładowanie szczegółów…”, potem pełny opis (`get_details`, `category_details`, `search_details`, `now_tv_details`; archiwum ma opis od razu). Pusty opis zostawia skrót albo tytuł. Nagłówek ekranu jako jeden element (`headerAccessibilityLabel`).
-- `CategoryBrowserModel` — widok „wg kategorii”: kategorie z liczbą stacji (filtr ukrywa kategorie bez pasujących stacji), stacje i dni kategorii, przełącznik `setLiveOnly(_:)` „Pokaż tylko programy na żywo” widoczny tylko w kategorii z `liveFilter` (Sport). Przy błędzie przełącznik wraca do poprzedniego stanu, jak desktop.
+- `CategoryBrowserModel` — widok „wg kategorii”: kategorie, dni kategorii (wiersze i stacje po filtrze daje `CategoryScreensModel`), przełącznik `setLiveOnly(_:)` „Pokaż tylko programy na żywo” widoczny tylko w kategorii z `liveFilter` (Sport). Przy błędzie przełącznik wraca do poprzedniego stanu, jak desktop.
 - `NowTvModel` — „Teraz w TV”: sekcje `currentRows` i `upcomingRows` z nagłówkami „Teraz, 2 programy”, „Za chwilę, 1 program”, `statusText` i `placeholderText` z tekstami desktopu, `load(forceRefresh:)` (pierwsze otwarcie bez wymuszenia, przycisk „Odśwież” z wymuszeniem).
 - `TvAccessibilityModel` — zakładka udogodnień: `browser` (rodzaj `tv_accessibility`), filtry AD/JM/N (`setFilter` zapisuje w ustawieniach; przy błędzie zapisu pole wraca i pada „Nie udało się zapisać filtrów.”), analiza w tle (`load` — gotowy indeks albo nowa analiza; `startAnalysis(forceRefresh:rebuild:)` — „Wymuś odświeżenie” to `forceRefresh: true`; odpytywanie `a11y_index_status` z `wait_ms` 800; `cancelAnalysis`), postęp `progressFraction` i `progressValueText`.
 - `SearchModel` — fraza `query`, filtry typów (`loadSettings`, `setKind` z zapisem przy każdej zmianie), `search()`, „Pokaż więcej” (`loadMore`, `canLoadMore`), grupowanie `grouping` wg stacji i wg dni (`sourceRows`, `dayRows`, `dayRows(for:)`, `sourceRows(for:)`), `statusText` i `resultsLabel` z mostu, `makeProgramList(source:day:)`. Błąd „Pokaż więcej” zostawia wyniki (`moreError`).
 - `ArchiveModel` — rok → miesiąc → dzień → stacja: `loadYears`, `monthRows(in:)`, `loadDays(in:)`, `loadStations(on:)` z pamięcią już wczytanych poziomów (bez `forceRefresh` nie pyta drugi raz), `makeProgramList(station:day:)`.
-- `MaintenanceModel` — menu Dane i ekran „O programie”: `updateProviders(automatic:)` (pojedynczo; sprawdzenie przy starcie ogłasza tylko faktyczną zmianę), `providerRows`, `clearCache`, `loadLogFiles`.
+- `MaintenanceModel` — menu Dane i ekran „O programie”: `updateProviders(automatic:)` (pojedynczo; sprawdzenie przy starcie ogłasza tylko faktyczną zmianę), `providerRows`, `clearCache`.
 - `FeedbackFormModel` — formularz zgłoszenia: kategoria (`kinds`: „Błąd”, „Sugestia”), tytuł, opis, e-mail, „Dołącz log”; walidacja jak na desktopie (najpierw „Tytuł jest wymagany.”, potem „Opis jest wymagany.”, po obcięciu białych znaków; `invalidField` mówi, gdzie przenieść fokus); `prepare()` zwraca `PreparedFeedback` do arkusza udostępniania.
 
 ## Teksty dla VoiceOver
@@ -118,7 +120,7 @@ Odstępstwa i nowe teksty (do przejrzenia na telefonie w krokach 7–11):
 - „Ładowanie listy kanałów/dni…” desktopu rozdzielone na dwa teksty, bo ukośnik byłby czytany na głos.
 - „Pobieranie: <stacja> <data>…” skrócone do „Pobieranie programów…”, bo stacja i dzień są w tytule ekranu.
 - „Wyniki (online): 200 • następna strona” w ogłoszeniu zamienione na zdanie (znak „•” czytany jest jako symbol); na ekranie zostaje tekst mostu.
-- Wiersz „Teraz w TV” nie powtarza statusu („Teraz”, „Za chwilę”), bo niesie go nagłówek sekcji; `includeStatus: true` go dodaje.
+- Wiersz „Teraz w TV” nie powtarza statusu („Teraz”, „Za chwilę”), bo niesie go nagłówek sekcji.
 - Etykieta dnia zachowuje „Wczoraj” z kroku 2 (archiwum i daty sprzed dziś).
 - Tytuł formularza zgłoszenia „Zgłoś błąd lub sugestię” zamiast „Zgłoszenie do autora”, bo zgłoszenie trafia do osoby utrzymującej port.
 - Sprawdzenie dostawców przy starcie ogłasza tylko faktyczną zmianę paczek i nie ogłasza błędu (komunikat jest na ekranie utrzymania) — żeby start aplikacji nie zagadywał.
@@ -212,7 +214,7 @@ Kroki 7–10 (widoki):
 - Wiersz listy = jeden element: `.accessibilityElement(children: .ignore)` z `.accessibilityLabel(row.accessibilityLabel)`; akcja ulubionych z nazwą `row.favoriteActionName` przez `FavoriteActionsModifier` (od kroku 21: przy VoiceOver menu kontekstowe i jawna akcja nazwana, bez VoiceOver menu kontekstowe i przesunięcie — `docs/ios/interfejs.md`, „Akcje na wierszach”; wskazówka z kroku 7 o samym `.swipeActions` jest nieaktualna: przesunięcie dubluje pozycję na pokrętle). Nagłówki sekcji (np. `currentHeader`) z cechą nagłówka.
 - Stan `LoadState`: `value` — lista; `isLoading` — wskaźnik postępu z etykietą; `error` — komunikat i przycisk `UIText.retry`; `emptyMessage` — tekst pustej listy. Błędy w treści ekranu, nie w oknach modalnych (jak desktop).
 - Fokus: `@AccessibilityFocusState` ustawiany na `preferredFocusRowID` po załadowaniu, a bez niego na tytuł ekranu.
-- Podglądy SwiftUI: `MockBackend(catalog: try FixtureCatalog(directory: ProgramistaFixtures.directoryURL))` i `RecordingAnnouncer()`. Biblioteka `ProgramistaFixtures` tylko w celach podglądów i testów, nie w wydaniu.
+- Atrapa w testach pakietu: `MockBackend(catalog: try FixtureCatalog(directory: ProgramistaFixtures.directoryURL))` i `RecordingAnnouncer()` — tylko w konfiguracji Debug, nie w wydaniu.
 - Teksty stałe brać z `UIText`, etykiety i ogłoszenia z `VoiceOverLabels` i `AnnouncementTexts` — nie składać ich w widokach, żeby testy na Linuksie nadal je pilnowały.
 
 ## Dodatki kroku 7 (interfejs)
@@ -225,20 +227,20 @@ Opis układu widoków i pracy równoległej: `docs/ios/interfejs.md`.
 - Identyfikatory wierszy dla fokusu i testów: `ScheduleBrowserModel.focusID(_:)` („stacja:teleman/TVP-1”, „dzien:2026-12-08”), `preferredFocusRowID`, `visibleRowFocusIDs` / `rowFocusIDs`.
 - `FocusPlanner` — reguły fokusu VoiceOver (PLAN.md, 6.1, punkt 6): po wejściu na ekran z gotową listą — wiersz wybrany albo pierwszy; gdy lista się wczytuje — tytuł, a po wczytaniu w ciągu 3 s pierwszy wiersz; ekran zakładki nie zabiera fokusu z paska zakładek, ale po powrocie z otwartego ekranu (`screenDisappeared(coveredByPush: true)`) ustawia go na otwieranym wierszu (krok 17); po przeładowaniu fokus zostaje, a gdy jego wiersz zniknął — idzie na wiersz z modelu. Krok 17: `beginMove(to:)` i `attempt(_:currentFocus:)` — kolejne próby (`focusAttempts`: 450, 1100, 1800 ms), przerywane, gdy użytkownik wybrał inny wiersz albo ekran zniknął.
 - `LoadState.retrying(error, previous:)` (krok 17) — ponowne wczytanie po błędzie: faza `loading`, a `displayedError` zwraca błąd, więc ekran pokazuje dalej błąd z „Spróbuj ponownie” (element z fokusem nie znika).
-- `AppTab` (nazwy, etykiety VoiceOver, nazwy dla Sterowania głosem, symbole) i `ShellText` (menu „Więcej”, nagłówki list, ekrany zastępcze) w `VoiceOver/UIText+Shell.swift`.
+- `AppTab` (nazwy, etykiety VoiceOver, nazwy dla Sterowania głosem, symbole) i `ShellText` (menu „Więcej”, nagłówki list, ekrany zastępcze) (`ViewModels/AppTab.swift`, `Texts/ShellText.swift`).
 - `Testing/AccessibilityTranscript.swift` — zapis transkryptu dostępności (`TranscriptElement`, `TranscriptTrait` z polskimi nazwami cech, uwagi: brak etykiety, emoji, etykieta dłuższa niż 160 znaków) i porównanie z wzorcem (`TranscriptText.difference`).
 - `Testing/UITestSupport.swift` — ustawienia uruchomienia testu interfejsu (`UITestLaunchOptions`) i zlecenia wymiany z testem (`UITestRequest`).
 - `Mock/UITestTransport.swift` — atrapa testów interfejsu: `MockTransport` z ulubionymi w pamięci i warianty `UITestScenario` (`standardowy`, `blad-listy`, `wolny`); `UITestBackend(catalog:scenario:)`.
-- Testy: `InterfaceSupportTests` (15 testów); razem 163 testy w 20 zestawach.
+- Testy: `InterfaceSupportTests` (15 testów); razem 163 testy w 20 zestawach. Od kroku 34 rozdzielone między `ScheduleBrowserTests`, `FocusTests`, `TranscriptTests`, `UITestTransportTests` i `VoiceOverTextTests`.
 
 ## Dodatki kroku 8 (Ulubione, Teraz w TV, kategorie)
 
-- `FavoritesText` (`VoiceOver/UIText+Favorites.swift`): „Usuń z ulubionych”, przycisk „Usuń z ulubionych: TV: TVP 1”, nagłówki sekcji „Radio” i „Telewizja”, pusta lista i podpowiedź, jak dodać stację.
-- `NowTvText` i `CategoryText` (`VoiceOver/UIText+Television.swift`): podpowiedź wiersza „Teraz w TV”, opis ekranu, kolumny czasu „19:30–20:05”; nagłówek „Kategorie”, przełącznik „Pokaż tylko programy na żywo” z podpowiedzią, „Teleman.pl nie zwrócił transmisji na żywo.”, liczba stacji „3 stacje”.
+- `FavoritesText` (`Texts/FavoritesText.swift`): „Usuń z ulubionych”, przycisk „Usuń z ulubionych: TV: TVP 1”, nagłówki sekcji „Radio” i „Telewizja”, pusta lista i podpowiedź, jak dodać stację.
+- `NowTvText` i `CategoryText` (`Texts/NowTvText.swift`, `Texts/CategoryText.swift`): podpowiedź wiersza „Teraz w TV”, opis ekranu, kolumny czasu „19:30–20:05”; nagłówek „Kategorie”, przełącznik „Pokaż tylko programy na żywo” z podpowiedzią, „Teleman.pl nie zwrócił transmisji na żywo.”, liczba stacji „3 stacje”.
 - `FavoriteRows` (`ViewModels/FavoritesModels.swift`): identyfikatory wierszy ulubionych („ulubiona:tv/teleman/TVP-1”, komunikat pustej listy „ulubione:pusta-lista”), sekcje Radio i Telewizja (od kroku 17 wiersze bez prefiksu rodzaju: `displayName`, `StationRow.name`), wiersz fokusu po usunięciu (następny, przy ostatnim poprzedni, przy pustej liście komunikat), stacje wskazane w trybie edycji. Cel przycisku i klawisza Delete usunięty w kroku 17.
 - `FavoritesModel(context:)`: przeglądarka `browser` rodzaju `favorites` z sekcjami, `remove(_:)` i `remove(at:in:)` (fokus na sąsiada ustawiany przed zmianą listy), `canEdit`, identyfikatory i żeton zmian listy dla `FocusPlanner`, `makeDayStations(for:)`.
 - `FavoriteDayStationsModel`: ulubione stacje dnia (`sources_for_day` rodzaju `favorites`) z sekcjami, usuwaniem i fokusem jak wyżej.
-- `NowTvModel` (rozszerzenie w `ViewModels/TelevisionScreens.swift`): `loadIfNeeded()`, kolejność fokusu (nagłówek „Teraz”, wiersze, nagłówek „Za chwilę”, wiersze), fokus po wejściu na nagłówku pierwszej sekcji, a po powrocie na odwiedzonym programie. `NowTvRow`: kolumny na ekranie (`timeColumnText`, `stationText`, `titleText`, `subtitleText`).
+- `NowTvModel` (`ViewModels/NowTvModel.swift`): `loadIfNeeded()`, kolejność fokusu (nagłówek „Teraz”, wiersze, nagłówek „Za chwilę”, wiersze), fokus po wejściu na nagłówku pierwszej sekcji, a po powrocie na odwiedzonym programie. `NowTvRow`: kolumny na ekranie (`timeColumnText`, `stationText`, `titleText`, `subtitleText`).
 - `CategoryScreensModel(context:)`: kategorie przez `CategoryBrowserModel` (`categories`), wiersze i stacje dla filtru podanego przez ekran (`categoryRows(filter:)`, `stationRows(in:filter:)`), ulubione zgodne z innymi zakładkami (`toggleFavorite`, `syncFavorites` przez `favorites_list`, `refreshIfNeeded` po zmianie danych albo ulubionych), `browserReloadStarted()` (odświeżenie ekranu głównego w tym widoku: wymuszone, a po zmianie danych zwykłe), komunikat pustej listy stacji (brak transmisji na żywo). `CategoryScreensRegistry.model(for:context:)` — jeden model na przeglądarkę Telewizji.
 - `CategoryStationsModel` (stacje kategorii, przełącznik tylko w kategorii z filtrem na żywo, fokus z przełącznikiem na liście, żeby zmiana listy go nie przenosiła) i `CategoryDaysModel` (dni stacji w kategorii, `makeProgramList(day:)` z filtrem na żywo).
 - Testy: `FavoritesInterfaceTests` (10) i `TelevisionInterfaceTests` (10).
@@ -246,9 +248,9 @@ Opis układu widoków i pracy równoległej: `docs/ios/interfejs.md`.
 ## Dodatki kroku 9 (udogodnienia i wyszukiwanie)
 
 - `AccessibilityTabModel(context:)` — model ekranu zakładki udogodnień nad `TvAccessibilityModel` (`analysis`, `browser`): `loadIfNeeded()` (pierwsze wejście: filtry i gotowy indeks albo analiza; później tylko po zmianie `dataRevision` — wtedy od razu nowa analiza, bez mylącego „Przerwano…”), `refresh(force:)` (analiza od nowa z `rebuild`, jak `refresh_all`), `retryLists()` (bez indeksu — analiza), `setFilter(_:enabled:)` (zapis i ogłoszenie wyniku list bieżącego widoku: „Wczytano 2 stacje.”, „Wczytano 1 dzień.”, „Brak stacji.”; tylko ostatnia z szybkich zmian; bez gotowego indeksu — nic), `analysisSection` (`AnalysisSection`: tekst, postęp, przycisk `cancel`/`start`/`retry` z nazwami „Przerwij analizę”, „Analizuj udogodnienia”, „Spróbuj ponownie”), `perform(_:)`, `isSettled`, `settleToken`.
-- Rozszerzenie `SearchModel` (`ViewModels/SearchTabSupport.swift`): `statusRow` (`SearchStatusRow`: tekst desktopu na ekranie, zdanie dla VoiceOver, wskaźnik i „Spróbuj ponownie”), `resultsHeader`, `showsResults`, `showsMoreButton`, `offersMoreRetry`, `visibleRowFocusIDs`, `preferredFocusRowID`, `settleToken`, `focusID(_:)` dla stacji wyników („wynik:tv/teleman/TVP-1”) i dni, tytuły ekranów dni stacji i stacji dnia.
+- Rozszerzenie `SearchModel` (`ViewModels/Search/SearchTabSupport.swift`): `statusRow` (`SearchStatusRow`: tekst desktopu na ekranie, zdanie dla VoiceOver, wskaźnik i „Spróbuj ponownie”), `resultsHeader`, `showsResults`, `showsMoreButton`, `offersMoreRetry`, `visibleRowFocusIDs`, `preferredFocusRowID`, `settleToken`, `focusID(_:)` dla stacji wyników („wynik:tv/teleman/TVP-1”) i dni, tytuły ekranów dni stacji i stacji dnia.
 - `SearchModel.search()`: pusty wynik z frazą ma komunikat ogłoszenia, np. „Brak wyników (w pobranych danych). Nie udało się połączyć z serwerem wyszukiwania.” (wcześniej `status_text` mostu bez ostrzeżenia).
-- Teksty (`VoiceOver/UIText+AccessibilitySearch.swift`): `AccessibilityTabText` — „Udogodnienia”, „Analiza udogodnień”, „Przerywanie analizy…” (nowy), „Przerwano analizowanie udogodnień.” i „Udogodnienia nie zostały jeszcze przeanalizowane.” (z mostu), kolejność filtrów i identyfikatory; `SearchTabText` — „Fraza” (adaptacja „Szukaj:”), „Wpisz frazę” (nowy), pozostałe z `UIText` (teksty desktopu) i identyfikatory typów.
+- Teksty (`Texts/AccessibilityTabText.swift`, `Texts/SearchTabText.swift`): `AccessibilityTabText` — „Udogodnienia”, „Analiza udogodnień”, „Przerywanie analizy…” (nowy), „Przerwano analizowanie udogodnień.” i „Udogodnienia nie zostały jeszcze przeanalizowane.” (z mostu), kolejność filtrów i identyfikatory; `SearchTabText` — „Fraza” (adaptacja „Szukaj:”), „Wpisz frazę” (nowy), pozostałe z `UIText` (teksty desktopu) i identyfikatory typów.
 - Atrapa: `UITestScenario` — nowe przypadki `accessibilityAnalysis` („analiza-udogodnien”), `searchOffline` („szukaj-bez-sieci”), `searchErrors` („szukaj-bledy”); we wszystkich wariantach domyślne odpowiedzi `a11y_index_start` i `a11y_index_status` z gotowym indeksem.
 - Testy: `AccessibilitySearchInterfaceTests` (16).
 
@@ -263,7 +265,7 @@ Opis układu widoków i pracy równoległej: `docs/ios/interfejs.md`.
 - Nowe teksty (odstępstwa od desktopu): „Wybierz rok, potem miesiąc, dzień i stację.” zamiast „Wybierz: Rok → Miesiąc → Dzień → Stacja” (strzałki czytane na głos); ostrzeżenie o e-mailu bez GitHuba; „Zgłoszenie przekazano do wybranej aplikacji.” zamiast „Wysłano zgłoszenie.” (aplikacja nie wie, czy wybrana aplikacja już wysłała).
 - Testy: `ArchiveInterfaceTests` (7), `DataHelpInterfaceTests` (21).
 - Po scaleniu kroków 8–10: 227 testów pakietu w 25 zestawach (Linux, Swift 6.3.3).
-- Wspólna weryfikacja kroków 8–10 (Codemagic): `UITestScenario.configure` ustawia domyślną odpowiedź `now_tv` z przykładu `now_tv.json` we wszystkich wariantach atrapy — wymuszone odświeżenie „Teraz w TV” (`force_refresh: true`) trafiało wcześniej w przykład `error--provider.json`, który ma dokładnie ten argument. Sprawdza to `InterfaceSupportTests.uiTestScenarios` (liczba testów bez zmian).
+- Wspólna weryfikacja kroków 8–10 (Codemagic): `UITestScenario.configure` ustawia domyślną odpowiedź `now_tv` z przykładu `now_tv.json` we wszystkich wariantach atrapy — wymuszone odświeżenie „Teraz w TV” (`force_refresh: true`) trafiało wcześniej w przykład `error--provider.json`, który ma dokładnie ten argument. Sprawdza to `UITestTransportTests.uiTestScenarios` (liczba testów bez zmian).
 
 ## Dodatki kroku 18 (filtr na żywo przy kanałach sportowych)
 
@@ -273,7 +275,7 @@ Opis układu widoków i pracy równoległej: `docs/ios/interfejs.md`.
 - `StationDaysModel` i `ProgramListModel`: `liveChannel`, `showsLiveToggle`, `liveOnly`, `isLoadingLive`, `setLiveOnly(_:)`; dni z transmisjami (`liveDays`, `visibleDays`, `liveEmptyText`) i wycinek listy transmisji dla kanału i dnia bez wywołania mostu (`ProgramListModel.showsLiveOnly`; szczegóły takich pozycji przez `category_details`). Po włączeniu przy kanale ogłoszenie „Pobrano transmisje na żywo: N.” z liczbą transmisji na ekranie albo „Brak transmisji na żywo dla wybranego kanału.” / „… i dnia.”; wejście z działającym filtrem — jak zwykłe wczytanie („Wczytano 2 dni.”). `ProgramListModel.loadIfNeeded()` wczytuje listę od nowa, gdy filtr zmienił się gdzie indziej. Przełącznik jest pierwszym identyfikatorem w `rowFocusIDs`; gdy lista po wczytaniu jest pusta, fokus idzie na niego.
 - `SearchSourceDaysModel` (`SearchModel.makeSourceDays(_:)`) — dni z wynikami stacji; przy działającym filtrze dni, w których wśród znalezionych programów jest transmisja (wyniki dnia z `search_schedule`, liczone przy wejściu i po włączeniu), „Brak transmisji na żywo wśród wyników tego kanału.”. `ProgramListModel` źródła `.search` filtruje wyniki dnia tak samo („… wśród wyników tego kanału i dnia.”).
 - Teksty (`UIText`): `liveOnlyChannelHint`, `noLiveForChannel`, `noLiveForChannelAndDay` (desktop), `noLiveSearchResults`, `noLiveSearchResultsForDay`, `liveBroadcastsFetched(_:)` (desktop: „Pobrano transmisje na żywo: N.”).
-- Testy: `LiveSportChannelTests.swift` (reguła, dopasowanie, ekrany dni i programów, Ulubione, Szukaj, błąd, filtr zmieniony gdzie indziej); w `ContractTests` 87 przykładów (3 nowe: wyniki ze stacją sportową).
+- Testy: `LiveSportTests.swift` (reguła, dopasowanie, ekrany dni i programów, Ulubione, Szukaj, błąd, filtr zmieniony gdzie indziej); w `ContractTests` 87 przykładów (3 nowe: wyniki ze stacją sportową).
 
 ## Dodatki kroku 19 (reguła kanału sportowego według kategorii Sport)
 
@@ -282,12 +284,12 @@ Opis układu widoków i pracy równoległej: `docs/ios/interfejs.md`.
 - `LiveSportFilter.sportStations` (`LoadState<SportCategoryStations>`) — lista wspólna dla aplikacji, obok filtra. `loadSportStationsIfNeeded()` pobiera `tv_categories` (bez `force_refresh`; rdzeń trzyma stronę kategorii 7 dni w cache) po cichu — bez ogłoszeń startu, wyniku i błędu; woła ją aplikacja przy starcie (`AppServices`). `retrySportStationsIfFailed()` — po nieudanym pobraniu ponowna próba w tle przy wejściu na ekran kanału (`StationDaysModel.loadIfNeeded`, `ProgramListModel.loadIfNeeded`, `SearchSourceDaysModel.appeared`; tylko Telewizja, Ulubione i wyniki typu „Telewizja”). `updateSportStations(from:)` — odpowiedź z widoku „wg kategorii” (`CategoryBrowserModel.load`) zastępuje listę. `channel(for:kind:)`, `channel(for:)` — reguła z bieżącą listą.
 - `StationDaysModel`, `ProgramListModel`, `SearchSourceDaysModel`: `liveChannel` jest teraz wyliczany (był stałą z chwili utworzenia modelu), więc przełącznik pojawia się, gdy lista stacji kategorii dotrze po wejściu na ekran. `LiveChannelLatch`: raz pokazany przełącznik nie znika z ekranu (gdyby kanał spełniał tylko zapas po nazwie, a lista kategorii go nie miała — zniknięcie zabrałoby fokus), przy następnym wejściu obowiązuje reguła kategorii.
 - Atrapa testów interfejsu: wariant `kategoria-sport` (`UITestScenario.sportCategory`) — w kategorii Sport także „Polsat” (stacja bez „sport” w nazwie, w miejscu CANAL+ Extra 1–4 i Extreme Channel).
-- Testy: `LiveSportCategoryRuleTests.swift` (12 testów: lista z odpowiedzi mostu, pięć stacji kategorii bez „sport” w nazwie z przełącznikiem, kanały z transmisjami spoza kategorii bez niego, dopasowanie po identyfikatorze i nazwie, Ulubione i Szukaj, pobranie raz i po cichu, zapas po nazwie i ponowna próba po błędzie, przełącznik zostaje na ekranie, odświeżenie z widoku kategorii, wariant atrapy). Testy kroku 18 bez zmian — działają na zapasie po nazwie (bez pobranej listy).
+- Testy: `LiveSportTests.swift` i `UITestTransportTests.swift` (12 testów: lista z odpowiedzi mostu, pięć stacji kategorii bez „sport” w nazwie z przełącznikiem, kanały z transmisjami spoza kategorii bez niego, dopasowanie po identyfikatorze i nazwie, Ulubione i Szukaj, pobranie raz i po cichu, zapas po nazwie i ponowna próba po błędzie, przełącznik zostaje na ekranie, odświeżenie z widoku kategorii, wariant atrapy). Testy kroku 18 bez zmian — działają na zapasie po nazwie (bez pobranej listy).
 - Część E kroku 19 (decyzja właściciela z 2026-12-10, aplikacja bez obsługi klawiaturą): usunięty `KeyboardCommand` (`VoiceOver/UIText+Keyboard.swift`) i jego test w `DataHelpInterfaceTests`.
 
 ## Przypomnienia (krok 16a)
 
-Logika przypomnień o emisji — rozszerzenia spoza wersji desktop (projekt: `docs/ios/powiadomienia.md`). Wszystko w nowych plikach: `Sources/ProgramistaKit/Reminders/`, `VoiceOver/UIText+Reminders.swift`, `VoiceOver/VoiceOverLabels+Reminders.swift`; testy w `Tests/ProgramistaKitTests/Reminder*Tests.swift`. Żaden wcześniejszy plik pakietu się nie zmienił. Pakiet nie importuje `UserNotifications` — adapter systemu powstaje w aplikacji w kroku 16b.
+Logika przypomnień o emisji — rozszerzenia spoza wersji desktop (projekt: `docs/ios/powiadomienia.md`). Wszystko w nowych plikach: `Sources/ProgramistaKit/Reminders/`, `Texts/ReminderText.swift`, `VoiceOver/VoiceOverLabels+Reminders.swift`; testy w `Tests/ProgramistaKitTests/Reminder*Tests.swift`. Żaden wcześniejszy plik pakietu się nie zmienił. Pakiet nie importuje `UserNotifications` — adapter systemu powstaje w aplikacji w kroku 16b.
 
 Pliki i typy:
 
@@ -299,11 +301,11 @@ Pliki i typy:
 - `NotificationPlanner.swift` — plan (budżet 60, strażnik minutę po 60. chwili, kolejność przy remisie, treść, kategoria, „Pilne” w ostatniej godzinie tylko z flagą, skrót treści w `userInfo`) i różnica z oczekującymi.
 - `ReminderStore.swift` — plik `przypomnienia.json` (`wersja`, `ustawienia`, `przypomnienia`), migracje (`ReminderMigrations`), plik nowszy — tylko odczyt, plik nieczytelny — kopia `przypomnienia-uszkodzone-<data>.json`, sprzątanie 6 godzin po rozpoczęciu.
 - `ReminderReconciler.swift` — reguły uzgadniania z ramówką (bez zmian, zmiana godziny w oknie ±3 godzin, inny tytuł, brak) i zapytania mostu dla przypomnienia.
-- `RemindersService.swift` — `RemindersService`, fasada `@MainActor @Observable` (opis niżej), `ReminderActionResult`, `ReminderRoute`, `NotificationResponseAction`.
+- `RemindersService.swift` (z rozszerzeniami `+Notifications`, `+ScheduleCheck`, `+Background`) — `RemindersService`, fasada `@MainActor @Observable` (opis niżej); `ReminderActionResult.swift` — `ReminderActionResult`, `ReminderRoute`, `NotificationResponseAction`.
 - `BackgroundRefresh.swift` — sprawdzanie ramówki w tle (decyzja 13): `BackgroundRefreshPlanner` (przypomnienia przed emisją z 7 dni, niesprawdzane od 6 godzin, od najbliższej emisji; limit 8 zapytań, 4 naraz, 20 s; następne uruchomienie najwcześniej za godzinę), `BackgroundRefreshState` (pole `odswiezanie_w_tle` w pliku), `BackgroundRefreshScheduling` z `InMemoryBackgroundRefreshScheduler`, `BackgroundRefreshIdentifiers` (identyfikator zadania i klucze `Info.plist`).
-- `ReminderViewModels.swift` — `ReminderOption` i `ReminderRowOptions` (opcje wiersza jako dane), `ReminderDetailsState`, `ReminderSheetModel` (arkusz), `RemindersListModel` (ekran „Przypomnienia”), `NotificationSettingsModel` (ekran „Ustawienia powiadomień”), `ReminderIntervalChoice`.
-- `VoiceOver/UIText+Reminders.swift` — `ReminderText`: wszystkie teksty z sekcji 10 projektu i odmiana czasu („minutę”, „2 minuty”, „godzinę i 5 minut”, „półtorej godziny”, „dzień”).
-- `VoiceOver/VoiceOverLabels+Reminders.swift` — dopisek „z przypomnieniem” (`withReminderState`, `programRow(_:hasReminder:)`, `searchResultRow(_:hasReminder:)`, `nowTvRow(_:hasReminder:)`), wiersz listy przypomnień, nagłówek arkusza.
+- `ReminderOptions.swift`, `ReminderSheetModel.swift`, `RemindersListModel.swift`, `NotificationSettingsModel.swift` — `ReminderOption` i `ReminderRowOptions` (opcje wiersza jako dane), `ReminderDetailsState`, `ReminderSheetModel` (arkusz; wspólne człony suwaka i odstępów w `ReminderTimingForm`), `RemindersListModel` (ekran „Przypomnienia”), `NotificationSettingsModel` (ekran „Ustawienia powiadomień”), `ReminderIntervalChoice`.
+- `Texts/ReminderText.swift` — `ReminderText`: wszystkie teksty z sekcji 10 projektu i odmiana czasu („minutę”, „2 minuty”, „godzinę i 5 minut”, „półtorej godziny”, „dzień”).
+- `VoiceOver/VoiceOverLabels+Reminders.swift` — dopisek „z przypomnieniem” (`withReminderState`), wiersz listy przypomnień, nagłówek arkusza.
 
 API usługi dla kroku 16b:
 
@@ -320,7 +322,7 @@ Strefa czasowa w testach na Linuksie: testy używają reguły wbudowanej (`Polis
 
 ## Dodatki kroku 16b (interfejs przypomnień)
 
-Nowy plik `Sources/ProgramistaKit/Reminders/ReminderInterfaceSupport.swift` (testy: `ReminderInterfaceSupportTests.swift`, Linux) i nowe zlecenia kanału testów w `Testing/UITestSupport.swift`:
+Dodatki w pakiecie (od kroku 34 rozdzielone: kandydat do `ReminderCandidate.swift`, teksty do `ReminderText`, wygody usługi do `RemindersService`, typy testów do `Testing/`; testy: `ReminderInterfaceTests.swift`, Linux) i nowe zlecenia kanału testów w `Testing/UITestSupport.swift`:
 
 - `ReminderCandidates.forReminder(_:zone:)` i `RemindersService.candidate(for:)` — kandydat zapisanego przypomnienia (szczegóły programu otwierane z listy przypomnień i z powiadomienia dają tę samą sekcję „Przypomnienie”); `RemindersService.candidates(for:source:showsLiveOnly:)` i `candidate(forNowTv:)` — kandydaci w strefie i chwili usługi (atrapa testów: stała chwila „teraz”).
 - `RemindersService.backgroundStatusText(refreshAvailable:)` i teksty `ReminderText.backgroundHeading`, `backgroundNever`, `backgroundUnavailable`, `backgroundLastRun(…)` — sekcja „Sprawdzanie w tle” na ekranie „Ustawienia powiadomień” (kiedy ramówka była ostatnio sprawdzana w tle, czy system na to pozwala).
@@ -339,7 +341,7 @@ Nowy plik `Sources/ProgramistaKit/Reminders/ReminderInterfaceSupport.swift` (tes
 - Wcześniejsze programy (część F): `Backend.schedule(kind:source:day:forceRefresh:fullDay:)` i `categorySchedule(…fullDay:)` (dawne sygnatury bez `fullDay` zostały jako rozszerzenie `Backend`; `full_day` trafia do argumentów tylko, gdy `true`); `ScheduleResult` i `CategorySchedule`: `canLoadEarlier`, `fullDay`, `earlierCount`; `ProgramListModel`: `canLoadEarlier`, `showsEarlier`, `isLoadingEarlier`, `showsEarlierButton`, `loadEarlier()`, `earlierButtonFocusID` (pierwszy w `rowFocusIDs`, gdy przycisk jest), `focusSettleToken` z `showsEarlier`; po „Pokaż wcześniejsze programy” każde kolejne wczytanie prosi o całą dobę. Teksty: `UIText.showEarlierPrograms`, `loadingEarlierPrograms`, `earlierProgramsLoaded(_:)`, `noEarlierPrograms`.
 - Atrapa testów interfejsu: `UITestScenario.earlierPrograms` (`wczesniejsze-programy`) i `searchMoreStations` (`szukaj-nowe-stacje`); w pozostałych wariantach `can_load_earlier` wyłączony (`UITestScenario.earlierPrograms(_:arguments:enabled:)`), żeby wzorce transkryptów nie zależały od pory dnia.
 - `BridgeMethod.contractVersion` 5.
-- Testy: `OverlayFocusTests`, `EarlierProgramsTests` (z `Krok20MockScenarioTests`); poprawione testy wyszukiwania, ulubionych i kontraktu.
+- Testy: `FocusTests` (dawniej `OverlayFocusTests`), `EarlierProgramsTests`, `UITestTransportTests` (`EarlierProgramsScenarioTests`); poprawione testy wyszukiwania, ulubionych i kontraktu.
 
 ## Dodatki kroku 22 (odświeżenie czynności wiersza)
 
@@ -354,4 +356,4 @@ Nowy plik `Sources/ProgramistaKit/Reminders/ReminderInterfaceSupport.swift` (tes
 - `ScheduleBrowserModel` i `StationDaysModel`: `canLoadEarlierDays`, `showsPastDays`, `isLoadingEarlierDays`, `showsEarlierDaysButton`, `loadEarlierDays()`; po „Pokaż wcześniejsze dni” każde kolejne wczytanie listy prosi o minione dni. `DayStationsModel` pyta o dzień miniony z `past_days`. `CategoryDaysModel`: `showsPastDays`, `showsEarlierDaysButton`, `loadEarlierDays()` (bez zapytania — dni z `earlier_days` listy kategorii); `CategoryBrowserModel.earlierDays(for:in:)`.
 - Teksty: `UIText.showEarlierDays`, `loadingEarlierDays`, `earlierDaysLoaded(_:)`, `noEarlierDays`.
 - Atrapa: `UITestScenario.earlierDays` (`wczesniejsze-dni`), `FixtureCatalog.bestMatch` z regułą `past_days`.
-- Testy: `EarlierDaysTests`, `Krok28MockScenarioTests`; liczby przycisku w `InterfaceSupportTests`, `FavoritesInterfaceTests`, `LiveSportChannelTests`.
+- Testy: `EarlierDaysTests`, `EarlierDaysScenarioTests` (w `UITestTransportTests.swift`); liczby przycisku w `ScheduleBrowserTests`, `FavoritesInterfaceTests`, `LiveSportTests`.

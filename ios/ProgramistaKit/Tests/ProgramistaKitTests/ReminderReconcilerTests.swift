@@ -3,7 +3,7 @@ import Testing
 
 @testable import ProgramistaKit
 
-@Suite("Przypomnienia: uzgadnianie z ramówką (sekcja 6.6)")
+@Suite("Przypomnienia: uzgadnianie z ramówką")
 struct ReminderReconcilerTests {
     private let reminder = makeReminder(tvCandidate(reminderItem("19:30")))
 

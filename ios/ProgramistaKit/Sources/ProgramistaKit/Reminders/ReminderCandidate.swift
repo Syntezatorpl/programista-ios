@@ -1,6 +1,6 @@
 import Foundation
 
-/// Krok 16a: program z listy, dla którego można ustawić przypomnienie — pozycja z mostu
+/// Program z listy, dla którego można ustawić przypomnienie — pozycja z mostu
 /// z wyznaczonym kluczem stacji, dniem emisji i bezwzględną chwilą rozpoczęcia.
 /// Kandydatów buduje się raz na listę (`ReminderCandidates.forList`), bo dzień emisji po
 /// północy zależy od kolejności pozycji (`BroadcastDayResolver`).
@@ -18,7 +18,7 @@ public struct ReminderCandidate: Hashable, Sendable {
     public var startDate: Date?
     public var endDate: Date?
     /// `false` — dzień emisji nie został sprawdzony w ramówce (wyniki wyszukiwania przed
-    /// sprawdzeniem, sekcja 6.4).
+    /// sprawdzeniem).
     public var isVerified: Bool
 
     public var title: String { program.title }
@@ -36,7 +36,7 @@ public struct ReminderCandidate: Hashable, Sendable {
     }
 }
 
-/// Dlaczego przy programie nie ma opcji przypomnienia (sekcja 4.5).
+/// Dlaczego przy programie nie ma opcji przypomnienia.
 public enum ReminderUnavailability: Hashable, Sendable {
     /// `start: null`.
     case noStartTime
@@ -69,8 +69,8 @@ public enum ReminderUnavailability: Hashable, Sendable {
 /// Budowanie kandydatów z list i pozycji mostu.
 public enum ReminderCandidates {
     /// Kandydaci dla pozycji listy programów w kolejności dostawcy (indeks w indeks).
-    /// `showsLiveOnly` — lista jest wycinkiem transmisji na żywo kanału sportowego (krok 18,
-    /// `ProgramListModel.showsLiveOnly`): szczegóły przez `category_details`, więc źródło jak
+    /// `showsLiveOnly` — lista jest wycinkiem transmisji na żywo kanału sportowego
+    /// (`ProgramListModel.showsLiveOnly`): szczegóły przez `category_details`, więc źródło jak
     /// z kategorii Sport.
     public static func forList(
         _ items: [ScheduleItem], source listSource: ProgramListModel.Source, showsLiveOnly: Bool = false,
@@ -163,7 +163,7 @@ public enum ReminderCandidates {
             return (.category(categoryId: categoryId), telemanKey(item), ReminderNormalization.displayStationName(item.source.name), true)
         case .schedule(let kind, let station, _):
             if showsLiveOnly {
-                // Krok 18: wycinek listy transmisji Teleman.pl (pozycje ze stacją Teleman).
+                // Wycinek listy transmisji Teleman.pl (pozycje ze stacją Teleman).
                 return (.category(categoryId: ReminderSource.liveSportCategoryId), telemanKey(item), ReminderNormalization.displayStationName(item.source.name), true)
             }
             if kind == .favorites {
@@ -203,5 +203,22 @@ public enum ReminderCandidates {
             return (ReminderStationKey(kind: ScheduleKind(rawValue: kind), providerId: provider, sourceId: source), name)
         }
         return (ReminderStationKey(kind: .favorites, providerId: item.source.providerId, sourceId: item.source.sourceId), name)
+    }
+}
+
+extension ReminderCandidates {
+    /// Kandydat odpowiadający zapisanemu przypomnieniu: szczegóły programu otwierane z listy
+    /// przypomnień albo z powiadomienia mają sekcję „Przypomnienie” z tymi samymi przyciskami
+    /// co szczegóły otwierane z ramówki („Usuń przypomnienie”, „Edytuj przypomnienie…”).
+    public static func forReminder(_ reminder: Reminder, zone: PolishTimeZone = .standard) -> ReminderCandidate {
+        let broadcastDay = zone.day(of: reminder.startDate)
+        let end = endDate(
+            start: reminder.startDate, day: broadcastDay, startTime: reminder.start, end: reminder.program.end, zone: zone
+        )
+        return ReminderCandidate(
+            program: reminder.program, source: reminder.source, stationKey: reminder.stationKey,
+            stationName: reminder.stationName, day: reminder.day, broadcastDay: broadcastDay,
+            startDate: reminder.startDate, endDate: end, isVerified: true
+        )
     }
 }

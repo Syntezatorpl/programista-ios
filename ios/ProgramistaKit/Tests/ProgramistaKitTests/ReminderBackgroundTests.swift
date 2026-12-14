@@ -3,8 +3,8 @@ import Testing
 
 @testable import ProgramistaKit
 
-/// Krok 16a: sprawdzanie ramówek w tle (decyzja właściciela 13, 2026-12-10: „Tak”; projekt, 6.6).
-@Suite("Przypomnienia: planista sprawdzania w tle (sekcja 6.6)")
+/// Sprawdzanie ramówek w tle (`docs/ios/powiadomienia.md`).
+@Suite("Przypomnienia: planista sprawdzania w tle")
 struct ReminderBackgroundPlannerTests {
     private let now = warsaw("2026-12-10", "08:00")
     private let polsat = Station(providerId: "teleman", sourceId: "Polsat", name: "Polsat")
@@ -88,7 +88,7 @@ struct ReminderBackgroundPlannerTests {
 }
 
 @MainActor
-@Suite("Przypomnienia: sprawdzanie w tle w usłudze (sekcja 6.6)")
+@Suite("Przypomnienia: sprawdzanie w tle w usłudze")
 struct ReminderBackgroundServiceTests {
     private let wiadomosci = tvCandidate(reminderItem("19:30"))
 

@@ -1,17 +1,16 @@
 import Foundation
 import Observation
 
-/// Krok 8: wspólna logika list ulubionych (zakładka i stacje dnia w widoku „wg dni”):
-/// identyfikatory wierszy, podział na sekcje Radio i Telewizja i wiersz, na który przechodzi
-/// fokus VoiceOver po usunięciu stacji.
+/// Wspólna logika list ulubionych (zakładka i stacje dnia w widoku „wg dni”): identyfikatory
+/// wierszy, podział na sekcje Radio i Telewizja i wiersz, na który przechodzi fokus VoiceOver
+/// po usunięciu stacji.
 ///
-/// Krok 17 (punkty 50 i 52 testu na telefonie): wiersze bez prefiksu „TV: ” / „Radio: ”
-/// (rodzaj podaje nagłówek sekcji); bez przycisku „Usuń z ulubionych: …” nad listą i bez
-/// klawisza Delete — usuwa się wiersz, na którym jest fokus (akcja, menu kontekstowe,
-/// przesunięcie, tryb edycji).
+/// Wiersze bez prefiksu „TV: ” / „Radio: ” (rodzaj podaje nagłówek sekcji). Usuwa się wiersz,
+/// na którym jest fokus (akcja, menu kontekstowe, przesunięcie, tryb edycji) — przycisk nad
+/// listą działałby na wierszu ostatnio wskazanym fokusem, więc mógłby usunąć nie tę stację.
 public enum FavoriteRows {
-    /// Identyfikator komunikatu pustej listy — fokus po usunięciu ostatniej stacji
-    /// (PLAN.md, 6.1, punkt 6: fokus nie ginie po zmianie listy).
+    /// Identyfikator komunikatu pustej listy — fokus po usunięciu ostatniej stacji (fokus nie
+    /// ginie po zmianie listy, reguła dostępności 6).
     public static let emptyFocusID = "ulubione:pusta-lista"
 
     /// Identyfikator wiersza (fokus, testy interfejsu): „ulubiona:tv/teleman/TVP-1”.
@@ -26,7 +25,7 @@ public enum FavoriteRows {
 
     /// Sekcje w kolejności listy mostu (najpierw radio). Desktop pokazuje nazwy z prefiksem
     /// „Radio: ” albo „TV: ” w jednej liście; tu rodzaj podaje nagłówek sekcji, więc wiersz
-    /// ma samą nazwę stacji (krok 17, decyzja właściciela). Stacja zachowuje pełną nazwę
+    /// ma samą nazwę stacji. Stacja zachowuje pełną nazwę
     /// (tytuły dalszych ekranów, ogłoszenie po usunięciu).
     public static func sections(_ stations: [Station]) -> [FavoriteSection] {
         var order: [FavoriteKind] = []
@@ -47,7 +46,7 @@ public enum FavoriteRows {
 
     /// Nazwa stacji bez prefiksu „TV: ” / „Radio: ” rodzaju `favorites`.
     public static func displayName(_ station: Station) -> String {
-        for prefix in ["TV: ", "Radio: "] where station.name.hasPrefix(prefix) {
+        for prefix in FavoriteKind.namePrefixes where station.name.hasPrefix(prefix) {
             return String(station.name.dropFirst(prefix.count))
         }
         return station.name
@@ -74,6 +73,44 @@ public enum FavoriteRows {
         return emptyFocusID
     }
 
+    /// Identyfikatory wierszy listy (do `FocusPlanner`): stacje albo komunikat pustej listy.
+    static func rowFocusIDs(_ displayed: [Station], isEmpty: Bool) -> [String] {
+        isEmpty ? [emptyFocusID] : displayed.map { focusID($0) }
+    }
+
+    /// Fokus po przeładowaniu listy: sąsiad usuniętej stacji, otwierana stacja albo pierwszy
+    /// wiersz. Pusta lista bez usuwania (np. przy wejściu) — `nil`: fokus zostaje tam, gdzie jest.
+    static func preferredFocusID(
+        _ displayed: [Station], isEmpty: Bool, afterRemoval: String?, selected: StationID?
+    ) -> String? {
+        let ids = rowFocusIDs(displayed, isEmpty: isEmpty)
+        if let afterRemoval, ids.contains(afterRemoval) {
+            return afterRemoval
+        }
+        if let selected, let station = displayed.first(where: { $0.id == selected }) {
+            return focusID(station)
+        }
+        return isEmpty ? nil : ids.first
+    }
+
+    /// Usuwa stację z fokusem na sąsiednim wierszu. Cel fokusu jest ustawiany przed zmianą
+    /// listy (widok czyta go w chwili, gdy wiersz znika); gdy stacja nie zniknęła z listy —
+    /// wraca poprzedni. `remove` zwraca, czy stacja zniknęła.
+    @MainActor
+    static func remove<Model: AnyObject>(
+        _ station: Station,
+        from displayed: [Station],
+        focus: ReferenceWritableKeyPath<Model, String?>,
+        of model: Model,
+        _ remove: () async -> Bool
+    ) async {
+        let previous = model[keyPath: focus]
+        model[keyPath: focus] = focusAfterRemoving(station, from: displayed)
+        if await !remove() {
+            model[keyPath: focus] = previous
+        }
+    }
+
     /// Stacje wskazane w trybie edycji listy (`onDelete` podaje pozycje w sekcji).
     public static func stations(at offsets: IndexSet, in section: FavoriteSection) -> [Station] {
         offsets.compactMap { index in
@@ -82,11 +119,11 @@ public enum FavoriteRows {
     }
 
     static func favoriteKind(of station: Station) -> FavoriteKind {
-        station.favorite?.kind ?? (station.name.hasPrefix("Radio: ") ? .radio : .tv)
+        station.favorite?.kind ?? (station.name.hasPrefix(FavoriteKind.radio.namePrefix) ? .radio : .tv)
     }
 }
 
-/// Krok 8: zakładka Ulubione (desktop: `FavoritesTab`) — przeglądarka ramówek rodzaju
+/// Zakładka Ulubione (desktop: `FavoritesTab`) — przeglądarka ramówek rodzaju
 /// `favorites` (`browser`: widoki „wg kanałów” i „wg dni”, dni, programy, szczegóły)
 /// z sekcjami Radio i Telewizja i usuwaniem stacji. Po usunięciu fokus VoiceOver
 /// przechodzi na sąsiedni wiersz albo na komunikat pustej listy.
@@ -129,28 +166,15 @@ public final class FavoritesModel {
     /// Identyfikatory wierszy bieżącego widoku (do `FocusPlanner`).
     public var rowFocusIDs: [String] {
         guard browser.viewMode == .byChannel else { return browser.visibleRowFocusIDs }
-        if showsEmptyMessage {
-            return [FavoriteRows.emptyFocusID]
-        }
-        return displayedStations.map { FavoriteRows.focusID($0) }
+        return FavoriteRows.rowFocusIDs(displayedStations, isEmpty: showsEmptyMessage)
     }
 
     /// Fokus po przeładowaniu: sąsiad usuniętej stacji, otwierana stacja albo pierwszy wiersz.
     public var preferredFocusRowID: String? {
         guard browser.viewMode == .byChannel else { return browser.preferredFocusRowID }
-        let ids = rowFocusIDs
-        if let focusAfterRemoval, ids.contains(focusAfterRemoval) {
-            return focusAfterRemoval
-        }
-        if let selected = browser.selectedStationID,
-           let station = displayedStations.first(where: { $0.id == selected }) {
-            return FavoriteRows.focusID(station)
-        }
-        if showsEmptyMessage {
-            // Pusta lista bez usuwania (np. przy wejściu): fokus zostaje tam, gdzie jest.
-            return nil
-        }
-        return ids.first
+        return FavoriteRows.preferredFocusID(
+            displayedStations, isEmpty: showsEmptyMessage, afterRemoval: focusAfterRemoval, selected: browser.selectedStationID
+        )
     }
 
     /// Zmienia się przy każdej zmianie wierszy bieżącego widoku (wczytanie, usunięcie).
@@ -163,12 +187,9 @@ public final class FavoritesModel {
     /// niestandardową, menu kontekstowe, tryb edycji). Ogłoszenie z nazwą stacji daje
     /// `ScheduleBrowserModel.removeFavorite`. Fokus — na sąsiedni wiersz.
     public func remove(_ station: Station) async {
-        let previous = focusAfterRemoval
-        // Przed zmianą listy: widok czyta cel fokusu w chwili, gdy wiersz znika.
-        focusAfterRemoval = FavoriteRows.focusAfterRemoving(station, from: displayedStations)
-        await browser.removeFavorite(station)
-        if (browser.stations.value ?? []).contains(where: { $0.id == station.id }) {
-            focusAfterRemoval = previous
+        await FavoriteRows.remove(station, from: displayedStations, focus: \.focusAfterRemoval, of: self) {
+            await browser.removeFavorite(station)
+            return !(browser.stations.value ?? []).contains { $0.id == station.id }
         }
     }
 
@@ -185,9 +206,9 @@ public final class FavoritesModel {
     }
 }
 
-/// Krok 8: stacje ulubione w danym dniu (widok „wg dni” zakładki Ulubione,
+/// Stacje ulubione w danym dniu (widok „wg dni” zakładki Ulubione,
 /// `sources_for_day` rodzaju `favorites`), z sekcjami i usuwaniem jak na liście zakładki
-/// (desktop: klawisz Delete działa na każdej stacji w drzewie).
+/// (desktop pozwala usunąć każdą stację w drzewie).
 @MainActor
 @Observable
 public final class FavoriteDayStationsModel {
@@ -216,25 +237,13 @@ public final class FavoriteDayStationsModel {
     public var showsEmptyMessage: Bool { stations.phase == .empty }
 
     public var rowFocusIDs: [String] {
-        if showsEmptyMessage {
-            return [FavoriteRows.emptyFocusID]
-        }
-        return displayedStations.map { FavoriteRows.focusID($0) }
+        FavoriteRows.rowFocusIDs(displayedStations, isEmpty: showsEmptyMessage)
     }
 
     public var preferredFocusRowID: String? {
-        let ids = rowFocusIDs
-        if let focusAfterRemoval, ids.contains(focusAfterRemoval) {
-            return focusAfterRemoval
-        }
-        if let selectedStationID,
-           let station = displayedStations.first(where: { $0.id == selectedStationID }) {
-            return FavoriteRows.focusID(station)
-        }
-        if showsEmptyMessage {
-            return nil
-        }
-        return ids.first
+        FavoriteRows.preferredFocusID(
+            displayedStations, isEmpty: showsEmptyMessage, afterRemoval: focusAfterRemoval, selected: selectedStationID
+        )
     }
 
     public var focusSettleToken: String {
@@ -248,39 +257,28 @@ public final class FavoriteDayStationsModel {
     }
 
     public func load(forceRefresh: Bool = false) async {
-        let request = requests.begin()
-        stations = stations.startingLoad()
         let backend = context.backend
         let day = self.day
         let force = context.consumeForceRefresh(forceRefresh)
-        let outcome = await context.run(requests, request, startAnnouncement: AnnouncementTexts.loadingStations) {
-            try await backend.sourcesForDay(kind: .favorites, day: day, forceRefresh: force)
-        }
-        switch outcome {
-        case .superseded(let cancelled):
-            if cancelled { stations = stations.cancellingLoad() }
+        guard let result = await context.load(
+            \.stations, of: self, requests: requests, startAnnouncement: AnnouncementTexts.loadingStations, {
+                try await backend.sourcesForDay(kind: .favorites, day: day, forceRefresh: force)
+            }
+        ) else {
             return
-        case .failure(let error, _):
-            stations = stations.failing(with: error)
-            context.announce(.failed(AnnouncementTexts.error(error.message)))
-        case .success(let result, _):
-            today = result.today
-            apply(result.sources)
-            context.announce(.finished(
-                AnnouncementTexts.loaded(result.sources.count, .station, emptyText: UIText.noFavorites)
-            ))
         }
+        today = result.today
+        apply(result.sources)
+        context.announce(.finished(AnnouncementTexts.loaded(result.sources.count, .station, emptyText: UIText.noFavorites)))
     }
 
     /// Usuwa stację z ulubionych; ogłoszenie z nazwą stacji, fokus na sąsiedni wiersz.
     public func remove(_ station: Station) async {
-        let previous = focusAfterRemoval
-        focusAfterRemoval = FavoriteRows.focusAfterRemoving(station, from: displayedStations)
-        guard await FavoriteActions.remove(station, kind: .favorites, context: context) != nil else {
-            focusAfterRemoval = previous
-            return
+        await FavoriteRows.remove(station, from: displayedStations, focus: \.focusAfterRemoval, of: self) {
+            guard await FavoriteActions.remove(station, kind: .favorites, context: context) != nil else { return false }
+            apply((stations.value ?? []).filter { $0.id != station.id })
+            return true
         }
-        apply((stations.value ?? []).filter { $0.id != station.id })
     }
 
     public func makeProgramList(station: Station) -> ProgramListModel {

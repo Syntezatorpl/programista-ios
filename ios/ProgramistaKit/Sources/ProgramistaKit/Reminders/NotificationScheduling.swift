@@ -1,9 +1,9 @@
 import Foundation
 
-/// Krok 16a: systemowe centrum powiadomień widziane przez pakiet (`docs/ios/powiadomienia.md`,
-/// sekcje 6.1, 6.2 i 9.1). Pakiet nie importuje `UserNotifications` (Linux); adapter nad
-/// `UNUserNotificationCenter` powstaje w aplikacji w kroku 16b i tłumaczy te typy na
-/// `UNNotificationRequest`, `UNCalendarNotificationTrigger` (strefa `Europe/Warsaw`) i kategorie.
+/// Systemowe centrum powiadomień widziane przez pakiet (`docs/ios/powiadomienia.md`). Pakiet
+/// nie importuje `UserNotifications` (Linux); adapter nad `UNUserNotificationCenter` jest
+/// w aplikacji i tłumaczy te typy na `UNNotificationRequest`, `UNCalendarNotificationTrigger`
+/// (strefa `Europe/Warsaw`) i kategorie.
 
 /// Stan zgody na powiadomienia (`UNAuthorizationStatus` sprowadzony do trzech przypadków:
 /// `provisional` i `ephemeral` adapter traktuje jak `authorized`).
@@ -13,8 +13,8 @@ public enum NotificationAuthorization: String, Hashable, Sendable {
     case denied
 }
 
-/// Poziom przerwania (`UNNotificationInterruptionLevel`): „Pilne” tylko w wariancie
-/// z uprawnieniem „Time Sensitive Notifications” (TestFlight, sekcja 6.12).
+/// Poziom przerwania (`UNNotificationInterruptionLevel`): „Pilne” tylko z uprawnieniem
+/// „Time Sensitive Notifications” (`NotificationPlanOptions.timeSensitiveEnabled`).
 public enum NotificationInterruptionLevel: String, Hashable, Sendable {
     case active
     case timeSensitive
@@ -71,7 +71,7 @@ public struct PendingNotification: Hashable, Sendable {
     }
 }
 
-/// Identyfikatory, kategorie i klucze `userInfo` (sekcje 6.2 i 6.9).
+/// Identyfikatory, kategorie i klucze `userInfo`.
 public enum NotificationIdentifiers {
     public static let prefix = "przyp."
     public static let guardian = "przyp.straznik"
@@ -109,7 +109,7 @@ public enum NotificationIdentifiers {
     }
 }
 
-/// Systemowe centrum powiadomień. Adapter w aplikacji (krok 16b) i `InMemoryNotificationScheduler`
+/// Systemowe centrum powiadomień. Adapter w aplikacji i `InMemoryNotificationScheduler`
 /// (testy, atrapa interfejsu). Wywołania mogą pochodzić z dowolnego wątku.
 public protocol NotificationScheduling: Sendable {
     /// Bieżący stan zgody (`notificationSettings()`).
@@ -123,123 +123,4 @@ public protocol NotificationScheduling: Sendable {
     func add(_ notification: PlannedNotification) async throws
     func removePending(_ identifiers: [String]) async
     func removeDelivered(_ identifiers: [String]) async
-}
-
-/// Centrum powiadomień w pamięci: testy pakietu i atrapa w testach interfejsu (krok 16b,
-/// zmienna `PROGRAMISTA_UI_POWIADOMIENIA`). Jak system zachowuje najwyżej `capacity`
-/// najwcześniejszych oczekujących (sekcja 6.2: 64).
-public actor InMemoryNotificationScheduler: NotificationScheduling {
-    public enum Operation: Hashable, Sendable {
-        case add(String)
-        case removePending([String])
-        case removeDelivered([String])
-        case requestAuthorization
-    }
-
-    public struct Failure: Error, Hashable, Sendable {
-        public init() {}
-    }
-
-    public let capacity: Int
-    public private(set) var authorizationState: NotificationAuthorization
-    /// Odpowiedź „użytkownika” na prośbę o zgodę.
-    public private(set) var answer: NotificationAuthorization
-    public private(set) var pendingByID: [String: PlannedNotification] = [:]
-    public private(set) var deliveredByID: [String: PlannedNotification] = [:]
-    public private(set) var operations: [Operation] = []
-    public private(set) var requestCount = 0
-    /// Liczba kolejnych `add`, które mają się nie udać.
-    public private(set) var failingAdds = 0
-
-    public init(
-        authorization: NotificationAuthorization = .notDetermined,
-        answer: NotificationAuthorization = .authorized,
-        capacity: Int = 64
-    ) {
-        self.authorizationState = authorization
-        self.answer = answer
-        self.capacity = capacity
-    }
-
-    public func authorization() async -> NotificationAuthorization {
-        authorizationState
-    }
-
-    public func requestAuthorization() async -> NotificationAuthorization {
-        operations.append(.requestAuthorization)
-        if authorizationState == .notDetermined {
-            requestCount += 1
-            authorizationState = answer
-        }
-        return authorizationState
-    }
-
-    public func pending() async -> [PendingNotification] {
-        pendingByID.values
-            .sorted { ($0.fireDate, $0.identifier) < ($1.fireDate, $1.identifier) }
-            .map { PendingNotification(identifier: $0.identifier, userInfo: $0.userInfo) }
-    }
-
-    public func add(_ notification: PlannedNotification) async throws {
-        if failingAdds > 0 {
-            failingAdds -= 1
-            throw Failure()
-        }
-        operations.append(.add(notification.identifier))
-        pendingByID[notification.identifier] = notification
-        if pendingByID.count > capacity {
-            // System zachowuje najwcześniejsze — odrzuca najpóźniejsze.
-            let sorted = pendingByID.values.sorted { ($0.fireDate, $0.identifier) < ($1.fireDate, $1.identifier) }
-            for dropped in sorted.dropFirst(capacity) {
-                pendingByID[dropped.identifier] = nil
-            }
-        }
-    }
-
-    public func removePending(_ identifiers: [String]) async {
-        guard !identifiers.isEmpty else { return }
-        operations.append(.removePending(identifiers))
-        for identifier in identifiers {
-            pendingByID[identifier] = nil
-        }
-    }
-
-    public func removeDelivered(_ identifiers: [String]) async {
-        guard !identifiers.isEmpty else { return }
-        operations.append(.removeDelivered(identifiers))
-        for identifier in identifiers {
-            deliveredByID[identifier] = nil
-        }
-    }
-
-    // MARK: sterowanie w testach
-
-    public func setAuthorization(_ state: NotificationAuthorization) {
-        authorizationState = state
-    }
-
-    public func setAnswer(_ answer: NotificationAuthorization) {
-        self.answer = answer
-    }
-
-    public func failNextAdds(_ count: Int) {
-        failingAdds = count
-    }
-
-    public func clearOperations() {
-        operations.removeAll()
-    }
-
-    /// „Dostarcza” powiadomienia o chwili nie późniejszej niż `date`.
-    public func deliver(upTo date: Date) {
-        for (identifier, notification) in pendingByID where notification.fireDate <= date {
-            pendingByID[identifier] = nil
-            deliveredByID[identifier] = notification
-        }
-    }
-
-    /// Oczekujące posortowane po chwili.
-    public var pendingSorted: [PlannedNotification] {
-        pendingByID.values.sorted { ($0.fireDate, $0.identifier) < ($1.fireDate, $1.identifier) }
-    }
 }

@@ -16,8 +16,8 @@ private func repositoryText(_ relativePath: String) throws -> String {
     return String(decoding: data, as: UTF8.self).replacingOccurrences(of: "\r\n", with: "\n")
 }
 
-/// Krok 10: menu Dane, formularz zgłoszenia, ekran „O programie”, licencje, polityka
-/// prywatności — teksty i logika bez interfejsu (skróty klawiatury usunięte w kroku 19).
+/// Menu Dane, formularz zgłoszenia, ekran „O programie”, licencje, polityka
+/// prywatności — teksty i logika bez interfejsu.
 @MainActor
 @Suite("Interfejs: menu Dane i Pomoc")
 struct DataHelpInterfaceTests {
@@ -206,10 +206,8 @@ struct DataHelpInterfaceTests {
         #expect(preview.totalLines == 5)
         #expect(preview.lines.map(\.text) == ["c", "d", "e"])
         #expect(preview.lines.map(\.id) == [3, 4, 5])
-        #expect(preview.isTruncated)
         #expect(preview.summary == "Końcówka pliku: 3 z 5 wierszy.")
         let whole = LogPreview.make(text: "jeden\ndwa\n")
-        #expect(!whole.isTruncated)
         #expect(whole.summary == "Liczba wierszy: 2.")
         #expect(LogPreview.make(text: " \n\n").lines.isEmpty)
     }
@@ -246,9 +244,9 @@ struct DataHelpInterfaceTests {
     // MARK: - Licencje i polityka prywatności
 
     @Test func programistaLicenseIsVerbatimCopyOfLicenseFile() throws {
-        // Krok 23: plik LICENSE ma pod linią autora linię praw autorskich portu na iOS
-        // (strażnik plików autora pozwala w nim tylko dopisywać linie). Od wersji 0.1.1
-        // aplikacja pokazuje cały plik, z obiema liniami (krok 27).
+        // Plik LICENSE ma pod linią autora linię praw autorskich portu na iOS
+        // (strażnik plików autora pozwala w nim tylko dopisywać linie). Aplikacja pokazuje
+        // cały plik, z obiema liniami.
         let portLine = "Copyright (c) 2026 Adrian Potrzebowski (iOS port)"
         let file = try repositoryText("LICENSE").trimmingCharacters(in: .whitespacesAndNewlines)
         let lines = file.components(separatedBy: "\n")
@@ -286,7 +284,7 @@ struct DataHelpInterfaceTests {
     @Test func privacyPolicyIsInDocumentAndReadable() throws {
         let document = try repositoryText("docs/ios/polityka-prywatnosci.md")
         let normalizedDocument = document.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        // Data w aplikacji to data z początku dokumentu (krok 27: tekst aplikacji = dokument).
+        // Data w aplikacji to data z początku dokumentu (tekst aplikacji = dokument).
         let documentDate = document.split(separator: "\n").first { $0.hasPrefix("Ostatnia aktualizacja:") }
         #expect(documentDate.map(String.init) == PrivacyPolicy.updated)
         #expect(Set(PrivacyPolicy.sections.map(\.id)).count == PrivacyPolicy.sections.count)
@@ -296,13 +294,11 @@ struct DataHelpInterfaceTests {
             for sentence in section.sentences {
                 let normalized = sentence.split(whereSeparator: \.isWhitespace).joined(separator: " ")
                 #expect(normalizedDocument.contains(normalized), "zdanie w dokumencie: \(sentence)")
-                #expect(sentence.count <= TranscriptText.longLabelThreshold, "długość: \(sentence)")
-                #expect(!TranscriptText.containsEmoji(sentence))
+                expectBrailleFriendly(sentence)
             }
         }
-        // Dane kontaktowe tylko w jednym miejscu: adres administratora w części „Kontakt”
-        // (decyzje właściciela z 2026-12-11, kroki 23 i 27) — w dokumencie i, od wersji 0.1.1,
-        // w aplikacji to samo zdanie.
+        // Dane kontaktowe tylko w jednym miejscu: adres administratora w części „Kontakt” —
+        // w dokumencie i w aplikacji to samo zdanie.
         #expect(document.components(separatedBy: "@").count == 2)
         let contactLines = document.split(separator: "\n").filter { $0.contains("@") }
         #expect(contactLines.count == 1)
@@ -313,7 +309,7 @@ struct DataHelpInterfaceTests {
         #expect(appContact.count == 1)
         #expect(appContact.first?.0 == "kontakt")
         #expect(appContact.first.map { contactLines.first == Substring($0.1) } == true)
-        // Część „Tekst w aplikacji w wersji 0.1.0” usunięta w kroku 27 — aplikacja pokazuje dokument.
+        // Dokument nie ma osobnej części z tekstem aplikacji — aplikacja pokazuje dokument.
         #expect(!document.contains("## Tekst w aplikacji"))
         // Liczba zdań: każda linia treści części dokumentu (poza ostatnią częścią o różnicach
         // wobec PRIVACY.md) jest w aplikacji; nic nie zostało tylko w dokumencie.
@@ -337,8 +333,7 @@ struct DataHelpInterfaceTests {
             AboutText.programistaLicenseRow, DataMenuText.clearCacheDescription,
         ] + LicenseCatalog.components.map(\.accessibilityLabel)
         for text in texts {
-            #expect(text.count <= TranscriptText.longLabelThreshold, "długość: \(text)")
-            #expect(!TranscriptText.containsEmoji(text), "emoji: \(text)")
+            expectBrailleFriendly(text)
             // Bez danych kontaktowych poza polityką prywatności (CLAUDE.md).
             #expect(!text.contains("@"), "adres: \(text)")
         }

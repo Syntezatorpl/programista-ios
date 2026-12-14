@@ -8,32 +8,32 @@ import Testing
 struct CategoryBrowserTests {
     @Test func loadsCategoriesWithCounts() async throws {
         let env = TestEnvironment()
-        let model = CategoryBrowserModel(context: env.context)
+        let screens = CategoryScreensModel(context: env.context)
+        let model = screens.categories
         await model.load()
-        #expect(model.categoryRows.map(\.accessibilityLabel) == ["Popularne, 3 stacje", "Sportowe, 2 stacje"])
+        #expect(screens.categoryRows(filter: "").map(\.accessibilityLabel) == ["Popularne, 3 stacje", "Sportowe, 2 stacje"])
         #expect(env.texts == ["Wczytano 2 kategorie."])
         let sport = try #require(model.categories.first { $0.id == "sport" })
         let popular = try #require(model.categories.first { $0.id == "popularne" })
         #expect(model.showsLiveToggle(for: sport))
         #expect(!model.showsLiveToggle(for: popular))
-        #expect(model.stationRows(in: popular).map(\.accessibilityLabel) == ["TVP 1", "TVP 2", "Polsat"])
+        #expect(screens.stationRows(in: popular, filter: "").map(\.accessibilityLabel) == ["TVP 1", "TVP 2", "Polsat"])
         #expect(model.dayRows(for: Stations.tvp1, in: popular).count == 14)
         #expect(model.dayRows(for: Stations.tvp1, in: popular).first?.accessibilityLabel == "Dziś, wtorek, 8 grudnia")
     }
 
     @Test func stationFilterHidesCategoriesWithoutMatches() async {
         let env = TestEnvironment()
-        let model = CategoryBrowserModel(context: env.context)
-        await model.load()
-        model.stationFilter = "tvp"
-        #expect(model.categoryRows.map(\.accessibilityLabel) == ["Popularne, 2 stacje", "Sportowe, 1 stacja"])
-        model.stationFilter = "polsat sport"
-        #expect(model.categoryRows.map(\.accessibilityLabel) == ["Sportowe, 1 stacja"])
+        let screens = CategoryScreensModel(context: env.context)
+        await screens.load()
+        #expect(screens.categoryRows(filter: "tvp").map(\.accessibilityLabel) == ["Popularne, 2 stacje", "Sportowe, 1 stacja"])
+        #expect(screens.categoryRows(filter: "polsat sport").map(\.accessibilityLabel) == ["Sportowe, 1 stacja"])
     }
 
     @Test func liveOnlyReplacesSportStationsAndDays() async throws {
         let env = TestEnvironment()
-        let model = CategoryBrowserModel(context: env.context)
+        let screens = CategoryScreensModel(context: env.context)
+        let model = screens.categories
         await model.load()
         let sport = try #require(model.categories.first { $0.id == "sport" })
         let popular = try #require(model.categories.first { $0.id == "popularne" })
@@ -42,7 +42,7 @@ struct CategoryBrowserTests {
         #expect(model.isLiveActive(in: sport))
         #expect(!model.isLiveActive(in: popular))
         #expect(env.texts.last == "Pobrano transmisje na żywo: 3.")
-        let stations = model.stations(in: sport)
+        let stations = screens.stations(in: sport, filter: "")
         #expect(stations.map(\.name) == ["TVP Sport", "Polsat Sport"])
         #expect(model.days(for: stations[0], in: sport) == [day("2026-12-08"), day("2026-12-09")])
         #expect(model.days(for: stations[1], in: sport) == [day("2026-12-08")])
@@ -54,7 +54,7 @@ struct CategoryBrowserTests {
         await model.setLiveOnly(false)
         #expect(!model.liveOnly)
         #expect(env.texts.last == "Wyłączono filtr programów sportowych na żywo.")
-        #expect(model.stations(in: sport).map(\.name) == ["TVP Sport", "Polsat Sport"])
+        #expect(screens.stations(in: sport, filter: "").map(\.name) == ["TVP Sport", "Polsat Sport"])
         #expect(model.days(for: stations[1], in: sport).count == 14)
     }
 
@@ -93,12 +93,11 @@ struct CategoryBrowserTests {
 
     @Test func favoriteFromCategoryView() async throws {
         let env = TestEnvironment()
-        let model = CategoryBrowserModel(context: env.context)
-        await model.load()
-        let popular = try #require(model.categories.first { $0.id == "popularne" })
-        await model.toggleFavorite(popular.sources[0])
-        let updated = try #require(model.categories.first { $0.id == "popularne" })
-        #expect(model.stationRows(in: updated).first?.accessibilityLabel == "TVP 1, ulubiona")
+        let screens = CategoryScreensModel(context: env.context)
+        await screens.load()
+        let popular = try #require(screens.category(id: "popularne"))
+        await screens.toggleFavorite(popular.sources[0])
+        #expect(screens.stationRows(in: popular, filter: "").first?.accessibilityLabel == "TVP 1, ulubiona")
         #expect(env.texts.last == "Dodano do ulubionych: TVP 1")
     }
 }
@@ -121,12 +120,25 @@ struct NowTvModelTests {
             "od 19:30 do 20:05, TVP 1, Wiadomości, magazyn informacyjny",
             "od 19:30 do 20:05, Polsat, Wydarzenia, magazyn informacyjny",
         ])
-        #expect(model.upcomingRows.first?.startText == "20:05")
-        #expect(model.upcomingRows.first?.endText == "21:40")
+        #expect(model.upcomingRows.first?.timeColumnText == "20:05–21:40")
         #expect(model.preferredFocusRowID == model.rows.first?.id)
         #expect(model.placeholderText == nil)
         let details = model.makeDetails(for: model.rows[0])
         #expect(details.source == .nowTv(item: model.rows[0].item))
+    }
+
+    /// Wiersze powstają raz na zmianę stanu (ładowanie, wynik), choć widok czyta sekcje,
+    /// nagłówki i kolejność fokusu wiele razy.
+    @Test func rowsAreBuiltOncePerStateChange() async {
+        let env = TestEnvironment()
+        let model = NowTvModel(context: env.context)
+        await model.load()
+        for _ in 0..<3 {
+            _ = (model.currentRows, model.upcomingRows, model.currentHeader, model.upcomingHeader)
+            _ = (model.focusIDs, model.preferredFocusID, model.focusSettleToken, model.preferredFocusRowID)
+        }
+        #expect(model.rowBuilds == 2)
+        #expect(model.rows.count == 3)
     }
 
     @Test func refreshButtonForcesRefresh() async {

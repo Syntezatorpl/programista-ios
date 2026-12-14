@@ -3,7 +3,7 @@ import Testing
 
 @testable import ProgramistaKit
 
-@Suite("Przypomnienia: planowanie powiadomień (sekcja 6.2)")
+@Suite("Przypomnienia: planowanie powiadomień")
 struct ReminderPlannerTests {
     private let polish: @Sendable (Date) -> Int = { PolishTimeZone.builtIn.secondsFromGMT(at: $0) }
 

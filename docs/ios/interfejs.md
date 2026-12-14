@@ -154,7 +154,7 @@ W czasie równoległej pracy kroków 8–10 te pliki były zamrożone (zmiana pr
 - `ios/Programista/Features/Television/TelevisionTab.swift`, `ios/Programista/Features/Radio/RadioTab.swift`.
 - `ios/Programista/UITestSupport/` — wszystkie pliki.
 - `ios/ProgramistaUITests/Support/AppSession.swift`, `TranscriptDifference.swift`, `AccessibilityAudit.swift`.
-- `ios/ProgramistaKit/Sources/ProgramistaKit/VoiceOver/UIText+Shell.swift`, `Testing/`, `Mock/UITestTransport.swift`, `ViewModels/FocusPlanner.swift`.
+- `ios/ProgramistaKit/Sources/ProgramistaKit/Texts/ShellText.swift`, `Testing/`, `Mock/UITestTransport.swift`, `ViewModels/FocusPlanner.swift`.
 - `ios/project.yml`, `.github/workflows/ios-build.yml`.
 - `docs/ios/interfejs.md` — każdy krok dopisuje tylko własną sekcję na końcu „Dziennik zmian układu” (niżej).
 - `docs/ios/voiceover-checklist.md` — każdy krok dopisuje tylko własną sekcję na końcu.

@@ -1,14 +1,12 @@
 import Foundation
 
-/// Polityka prywatności wersji na iOS (szkic z kroku 10, od wersji 0.1.1 tekst
-/// z `docs/ios/polityka-prywatnosci.md`, krok 27). Na podstawie `PRIVACY.md` autora
-/// wersji na komputery (pliku autora nie zmieniano), dostosowana do iOS: miejsca zapisu
-/// danych, kopia zapasowa, zgłoszenia przez arkusz udostępniania zamiast usługi
-/// Sygnalista. Administratorem jest autor aplikacji na iOS (decyzja właściciela
-/// z 2026-12-11).
+/// Polityka prywatności wersji na iOS — tekst z `docs/ios/polityka-prywatnosci.md`. Na
+/// podstawie `PRIVACY.md` autora wersji na komputery (pliku autora nie zmieniano),
+/// dostosowana do iOS: miejsca zapisu danych, kopia zapasowa, zgłoszenia przez arkusz
+/// udostępniania zamiast usługi Sygnalista. Administratorem jest autor aplikacji na iOS.
 ///
 /// Część „Kontakt” podaje adres kontaktowy administratora — to jedyne miejsce w aplikacji
-/// z danymi kontaktowymi (decyzja właściciela z 2026-12-11); test na Linuksie tego pilnuje.
+/// z danymi kontaktowymi; test na Linuksie tego pilnuje.
 ///
 /// Ten sam tekst jest w `docs/ios/polityka-prywatnosci.md`; test na Linuksie pilnuje,
 /// że każde zdanie z aplikacji jest w dokumencie, a data — taka jak w dokumencie.

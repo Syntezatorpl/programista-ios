@@ -1,6 +1,6 @@
 import Foundation
 
-/// Krok 16a: klucz stacji przypomnienia (`docs/ios/powiadomienia.md`, sekcja 6.5): rodzaj
+/// Klucz stacji przypomnienia (`docs/ios/powiadomienia.md`): rodzaj
 /// (`tv`, `radio`, `tv_accessibility`), `provider_id` i `source_id`. W Ulubionych — stacja
 /// z pola `favorite` (ta sama co w zakładce Telewizja albo Radio), w „Teraz w TV” i widoku
 /// kategorii — stacja Teleman rodzaju `tv`, w wyszukiwaniu — rodzaj z pola `kind` pozycji.
@@ -29,14 +29,14 @@ public struct ReminderStationKey: Hashable, Sendable, Codable {
 }
 
 /// Skąd pochodzi pozycja przypomnienia — decyduje o metodzie szczegółów (jak
-/// `ProgramDetailsModel.Source`) i o zapytaniu przy uzgadnianiu z ramówką (sekcja 6.6).
+/// `ProgramDetailsModel.Source`) i o zapytaniu przy uzgadnianiu z ramówką.
 /// W pliku: `{"typ": "schedule", "rodzaj": "tv"}`, `{"typ": "category", "category_id": "sport"}`,
 /// `{"typ": "search"}`, `{"typ": "now_tv"}`.
 public enum ReminderSource: Hashable, Sendable, Codable {
     /// `get_schedule` zakładki (`tv`, `tv_accessibility`, `radio`, `favorites`).
     case schedule(kind: ScheduleKind)
     /// `category_schedule` widoku „wg kategorii”; także wycinek transmisji na żywo przy kanale
-    /// sportowym (krok 18 — szczegóły przez `category_details`, kategoria `sport`).
+    /// sportowym (szczegóły przez `category_details`, kategoria `sport`).
     case category(categoryId: String)
     /// `search_schedule` — wyniki wyszukiwania.
     case search
@@ -127,7 +127,7 @@ public enum ReminderProgram: Hashable, Sendable {
     }
 }
 
-/// Wynik ostatniego uzgodnienia z ramówką (sekcja 6.6) — adnotacja na liście przypomnień.
+/// Wynik ostatniego uzgodnienia z ramówką — adnotacja na liście przypomnień.
 public struct ReminderCheck: Hashable, Sendable, Codable {
     public enum Result: Hashable, Sendable {
         /// Program jest w ramówce o tej samej godzinie.
@@ -202,7 +202,7 @@ public struct ReminderCheck: Hashable, Sendable, Codable {
     }
 }
 
-/// Klucz programu (sekcja 6.5): klucz stacji, bezwzględna chwila rozpoczęcia i tytuł
+/// Klucz programu: klucz stacji, bezwzględna chwila rozpoczęcia i tytuł
 /// znormalizowany. Ten sam program z różnych ekranów daje ten sam klucz.
 public struct ReminderProgramKey: Hashable, Sendable {
     public var station: ReminderStationKey
@@ -222,7 +222,7 @@ public struct ReminderProgramKey: Hashable, Sendable {
     }
 }
 
-/// Normalizacja tytułów i nazw stacji do porównań (sekcja 6.5).
+/// Normalizacja tytułów i nazw stacji do porównań.
 public enum ReminderNormalization {
     /// Małe litery, zwinięte białe znaki, bez kropek na końcu.
     public static func title(_ text: String) -> String {
@@ -234,9 +234,6 @@ public enum ReminderNormalization {
         return collapsed
     }
 
-    /// Prefiksy Ulubionych.
-    static let favoritePrefixes = ["TV: ", "Radio: "]
-
     /// Nazwa stacji bez prefiksu „TV: ”/„Radio: ” i dopisku typu z wyszukiwania
     /// („TVP 1 (Telewizja)”), małymi literami.
     public static func stationName(_ name: String) -> String {
@@ -246,7 +243,7 @@ public enum ReminderNormalization {
     /// Nazwa do pokazania: bez prefiksu Ulubionych i bez dopisku typu z wyszukiwania.
     public static func displayStationName(_ name: String) -> String {
         var text = name.trimmingCharacters(in: .whitespaces)
-        for prefix in favoritePrefixes where text.hasPrefix(prefix) {
+        for prefix in FavoriteKind.namePrefixes where text.hasPrefix(prefix) {
             text = String(text.dropFirst(prefix.count))
         }
         for kind in ContentKind.all {
@@ -259,7 +256,7 @@ public enum ReminderNormalization {
     }
 }
 
-/// Przypomnienie o jednej emisji jednego programu (sekcje 1 i 7).
+/// Przypomnienie o jednej emisji jednego programu.
 public struct Reminder: Hashable, Sendable, Identifiable {
     /// Rdzeń identyfikatorów powiadomień (`przyp.<uuid>.<numer>`).
     public let id: UUID
@@ -273,11 +270,11 @@ public struct Reminder: Hashable, Sendable, Identifiable {
     public var day: CalendarDay
     /// Godzina rozpoczęcia z mostu (czas polski).
     public var start: ClockTime
-    /// Bezwzględna chwila rozpoczęcia (po regułach 6.3 i 6.4).
+    /// Bezwzględna chwila rozpoczęcia (czas polski, dzień emisji po północy).
     public var startDate: Date
     public var source: ReminderSource
     public var program: ReminderProgram
-    /// Własny czas (arkusz „Przypomnienie”); `nil` — czas domyślny z ustawień (sekcja 5.4).
+    /// Własny czas (arkusz „Przypomnienie”); `nil` — czas domyślny z ustawień.
     public var customTiming: ReminderTiming?
     /// Ostatnie uzgodnienie z ramówką.
     public var check: ReminderCheck?
@@ -307,8 +304,6 @@ public struct Reminder: Hashable, Sendable, Identifiable {
         customTiming ?? settings.defaultTiming
     }
 
-    public var usesDefaultTiming: Bool { customTiming == nil }
-
     public var displayTitle: String { VoiceOverLabels.displayTitle(title) }
 
     public var programKey: ReminderProgramKey {
@@ -319,7 +314,7 @@ public struct Reminder: Hashable, Sendable, Identifiable {
         ReminderProgramKey.looseKey(stationName: stationName, start: startDate, title: title)
     }
 
-    /// Źródło szczegółów programu — ten sam ekran co z listy (sekcja 6.8).
+    /// Źródło szczegółów programu — ten sam ekran co z listy.
     public var detailsSource: ProgramDetailsModel.Source {
         switch (source, program) {
         case (_, .nowTv(let item)):
