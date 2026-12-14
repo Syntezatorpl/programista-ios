@@ -362,7 +362,8 @@ public final class ProgramListModel {
             case .search(let searchId, let searchSource, let day):
                 // Znalezione pozycje kanału, które są na liście transmisji.
                 let result = try await backend.searchSchedule(searchId: searchId, source: searchSource, day: day)
-                let items = result.items.filter { live.list.isLive($0, on: live.channel) }
+                let starts = LiveStarts(live.list, channel: live.channel)
+                let items = result.items.filter(starts.contains)
                 return Listing(items: items, emptyMessage: UIText.noLiveSearchResultsForDay)
             case .category, .archive:
                 break

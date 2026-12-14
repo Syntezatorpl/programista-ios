@@ -107,19 +107,21 @@ public struct ReminderStore: Sendable {
         }
         do {
             let data = try Data(contentsOf: fileURL)
-            let json = try JSONValue(data: data)
-            guard case .number(let rawVersion)? = json["wersja"] else {
-                throw DecodingError.dataCorrupted(.init(codingPath: [], debugDescription: "Brak pola „wersja”."))
-            }
-            let version = Int(rawVersion)
             let decoder = JSONDecoder()
+            let version = Int(try decoder.decode(VersionField.self, from: data).version)
             if version > migrations.currentVersion {
                 var file = try decoder.decode(ReminderFile.self, from: data)
                 file.version = version
                 return ReminderStoreLoad(file: file, isReadOnly: true)
             }
-            let migrated = version < migrations.currentVersion ? try migrations.migrate(json, from: version) : json
-            var file = try decoder.decode(ReminderFile.self, from: try migrated.data())
+            var file: ReminderFile
+            if version < migrations.currentVersion {
+                let migrated = try migrations.migrate(try JSONValue(data: data), from: version)
+                file = try decoder.decode(ReminderFile.self, from: try migrated.data())
+            } else {
+                // Bieżąca wersja — wprost, bez przejścia przez `JSONValue`.
+                file = try decoder.decode(ReminderFile.self, from: data)
+            }
             file.version = migrations.currentVersion
             return ReminderStoreLoad(file: file, isReadOnly: false)
         } catch {
@@ -144,6 +146,15 @@ public struct ReminderStore: Sendable {
         options.insert(.completeFileProtectionUntilFirstUserAuthentication)
         #endif
         try data.write(to: fileURL, options: options)
+    }
+
+    /// Pole `wersja` pliku (liczba; bez niego plik jest nieczytelny).
+    private struct VersionField: Decodable {
+        let version: Double
+
+        enum CodingKeys: String, CodingKey {
+            case version = "wersja"
+        }
     }
 
     /// `przypomnienia-uszkodzone-RRRR-MM-DD-GGMMSS.json` (czas polski).

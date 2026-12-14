@@ -160,8 +160,29 @@ extension LiveSport {
     /// i godzina rozpoczęcia co transmisja z listy (tytuły z listy transmisji i z ramówek
     /// stacji bywają różne; dwa programy jednego kanału nie zaczynają się o tej samej minucie).
     public func isLive(_ item: ScheduleItem, on channel: LiveSportChannel) -> Bool {
+        LiveStarts(self, channel: channel).contains(item)
+    }
+}
+
+/// Początki transmisji jednego kanału po dniach — dopasowanie stacji do listy transmisji
+/// liczone raz dla wielu pozycji (wyniki wyszukiwania kanału).
+struct LiveStarts {
+    private let startsByDay: [CalendarDay: Set<ClockTime>]
+
+    init(_ list: LiveSport, channel: LiveSportChannel) {
+        var startsByDay: [CalendarDay: Set<ClockTime>] = [:]
+        for item in list.items(for: channel) {
+            if let start = item.start {
+                startsByDay[item.day, default: []].insert(start)
+            }
+        }
+        self.startsByDay = startsByDay
+    }
+
+    /// Ta sama reguła co `LiveSport.isLive(_:on:)`.
+    func contains(_ item: ScheduleItem) -> Bool {
         guard let start = item.start else { return false }
-        return items(for: channel, day: item.day).contains { $0.start == start }
+        return startsByDay[item.day]?.contains(start) ?? false
     }
 }
 

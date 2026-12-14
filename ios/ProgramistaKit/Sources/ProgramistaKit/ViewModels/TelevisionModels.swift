@@ -106,24 +106,29 @@ public final class CategoryBrowserModel {
 @MainActor
 @Observable
 public final class NowTvModel {
-    public private(set) var state: LoadState<NowTvResult> = .idle
+    public private(set) var state: LoadState<NowTvResult> = .idle {
+        didSet {
+            rows = NowTvRow.makeRows(state.value?.items ?? [])
+            #if DEBUG
+            rowBuilds += 1
+            #endif
+        }
+    }
+    /// Wiersze listy — budowane raz na zmianę stanu, bo widok czyta je wiele razy (sekcje,
+    /// nagłówki z licznikami, kolejność fokusu).
+    public private(set) var rows: [NowTvRow] = []
     public var selectedRowID: String?
 
     private let context: ModelContext
     private let requests = RequestSequence()
+    #if DEBUG
+    /// Ile razy zbudowano wiersze (test).
+    @ObservationIgnored private(set) var rowBuilds = 0
+    #endif
 
     public init(context: ModelContext) {
         self.context = context
     }
-
-    private var result: NowTvResult? {
-        if let value = state.value {
-            return value
-        }
-        return nil
-    }
-
-    public var rows: [NowTvRow] { NowTvRow.makeRows(result?.items ?? []) }
     public var currentRows: [NowTvRow] { rows.filter(\.item.isCurrent) }
     public var upcomingRows: [NowTvRow] { rows.filter { !$0.item.isCurrent } }
 

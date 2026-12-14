@@ -97,6 +97,7 @@ public final class RemindersService {
 
     @ObservationIgnored private var syncTask: Task<Bool, Never>?
     @ObservationIgnored private var lastAutomaticCheck: Date?
+    @ObservationIgnored private var keyIndex: ReminderKeyIndex?
 
     /// Zapytania o ramówki naraz (zalecenie kontraktu).
     public static let concurrentQueries = 4
@@ -192,14 +193,45 @@ public final class RemindersService {
         reminders.first { $0.id == id }
     }
 
-    /// Przypomnienie tego samego programu (klucz programu albo klucz luźny, sekcja 6.5).
+    /// Przypomnienie tego samego programu (klucz programu albo klucz luźny).
     public func reminder(for candidate: ReminderCandidate) -> Reminder? {
         guard let key = candidate.programKey else { return nil }
-        if let exact = reminders.first(where: { $0.programKey == key }) {
+        let index = currentKeyIndex
+        if let exact = index.byProgramKey[key] {
             return exact
         }
         guard let loose = candidate.looseKey else { return nil }
-        return reminders.first { $0.looseKey == loose }
+        return index.byLooseKey[loose]
+    }
+
+    /// Przypomnienia po kluczach programu. Aplikacja pyta o każdy wiersz listy programów, więc
+    /// klucze są liczone raz na zmianę listy przypomnień (`revision` rośnie przy każdej zmianie
+    /// `reminders`). Przy kilku przypomnieniach o tym samym kluczu wygrywa pierwsze na liście.
+    struct ReminderKeyIndex {
+        let revision: Int
+        let byProgramKey: [ReminderProgramKey: Reminder]
+        let byLooseKey: [String: Reminder]
+
+        init(_ reminders: [Reminder], revision: Int) {
+            self.revision = revision
+            var byProgramKey: [ReminderProgramKey: Reminder] = [:]
+            var byLooseKey: [String: Reminder] = [:]
+            for reminder in reminders {
+                byProgramKey[reminder.programKey] = byProgramKey[reminder.programKey] ?? reminder
+                byLooseKey[reminder.looseKey] = byLooseKey[reminder.looseKey] ?? reminder
+            }
+            self.byProgramKey = byProgramKey
+            self.byLooseKey = byLooseKey
+        }
+    }
+
+    private var currentKeyIndex: ReminderKeyIndex {
+        if let keyIndex, keyIndex.revision == revision {
+            return keyIndex
+        }
+        let index = ReminderKeyIndex(reminders, revision: revision)
+        keyIndex = index
+        return index
     }
 
     /// Opcje przy programie jako dane (nazwy, kolejność, szybka, arkusz, stan) — mechanizm
@@ -437,10 +469,14 @@ public final class RemindersService {
         var changed: [Reminder] = []
         var modified = false
         let moment = now()
+        // Lista przygotowana raz, przy pierwszym przypomnieniu z tej ramówki.
+        var schedule: ReminderReconciler.Schedule?
         for (index, reminder) in reminders.enumerated() {
             let queries = ReminderReconciler.queries(for: reminder)
             guard queries.count == 1, let query = queries.first, ListIdentity(query) == identity else { continue }
-            let outcome = ReminderReconciler.reconcile(reminder, lists: [items], zone: zone)
+            let prepared = schedule ?? ReminderReconciler.Schedule(lists: [items], zone: zone)
+            schedule = prepared
+            let outcome = ReminderReconciler.reconcile(reminder, in: prepared)
             let updated = ReminderReconciler.applying(outcome, to: reminder, replacementSource: identity.source, now: moment)
             if updated != reminder {
                 reminders[index] = updated

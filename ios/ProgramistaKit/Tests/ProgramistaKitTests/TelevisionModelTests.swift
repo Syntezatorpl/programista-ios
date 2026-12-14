@@ -127,6 +127,20 @@ struct NowTvModelTests {
         #expect(details.source == .nowTv(item: model.rows[0].item))
     }
 
+    /// Wiersze powstają raz na zmianę stanu (ładowanie, wynik), choć widok czyta sekcje,
+    /// nagłówki i kolejność fokusu wiele razy.
+    @Test func rowsAreBuiltOncePerStateChange() async {
+        let env = TestEnvironment()
+        let model = NowTvModel(context: env.context)
+        await model.load()
+        for _ in 0..<3 {
+            _ = (model.currentRows, model.upcomingRows, model.currentHeader, model.upcomingHeader)
+            _ = (model.focusIDs, model.preferredFocusID, model.focusSettleToken, model.preferredFocusRowID)
+        }
+        #expect(model.rowBuilds == 2)
+        #expect(model.rows.count == 3)
+    }
+
     @Test func refreshButtonForcesRefresh() async {
         let env = TestEnvironment()
         let model = NowTvModel(context: env.context)

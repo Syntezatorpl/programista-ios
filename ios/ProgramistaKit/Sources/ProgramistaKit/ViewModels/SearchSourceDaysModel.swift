@@ -137,11 +137,12 @@ public final class SearchSourceDaysModel {
         let backend = context.backend
         let source = self.source
         let days = search.dayRows(for: source).map(\.day)
+        let starts = LiveStarts(list, channel: liveChannel)
         let outcome = await context.run(requests, request, startAnnouncement: nil) {
             var found: [LiveDayCount] = []
             for day in days {
                 let result = try await backend.searchSchedule(searchId: searchId, source: source, day: day)
-                let count = result.items.filter { list.isLive($0, on: liveChannel) }.count
+                let count = result.items.filter(starts.contains).count
                 if count > 0 {
                     found.append(LiveDayCount(day: day, count: count))
                 }

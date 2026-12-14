@@ -61,24 +61,45 @@ public enum ReminderReconciler {
         }
     }
 
-    /// Uzgodnienie z ramówkami (każda w kolejności dostawcy — reguła dnia emisji liczy się
-    /// w obrębie jednej listy).
-    public static func reconcile(_ reminder: Reminder, lists: [[ScheduleItem]], zone: PolishTimeZone = .standard) -> Outcome {
+    /// Ramówki przygotowane do uzgadniania: dzień emisji, chwila i znormalizowany tytuł każdej
+    /// pozycji — liczone raz dla wszystkich przypomnień z tych samych list.
+    struct Schedule {
         struct Entry {
             let item: ScheduleItem
             let broadcastDay: CalendarDay
             let date: Date
+            let title: String
         }
-        var entries: [Entry] = []
-        for items in lists {
-            let days = BroadcastDayResolver.calendarDays(for: items)
-            for (item, day) in zip(items, days) {
-                guard let start = item.start else { continue }
-                entries.append(Entry(item: item, broadcastDay: day, date: zone.date(day: day, time: start)))
+
+        let entries: [Entry]
+
+        /// Każda lista w kolejności dostawcy — reguła dnia emisji liczy się w obrębie jednej listy.
+        init(lists: [[ScheduleItem]], zone: PolishTimeZone) {
+            var entries: [Entry] = []
+            for items in lists {
+                let days = BroadcastDayResolver.calendarDays(for: items)
+                for (item, day) in zip(items, days) {
+                    guard let start = item.start else { continue }
+                    entries.append(Entry(
+                        item: item, broadcastDay: day, date: zone.date(day: day, time: start),
+                        title: ReminderNormalization.title(item.title)
+                    ))
+                }
             }
+            self.entries = entries
         }
+    }
+
+    /// Uzgodnienie z ramówkami (każda w kolejności dostawcy — reguła dnia emisji liczy się
+    /// w obrębie jednej listy).
+    public static func reconcile(_ reminder: Reminder, lists: [[ScheduleItem]], zone: PolishTimeZone = .standard) -> Outcome {
+        reconcile(reminder, in: Schedule(lists: lists, zone: zone))
+    }
+
+    static func reconcile(_ reminder: Reminder, in schedule: Schedule) -> Outcome {
+        let entries = schedule.entries
         let title = ReminderNormalization.title(reminder.title)
-        let sameTitle = entries.filter { ReminderNormalization.title($0.item.title) == title }
+        let sameTitle = entries.filter { $0.title == title }
         if sameTitle.contains(where: { $0.date == reminder.startDate }) {
             return .matches
         }
