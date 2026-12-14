@@ -110,6 +110,12 @@ Każdy punkt ma rekomendację; bez odpowiedzi plan przyjmuje rekomendację.
     - Albo zostawić wyłączony jako opis dawnej drogi: wtedy krok 32 musi go poprawić (wyzwalacz tagów, wejście `release_tag`, „Wynik”, `concurrency`), a dokumenty opisywać jako nieużywany.
     Rekomendacja: usunąć.
 12. **Wersje narzędzi.** Lokalny Mac ma Xcode 26.5 (Swift 6.3.2). `docs/ios/mac-lokalnie.md` wymaga Xcode 26.6, a kontrola na Linuksie przypina Swift 6.3.3 („Xcode 26.6”). Pełny przebieg z 2026-12-13 na Xcode 26.5 dał transkrypty zgodne z wzorcami. Rekomendacja: dokumenty podają Xcode 26.5 jako sprawdzony; obraz Swift na Linuksie bez zmian, dopóki kompiluje ten sam kod; aktualizacja Xcode na Macu — osobno, z pełnym przebiegiem przed i po.
+13. **Dokumenty dla odbiorców i opisy wydań — rozstrzygnięte przez właściciela 2026-12-14:**
+    - `docs/ios/mac-lokalnie.md` — usunąć; treść przechodzi do `budowanie-i-testy.md` (krok 37b);
+    - `docs/ios/wydawanie.md` — przepisać pod Maca (krok 37b);
+    - `CLAUDE.md` i `.github/README.md` — bez żadnych wzmianek o GitHub Actions i Codemagic. Dla odbiorcy ważne jest, że aplikacja powstaje i jest testowana na macOS, i tak ją te pliki przedstawiają;
+    - lista funkcji w `.github/README.md` — uzupełnić o wersję 0.2.0;
+    - opisy wydań w trybie bezosobowym: różnicę względem wersji desktop opisywać jako różnicę, bez wzmianki, że dodał ją autor aplikacji na iOS; zmianę wprowadzoną przez twórcę oryginału zaznaczyć. Dotyczy nowych opisów (od 1.0.0); dawne zostają bez zmian (decyzja 5).
 
 ## 5. Kroki
 
@@ -630,12 +636,12 @@ Opcje `lokalnie.sh` (`--bez-testow`, `--tylko-testy`, `--nagraj`, `--zapisz-wzor
   2. Przed krokiem i po kroku: czytaj `docs/ios/README.md` i dokument obszaru, którego dotyczy krok; zapis w opisie pull requesta; nie prowadź dziennika ani zapisów testów w repozytorium.
   3. Komunikacja.
   4. Repozytorium: edytuj tylko ścieżki z `port_paths` w `docs/ios/upstream-sync.json`; wszystko inne należy do autora, także `PRIVACY.md` i `docs/microsoft-store.md`; commity, tagi.
-  5. CI: na GitHubie tylko Linux — płatny, więc bez ręcznych uruchomień bez potrzeby i bez większych maszyn; przy pull requestach działa też workflow autora `ci.yml`. macOS na lokalnym Macu: `bash ios/ci/lokalnie.sh` z opcjami. Zasady przebiegów; IPA i wydania wstępne `ios-mac-<numer kompilacji>`.
+  5. Budowanie i testy: na macOS, `bash ios/ci/lokalnie.sh` z opcjami; zasady przebiegów; IPA i wydania wstępne `ios-mac-<numer kompilacji>`. Kontrole przy pull requestach (także workflow autora `ci.yml`) uruchamiają się same — nie uruchamiać ich ręcznie. Bez wzmianek o GitHub Actions i Codemagic (decyzja 13).
   6. Środowisko: Windows (przygotowanie zmian, testy Pythona) i lokalny Mac (Swift, symulator, testy interfejsu, IPA).
   7. Dostępność — reguły 1–10 z tymi samymi numerami, bez dat i numerów testów.
   8. Urządzenie testowe i weryfikacja na symulatorze: audyt dostępności, transkrypty, lista kontrolna.
   9. Zasada komentarzy w kodzie (część 2 tego planu).
-  Usunąć: Codemagic, kwoty i budżety (zostaje zasada „Actions jest płatny”, bez kwoty i cytatu), brak maszyn arm64 w godzinach, limity kroku 2, akapit o dawnej drodze `ios-build` i `workflow_dispatch`, artefakty 500 MB, nazwy `ios-build-manual-*` i `ios-cm-*`, cytaty i daty decyzji.
+  Usunąć: wszystkie wzmianki o GitHub Actions i Codemagic, kwoty i budżety (zostaje sama zasada: kontroli przy pull requestach nie uruchamiać ręcznie), brak maszyn arm64 w godzinach, limity kroku 2, akapit o dawnej drodze `ios-build` i `workflow_dispatch`, artefakty 500 MB, nazwy `ios-build-manual-*` i `ios-cm-*`, cytaty i daty decyzji.
 - `.github/README.md` (8 KB, zostaje podobnej wielkości):
   - lista funkcji tutaj — jedyne miejsce, zamiast odsyłania do opisu wydania 0.1.0;
   - znane ograniczenia: sprawdzanie w tle bez gwarancji, brak powiadomień „Pilne” przy darmowym Apple ID, usterki dostawców;
@@ -643,7 +649,7 @@ Opcje `lokalnie.sh` (`--bez-testow`, `--tylko-testy`, `--nagraj`, `--zapisz-wzor
   - „Dla programistów”: odnośniki do `docs/ios/README.md` i `budowanie-i-testy.md`;
   - App Store bez „planowane”, dopóki krok 24 nie jest zlecony;
   - na liście funkcji „Pokaż wcześniejsze dni” (0.2.0), a w znanych ograniczeniach — minione dni zależą od serwisów stacji;
-  - budowanie: lokalny Mac. Dziś fałszywe: „wyłącznie w chmurze”, „maszyny macOS GitHub są bezpłatne”, „bez Maca”, Codemagic i `codemagic.yaml` (linie 39, 59, 62, 63, 75), odnośniki do `PLAN.md` (27, 41).
+  - budowanie i testy: aplikacja powstaje i jest testowana na macOS (Xcode, symulator iPhone SE 3. generacji, lokalny skrypt) — bez wzmianek o GitHub Actions i Codemagic (decyzja 13). Do usunięcia dziś: „wyłącznie w chmurze”, „maszyny macOS GitHub są bezpłatne”, „bez Maca”, Codemagic i `codemagic.yaml` (linie 39, 59, 62, 63, 75); odnośniki do `PLAN.md` (27, 41).
 - `docs/ios/voiceover-checklist.md` (45 KB → około 30 KB), według decyzji 4:
   1. Jak używać: notowanie, gesty, przygotowanie.
   2. Pierwsze uruchomienie.
@@ -669,9 +675,10 @@ Opcje `lokalnie.sh` (`--bez-testow`, `--tylko-testy`, `--nagraj`, `--zapisz-wzor
   6. Workflow: co sprawdza każdy i kiedy się uruchamia.
   7. Przebiegi na lokalnym Macu: wymagania i pierwsze uruchomienie, `lokalnie.sh` z opcjami i limitami (300 minut na krok testów, 30 minut na test), wyniki w `ios/build/`, transkrypty (`porownaj` i `nagraj`), Mac z procesorem Intel i Apple, wersje narzędzi (decyzja 12), przebiegi po kolei.
   8. Mapa plików narzędzi, w tym `ios/ci` (opis przeniesiony w kroku 32).
-  Wchłania `docs/ios/mac-lokalnie.md` — usunąć go i poprawić odwołania do niego. Poprawić też odwołania w `.github/workflows/ios-core-tests.yml`, `docs/ios/synchronizacja-upstream.md`, `CLAUDE.md` i `.github/README.md`.
-- `docs/ios/wydawanie.md` (14 KB → około 9 KB), dla lokalnego Maca zamiast Windows. Konspekt:
-  - zasady; numeracja i tagi;
+  Wchłania `docs/ios/mac-lokalnie.md` — usunąć go (decyzja 13) i poprawić odwołania do niego. Poprawić też odwołania w `.github/workflows/ios-core-tests.yml`, `docs/ios/synchronizacja-upstream.md`, `CLAUDE.md` i `.github/README.md`.
+- `docs/ios/wydawanie.md` (14 KB → około 9 KB), dla lokalnego Maca zamiast Windows (decyzja 13). Konspekt:
+  - zasady, w tym zasada pisania opisów wydań (decyzja 13): tryb bezosobowy, różnice względem wersji desktop bez przypisywania ich autorowi aplikacji na iOS, zmiany twórcy oryginału zaznaczone;
+  - numeracja i tagi;
   - przebieg wydania: `bash ios/ci/lokalnie.sh` → wydanie wstępne `ios-mac-<numer kompilacji>` z plikiem z `ios/build/` (`gh release create … --prerelease`; ustalić nazwę zasobu) → test właściciela → pull request z opisem wydania → `ios-v<wersja>`;
   - polecenia z miejscami do wypełnienia zamiast przykładów 0.1.0, z narzędziami macOS: `stat -f %z` albo `wc -c <`, `shasum -a 256`, odczyt `Info.plist` systemowym `python3` (bez `uv`);
   - porównanie „kod aplikacji bez zmian” tylko na ścieżkach, które trafiają do IPA: `ios/Programista`, `ios/ProgramistaKit/Sources`, `ios/ProgramistaKit/Package.swift`, `ios/project.yml`, `ios/python`, `ios/scripts`, `src`. Przy wydaniu 0.2.0 dzisiejsze porównanie (`ios src codemagic.yaml`) wskazało różnice w samych testach interfejsu i skryptach CI, choć kod aplikacji był identyczny;
@@ -684,7 +691,7 @@ Opcje `lokalnie.sh` (`--bez-testow`, `--tylko-testy`, `--nagraj`, `--zapisz-wzor
 - `docs/ios/polityka-prywatnosci.md` — tylko wstęp (zdanie o szkicu w 0.1.0). Części pokazywane w aplikacji bez zmian: test porównuje je z aplikacją i wymaga dokładnie jednego adresu.
 - `docs/ios/wydania/*` — bez zmian (decyzja 5).
 
-**Sprawdzenie:** odnośniki między dokumentami wskazują istniejące pliki; `git grep -nE "srodowisko-windows|mac-lokalnie|codemagic|ios-cm-|ios-build" -- docs CLAUDE.md .github/README.md ':!docs/ios/wydania' ':!docs/ios/plan-1.0.md'` nic nie zwraca (opisy wydań zostają bez zmian, decyzja 5).
+**Sprawdzenie:** odnośniki między dokumentami wskazują istniejące pliki; `git grep -nE "srodowisko-windows|mac-lokalnie|codemagic|ios-cm-|ios-build" -- docs CLAUDE.md .github/README.md ':!docs/ios/wydania' ':!docs/ios/plan-1.0.md'` nic nie zwraca (opisy wydań zostają bez zmian, decyzja 5), a `git grep -niE "github actions|\bactions\b|codemagic" -- CLAUDE.md .github/README.md` też nic (decyzja 13).
 
 **Przebiegi macOS:** 0.
 
@@ -693,7 +700,7 @@ Opcje `lokalnie.sh` (`--bez-testow`, `--tylko-testy`, `--nagraj`, `--zapisz-wzor
 **Pliki:**
 
 - `ios/project.yml` — `MARKETING_VERSION: 1.0.0`, `CURRENT_PROJECT_VERSION` = następny numer kompilacji (wydana jest 8; jeśli odsłuch w kroku 35 dostał 9, to 10).
-- `docs/ios/wydania/ios-v1.0.0.md` — opis wydania: ta sama funkcjonalność co 0.2.0; porządki w kodzie; znane ograniczenia; plik, suma SHA-256, testy; instalacja.
+- `docs/ios/wydania/ios-v1.0.0.md` — opis wydania w trybie bezosobowym (decyzja 13): ta sama funkcjonalność co 0.2.0; porządki w kodzie; znane ograniczenia; plik, suma SHA-256, testy; instalacja.
 - `docs/ios/plan-1.0.md` — usunąć.
 - `CLAUDE.md` — usunąć odwołanie do tego planu, jeśli zostało dodane na czas prac.
 
