@@ -206,10 +206,8 @@ struct DataHelpInterfaceTests {
         #expect(preview.totalLines == 5)
         #expect(preview.lines.map(\.text) == ["c", "d", "e"])
         #expect(preview.lines.map(\.id) == [3, 4, 5])
-        #expect(preview.isTruncated)
         #expect(preview.summary == "Końcówka pliku: 3 z 5 wierszy.")
         let whole = LogPreview.make(text: "jeden\ndwa\n")
-        #expect(!whole.isTruncated)
         #expect(whole.summary == "Liczba wierszy: 2.")
         #expect(LogPreview.make(text: " \n\n").lines.isEmpty)
     }

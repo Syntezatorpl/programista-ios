@@ -22,8 +22,6 @@ public struct ReminderOption: Hashable, Sendable, Identifiable {
     public let name: String
 
     public var id: Kind { kind }
-    /// Opcja szybka (najczęstszy przypadek: dwa gesty).
-    public var isQuick: Bool { kind == .quickAdd }
     /// Otwiera arkusz „Przypomnienie”.
     public var opensSheet: Bool { kind == .chooseTime || kind == .change }
     /// Rola `destructive` w menu kontekstowym (VoiceOver nie czyta roli — nazwa mówi wszystko).
@@ -51,8 +49,6 @@ public struct ReminderRowOptions: Hashable, Sendable {
     public var hasReminder: Bool { reminderID != nil }
     /// „z przypomnieniem” — linia na ekranie i dopisek na końcu etykiety wiersza.
     public var stateText: String? { hasReminder ? ReminderText.rowState : nil }
-    /// Opcja pod przesunięciem wiersza, jeśli krok 16b wybierze ten mechanizm: pierwsza.
-    public var primaryOption: ReminderOption? { options.first }
 
     /// Program z przypomnieniem, który już się zaczął albo zaczyna za mniej niż minutę, ma tylko
     /// „Usuń przypomnienie” (zatrzymuje serię); bez przypomnienia — żadnych opcji.
@@ -318,8 +314,6 @@ public final class RemindersListModel {
 
     public var isEmpty: Bool { service.reminders.isEmpty }
     public var emptyText: String { ReminderText.emptyList }
-    /// Przycisk widoczny, gdy lista nie jest pusta.
-    public var showsRemoveAll: Bool { !isEmpty }
     public var removeAllTitle: String { ReminderText.removeAll }
     public var removeAllQuestion: String { ReminderText.removeAllQuestion(count: service.reminders.count) }
     public var removeAllConfirmTitle: String { ReminderText.removeAllConfirm }
@@ -348,14 +342,6 @@ public final class RemindersListModel {
 
     public func removeAll() async -> ReminderActionResult {
         await service.removeAll()
-    }
-
-    public func makeSheet(for id: UUID) -> ReminderSheetModel? {
-        ReminderSheetModel(reminderID: id, service: service)
-    }
-
-    public func makeSettings() -> NotificationSettingsModel {
-        NotificationSettingsModel(service: service)
     }
 
     func row(for reminder: Reminder) -> ReminderListRow {

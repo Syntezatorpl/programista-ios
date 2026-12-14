@@ -13,8 +13,8 @@ public enum NotificationAuthorization: String, Hashable, Sendable {
     case denied
 }
 
-/// Poziom przerwania (`UNNotificationInterruptionLevel`): „Pilne” tylko w wariancie
-/// z uprawnieniem „Time Sensitive Notifications” (TestFlight, sekcja 6.12).
+/// Poziom przerwania (`UNNotificationInterruptionLevel`): „Pilne” tylko z uprawnieniem
+/// „Time Sensitive Notifications” (`NotificationPlanOptions.timeSensitiveEnabled`).
 public enum NotificationInterruptionLevel: String, Hashable, Sendable {
     case active
     case timeSensitive

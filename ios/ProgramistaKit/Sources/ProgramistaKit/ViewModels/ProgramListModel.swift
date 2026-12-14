@@ -312,7 +312,7 @@ public final class ProgramListModel {
 
     /// Wczytuje listę ponownie, jeśli od ostatniego wczytania zmieniły się filtry
     /// udogodnień (dotyczy tylko rodzaju `tv_accessibility`).
-    public func reloadIfFiltersChanged() async {
+    func reloadIfFiltersChanged() async {
         guard case .schedule(let kind, _, _) = source, kind == .tvAccessibility,
               let loadedFiltersRevision, loadedFiltersRevision != context.accessibilityFiltersRevision
         else {

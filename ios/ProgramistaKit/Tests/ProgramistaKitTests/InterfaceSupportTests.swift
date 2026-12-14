@@ -16,9 +16,6 @@ struct InterfaceSupportTests {
         #expect(AppTab.accessibility.accessibilityLabel == "Programy TV z udogodnieniami")
         #expect(AppTab.accessibility.userInputLabels == ["Udogodnienia", "Programy TV z udogodnieniami"])
         #expect(AppTab.radio.userInputLabels == ["Radio"])
-        #expect(AppTab.allCases.map(\.screenTitle) == [
-            "Telewizja", "Programy TV z udogodnieniami", "Radio", "Ulubione", "Wyszukiwanie",
-        ])
         #expect(AppTab(launchValue: "Radio") == .radio)
         #expect(AppTab(launchValue: "nie-ma") == nil)
     }
@@ -27,7 +24,7 @@ struct InterfaceSupportTests {
         let texts = [
             ShellText.moreMenu, ShellText.dataSection, ShellText.helpSection, ShellText.refresh,
             ShellText.forceRefresh, ShellText.updateProviders, ShellText.clearCache, ShellText.feedback,
-            ShellText.about, ShellText.archive, ShellText.nowTv,
+            ShellText.about, ShellText.archive,
         ] + AppTab.allCases.flatMap { [$0.title, $0.accessibilityLabel] }
         for text in texts {
             #expect(!TranscriptText.containsEmoji(text), "\(text)")

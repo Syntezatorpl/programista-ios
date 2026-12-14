@@ -100,13 +100,6 @@ public struct NowTvDetails: Hashable, Sendable, Codable {
     public var text: String
     /// Czy most pytał serwis.
     public var fetched: Bool
-
-    public init(summary: String, details: String?, text: String, fetched: Bool) {
-        self.summary = summary
-        self.details = details
-        self.text = text
-        self.fetched = fetched
-    }
 }
 
 /// Kategoria stacji Teleman (`TvCategory` rdzenia).

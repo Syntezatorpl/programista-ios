@@ -261,10 +261,6 @@ public struct ProvidersStatus: Hashable, Sendable, Codable {
         self.kinds = kinds
     }
 
-    public func kind(_ kind: ContentKind) -> ProviderKindStatus? {
-        kinds.first { $0.kind == kind }
-    }
-
     enum CodingKeys: String, CodingKey {
         case baseUrl = "base_url"
         case providersDir = "providers_dir"

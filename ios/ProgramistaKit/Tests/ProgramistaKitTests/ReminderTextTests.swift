@@ -149,16 +149,17 @@ struct ReminderTextTests {
     /// Etykiety VoiceOver (sekcje 4.3, 4.4 i 8).
     @Test func voiceOverLabels() {
         let item = scheduleItem(features: [.audioDescription])
-        #expect(VoiceOverLabels.programRow(item, hasReminder: true)
+        #expect(VoiceOverLabels.withReminderState(VoiceOverLabels.programRow(item), hasReminder: true)
             == "19:30, Wiadomości, magazyn informacyjny, audiodeskrypcja, z przypomnieniem")
-        #expect(VoiceOverLabels.programRow(item, hasReminder: false) == VoiceOverLabels.programRow(item))
-        #expect(VoiceOverLabels.searchResultRow(scheduleItem(kind: .tv), hasReminder: true)
+        #expect(VoiceOverLabels.withReminderState(VoiceOverLabels.programRow(item), hasReminder: false) == VoiceOverLabels.programRow(item))
+        #expect(VoiceOverLabels.withReminderState(VoiceOverLabels.searchResultRow(scheduleItem(kind: .tv)), hasReminder: true)
             == "19:30, Wiadomości, magazyn informacyjny, Telewizja, z przypomnieniem")
         let nowTv = NowTvItem(
             source: Station(providerId: "teleman", sourceId: "TVP-1", name: "TVP 1"), start: time("19:30"), end: time("20:05"),
             title: "Wiadomości", subtitle: "magazyn informacyjny", isCurrent: false, status: "Za chwilę", summary: ""
         )
-        #expect(VoiceOverLabels.nowTvRow(nowTv, hasReminder: true) == "od 19:30 do 20:05, TVP 1, Wiadomości, magazyn informacyjny, z przypomnieniem")
+        #expect(VoiceOverLabels.withReminderState(VoiceOverLabels.nowTvRow(nowTv), hasReminder: true)
+            == "od 19:30 do 20:05, TVP 1, Wiadomości, magazyn informacyjny, z przypomnieniem")
         let today = day("2026-12-10")
         #expect(VoiceOverLabels.reminderProgramHeader(title: "Wiadomości", stationName: "TVP 1", day: today, start: time("19:30"), today: today)
             == "Wiadomości, TVP 1, dziś 19:30")

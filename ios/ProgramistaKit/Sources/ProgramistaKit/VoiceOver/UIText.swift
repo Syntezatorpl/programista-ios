@@ -7,8 +7,6 @@ import Foundation
 public enum UIText {
     // MARK: wspólne
     public static let loadingDetails = "Ładowanie szczegółów…"
-    public static let errorHeading = "Błąd:"
-    public static let done = "Gotowe."
     public static let unknownError = "Nieznany błąd."
     /// PLAN.md, sekcja 5: błędy w treści ekranu z przyciskiem „Spróbuj ponownie”.
     public static let retry = "Spróbuj ponownie"
@@ -19,13 +17,9 @@ public enum UIText {
     public static let addFavorite = "Dodaj do ulubionych"
     public static let removeFavorite = "Usuń z ulubionych"
     public static let stationFilter = "Filtr stacji"
-    public static let stationFilterPrompt = "Wpisz nazwę…"
-    public static let viewMode = "Widok:"
     public static let byChannel = "wg kanałów"
     public static let byDay = "wg dni"
     public static let byCategory = "wg kategorii"
-    public static let programsHeading = "Programy:"
-    public static let detailsHeading = "Szczegóły:"
     public static let noDetails = "Brak szczegółów."
     /// Nowy: pusta ramówka (desktop pokazuje pustą listę).
     public static let noPrograms = "Brak programów."
@@ -87,10 +81,8 @@ public enum UIText {
     public static let nowTvLoadingStatus = "Pobieranie danych z Teleman.pl…"
     public static let nowTvLoadingDetails = "Pobieranie programów. To może potrwać kilka sekund."
     public static let nowTvFailedStatus = "Nie udało się pobrać danych."
-    public static let nowTvRefreshHint = "Pobierz ponownie aktualne dane z Teleman.pl"
     public static let nowSection = "Teraz"
     public static let upcomingSection = "Za chwilę"
-    public static let programDetailsHeading = "Szczegóły programu:"
     public static let loadingExtraDescription = "Ładowanie dodatkowego opisu…"
 
     public static func nowTvErrorDetails(_ message: String) -> String {
@@ -108,12 +100,9 @@ public enum UIText {
     // MARK: widok „wg kategorii” (`TvTab`)
     public static let loadingCategories = "Ładowanie kategorii kanałów z Teleman.pl…"
     public static let noCategories = "Brak kategorii kanałów."
-    public static let chooseCategory = "Rozwiń kategorię i wybierz kanał."
-    public static let chooseDay = "Rozwiń kanał i wybierz dzień."
     public static let liveOnlyToggle = "Pokaż tylko programy na żywo"
     public static let liveOnlyHint = "Ogranicz kategorię Sport do transmisji oznaczonych jako na żywo w Teleman.pl"
     public static let loadingLiveSport = "Pobieranie transmisji sportowych na żywo…"
-    public static let loadingLiveSportDetails = "Pobieranie transmisji sportowych na żywo z Teleman.pl…"
     public static let liveOnlyDisabled = "Wyłączono filtr programów sportowych na żywo."
     /// Desktop: komunikat pustego wycinka listy transmisji (`TvTab._load_schedule`).
     public static let noLiveForChannelAndDay = "Brak transmisji na żywo dla wybranego kanału i dnia."
@@ -161,10 +150,8 @@ public enum UIText {
     public static let noEarlierDays = "Brak wcześniejszych dni."
 
     // MARK: udogodnienia (`TvAccessibilityTab`)
-    public static let featuresHeading = "Udogodnienia:"
     public static let filtersSaveFailed = "Nie udało się zapisać filtrów."
     public static let analyzing = "Analizowanie udogodnień…"
-    public static let noProgramsForFilters = "Brak programów spełniających wybrane udogodnienia."
     /// Nowy: przycisk przerwania analizy (zadanie w tle, PLAN.md: postęp i anulowanie).
     public static let cancelAnalysis = "Przerwij analizę"
     /// Nowy: uruchomienie analizy z ekranu błędu `a11y_index_not_ready`.
@@ -181,7 +168,6 @@ public enum UIText {
     }
 
     // MARK: wyszukiwanie (`gui/search_tab.py`)
-    public static let searchFieldLabel = "Szukaj:"
     public static let searchButton = "Szukaj"
     public static let kindsGroup = "Typy"
     public static let searchHint = "Wyszukiwanie online (jeśli dostępne) z fallbackiem na lokalny cache."
@@ -201,10 +187,8 @@ public enum UIText {
     }
 
     // MARK: archiwum (`ArchiveTab`)
-    public static let archiveHint = "Wybierz: Rok → Miesiąc → Dzień → Stacja"
     public static let loading = "Ładowanie…"
     public static let noData = "Brak danych."
-    public static let descriptionHeading = "Opis:"
 
     // MARK: dane i dostawcy (`gui/main_frame.py`)
     public static let updatingProviders = "Aktualizowanie dostawców…"
@@ -224,7 +208,6 @@ public enum UIText {
     public static let feedbackEmailField = "E-mail (opcjonalnie)"
     public static let feedbackIncludeLog = "Dołącz log"
     public static let feedbackSend = "Wyślij"
-    public static let feedbackCancel = "Anuluj"
     public static let titleRequired = "Tytuł jest wymagany."
     public static let descriptionRequired = "Opis jest wymagany."
 

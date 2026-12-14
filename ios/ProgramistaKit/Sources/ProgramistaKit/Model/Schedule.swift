@@ -188,20 +188,6 @@ public struct A11yIndexSummary: Hashable, Sendable, Codable {
     public var pairsWithoutFeatures: Int
     public var pairsUnknown: Int
 
-    public init(
-        jobId: String? = nil, today: CalendarDay? = nil, sources: Int, days: Int, pairs: Int,
-        pairsWithFeatures: Int, pairsWithoutFeatures: Int, pairsUnknown: Int
-    ) {
-        self.jobId = jobId
-        self.today = today
-        self.sources = sources
-        self.days = days
-        self.pairs = pairs
-        self.pairsWithFeatures = pairsWithFeatures
-        self.pairsWithoutFeatures = pairsWithoutFeatures
-        self.pairsUnknown = pairsUnknown
-    }
-
     enum CodingKeys: String, CodingKey {
         case jobId = "job_id"
         case today, sources, days, pairs
@@ -245,12 +231,6 @@ public struct AccessibilityFilters: Hashable, Sendable, Codable {
         }
         copy.features = nil
         return copy
-    }
-
-    /// Udogodnienia użyte do filtrowania: zaznaczone, a gdy żadne — wszystkie (reguła 9).
-    public var effectiveFeatures: [AccessibilityFeature] {
-        let selected = AccessibilityFeature.all.filter { isEnabled($0) }
-        return selected.isEmpty ? AccessibilityFeature.all : selected
     }
 }
 
@@ -456,10 +436,6 @@ public struct ScheduleDetails: Hashable, Sendable, Codable {
 /// Wynik z samym tekstem (`category_details`).
 public struct DetailsText: Hashable, Sendable, Codable {
     public var text: String
-
-    public init(text: String) {
-        self.text = text
-    }
 }
 
 /// Wynik z samym komunikatem (`clear_cache`).

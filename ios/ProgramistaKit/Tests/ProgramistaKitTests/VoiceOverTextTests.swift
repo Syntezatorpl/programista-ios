@@ -40,10 +40,9 @@ struct DayLabelTests {
         ])
     }
 
-    @Test func inlineAndInvalidLabels() {
+    @Test func inlineLabels() {
         #expect(DayLabels.inlineLabel(for: fixtureToday, today: fixtureToday) == "dziś, wtorek, 8 grudnia")
-        #expect(DayLabels.label(isoDate: "2026-12-09", today: fixtureToday) == "Jutro, środa, 9 grudnia")
-        #expect(DayLabels.label(isoDate: "zła data", today: fixtureToday) == "zła data")
+        #expect(DayLabels.inlineLabel(for: day("2026-12-09"), today: fixtureToday) == "jutro, środa, 9 grudnia")
     }
 }
 
@@ -72,8 +71,6 @@ struct PluralTests {
         #expect(PolishPlural.accusative(24, .station) == "24 stacje")
         #expect(PolishPlural.accusative(1, .category) == "1 kategorię")
         #expect(PolishPlural.nominative(3, .category) == "3 kategorie")
-        #expect(PolishPlural.accusative(1, .broadcast) == "1 transmisję")
-        #expect(PolishPlural.nominative(7, .broadcast) == "7 transmisji")
     }
 
     @Test func otherNouns() {
@@ -158,8 +155,6 @@ struct RowLabelTests {
             "od 19:30 do 20:05, Polsat, Wydarzenia, magazyn informacyjny",
             "od 20:05 do 21:40, TVP 2, Film na dobranoc",
         ])
-        #expect(VoiceOverLabels.nowTvRow(now.items[0], includeStatus: true) == "Teraz, od 19:30 do 20:05, TVP 1, Wiadomości, magazyn informacyjny")
-        #expect(VoiceOverLabels.nowTvRow(now.items[2], includeStatus: true) == "Za chwilę, od 20:05 do 21:40, TVP 2, Film na dobranoc")
         #expect(VoiceOverLabels.nowTvSectionHeader(current: true, count: 2) == "Teraz, 2 programy")
         #expect(VoiceOverLabels.nowTvSectionHeader(current: false, count: 1) == "Za chwilę, 1 program")
         #expect(VoiceOverLabels.nowTvSectionHeader(current: false, count: 5) == "Za chwilę, 5 programów")
@@ -234,7 +229,7 @@ struct RowLabelTests {
             labels += result.items.map(VoiceOverLabels.programRow)
         }
         let now: NowTvResult = try fixtureResult("now_tv.json")
-        labels += now.items.map { VoiceOverLabels.nowTvRow($0, includeStatus: true) }
+        labels += now.items.map { VoiceOverLabels.nowTvRow($0) }
         let archive: ArchiveSchedule = try fixtureResult("archive_schedule.json")
         labels += archive.items.map(VoiceOverLabels.archiveRow)
         for label in labels {
@@ -342,9 +337,6 @@ struct AnnouncementTextTests {
     @Test func startDelayRule() {
         let policy = AnnouncementPolicy()
         #expect(policy.startDelay == .seconds(1))
-        #expect(!policy.shouldAnnounceStart(elapsed: .milliseconds(300), isStillRunning: true))
-        #expect(policy.shouldAnnounceStart(elapsed: .seconds(1), isStillRunning: true))
-        #expect(!policy.shouldAnnounceStart(elapsed: .seconds(5), isStillRunning: false))
     }
 
     @Test func prioritiesByKind() {
@@ -364,7 +356,6 @@ struct AnnouncementTextTests {
         #expect(UIText.descriptionRequired == "Opis jest wymagany.")
         #expect(UIText.showMore == "Pokaż więcej")
         #expect(UIText.retry == "Spróbuj ponownie")
-        #expect(UIText.noProgramsForFilters == "Brak programów spełniających wybrane udogodnienia.")
         #expect(UIText.resultsLabel(3) == "Wyniki: 3")
         // Pociągnij-aby-odświeżyć ma odpowiednik w przycisku i w menu (6.1, punkt 7).
         #expect(UIText.refresh == "Odśwież")
@@ -373,9 +364,7 @@ struct AnnouncementTextTests {
         #expect(UIText.clearCache == "Wyczyść cache")
         #expect([UIText.byChannel, UIText.byDay, UIText.byCategory] == ["wg kanałów", "wg dni", "wg kategorii"])
         #expect(UIText.nowTvTitle == "Teraz w TV")
-        #expect(UIText.nowTvRefreshHint == "Pobierz ponownie aktualne dane z Teleman.pl")
         #expect(UIText.liveOnlyHint == "Ogranicz kategorię Sport do transmisji oznaczonych jako na żywo w Teleman.pl")
-        #expect(UIText.archiveHint == "Wybierz: Rok → Miesiąc → Dzień → Stacja")
         #expect(UIText.searchHint == "Wyszukiwanie online (jeśli dostępne) z fallbackiem na lokalny cache.")
         #expect(UIText.feedbackEmailField == "E-mail (opcjonalnie)")
         #expect(UIText.feedbackIncludeLog == "Dołącz log")

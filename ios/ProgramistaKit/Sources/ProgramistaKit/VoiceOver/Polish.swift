@@ -28,7 +28,6 @@ public struct CountedNoun: Hashable, Sendable {
     public static let day = CountedNoun(one: "dzień", few: "dni", many: "dni")
     public static let result = CountedNoun(one: "wynik", few: "wyniki", many: "wyników")
     public static let category = CountedNoun(one: "kategoria", oneAccusative: "kategorię", few: "kategorie", many: "kategorii")
-    public static let broadcast = CountedNoun(one: "transmisja", oneAccusative: "transmisję", few: "transmisje", many: "transmisji")
     public static let year = CountedNoun(one: "rok", few: "lata", many: "lat")
     public static let month = CountedNoun(one: "miesiąc", few: "miesiące", many: "miesięcy")
     /// Tylko w mianowniku (etykiety): „2 dostawcy”, „5 dostawców”.
@@ -132,12 +131,6 @@ public enum DayLabels {
         case -1: return "Wczoraj, " + text
         default: return text
         }
-    }
-
-    /// Etykieta z tekstu `RRRR-MM-DD`; zły tekst zostaje bez zmian.
-    public static func label(isoDate: String, today: CalendarDay) -> String {
-        guard let day = CalendarDay(iso: isoDate) else { return isoDate }
-        return label(for: day, today: today)
     }
 
     /// Ta sama etykieta wewnątrz zdania („Ładowanie stacji: dziś, wtorek, 8 grudnia…”).

@@ -111,7 +111,7 @@ public final class RemindersService {
     ///   - scheduler: centrum powiadomień (adapter systemu albo `InMemoryNotificationScheduler`).
     ///   - now: zegar (testy i atrapa interfejsu: stała chwila).
     ///   - deviceOffset: przesunięcie strefy telefonu w danej chwili (dopisek „czasu polskiego”).
-    ///   - planOptions: budżet i „Pilne” (`timeSensitiveEnabled` tylko w wariancie TestFlight).
+    ///   - planOptions: budżet i „Pilne” (aplikacja nie włącza `timeSensitiveEnabled`).
     ///   - concurrentQueries: zapytania o ramówki naraz przy sprawdzaniu (testy: 1 — kolejność stała).
     ///   - backgroundScheduler: planista zadań w tle (adapter `BGTaskScheduler`); `nil` — bez odświeżania w tle.
     ///   - backgroundOptions: limity sprawdzania w tle.

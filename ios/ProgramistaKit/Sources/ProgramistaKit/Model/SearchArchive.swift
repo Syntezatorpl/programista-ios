@@ -51,14 +51,8 @@ public struct SearchSource: Hashable, Sendable, Codable, Identifiable {
 public struct SearchDayGroup: Hashable, Sendable, Codable, Identifiable {
     public var day: CalendarDay
     public var sources: [SearchSource]
-    /// Krok 20: liczba wyników dnia (brak w odpowiedziach sprzed kroku 20).
+    /// Liczba wyników dnia (pole opcjonalne w kontrakcie).
     public var count: Int?
-
-    public init(day: CalendarDay, sources: [SearchSource], count: Int? = nil) {
-        self.day = day
-        self.sources = sources
-        self.count = count
-    }
 
     public var id: CalendarDay { day }
 }

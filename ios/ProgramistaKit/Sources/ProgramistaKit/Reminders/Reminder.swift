@@ -304,8 +304,6 @@ public struct Reminder: Hashable, Sendable, Identifiable {
         customTiming ?? settings.defaultTiming
     }
 
-    public var usesDefaultTiming: Bool { customTiming == nil }
-
     public var displayTitle: String { VoiceOverLabels.displayTitle(title) }
 
     public var programKey: ReminderProgramKey {

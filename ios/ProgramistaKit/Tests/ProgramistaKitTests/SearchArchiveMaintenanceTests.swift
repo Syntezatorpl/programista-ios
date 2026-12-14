@@ -97,7 +97,7 @@ struct SearchModelTests {
         await model.search()
         await model.loadMore()
         #expect(model.resultsLabel == "Wyniki: 100")
-        #expect(model.moreError?.recovery == .searchAgain)
+        #expect(model.moreError?.code == .searchNotFound)
         #expect(env.texts.last == "Błąd wyszukiwania: Wyniki tego wyszukiwania wygasły. Wyszukaj ponownie.")
         #expect(model.canLoadMore)
     }
@@ -293,14 +293,6 @@ struct MaintenanceModelTests {
         #expect(env.texts == ["Wyczyszczono cache."])
         #expect(env.context.forceRefreshAfterClear)
         #expect(env.context.dataRevision == 1)
-    }
-
-    @Test func logFiles() async {
-        let env = TestEnvironment()
-        let model = MaintenanceModel(context: env.context)
-        await model.loadLogFiles()
-        #expect(model.logFiles.value?.files.map(\.name) == ["programista-20261208-120000.log"])
-        #expect(model.logFiles.value?.keepFiles == 5)
     }
 }
 

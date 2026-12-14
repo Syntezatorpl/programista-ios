@@ -118,16 +118,11 @@ public struct NowTvRow: Identifiable, Hashable, Sendable {
     public let id: String
     public let item: NowTvItem
     public let accessibilityLabel: String
-    /// Kolumny „Od” i „Do”.
-    public let startText: String
-    public let endText: String
 
     init(id: String, item: NowTvItem) {
         self.id = id
         self.item = item
         self.accessibilityLabel = VoiceOverLabels.nowTvRow(item)
-        self.startText = item.start?.text ?? ""
-        self.endText = item.end?.text ?? ""
     }
 
     public static func makeRows(_ items: [NowTvItem]) -> [NowTvRow] {

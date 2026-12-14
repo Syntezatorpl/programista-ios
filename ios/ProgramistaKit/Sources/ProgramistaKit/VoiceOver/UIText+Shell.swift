@@ -46,17 +46,6 @@ public enum AppTab: String, CaseIterable, Hashable, Sendable, Identifiable {
         }
     }
 
-    /// Tytuł ekranu głównego zakładki (nazwy zakładek desktopu).
-    public var screenTitle: String {
-        switch self {
-        case .television: return UIText.tabTitle(.tv)
-        case .accessibility: return UIText.tabTitle(.tvAccessibility)
-        case .radio: return UIText.tabTitle(.radio)
-        case .favorites: return UIText.tabTitle(.favorites)
-        case .search: return UIText.searchTabTitle
-        }
-    }
-
     /// Zakładka z wartości argumentu uruchomienia (`PROGRAMISTA_UI_ZAKLADKA`).
     public init?(launchValue: String) {
         self.init(rawValue: launchValue.lowercased())
@@ -88,8 +77,6 @@ public enum ShellText {
     /// Nowy (PLAN.md, sekcja 5: ekran „O programie” zamiast „Sprawdź aktualizacje programu…”).
     public static let about = "O programie"
     public static let archive = UIText.archiveTabTitle
-    /// Desktop: przycisk „Teraz w TV” w zakładce Telewizja.
-    public static let nowTv = UIText.nowTvTitle
 
     // MARK: listy przeglądarki ramówek
 
@@ -101,8 +88,6 @@ public enum ShellText {
     public static let programsHeader = "Programy"
     /// Desktop „Szczegóły:”.
     public static let detailsHeader = "Szczegóły"
-    /// Nowy: nagłówek sekcji wyboru widoku.
-    public static let viewHeader = "Widok"
     /// Etykieta wyboru widoku (desktop „Widok:”).
     public static let viewPicker = "Widok"
 }

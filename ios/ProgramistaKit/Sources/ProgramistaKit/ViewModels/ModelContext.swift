@@ -48,7 +48,7 @@ public enum LoadState<Value: Sendable>: Sendable {
     }
 
     /// Błąd, po którym trwa ponowne wczytanie (`retrying`).
-    public var retryingError: BridgeError? {
+    private var retryingError: BridgeError? {
         if case .retrying(let error, _) = self { return error }
         return nil
     }

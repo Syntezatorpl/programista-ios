@@ -7,9 +7,6 @@ import Observation
 @Observable
 public final class CategoryBrowserModel {
     public private(set) var state: LoadState<TvCategories> = .idle
-    /// Filtr stacji po nazwie; kategorie bez pasujących stacji są ukryte.
-    public var stationFilter = ""
-    public var selectedCategoryID: String?
     public private(set) var today: CalendarDay
 
     private let context: ModelContext
@@ -28,17 +25,6 @@ public final class CategoryBrowserModel {
 
     public var categories: [TvCategory] { state.value?.categories ?? [] }
 
-    /// Kategorie po filtrze stacji (desktop ukrywa kategorie bez pasujących stacji).
-    public var categoryRows: [CategoryRow] {
-        categories.compactMap { category in
-            let count = stations(in: category).count
-            if count == 0, !StationFilter.normalized(stationFilter).isEmpty {
-                return nil
-            }
-            return CategoryRow(category: category, stationCount: count)
-        }
-    }
-
     /// Czy w kategorii działa filtr na żywo (przełącznik widoczny tylko w niej).
     public func showsLiveToggle(for category: TvCategory) -> Bool {
         category.liveFilter
@@ -47,16 +33,6 @@ public final class CategoryBrowserModel {
     /// Czy kategoria pokazuje teraz tylko transmisje na żywo.
     public func isLiveActive(in category: TvCategory) -> Bool {
         category.liveFilter && liveOnly && liveSport.value != nil
-    }
-
-    /// Stacje kategorii po filtrze; w Sporcie z filtrem — stacje z transmisjami.
-    public func stations(in category: TvCategory) -> [Station] {
-        let base = isLiveActive(in: category) ? (liveSport.value?.sources ?? []) : category.sources
-        return StationFilter.apply(stationFilter, to: base)
-    }
-
-    public func stationRows(in category: TvCategory) -> [StationRow] {
-        stations(in: category).map { StationRow(station: $0, supportsFavorites: true) }
     }
 
     /// Dni stacji: dni Teleman, a w Sporcie z filtrem — dni transmisji stacji.
@@ -107,9 +83,6 @@ public final class CategoryBrowserModel {
                 state = .loaded(result)
                 // Krok 19: ta sama lista stacji kategorii Sport co reguła przełącznika przy kanałach.
                 context.liveSportFilter.updateSportStations(from: result)
-                if let selectedCategoryID, !result.categories.contains(where: { $0.id == selectedCategoryID }) {
-                    self.selectedCategoryID = nil
-                }
                 context.announce(.finished(
                     AnnouncementTexts.loaded(result.categories.count, .category, emptyText: UIText.noCategories)
                 ))
@@ -126,22 +99,6 @@ public final class CategoryBrowserModel {
     /// („Pobrano transmisje na żywo: 3.”) albo „Wyłączono filtr programów sportowych na żywo.”.
     public func setLiveOnly(_ enabled: Bool) async {
         await context.liveSportFilter.setOn(enabled, announcesResult: true)
-    }
-
-    public func toggleFavorite(_ station: Station) async {
-        guard let change = await FavoriteActions.toggle(station, kind: .tv, context: context) else { return }
-        guard var result = state.value else { return }
-        result.categories = result.categories.map { category in
-            var copy = category
-            copy.sources = category.sources.map { item in
-                guard item.id == station.id else { return item }
-                var updated = item
-                updated.isFavorite = change.isFavorite
-                return updated
-            }
-            return copy
-        }
-        state = .loaded(result)
     }
 
     public func makeProgramList(category: TvCategory, station: Station, day: CalendarDay) -> ProgramListModel {
@@ -266,8 +223,6 @@ public final class TvAccessibilityModel {
     public private(set) var job: A11yJobStatus?
     public private(set) var analysis: AnalysisPhase = .idle
     public private(set) var analysisError: BridgeError?
-    /// Czy trwa zapis filtrów.
-    public private(set) var isSavingFilters = false
     /// Czy ogłaszać przebieg analizy i wynik list (start, postęp, koniec, przerwanie, błąd).
     /// Krok 11: analiza rusza w tle zaraz po starcie aplikacji (jak na desktopie), także gdy
     /// użytkownik jest w innej zakładce — wtedy bez ogłoszeń, żeby VoiceOver nie mówił
@@ -390,12 +345,6 @@ public final class TvAccessibilityModel {
         let updated = filters.setting(feature, to: enabled)
         filters = updated
         let request = filterRequests.begin()
-        isSavingFilters = true
-        defer {
-            if filterRequests.isCurrent(request) {
-                isSavingFilters = false
-            }
-        }
         do {
             let settings = try await context.backend.updateSettings(.accessibilityFilters(updated))
             guard filterRequests.isCurrent(request) else { return }

@@ -26,7 +26,6 @@ public final class MaintenanceModel {
     public private(set) var providersMessage: String?
     public private(set) var isClearingCache = false
     public private(set) var cacheMessage: String?
-    public private(set) var logFiles: LoadState<LogFiles> = .idle
     /// Wynik ostatniej udanej aktualizacji (ręcznej albo przy starcie) — ekran
     /// „Aktualizuj dostawców” pokazuje z niego, co się zmieniło (krok 10).
     public private(set) var lastUpdate: UpdateProvidersResult?
@@ -37,7 +36,6 @@ public final class MaintenanceModel {
     private let statusRequests = RequestSequence()
     private let updateRequests = RequestSequence()
     private let cacheRequests = RequestSequence()
-    private let logRequests = RequestSequence()
     /// Czy wynik trwającej aktualizacji ogłosić jak wynik polecenia ręcznego. Ręczne
     /// „Aktualizuj dostawców” w czasie sprawdzania przy starcie nie uruchamia drugiej
     /// aktualizacji, tylko dołącza do trwającej i dostaje jej wynik (krok 10).
@@ -154,23 +152,6 @@ public final class MaintenanceModel {
             cacheMessage = result.message
             context.dataDidChange(cacheCleared: true)
             context.announce(.finished(result.message))
-        }
-    }
-
-    public func loadLogFiles() async {
-        let request = logRequests.begin()
-        logFiles = logFiles.startingLoad()
-        let backend = context.backend
-        let outcome = await context.run(logRequests, request, startAnnouncement: nil) {
-            try await backend.logPath()
-        }
-        switch outcome {
-        case .superseded:
-            return
-        case .failure(let error, _):
-            logFiles = logFiles.failing(with: error)
-        case .success(let files, _):
-            logFiles = .loaded(files)
         }
     }
 }

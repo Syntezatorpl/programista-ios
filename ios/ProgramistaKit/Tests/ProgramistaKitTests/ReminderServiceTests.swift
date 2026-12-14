@@ -115,9 +115,8 @@ struct ReminderServiceTests {
         await env.service.start()
         var options = env.service.options(for: wiadomosci)
         #expect(options.options.map(\.name) == ["Przypomnij 15 minut przed", "Wybierz czas przypomnienia…"])
-        #expect(options.options.map(\.isQuick) == [true, false])
+        #expect(options.options.map(\.kind) == [.quickAdd, .chooseTime])
         #expect(options.options.map(\.opensSheet) == [false, true])
-        #expect(options.primaryOption?.kind == .quickAdd)
         #expect(options.stateText == nil)
         await env.service.updateSettings(ReminderSettings(leadMinutes: 90))
         options = env.service.options(for: wiadomosci)
@@ -485,7 +484,6 @@ struct ReminderScreenModelTests {
         let list = RemindersListModel(service: env.service)
         #expect(list.isEmpty)
         #expect(list.emptyText == "Nie ustawiono żadnych przypomnień. Przypomnienie ustawisz z czynności programu albo w jego szczegółach.")
-        #expect(!list.showsRemoveAll)
         _ = await env.service.add(tvCandidate(reminderItem("19:30")), timing: ReminderTiming(leadMinutes: 15, intervalMinutes: 5))
         _ = await env.service.quickAdd(tvCandidate(reminderItem("09:00", "Kawa", day: "2026-12-11")))
         let sections = list.sections

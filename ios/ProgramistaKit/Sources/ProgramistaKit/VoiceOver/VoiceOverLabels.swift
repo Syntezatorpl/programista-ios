@@ -33,35 +33,21 @@ public enum VoiceOverLabels {
     /// „19:30, Wiadomości, magazyn informacyjny, audiodeskrypcja, napisy”.
     /// Bez godziny początku (desktop: pusta kolumna „Od”) zaczyna się od tytułu.
     public static func programRow(_ item: ScheduleItem) -> String {
-        var parts: [String] = []
-        if let start = item.start {
-            parts.append(start.text)
-        }
-        let title = displayTitle(item.title)
-        parts.append(title)
-        if let subtitle = cleaned(item.subtitle), subtitle.lowercased() != title.lowercased() {
-            parts.append(subtitle)
-        }
-        parts.append(contentsOf: item.accessibility.map(featureName))
+        var parts = [item.start?.text].compactMap { $0 }
+        parts += titleAndSubtitle(item.title, subtitle: item.subtitle)
+        parts += item.accessibility.map(featureName)
         return parts.joined(separator: ", ")
     }
 
     /// Wiersz wyniku wyszukiwania: godzina, tytuł, rodzaj, typ, udogodnienia — np.
     /// „19:30, Wiadomości, magazyn informacyjny, Telewizja”.
     public static func searchResultRow(_ item: ScheduleItem) -> String {
-        var parts: [String] = []
-        if let start = item.start {
-            parts.append(start.text)
-        }
-        let title = displayTitle(item.title)
-        parts.append(title)
-        if let subtitle = cleaned(item.subtitle), subtitle.lowercased() != title.lowercased() {
-            parts.append(subtitle)
-        }
+        var parts = [item.start?.text].compactMap { $0 }
+        parts += titleAndSubtitle(item.title, subtitle: item.subtitle)
         if let kind = cleaned(item.kindLabel) ?? item.kind.map(UIText.contentKindLabel) {
             parts.append(kind)
         }
-        parts.append(contentsOf: item.accessibility.map(featureName))
+        parts += item.accessibility.map(featureName)
         return parts.joined(separator: ", ")
     }
 
@@ -77,22 +63,12 @@ public enum VoiceOverLabels {
 
     /// Wiersz „Teraz w TV”: czas, stacja, tytuł, rodzaj — np.
     /// „od 19:30 do 20:05, TVP 1, Wiadomości, magazyn informacyjny”. Status („Teraz”,
-    /// „Za chwilę”) niesie nagłówek sekcji; `includeStatus` dodaje go na początku.
-    public static func nowTvRow(_ item: NowTvItem, includeStatus: Bool = false) -> String {
-        var parts: [String] = []
-        if includeStatus {
-            parts.append(item.isCurrent ? UIText.nowSection : UIText.upcomingSection)
-        }
+    /// „Za chwilę”) niesie nagłówek sekcji.
+    public static func nowTvRow(_ item: NowTvItem) -> String {
         let range = timeRange(start: item.start, end: item.end)
-        if !range.isEmpty {
-            parts.append(range)
-        }
+        var parts = range.isEmpty ? [] : [range]
         parts.append(item.source.name)
-        let title = displayTitle(item.title)
-        parts.append(title)
-        if let subtitle = cleaned(item.subtitle), subtitle.lowercased() != title.lowercased() {
-            parts.append(subtitle)
-        }
+        parts += titleAndSubtitle(item.title, subtitle: item.subtitle)
         return parts.joined(separator: ", ")
     }
 
@@ -183,6 +159,13 @@ public enum VoiceOverLabels {
 
     static func displayTitle(_ title: String) -> String {
         cleaned(title) ?? UIText.untitled
+    }
+
+    /// Tytuł do pokazania i rodzaj programu — rodzaj tylko wtedy, gdy różni się od tytułu.
+    static func titleAndSubtitle(_ title: String, subtitle: String?) -> [String] {
+        let shown = displayTitle(title)
+        guard let subtitle = cleaned(subtitle), subtitle.lowercased() != shown.lowercased() else { return [shown] }
+        return [shown, subtitle]
     }
 
     /// Tekst bez skrajnych białych znaków, z wierszami złączonymi spacją; pusty → `nil`.

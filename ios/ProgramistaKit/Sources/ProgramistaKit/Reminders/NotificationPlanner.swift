@@ -14,8 +14,9 @@ public struct NotificationPlanOptions: Hashable, Sendable {
     public var budget: Int
     /// Strażnik tyle po ostatnim zaplanowanym.
     public var guardianDelay: TimeInterval
-    /// Wariant z uprawnieniem „Time Sensitive Notifications” (TestFlight, flaga budowania
-    /// `PROGRAMISTA_PILNE_POWIADOMIENIA`); w wydaniu do sideloadingu `false`.
+    /// Powiadomienia „Pilne” w ostatniej godzinie przed emisją. Wymagają uprawnienia „Time
+    /// Sensitive Notifications”, a więc płatnego konta Apple, i aplikacja ich nie włącza
+    /// (zawsze `false`); kod zostaje na wydanie przez App Store.
     public var timeSensitiveEnabled: Bool
 
     public init(budget: Int = 60, guardianDelay: TimeInterval = 60, timeSensitiveEnabled: Bool = false) {

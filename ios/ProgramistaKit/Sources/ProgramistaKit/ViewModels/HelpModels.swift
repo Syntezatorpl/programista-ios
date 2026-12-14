@@ -133,8 +133,6 @@ public struct LogPreview: Hashable, Sendable {
         self.totalLines = totalLines
     }
 
-    public var isTruncated: Bool { lines.count < totalLines }
-
     /// „Liczba wierszy: 12.” albo „Końcówka pliku: 300 z 1250 wierszy.”.
     public var summary: String {
         AboutText.logSummary(shown: lines.count, total: totalLines)

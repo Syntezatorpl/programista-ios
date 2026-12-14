@@ -9,21 +9,6 @@ extension VoiceOverLabels {
         hasReminder ? "\(label), \(ReminderText.rowState)" : label
     }
 
-    /// Wiersz programu ze stanem przypomnienia.
-    public static func programRow(_ item: ScheduleItem, hasReminder: Bool) -> String {
-        withReminderState(programRow(item), hasReminder: hasReminder)
-    }
-
-    /// Wynik wyszukiwania ze stanem przypomnienia.
-    public static func searchResultRow(_ item: ScheduleItem, hasReminder: Bool) -> String {
-        withReminderState(searchResultRow(item), hasReminder: hasReminder)
-    }
-
-    /// Wiersz „Teraz w TV” ze stanem przypomnienia.
-    public static func nowTvRow(_ item: NowTvItem, hasReminder: Bool) -> String {
-        withReminderState(nowTvRow(item), hasReminder: hasReminder)
-    }
-
     /// Wiersz listy przypomnień: „19:30, Wiadomości, TVP 1, 15 minut przed, potem co 5 minut”,
     /// z adnotacjami na końcu („godzina zmieniona z 19:25”, „nie ma w aktualnej ramówce”…).
     /// Czas przypomnienia nie trafia do etykiet wierszy programów (zwięzłość w brajlu) — jest

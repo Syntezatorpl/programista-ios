@@ -193,7 +193,7 @@ struct ScheduleBrowserTests {
         let model = ScheduleBrowserModel(kind: .tvAccessibility, context: env.context)
         await model.load()
         #expect(model.needsAccessibilityAnalysis)
-        #expect(model.stations.error?.recovery == .startAccessibilityAnalysis)
+        #expect(model.stations.error?.code == .a11yIndexNotReady)
         #expect(env.texts == ["Błąd: Udogodnienia nie zostały jeszcze przeanalizowane. Najpierw uruchom analizę."])
         #expect(!model.supportsFavorites)
     }
@@ -296,7 +296,6 @@ struct ScheduleBrowserTests {
         await stations.load()
         #expect(stations.title == "czwartek, 10 grudnia")
         #expect(stations.stationRows.map(\.accessibilityLabel) == ["Polskie Radio Dwójka", "Polskie Radio Jedynka"])
-        #expect(stations.dayListed)
         #expect(env.texts.last == "Wczytano 2 stacje.")
         stations.stationFilter = "dwójka"
         #expect(stations.stationRows.count == 1)

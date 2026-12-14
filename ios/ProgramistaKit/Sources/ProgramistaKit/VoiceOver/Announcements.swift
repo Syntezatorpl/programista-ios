@@ -65,11 +65,6 @@ public struct AnnouncementPolicy: Hashable, Sendable {
 
     public static let defaultStartDelay: Duration = .seconds(1)
 
-    /// Czy ogłosić start operacji, która trwa już `elapsed`.
-    public func shouldAnnounceStart(elapsed: Duration, isStillRunning: Bool) -> Bool {
-        isStillRunning && elapsed >= startDelay
-    }
-
     /// Kamienie milowe postępu analizy udogodnień, które warto ogłosić (co 25 procent).
     /// Dokładny postęp jest wartością paska postępu; ogłoszenia są rzadkie (najwyżej trzy
     /// na analizę), bo analiza na zimno trwa kilkadziesiąt sekund.

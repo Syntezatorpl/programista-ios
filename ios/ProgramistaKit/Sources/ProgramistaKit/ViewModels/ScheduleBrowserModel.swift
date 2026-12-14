@@ -43,8 +43,6 @@ public final class ScheduleBrowserModel {
     public private(set) var today: CalendarDay
     /// Udogodnienia: indeks, z którego pochodzą listy.
     public private(set) var accessibilityIndex: A11yIndexSummary?
-    /// Udogodnienia: filtry użyte w listach.
-    public private(set) var activeFilters: AccessibilityFilters?
     public var selectedStationID: StationID?
     public var selectedDay: CalendarDay?
     /// Krok 28: most ma minione dni do dołożenia (`can_load_earlier` z `list_days`).
@@ -170,7 +168,6 @@ public final class ScheduleBrowserModel {
             canLoadEarlierDays = false
             today = list.today
             accessibilityIndex = list.a11yIndex ?? accessibilityIndex
-            activeFilters = list.filters ?? activeFilters
             selectedDay = EarlierDays.focusDay(previousFirst: previous.first, days: list.days)
             // `focusSettleToken` zawiera `showsPastDays`, a przycisk znika spod fokusu, więc
             // `FocusPlanner` przenosi fokus na dzień z modelu (`selectedDay`).
@@ -270,7 +267,6 @@ public final class ScheduleBrowserModel {
             stationsAnnouncement = PendingAnnouncement()
             loadedFavoritesRevision = favoritesRevision
             accessibilityIndex = list.a11yIndex ?? accessibilityIndex
-            activeFilters = list.filters ?? activeFilters
             applyStations(list.sources)
             if announcing {
                 context.announce(.finished(AnnouncementTexts.loaded(list.sources.count, .station, emptyText: emptyStationsText)))
@@ -311,7 +307,6 @@ public final class ScheduleBrowserModel {
             daysAnnouncement = PendingAnnouncement()
             today = list.today
             accessibilityIndex = list.a11yIndex ?? accessibilityIndex
-            activeFilters = list.filters ?? activeFilters
             canLoadEarlierDays = list.canLoadEarlier ?? false
             days = list.days.isEmpty ? .empty(message: UIText.noDays) : .loaded(list.days)
             if let selectedDay, !list.days.contains(selectedDay) {
@@ -657,8 +652,6 @@ public final class DayStationsModel {
     public let day: CalendarDay
     public private(set) var stations: LoadState<[Station]> = .idle
     public private(set) var today: CalendarDay
-    /// Czy dzień jest na liście dni rodzaju.
-    public private(set) var dayListed = true
     public var stationFilter = ""
     public var selectedStationID: StationID?
 
@@ -723,7 +716,6 @@ public final class DayStationsModel {
             context.announce(.failed(AnnouncementTexts.error(error.message)))
         case .success(let result, _):
             today = result.today
-            dayListed = result.dayListed
             apply(result.sources)
             context.announce(.finished(AnnouncementTexts.loaded(result.sources.count, .station, emptyText: UIText.noStations)))
         }
