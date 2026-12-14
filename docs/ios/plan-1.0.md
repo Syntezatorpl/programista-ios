@@ -44,7 +44,7 @@ Stan na 2026-12-14. Wersja 0.2.0 jest wydana (`ios-v0.2.0`, `main` = `6637ec3`),
 
 ### Praca
 
-- Każdy krok = osobna sesja = gałąź `ios/krok-<n>-<nazwa>` = pull request do `main`. W opisie pull requesta: co zrobiono, czego nie sprawdzono, wyniki testów, przebiegi macOS.
+- Każdy krok = osobna sesja = gałąź `ios/krok-<n>-<nazwa>` = pull request do `main`. W opisie pull requesta, zwięźle (decyzja 13): co zrobiono, czego nie sprawdzono, wyniki testów automatycznych, przebiegi macOS.
 - Kroki kodu (31–36) nie przepisują dokumentów. Poprawiają w nich tylko zdania, które ich zmiana czyni fałszywymi (np. usunięty plik), i wypisują w opisie pull requesta, co krok 37 ma opisać inaczej.
 - Przebiegi macOS na lokalnym Macu właściciela, skryptem `bash ios/ci/lokalnie.sh` (opis: `docs/ios/mac-lokalnie.md`):
   - najpierw testy bez symulatora: most i rdzeń w obu wariantach parsera oraz `swift test` w `ios/ProgramistaKit` — na Macu albo w kontrolach Linuksa przy pull requeście;
@@ -115,7 +115,8 @@ Każdy punkt ma rekomendację; bez odpowiedzi plan przyjmuje rekomendację.
     - `docs/ios/wydawanie.md` — przepisać pod Maca (krok 37b);
     - `CLAUDE.md` i `.github/README.md` — bez żadnych wzmianek o GitHub Actions i Codemagic. Dla odbiorcy ważne jest, że aplikacja powstaje i jest testowana na macOS, i tak ją te pliki przedstawiają;
     - lista funkcji w `.github/README.md` — uzupełnić o wersję 0.2.0;
-    - opisy wydań w trybie bezosobowym: różnicę względem wersji desktop opisywać jako różnicę, bez wzmianki, że dodał ją autor aplikacji na iOS; zmianę wprowadzoną przez twórcę oryginału zaznaczyć. Dotyczy nowych opisów (od 1.0.0); dawne zostają bez zmian (decyzja 5).
+    - opisy wydań w trybie bezosobowym: różnicę względem wersji desktop opisywać jako różnicę, bez wzmianki, że dodał ją autor aplikacji na iOS; zmianę wprowadzoną przez twórcę oryginału zaznaczyć. Dotyczy nowych opisów (od 1.0.0); dawne zostają bez zmian (decyzja 5);
+    - opisy zmian — opisy wydań, pull requestów i commitów — zwięzłe: bez informacji, że właściciel przetestował, bez dosłownych cytatów jego odpowiedzi, bez urządzenia i wersji systemu, na których testowano.
 
 ## 5. Kroki
 
@@ -633,7 +634,7 @@ Opcje `lokalnie.sh` (`--bez-testow`, `--tylko-testy`, `--nagraj`, `--zapisz-wzor
 
 - `CLAUDE.md` (12 KB → około 6–7 KB). Konspekt:
   1. Projekt i autorstwo.
-  2. Przed krokiem i po kroku: czytaj `docs/ios/README.md` i dokument obszaru, którego dotyczy krok; zapis w opisie pull requesta; nie prowadź dziennika ani zapisów testów w repozytorium.
+  2. Przed krokiem i po kroku: czytaj `docs/ios/README.md` i dokument obszaru, którego dotyczy krok; zwięzły zapis w opisie pull requesta (decyzja 13); nie prowadź dziennika ani zapisów testów w repozytorium.
   3. Komunikacja.
   4. Repozytorium: edytuj tylko ścieżki z `port_paths` w `docs/ios/upstream-sync.json`; wszystko inne należy do autora, także `PRIVACY.md` i `docs/microsoft-store.md`; commity, tagi.
   5. Budowanie i testy: na macOS, `bash ios/ci/lokalnie.sh` z opcjami; zasady przebiegów; IPA i wydania wstępne `ios-mac-<numer kompilacji>`. Kontrole przy pull requestach (także workflow autora `ci.yml`) uruchamiają się same — nie uruchamiać ich ręcznie. Bez wzmianek o GitHub Actions i Codemagic (decyzja 13).
@@ -677,7 +678,8 @@ Opcje `lokalnie.sh` (`--bez-testow`, `--tylko-testy`, `--nagraj`, `--zapisz-wzor
   8. Mapa plików narzędzi, w tym `ios/ci` (opis przeniesiony w kroku 32).
   Wchłania `docs/ios/mac-lokalnie.md` — usunąć go (decyzja 13) i poprawić odwołania do niego. Poprawić też odwołania w `.github/workflows/ios-core-tests.yml`, `docs/ios/synchronizacja-upstream.md`, `CLAUDE.md` i `.github/README.md`.
 - `docs/ios/wydawanie.md` (14 KB → około 9 KB), dla lokalnego Maca zamiast Windows (decyzja 13). Konspekt:
-  - zasady, w tym zasada pisania opisów wydań (decyzja 13): tryb bezosobowy, różnice względem wersji desktop bez przypisywania ich autorowi aplikacji na iOS, zmiany twórcy oryginału zaznaczone;
+  - zasady, w tym zasada pisania opisów wydań (decyzja 13): zwięźle, w trybie bezosobowym, różnice względem wersji desktop bez przypisywania ich autorowi aplikacji na iOS, zmiany twórcy oryginału zaznaczone; bez informacji, kto i na jakim urządzeniu i systemie testował;
+  - warunek wydania: właściciel sprawdził plik i zdecydował o wydaniu — bez zapisu wyniku jego testu w opisie pull requesta i wydania (dziś warunek 2 procedury tego wymaga);
   - numeracja i tagi;
   - przebieg wydania: `bash ios/ci/lokalnie.sh` → wydanie wstępne `ios-mac-<numer kompilacji>` z plikiem z `ios/build/` (`gh release create … --prerelease`; ustalić nazwę zasobu) → test właściciela → pull request z opisem wydania → `ios-v<wersja>`;
   - polecenia z miejscami do wypełnienia zamiast przykładów 0.1.0, z narzędziami macOS: `stat -f %z` albo `wc -c <`, `shasum -a 256`, odczyt `Info.plist` systemowym `python3` (bez `uv`);
@@ -700,7 +702,7 @@ Opcje `lokalnie.sh` (`--bez-testow`, `--tylko-testy`, `--nagraj`, `--zapisz-wzor
 **Pliki:**
 
 - `ios/project.yml` — `MARKETING_VERSION: 1.0.0`, `CURRENT_PROJECT_VERSION` = następny numer kompilacji (wydana jest 8; jeśli odsłuch w kroku 35 dostał 9, to 10).
-- `docs/ios/wydania/ios-v1.0.0.md` — opis wydania w trybie bezosobowym (decyzja 13): ta sama funkcjonalność co 0.2.0; porządki w kodzie; znane ograniczenia; plik, suma SHA-256, testy; instalacja.
+- `docs/ios/wydania/ios-v1.0.0.md` — opis wydania, zwięzły i w trybie bezosobowym (decyzja 13): ta sama funkcjonalność co 0.2.0; porządki w kodzie; znane ograniczenia; plik i suma SHA-256; krótko o testach automatycznych; instalacja.
 - `docs/ios/plan-1.0.md` — usunąć.
 - `CLAUDE.md` — usunąć odwołanie do tego planu, jeśli zostało dodane na czas prac.
 
@@ -709,7 +711,7 @@ Opcje `lokalnie.sh` (`--bez-testow`, `--tylko-testy`, `--nagraj`, `--zapisz-wzor
 1. Wspólne sprawdzenie kroków 37a i 37b: `git grep -n "PLAN.md" -- ':!docs/ios/plan-1.0.md' ':!docs/ios/wydania'` nic nie zwraca, a każdy odnośnik między dokumentami (także do `budowanie-i-testy.md`) wskazuje istniejący plik i nagłówek.
 2. Pełny przebieg lokalny (`bash ios/ci/lokalnie.sh`) na końcowym kodzie; plik IPA z `ios/build/` do wydania wstępnego `ios-mac-<numer kompilacji>`.
 3. Test właściciela na telefonie — cała nowa lista kontrolna, także punkty wcześniej niesprawdzone.
-4. Pull request z opisem wydania i wynikiem testu.
+4. Pull request z opisem wydania (bez wyniku testu właściciela, decyzja 13).
 5. Po scaleniu koordynator tworzy wydanie `ios-v1.0.0` według `docs/ios/wydawanie.md`, z tym samym plikiem.
 6. Porządki na GitHubie według decyzji 7 (lista wydań wstępnych i gałęzi w decyzji).
 
