@@ -1,8 +1,8 @@
 import XCTest
 
-/// Wyjątek od automatycznego audytu dostępności. Każdy musi mieć uzasadnienie
-/// (CLAUDE.md, „Weryfikacja bez Maca”); wypisywany jest w logu przebiegu
-/// (`PROGRAMISTA-AUDYT-WYJATEK id=[…]`) i opisany w `docs/ios/interfejs.md`. Podsumowanie
+/// Wyjątek od automatycznego audytu dostępności. Każdy musi mieć uzasadnienie (zasady:
+/// `docs/ios/interfejs.md`, „Wyjątki audytu”); wypisywany jest w logu przebiegu
+/// (`PROGRAMISTA-AUDYT-WYJATEK id=[…]`). Podsumowanie
 /// przebiegu liczy użycia każdego identyfikatora — wyjątek, który nie działa w kolejnych
 /// pełnych przebiegach, można usunąć.
 struct AuditException {

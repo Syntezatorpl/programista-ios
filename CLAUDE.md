@@ -6,7 +6,7 @@ Autorem aplikacji na iOS jest Adrian Potrzebowski. Aplikacja powstała z użycie
 
 ## Przed krokiem i po kroku
 
-- Przeczytaj `docs/ios/README.md` (opis techniczny, mapa dokumentów) i dokument obszaru, którego dotyczy krok; dopóki istnieje `docs/ios/plan-1.0.md` — także zasady wspólne i swój krok w nim.
+- Przeczytaj `docs/ios/README.md` (opis techniczny, mapa dokumentów) i dokument obszaru, którego dotyczy krok.
 - Przeczytaj opisy ostatnich scalonych pull requestów (`gh pr list --state merged --limit 5`, `gh pr view <numer>`).
 - Krok = osobna sesja = gałąź `ios/krok-<n>-<nazwa>` = pull request do `main`. Scala go właściciel, nie sesja.
 - Opis pull requesta zwięźle, listami: co zrobiono, czego nie sprawdzono, wyniki testów, przebiegi na Macu. Bez tego, kto testował, na jakim urządzeniu i systemie, i bez cytatów właściciela.

@@ -23,8 +23,8 @@ struct SearchProgramsRoute: Hashable {
 /// Dni z wynikami jednej stacji. Dane są już w wynikach wyszukiwania — bez filtra na żywo
 /// ekran niczego nie wczytuje, więc fokus od razu trafia na wybrany dzień albo pierwszy.
 ///
-/// Przy stacji typu „Telewizja” ze słowem „sport” w nazwie — przełącznik „Pokaż
-/// tylko programy na żywo”; gdy działa, lista to dni, w których wśród znalezionych
+/// Przy stacji typu „Telewizja” z kategorii Sport (reguła w `LiveSportChannels`) — przełącznik
+/// „Pokaż tylko programy na żywo”; gdy działa, lista to dni, w których wśród znalezionych
 /// programów stacji jest transmisja na żywo (`SearchSourceDaysModel`).
 struct SearchSourceDaysScreen: View {
     @State private var model: SearchSourceDaysModel

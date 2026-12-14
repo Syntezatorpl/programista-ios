@@ -123,7 +123,7 @@ Ostrzeżenia „MOST” wylicza się z kodu, a nie z ręcznej listy: narzędzie 
     ```
 
 12. **Zaktualizuj dokumenty:**
-    - `docs/ios/README.md` — wersja desktop i lista funkcji;
+    - `docs/ios/README.md` — lista funkcji (wersję desktop zapisuje `record` w `docs/ios/upstream-sync.json`);
     - sekcja „Stan” tego dokumentu;
     - opis pull requesta: zakres (od–do), wersja desktop, ostrzeżenia z raportu i decyzje, wyniki testów, zmiany w liście funkcji.
 13. **Wypchnij gałąź i otwórz pull request do `main`.** Bez znaczników (`git push` bez `--tags`). W pull requeście kontrole uruchamiają testy w obu wariantach, testy paczek dostawców, kontrole przed budowaniem i strażnika. Scala właściciel.
