@@ -1,4 +1,4 @@
-"""Ocena cotygodniowego sprawdzenia dostawców i podsumowanie przebiegu (krok 14).
+"""Ocena cotygodniowego sprawdzenia dostawców i podsumowanie przebiegu.
 
 Czyta wynik `compare_parsers_live.py --summary-json`, listę znanych usterek
 (`docs/ios/znane-usterki-dostawcow.json`), raport zmian u autora
@@ -326,8 +326,8 @@ def annotations(
 
 def _resolved_advice(entry: dict[str, Any]) -> str:
     if entry["rodzaj"] == "niedostępny_z_ci":
-        # Blokada zależy od adresu maszyny GitHub: 2026-12-08 serwery Polsatu nie odpowiedziały
-        # w pierwszym przebiegu, a w drugim tak.
+        # Blokada zależy od adresu maszyny GitHub: ten sam serwis potrafi nie odpowiedzieć
+        # w jednym przebiegu, a w następnym odpowiedzieć.
         return (
             "Serwis tym razem odpowiedział i dostawca działał. Blokada zależy od adresu maszyny GitHub, "
             f"więc wpis zostaje w {KNOWN_FILE}, dopóki serwis nie odpowiada w kilku kolejnych przebiegach."

@@ -58,7 +58,7 @@ Przypomnienia o emisji (rozszerzenie spoza wersji desktop; projekt `docs/ios/pow
 - Kanał testów: zlecenia `plan-powiadomien` (oczekujące powiadomienia atrapy albo systemu), `powiadomienie` (reakcja jak `didReceive`), `dostosuj` (`accessibilityIncrement`/`Decrement` jak ruch palcem VoiceOver — XCUITest na iOS nie ma `increment()`), `proba-powiadomien` (próba limitu i adaptera po zgodzie systemu). Zmienne (tylko Debug): `PROGRAMISTA_UI_POWIADOMIENIA` (`zgoda`, `odmowa`, `brak-decyzji`, `brak-decyzji-odmowa`, `system`), `PROGRAMISTA_UI_TERAZ` (domyślnie 19:00 dnia przykładów), `PROGRAMISTA_UI_PRZYPOMNIENIA=przyklad` (trzy przykładowe przypomnienia zapisane przed startem usługi, bez ogłoszeń), `PROGRAMISTA_UI_WARIANT_PRZYPOMNIENIA` (wymuszenie wariantu dróg opcji).
 - Atrapa ma teraz stałą chwilę „teraz” (2026-12-08 19:00), więc szczegóły programów w testach mają sekcję „Przypomnienie” — 6 wzorców `*-szczegoly` i `menu-wiecej` poprawione (dziennik, „Krok 16b”).
 - Drobiazg z kroku 19 (część C): drugi napis menu „Widok” wyrównany do lewej przy łamaniu (`multilineTextAlignment(.leading)`).
-- Testy: `ProgramistaTests/RemindersSystemTests.swift`, `ProgramistaUITests/RemindersScreensTests.swift`, pomocnik `Support/AppSession+Krok16b.swift`, wyjątki `Support/AuditExceptions+Reminders.swift`; mapa klas Codemagic (`ios/ci/codemagic.py`): `Features/Reminders/` i wzorce `przypomnienia-`.
+- Testy: `ProgramistaTests/RemindersSystemTests.swift`, `ProgramistaUITests/RemindersScreensTests.swift`, pomocnik `Support/AppSession+Krok16b.swift`, wyjątki `Support/AuditExceptions+Reminders.swift`.
 
 ## Co zmienił krok 20
 
@@ -78,7 +78,7 @@ Poprawka po czwartym teście na iPhonie (2026-12-10, `ios-cm-31`): przy VoiceOve
 
 - Wariant `menu-i-akcja-przy-voiceover` (`FavoriteActionsVariant.contextMenuAndNamedActionWithVoiceOver`) jako `FavoriteActionsVariant.inApp` — ten sam dla ulubionych i przypomnień, na wszystkich zakładkach i widokach (niżej, „Akcje na wierszach”). Modyfikatory bez zmian w budowie (`FavoriteActionsModifier`, `ReminderActionsModifier`), zmienione komentarze.
 - Testy interfejsu: pomocnik `AppSession.assertRowActions` (nazwy i kolejność akcji elementu wiersza z diagnostyki `akcje-wiersza`, `RowActionCounts.allNames`); `ContextMenuAndChoiceTests`, `RowActionsAndViewMenuTests` (lista wariantów i `test04`), `RemindersScreensTests` — jak przy VoiceOver akcje nazwane w kolejności menu, wykonanie akcji nazwanej i pozycji menu kontekstowego. Wzorce `przypomnienia-tv-programy`, `przypomnienia-lista`, `przypomnienia-teraz-w-tv` znów z dopiskiem „akcje: …”. **Testów nie uruchomiono na macOS** (decyzja właściciela; lista w dzienniku, „Krok 21”).
-- CI: tryb „sama kompilacja” (`bash ios/ci/codemagic.sh start --bez-testow`, wejście Codemagic `testy=pomin`; `docs/ios/codemagic.md`). Kompilacja 5.
+- CI: tryb „sama kompilacja” (dziś `bash ios/ci/lokalnie.sh --bez-testow`). Kompilacja 5.
 
 ## Co zmienił krok 22
 
@@ -145,7 +145,7 @@ Symulator nie ma VoiceOver (`focusedElement` zwraca w nim `nil`), więc w testac
 
 ## Pliki wspólne
 
-W czasie równoległej pracy kroków 8–10 te pliki były zamrożone (zmiana przez dwa kroki naraz dałaby konflikt). Kroki zmieniły z nich tylko: `Navigation/ScreenToolbar.swift` (krok 10: warstwa skrótów klawiatury), `Mock/UITestTransport.swift` (krok 9: trzy warianty atrapy i domyślne odpowiedzi analizy udogodnień), metody testów o zastąpionych ekranach w `SkeletonScreensTests.swift`, `TelevisionScreensTests.swift` i `AccessibilitySettingsTests.swift`; wspólna weryfikacja — limity czasu w `ios-build.yml` i wersję w `project.yml`. Przy kolejnej pracy równoległej obowiązuje ta sama zasada: zmiana pliku wspólnego osobnym, małym commitem opisanym w pull requeście.
+W czasie równoległej pracy kroków 8–10 te pliki były zamrożone (zmiana przez dwa kroki naraz dałaby konflikt). Kroki zmieniły z nich tylko: `Navigation/ScreenToolbar.swift` (krok 10: warstwa skrótów klawiatury), `Mock/UITestTransport.swift` (krok 9: trzy warianty atrapy i domyślne odpowiedzi analizy udogodnień), metody testów o zastąpionych ekranach w `SkeletonScreensTests.swift`, `TelevisionScreensTests.swift` i `AccessibilitySettingsTests.swift`; wspólna weryfikacja — limity czasu przebiegu macOS i wersję w `project.yml`. Przy kolejnej pracy równoległej obowiązuje ta sama zasada: zmiana pliku wspólnego osobnym, małym commitem opisanym w pull requeście.
 
 - `ios/Programista/App/` — wszystkie pliki (`AppServices.swift`, `ProgramistaApp.swift`, `VoiceOverAnnouncer.swift`).
 - `ios/Programista/Navigation/` — wszystkie pliki: `RootTabView.swift`, `TabRootStack.swift`, `TabBarAccessibility.swift`, `MoreMenu.swift`, `MoreDestination.swift`, `ScreenToolbar.swift`.
@@ -155,7 +155,7 @@ W czasie równoległej pracy kroków 8–10 te pliki były zamrożone (zmiana pr
 - `ios/Programista/UITestSupport/` — wszystkie pliki.
 - `ios/ProgramistaUITests/Support/AppSession.swift`, `TranscriptDifference.swift`, `AccessibilityAudit.swift`.
 - `ios/ProgramistaKit/Sources/ProgramistaKit/VoiceOver/UIText+Shell.swift`, `Testing/`, `Mock/UITestTransport.swift`, `ViewModels/FocusPlanner.swift`.
-- `ios/project.yml`, `.github/workflows/ios-build.yml`.
+- `ios/project.yml`, `ios/ci/macos-ci.sh`.
 - `docs/ios/interfejs.md` — każdy krok dopisuje tylko własną sekcję na końcu „Dziennik zmian układu” (niżej).
 - `docs/ios/voiceover-checklist.md` — każdy krok dopisuje tylko własną sekcję na końcu.
 
@@ -217,7 +217,7 @@ Każdy z tych plików miał na początku komentarz „PLIK DO PODMIANY” i nale
 
 ### Uruchamianie
 
-- Testy działają na macOS, symulator „iPhone SE (3rd generation)”. Podstawowa droga od kroku 15 to Codemagic: `bash ios/ci/codemagic.sh start` z opcjami `--transkrypty porownaj|nagraj` i `--tylko-testy "ProgramistaUITests/FavoritesScreensTests …"` (oszczędza minuty), potem `czekaj` i `pobierz` (opis: `docs/ios/codemagic.md`). Droga zapasowa: workflow GitHub `ios-build` z tymi samymi wejściami (`transkrypty`, `tylko_testy`) oraz `release_tag` i `release_notes`.
+- Testy działają na macOS, symulator „iPhone SE (3rd generation)”: `bash ios/ci/lokalnie.sh` z opcjami `--tylko-testy "ProgramistaUITests/FavoritesScreensTests …"` (wybrane klasy albo metody) i `--nagraj --zapisz-wzorce` (nowe wzorce transkryptów); opis: `docs/ios/mac-lokalnie.md`.
 - `AppSession(tab:scenario:dark:largestText:)` — uruchomienie aplikacji na atrapie (`PROGRAMISTA_UI_ATRAPA=1`): przykładowe odpowiedzi mostu z `ios/ProgramistaKit/Fixtures/`, „dziś” = 2026-12-08, bez sieci. `mock: false` — prawdziwy Python (testy dymne).
 - Atrapa (`UITestTransport` w pakiecie): dopasowanie przykładów jak `MockTransport`, ulubione trzymane w pamięci (dodanie, usunięcie, `favorites_list`, `is_favorite` w listach stacji; lista `list_sources` rodzaju `favorites` to zawsze przykład). Analiza udogodnień kończy się w każdym wariancie przy pierwszym odpytaniu (gotowy indeks z przykładu). Warianty (`PROGRAMISTA_UI_SCENARIUSZ`): `standardowy`, `blad-listy` (pierwsze `list_sources` z błędem sieci), `wolny` (listy wczytują się bez końca), `analiza-udogodnien` (analiza trwa: 22 procent, krok 4 z 18; przerwanie przyjęte), `szukaj-bez-sieci` (wyniki z lokalnego indeksu z ostrzeżeniem; pierwsze wyszukiwanie bez wyników; szczegóły bez serwera; sprawdzenie dostawców się nie udaje), `szukaj-bledy` (pierwsze wyszukiwanie: błąd lokalnej bazy; pierwsze „Pokaż więcej”: błąd sieci). Nowy wariant — w `UITestScenario` w pakiecie, z testem na Linuksie (przypadek na końcu wyliczenia).
 - Wymiana z aplikacją przez katalog (`PROGRAMISTA_UI_KANAL`): `session.readTranscript(…)`, `session.performCustomAction("Dodaj do ulubionych", on: "TVP 1")` — akcja niestandardowa VoiceOver wykonywana w aplikacji tą samą drogą co z pokrętła „Akcje”.
@@ -227,7 +227,7 @@ Każdy z tych plików miał na początku komentarz „PLIK DO PODMIANY” i nale
 - `session.checkScreen("nazwa-ekranu")` — transkrypt i audyt naraz; tak sprawdzać każdy ekran.
 - Transkrypt to plik `ios/ProgramistaUITests/Transkrypty/<nazwa-ekranu>.txt`: elementy w kolejności czytania VoiceOver, z obszarem (pasek nawigacji, treść, pasek zakładek), etykietą, wartością, cechami („przycisk”, „nagłówek”, „wybrany”…), akcjami niestandardowymi i podpowiedziami, z uwagami (brak etykiety, emoji, etykieta dłuższa niż 160 znaków), a na końcu ogłoszenia zakończenia i błędów od poprzedniego zapisu. Listy leniwe są przewijane do końca.
 - Odczyt robi aplikacja (`UITestSupport/AccessibilityTreeReader.swift`) przez protokół `UIAccessibility` — tam są cechy i akcje niestandardowe, których XCUITest nie pokazuje. Kolejność to przybliżenie zasad VoiceOver; ostatecznie sprawdza człowiek z listą kontrolną.
-- Porównanie z wzorcem: różnica = błąd testu z wierszami „-”/„+”. Nowy ekran albo świadoma zmiana: przebieg z nagraniem transkryptów, pobranie wyników (Codemagic: `ios/build/codemagic/<ID>/logi/logs/transkrypty/` i różnice w `logi/logs/transkrypty-roznice.diff`; GitHub: artefakt `ios-build-logs-<n>/logs/transkrypty/`), przejrzenie każdego pliku jak użytkownik VoiceOver i commit do `Transkrypty/`.
+- Porównanie z wzorcem: różnica = błąd testu z wierszami „-”/„+”. Nowy ekran albo świadoma zmiana: przebieg z nagraniem transkryptów (`bash ios/ci/lokalnie.sh --tylko-testy "…" --nagraj --zapisz-wzorce`; wyniki w `ios/build/logs/transkrypty/`, różnice w `ios/build/logs/transkrypty-roznice.diff`), przejrzenie każdej zmiany w `git diff` jak użytkownik VoiceOver i commit do `Transkrypty/`.
 - Nazwy plików kroków: prefiks funkcji, np. `ulubione-…`, `teraz-w-tv-…`, `kategorie-…` (krok 8), `udogodnienia-…`, `szukaj-…` (krok 9), `archiwum-…`, `o-programie-…`, `zglos-blad-…` (krok 10). Kroki usuwają wzorce ekranów zastępczych, które zastąpiły (`ulubione-zastepczy.txt`, `tv-teraz-w-tv.txt`, `tv-wg-kategorii.txt`, `udogodnienia-zastepczy.txt`, `szukaj-zastepczy.txt`, `archiwum-zastepczy.txt` i pozostałe `*-zastepczy.txt` menu „Więcej”), i aktualizują testy w `SkeletonScreensTests.swift` / `TelevisionScreensTests.swift` tylko w metodach dotyczących tych ekranów.
 
 ### Audyt dostępności

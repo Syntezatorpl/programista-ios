@@ -1,11 +1,10 @@
-# ProgramistaKit (ios/ProgramistaKit): swift build i swift test — wyłącznie Linux
-# (0,006 USD/min, ok. 10 razy taniej niż macOS). Pakiet nie używa SwiftUI ani UIKit,
-# więc cała logika aplikacji (typy kontraktu mostu, zaplecze, modele widoków,
-# teksty VoiceOver) jest tu kompilowana i testowana bez minut macOS.
+# ProgramistaKit (ios/ProgramistaKit): swift build i swift test na Linuksie. Pakiet nie używa
+# SwiftUI ani UIKit, więc cała logika aplikacji (typy kontraktu mostu, zaplecze, modele
+# widoków, teksty VoiceOver) jest tu kompilowana i testowana bez Maca.
 #
-# Toolchain przypięty do Swift 6.3.3 — tej samej wersji, którą ma Xcode 26.6
-# na runnerze macOS z kroku 2. Obraz jest przypięty
-# także skrótem SHA-256, żeby kompilator nie zmienił się bez wiedzy repozytorium.
+# Toolchain przypięty do Swift 6.3.3 (Xcode 26.5 na Macu ma Swift 6.3.2; obraz zostaje,
+# dopóki kompiluje ten sam kod). Obraz jest przypięty także skrótem SHA-256, żeby kompilator
+# nie zmienił się bez wiedzy repozytorium.
 name: ios-kit-tests
 
 on:
@@ -57,7 +56,7 @@ jobs:
         run: |
           swift --version
           swift --version 2>&1 | grep -q "Swift version 6.3.3" || {
-            echo "::error::Oczekiwano Swift 6.3.3 (Xcode 26.6)."
+            echo "::error::Oczekiwano Swift 6.3.3."
             exit 1
           }
 

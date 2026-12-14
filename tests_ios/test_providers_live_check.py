@@ -4,29 +4,17 @@ zadanie `ios-providers-live`. Bez sieci."""
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import re
-import sys
 from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+from tests_ios.skrypty import REPO_ROOT, load_script
 
-
-def _load(name: str):
-    path = REPO_ROOT / "ios" / "python" / f"{name}.py"
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules.setdefault(spec.name, module)
-    spec.loader.exec_module(module)
-    return sys.modules[spec.name]
-
-
-check = _load("providers_live_check")
-compare = _load("compare_parsers_live")
+check = load_script("providers_live_check")
+compare = load_script("compare_parsers_live")
 
 KNOWN = [
     {"dostawca": "radio/tokfm", "nazwa": "TOK FM", "rodzaj": "nie_działa", "od": "2026-12-08", "opis": "pusta ramówka"},
@@ -259,8 +247,8 @@ def test_known_file_rejects_duplicates(tmp_path: Path):
 def test_repository_known_issues_file_is_valid():
     entries = check.load_known(REPO_ROOT / check.KNOWN_FILE)
     keys = {e["dostawca"] for e in entries}
-    # Usterki z kroku 3 (2026-12-08), wszystkie także z prawdziwym lxml, oraz dostawcy
-    # niedostępni z serwerów GitHub (pierwszy przebieg ios-providers-live, z Polski działają).
+    # Usterki stron dostawców, wszystkie także z prawdziwym lxml, oraz dostawcy niedostępni
+    # z serwerów GitHub (z Polski działają).
     assert {e["dostawca"] for e in entries if e["rodzaj"] == "nie_działa"} == {
         "radio/radiogdansk",
         "radio/radiopoznan",

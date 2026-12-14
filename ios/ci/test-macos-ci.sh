@@ -41,6 +41,9 @@ uruchom() { # uruchom <oczekiwany kod> <krok> [argumenty] — wydruk do $tmp/wyd
         cat "$tmp/wydruk.txt"
     fi
 }
+wejscia() { # wejscia <oczekiwany kod> <transkrypty> <lista testów> [tryb testów] — jak z lokalnie.sh
+    PROGRAMISTA_TRANSKRYPTY=$2 PROGRAMISTA_TYLKO_TESTY=$3 PROGRAMISTA_TESTY=${4:-} uruchom "$1" wejscia
+}
 
 # --- repozytorium próbne ----------------------------------------------------------------
 mkdir -p "$tmp/ios/ci" "$tmp/ios/ProgramistaUITests/Transkrypty"
@@ -58,24 +61,20 @@ printf 'ekran C\n' > "$tmp/ios/ProgramistaUITests/Transkrypty/radio-niesprawdzan
 )
 
 # --- wejścia ----------------------------------------------------------------------------
-mkdir -p "$tmp/ios/build/ci-stan"
-printf 'transkrypty=nagraj\ntylko_testy=wszystkie\n' > "$tmp/ios/build/ci-stan/wejscia.txt"
-uruchom 0 wejscia
+wejscia 0 "" ""
 oczekuj_stanu wejscia success
-rowne "tryb transkryptów" "$(stan transkrypty)" "nagraj"
-rowne "„wszystkie” → pusta lista" "$(stan tylko-testy)" ""
+rowne "domyślny tryb transkryptów" "$(stan transkrypty)" "porownaj"
+rowne "domyślny tryb testów" "$(stan tryb-testow)" "uruchom"
+rowne "bez listy — wszystkie testy" "$(stan tylko-testy)" ""
 
-printf 'transkrypty=porownaj\ntylko_testy=ProgramistaUITests/TelevisionScreensTests  ProgramistaTests\n' > "$tmp/ios/build/ci-stan/wejscia.txt"
-uruchom 0 wejscia
+wejscia 0 nagraj " ProgramistaUITests/TelevisionScreensTests  ProgramistaTests "
+rowne "tryb transkryptów" "$(stan transkrypty)" "nagraj"
 rowne "lista testów" "$(stan tylko-testy)" "ProgramistaUITests/TelevisionScreensTests ProgramistaTests"
 
-printf 'transkrypty=porownaj\ntylko_testy=A; rm -rf /\n' > "$tmp/ios/build/ci-stan/wejscia.txt"
-uruchom 1 wejscia
+wejscia 1 porownaj "A; rm -rf /"
 oczekuj_stanu wejscia failure
-printf 'transkrypty=zapisz\ntylko_testy=\n' > "$tmp/ios/build/ci-stan/wejscia.txt"
-uruchom 1 wejscia
-printf 'transkrypty=porownaj\ntylko_testy=\n' > "$tmp/ios/build/ci-stan/wejscia.txt"
-uruchom 0 wejscia
+wejscia 1 zapisz ""
+wejscia 0 porownaj ""
 
 # --- pomijanie po błędzie poprzednich kroków --------------------------------------------
 uruchom 0 budowanie-symulator
@@ -94,7 +93,7 @@ for krok in symulator narzedzia python projekt budowanie-symulator testy budowan
 done
 echo failure > "$stan_dir/testy"
 printf 'udid=0000\nname=iPhone SE (3rd generation)\nruntime=iOS 26.5\n' > "$stan_dir/symulator.env"
-echo "Programista-cm-1-abcdef0.ipa" > "$stan_dir/ipa-nazwa"
+echo "Programista-lokalny-abcdef0.ipa" > "$stan_dir/ipa-nazwa"
 echo 14050734 > "$stan_dir/ipa-bajty"
 mkdir -p "$logs/transkrypty" "$logs/zrzuty"
 printf 'ekran A\n' > "$logs/transkrypty/tv-zgodny.txt"
@@ -118,7 +117,7 @@ uruchom 0 podsumowanie
 oczekuj_stanu podsumowanie success
 podsumowanie="$tmp/ios/build/artefakty/podsumowanie.txt"
 zawiera "$podsumowanie" "Symulator: iPhone SE (3rd generation), iOS 26.5"
-zawiera "$podsumowanie" "IPA: Programista-cm-1-abcdef0.ipa, 14050734 bajtów"
+zawiera "$podsumowanie" "IPA: Programista-lokalny-abcdef0.ipa, 14050734 bajtów"
 zawiera "$podsumowanie" "Testy na symulatorze: failure, 7 s"
 zawiera "$podsumowanie" "Transkrypty z przebiegu: 3; różne od wzorca z commita: 1; nowe ekrany bez wzorca: 1; ekrany tylko we wzorcach (niesprawdzane w tym przebiegu): 1."
 zawiera "$podsumowanie" "- tv-rozny.txt"
@@ -148,11 +147,9 @@ echo success > "$stan_dir/diagnostyka"
 uruchom 0 wynik diagnostyka symulator narzedzia
 zawiera "$tmp/ios/build/artefakty/wynik.txt" "Wybór i uruchomienie symulatora: success"
 
-# --- tryb „sama kompilacja” (krok 21: wejście testy=pomin) -------------------------------
-printf 'transkrypty=porownaj\ntylko_testy=X\ntesty=sprawdz\n' > "$tmp/ios/build/ci-stan/wejscia.txt"
-uruchom 1 wejscia
-printf 'transkrypty=porownaj\ntylko_testy=ProgramistaUITests/A\ntesty=pomin\n' > "$tmp/ios/build/ci-stan/wejscia.txt"
-uruchom 0 wejscia
+# --- tryb „sama kompilacja” (lokalnie.sh --bez-testow) ----------------------------------
+wejscia 1 porownaj X sprawdz
+wejscia 0 porownaj ProgramistaUITests/A pomin
 rowne "tryb testów" "$(stan tryb-testow)" "pomin"
 rowne "bez testów — lista testów pominięta" "$(stan tylko-testy)" ""
 zawiera "$tmp/ios/build/logs/kroki/wejscia.txt" "TESTY: NIE URUCHOMIONO"
@@ -162,7 +159,7 @@ zawiera "$tmp/ios/build/logs/kroki/testy.txt" "Pominięto: TESTY: NIE URUCHOMION
 uruchom 0 logi-pythona
 oczekuj_stanu logi-pythona skipped
 uruchom 0 podsumowanie
-zawiera "$podsumowanie" "TESTY: NIE URUCHOMIONO — tryb „sama kompilacja” (testy=pomin)"
+zawiera "$podsumowanie" "TESTY: NIE URUCHOMIONO — tryb „sama kompilacja” (--bez-testow)"
 zawiera "$podsumowanie" "Testy na symulatorze: skipped"
 if grep -qF "wybrane testy:" "$podsumowanie"; then zle "podsumowanie bez testów podaje wybrane testy"; else ok "podsumowanie bez linii o wybranych testach"; fi
 uruchom 0 wynik
@@ -176,9 +173,8 @@ fi
 echo failure > "$stan_dir/budowanie-symulator"
 uruchom 1 wynik
 zawiera "$tmp/ios/build/artefakty/wynik.txt" "Budowanie na symulator: failure"
-printf 'transkrypty=porownaj\ntylko_testy=\n' > "$tmp/ios/build/ci-stan/wejscia.txt"
-uruchom 0 wejscia
-rowne "bez wejścia testy — uruchom" "$(stan tryb-testow)" "uruchom"
+wejscia 0 porownaj ""
+rowne "bez trybu testów — uruchom" "$(stan tryb-testow)" "uruchom"
 
 if [ "$bledy" -gt 0 ]; then
     echo "Sucha próba macos-ci.sh: $bledy błędów."

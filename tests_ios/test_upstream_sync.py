@@ -8,45 +8,31 @@ gdy jej nie ma (płytki klon w CI); w pełnej historii wykonuje je workflow
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import re
 import shutil
 import subprocess
-import sys
 from datetime import date
 from pathlib import Path
 
 import pytest
 
-REPO_ROOT = Path(__file__).resolve().parents[1]
+from tests_ios.skrypty import REPO_ROOT, load_script
 
-
-def _load_module():
-    path = REPO_ROOT / "ios" / "python" / "upstream_sync.py"
-    spec = importlib.util.spec_from_file_location("upstream_sync", path)
-    module = importlib.util.module_from_spec(spec)
-    # @dataclass szuka modułu w sys.modules, więc wpis musi istnieć przed wykonaniem.
-    sys.modules.setdefault(spec.name, module)
-    spec.loader.exec_module(module)
-    return sys.modules[spec.name]
-
-
-us = _load_module()
+us = load_script("upstream_sync")
 
 PORT_PATHS = [
     "CLAUDE.md",
-    "codemagic.yaml",  # krok 15: Codemagic czyta konfigurację wyłącznie z katalogu głównego
     "docs/ios/",
     "ios/",
     "src/programista_bridge/",
     "tests_ios/",
     ".github/workflows/ios-*.yml",
-    ".github/README.md",  # krok 23: strona główna repozytorium (GitHub pokazuje ją przed README.md autora)
+    ".github/README.md",  # strona główna repozytorium (GitHub pokazuje ją przed README.md autora)
 ]
 
-# Krok 23: pliki autora, do których port tylko dopisuje linie (LICENSE — prawa autorskie portu).
+# Pliki autora, do których port tylko dopisuje linie (LICENSE — prawa autorskie portu).
 PORT_ADDITIONS = ["LICENSE"]
 
 MODELS_V1 = '''\
@@ -546,6 +532,6 @@ def test_real_repo_guard_and_no_change_report():
     sync = us.load_sync(REPO_ROOT)
     result = us.run_guard(REPO_ROOT, sync["upstream_commit"], "HEAD", sync["port_paths"], sync["port_additions"])
     assert result.ok, result.problems
-    assert result.extended == ["LICENSE"]  # linia praw autorskich portu pod linią autora (krok 23)
+    assert result.extended == ["LICENSE"]  # linia praw autorskich portu pod linią autora
     report = us.build_report(REPO_ROOT, sync["upstream_commit"], sync["upstream_commit"], port_paths=PORT_PATHS)
     assert not report.has_changes

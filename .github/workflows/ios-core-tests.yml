@@ -1,4 +1,4 @@
-# Testy rdzenia Pythona dla portu iOS. Wyłącznie Linux (najtańsza stawka za minutę).
+# Testy rdzenia Pythona dla portu iOS, na Linuksie.
 # Dwa warianty: (a) z prawdziwym lxml, (b) bez lxml, z obejściem
 # programista_bridge.lxml_shim — tak jak w aplikacji iOS.
 # Te same polecenia działają lokalnie: docs/ios/srodowisko-windows.md.

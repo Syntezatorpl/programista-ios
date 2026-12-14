@@ -76,7 +76,7 @@ Samo sprawdzenie (kod wyjścia 1 przy różnicach) — to samo polecenie z `--ch
 
 ## Skrypty z prawdziwą siecią (krok 3)
 
-Oba skrypty pytają prawdziwe serwisy, więc nie należą do kontroli w pull requestach. Uruchamiać rzadko. Porównanie parserów wykonuje od kroku 14 cotygodniowe zadanie CI `ios-providers-live` (opis: `docs/ios/synchronizacja-upstream.md`) — zwykle nie trzeba go powtarzać lokalnie.
+Skrypt pyta prawdziwe serwisy, więc nie należy do kontroli w pull requestach. Uruchamiać rzadko. Porównanie parserów wykonuje od kroku 14 cotygodniowe zadanie CI `ios-providers-live` (opis: `docs/ios/synchronizacja-upstream.md`) — zwykle nie trzeba go powtarzać lokalnie.
 
 Porównanie parserów na żywych stronach: dla każdego dostawcy próbka z `lxml` i z obejściem, po kolei, z odstępami i z nagraniem odpowiedzi (drugi przebieg i kolejne uruchomienia czytają z nagrania). Wymaga prawdziwego `lxml`:
 
@@ -85,12 +85,6 @@ uv run --no-project --python 3.13 --with-requirements ios/python/requirements-de
 ```
 
 Dopisanie `--offline` powtarza porównanie wyłącznie z nagrania, bez sieci (np. po zmianie w obejściu).
-
-Pomiary czasu metod mostu na zimnym i ciepłym cache, z listą zapytań sieciowych każdego wywołania (`--scenario krok3`, `krok4` albo `oba`, domyślnie oba; scenariusz kroku 4 nie woła serwera wyszukiwania autora — skrypt blokuje jego API):
-
-```powershell
-uv run --no-project --python 3.13 --with-requirements ios/python/requirements-test.txt --env-file ios/python/pytest-shim.env python ios/python/measure_bridge.py --work $env:TEMP\programista-pomiary --report $env:TEMP\programista-pomiary\pomiary.txt
-```
 
 ## Synchronizacja z autorem (krok 14)
 
@@ -118,7 +112,7 @@ Pełna procedura scalania, nowe wydanie paczek dostawców i cotygodniowe zadanie
 - `src/programista_bridge/lxml_shim.py` — obejście. `install()` nic nie robi, gdy prawdziwy `lxml` jest dostępny, chyba że wymuszono je parametrem `force=True` albo zmienną `PROGRAMISTA_FORCE_LXML_SHIM=1`.
 - `src/programista_bridge/pytest_plugin.py` — wtyczka pytest wywołująca `install()` przed testami. Dzięki niej testy autora z `tests/` działają z obejściem bez zmian w ich plikach.
 - `tests_ios/fakes.py` i `tests_ios/conftest.py` — atrapy dla testów mostu: sieć podstawiona pod `requests` (bez prawdziwych zapytań) i paczki dostawców budowane w katalogu tymczasowym.
-- `ios/python/compare_parsers_live.py`, `ios/python/measure_bridge.py` — skrypty z prawdziwą siecią (porównanie parserów, pomiary). Porównanie uruchamia od kroku 14 cotygodniowe zadanie CI `ios-providers-live`; lokalnie rzadko.
+- `ios/python/compare_parsers_live.py` — skrypt z prawdziwą siecią (porównanie parserów). Porównanie uruchamia od kroku 14 cotygodniowe zadanie CI `ios-providers-live`; lokalnie rzadko.
 - `ios/python/upstream_sync.py` — raport zmian u autora, strażnik plików autora, lista użycia rdzenia przez most, zapis punktu synchronizacji (`docs/ios/upstream-sync.json`).
 - `ios/python/providers_live_check.py` — ocena cotygodniowego porównania względem `docs/ios/znane-usterki-dostawcow.json`.
 - `ios/python/generate_fixtures.py` — przykładowe odpowiedzi mostu dla Swifta (bez sieci).

@@ -5,21 +5,11 @@ Bez sieci i bez pip: sprawdzają tylko, które pliki kodu trafią do `app/`.
 
 from __future__ import annotations
 
-import importlib.util
-import sys
-from pathlib import Path
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
+from tests_ios.skrypty import REPO_ROOT, load_script
 
 
 def _load_module():
-    path = REPO_ROOT / "ios" / "python" / "build_python_bundle.py"
-    spec = importlib.util.spec_from_file_location("build_python_bundle", path)
-    module = importlib.util.module_from_spec(spec)
-    # @dataclass szuka modułu w sys.modules, więc wpis musi istnieć przed wykonaniem.
-    sys.modules.setdefault(spec.name, module)
-    spec.loader.exec_module(module)
-    return sys.modules[spec.name]
+    return load_script("build_python_bundle")
 
 
 def _destinations() -> set[str]:
@@ -38,7 +28,6 @@ def test_core_and_bridge_are_included():
         "programista_bridge/bridge.py",
         "programista_bridge/runtime.py",
         "programista_bridge/lxml_shim.py",
-        # krok 4
         "programista_bridge/a11y.py",
         "programista_bridge/archive.py",
         "programista_bridge/clock.py",

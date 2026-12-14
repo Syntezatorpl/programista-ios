@@ -7,7 +7,7 @@ czytnikiem ekranu.
 
     python3 ios/ci/xcresult_summary.py summary.json [tests.json]
 
-Działa na Pythonie 3.9+ (systemowy python3 na maszynach Codemagic), bez zależności.
+Działa na Pythonie 3.9+ (systemowy python3 na macOS), bez zależności.
 """
 
 from __future__ import annotations

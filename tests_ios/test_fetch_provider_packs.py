@@ -1,4 +1,4 @@
-"""Krok 6: paczki dostawców do wariantu „paczki wbudowane” (`ios/python/fetch_provider_packs.py`).
+"""Paczki dostawców do wariantu „paczki wbudowane” (`ios/python/fetch_provider_packs.py`).
 
 Bez sieci: „wydanie” paczek jest atrapą (`FakeRelease`), a skrypt używa aktualizatora
 rdzenia bez zmian. Sprawdza układ `PackStore` (ten sam, który kopiuje do
@@ -9,23 +9,14 @@ brak `__pycache__` i ładowanie paczek przez `PackLoader`.
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
-import sys
-from pathlib import Path
 
 from tests_ios.fakes import A11Y_MODULE, FakeRelease
-
-REPO_ROOT = Path(__file__).resolve().parents[1]
+from tests_ios.skrypty import load_script
 
 
 def _load_script():
-    path = REPO_ROOT / "ios" / "python" / "fetch_provider_packs.py"
-    spec = importlib.util.spec_from_file_location("fetch_provider_packs", path)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules.setdefault(spec.name, module)
-    spec.loader.exec_module(module)
-    return sys.modules[spec.name]
+    return load_script("fetch_provider_packs")
 
 
 def test_fetch_writes_pack_store_layout_and_manifest(tmp_path, monkeypatch):

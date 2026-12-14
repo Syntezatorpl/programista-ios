@@ -1,19 +1,28 @@
-# Kontrole przed budowaniem na macOS — wyłącznie Linux (0,006 USD/min, ok. 10 razy taniej niż macOS).
-# Sprawdza wszystko, co da się sprawdzić bez Xcode:
+# Kontrole przed budowaniem na macOS, na Linuksie: błąd wychodzi przy pull requeście,
+# a nie dopiero w przebiegu na Macu. Sprawdza wszystko, co da się sprawdzić bez Xcode:
 # - składnię skryptów powłoki i workflow (shellcheck, actionlint), pliki plist i YAML,
 # - pobranie i układ pakietu Python-3.13-iOS-support (BeeWare) oraz złożenie kodu Pythona aplikacji,
 # - test dymny złożonego katalogu z prawdziwą siecią (paczki dostawców),
 # - krok budowania Xcode (ios/scripts/install-python-in-app.sh) na prawdziwym xcframework,
-#   w wariancie domyślnym i z paczkami dostawców wbudowanymi (krok 6),
+#   w wariancie domyślnym i z paczkami dostawców wbudowanymi,
 # - warstwę C z prawdziwym CPythonem 3.13,
 # - pakiet SwiftPM: ProgramistaKit + kod mostu aplikacji (PythonBackend) + warstwa C +
-#   prawdziwy CPython, w Swift 6.3.3 (ten sam kompilator co Xcode 26.6).
+#   prawdziwy CPython, w Swift 6.3.3 (Xcode 26.5 na Macu ma Swift 6.3.2; obraz zostaje,
+#   dopóki kompiluje ten sam kod).
 name: ios-prebuild-checks
 
 on:
+  # Pull request z samymi dokumentami nie uruchamia tych kontroli: niczego w nich nie zmienia,
+  # a kontrole z prawdziwą siecią mogą się nie udać z przyczyn po stronie serwisów.
   pull_request:
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   push:
     branches: ["main"]
+    paths-ignore:
+      - "docs/**"
+      - "**/*.md"
   workflow_dispatch:
 
 permissions:
@@ -99,8 +108,7 @@ jobs:
           path: ~/.cache/programista-ios/support
           key: python-apple-support-3.13-b18-d06acf2a
 
-      # Ten sam klucz i ścieżka co w ios-build (macOS): wpis zapisany tu na main
-      # jest dostępny z każdego tagu i gałęzi (krok 6).
+      # Wpis zapisany na main jest dostępny z każdej gałęzi.
       - name: Cache kół pip zależności aplikacji
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -151,7 +159,7 @@ jobs:
         run: |
           swift --version
           swift --version 2>&1 | grep -q "Swift version 6.3.3" || {
-            echo "::error::Oczekiwano Swift 6.3.3 (Xcode 26.6)."
+            echo "::error::Oczekiwano Swift 6.3.3."
             exit 1
           }
 
@@ -162,11 +170,13 @@ jobs:
       - name: Kod Pythona aplikacji i paczki wbudowane
         run: |
           uv run --no-project --python 3.13 --with pip python ios/python/build_python_bundle.py assemble
-          uv run --no-project --python 3.13 --with-requirements ios/python/requirements-runtime.txt             --env-file ios/python/pytest-shim.env             python ios/python/fetch_provider_packs.py --out ios/build/provider-packs
+          uv run --no-project --python 3.13 --with-requirements ios/python/requirements-runtime.txt \
+            --env-file ios/python/pytest-shim.env \
+            python ios/python/fetch_provider_packs.py --out ios/build/provider-packs
 
-      # Krok 7: SwiftUI i UIKit nie istnieją na Linuksie, więc kod interfejsu i testów
-      # interfejsu da się tu sprawdzić tylko składniowo — tanio wyłapuje literówki przed
-      # drogim przebiegiem macOS. Typy sprawdza dopiero Xcode (ios-build).
+      # SwiftUI i UIKit nie istnieją na Linuksie, więc kod interfejsu i testów interfejsu da się
+      # tu sprawdzić tylko składniowo — wyłapuje literówki przed przebiegiem na Macu. Typy
+      # sprawdza dopiero Xcode.
       - name: Składnia kodu interfejsu i testów (swiftc -parse)
         run: |
           find ios/Programista ios/ProgramistaTests ios/ProgramistaUITests -name '*.swift' -print0 | sort -z > "$RUNNER_TEMP/swift-files"

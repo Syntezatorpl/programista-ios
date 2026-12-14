@@ -221,7 +221,7 @@ def _download_support(cache_dir: Path) -> Path:
         return archive
     partial = archive.with_suffix(".part")
     print(f"Pobieranie {SUPPORT_URL}", flush=True)
-    request = urllib.request.Request(SUPPORT_URL, headers={"User-Agent": "programista-ios-build"})
+    request = urllib.request.Request(SUPPORT_URL, headers={"User-Agent": "programista-ios"})
     with urllib.request.urlopen(request, timeout=120) as response, partial.open("wb") as f:  # noqa: S310
         shutil.copyfileobj(response, f, length=1024 * 1024)
     actual = _sha256(partial)

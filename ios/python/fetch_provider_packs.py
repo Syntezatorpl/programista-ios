@@ -1,4 +1,4 @@
-"""Pobiera paczki dostawców do wariantu „paczki wbudowane” (PLAN.md, 6.3; krok 6).
+"""Pobiera paczki dostawców do wariantu „paczki wbudowane”.
 
 Używa aktualizatora z rdzenia autora (`ProviderPackUpdater`, bez zmian): pobiera
 `latest.json` z wydań `michaldziwisz/programista-providers`, każde archiwum ZIP,
@@ -11,7 +11,7 @@ Wynik (domyślnie `ios/build/provider-packs/`) kopiuje do aplikacji krok budowan
 `ios/scripts/install-python-in-app.sh`, gdy `PROGRAMISTA_PROVIDER_PACKS=bundled`.
 Katalog `ios/build/` nie trafia do repozytorium: paczek autora nie commitujemy
 (brak licencji w `programista-providers`; wbudowanie w aplikację rozdawaną innym
-wymaga zgody autora, PLAN.md, 6.4).
+wymaga zgody autora).
 
 Użycie (z katalogu głównego repozytorium):
     uv run --no-project --python 3.13 --with-requirements ios/python/requirements-runtime.txt \
@@ -56,7 +56,7 @@ def fetch(out: Path, *, base_url: str | None = None) -> dict:
         staging = tmp_dir / "store"
         cache = SqliteCache(tmp_dir / "cache.sqlite3")
         try:
-            http = HttpClient(cache, user_agent="programista-ios-build (+bundled-packs)")
+            http = HttpClient(cache, user_agent="programista-ios (+bundled-packs)")
             store = PackStore(staging)
             updater = ProviderPackUpdater(http, store, base_url=url)
             latest = updater.fetch_latest(force=True)
@@ -121,7 +121,7 @@ def verify(out: Path) -> list[str]:
         store_dir = Path(tmp) / "providers"
         shutil.copytree(out, store_dir)
         cache = SqliteCache(Path(tmp) / "cache.sqlite3")
-        http = HttpClient(cache, user_agent="programista-ios-build (+bundled-packs)")
+        http = HttpClient(cache, user_agent="programista-ios (+bundled-packs)")
         loader = PackLoader(PackStore(store_dir), app_version=CORE_VERSION)
         for kind in sorted(manifest["packs"]):
             try:

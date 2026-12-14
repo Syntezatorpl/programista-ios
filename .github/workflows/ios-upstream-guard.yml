@@ -1,4 +1,4 @@
-# Strażnik zasady „nie edytujemy plików autora” (krok 14). Wyłącznie Linux, kilkanaście sekund.
+# Strażnik zasady „nie edytujemy plików autora”, na Linuksie, kilkanaście sekund.
 # Porównuje pliki autora w sprawdzanej wersji z punktem ostatniej synchronizacji
 # (docs/ios/upstream-sync.json): każdy plik autora musi być identyczny z jego wersją,
 # a nowe pliki mogą leżeć tylko w katalogach portu. Drugi krok sprawdza narzędzie

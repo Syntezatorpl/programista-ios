@@ -1,19 +1,16 @@
-# Kontrole skryptów przebiegów macOS w Codemagic (codemagic.yaml, ios/ci/) — wyłącznie Linux,
-# żeby błąd w konfiguracji albo skrypcie wyszedł przed wydaniem minut macOS.
-# Uruchamia się tylko przy zmianach tych plików (filtr paths), około 1 minuty.
-# Opis: docs/ios/codemagic.md.
+# Kontrole skryptów przebiegu na Macu (ios/ci/) na Linuksie: błąd w skrypcie wychodzi
+# przy pull requeście, a nie dopiero w przebiegu na Macu. Uruchamia się tylko przy zmianach
+# tych plików (filtr paths), około 1 minuty. Opis: docs/ios/mac-lokalnie.md.
 name: ios-ci-scripts
 
 on:
   pull_request:
     paths:
-      - codemagic.yaml
       - "ios/ci/**"
       - .github/workflows/ios-ci-scripts.yml
   push:
     branches: ["main"]
     paths:
-      - codemagic.yaml
       - "ios/ci/**"
       - .github/workflows/ios-ci-scripts.yml
   workflow_dispatch:
@@ -30,7 +27,7 @@ env:
 
 jobs:
   check:
-    name: codemagic.yaml i skrypty ios/ci
+    name: Skrypty ios/ci
     runs-on: ubuntu-latest
     timeout-minutes: 5
     defaults:
@@ -52,15 +49,10 @@ jobs:
           version: ${{ env.UV_VERSION }}
           enable-cache: false
 
-      - name: codemagic.yaml — zasady projektu i schemat Codemagic
-        run: |
-          uv run --no-project --python 3.13 --with pyyaml --with jsonschema \
-            python ios/ci/check_codemagic_yaml.py --schemat https://codemagic.io/codemagic-schema.json
-
-      - name: Testy pomocnika Codemagic i podsumowania wyników (bez sieci)
+      - name: Testy skryptów ios/ci (bez sieci)
         run: uv run --no-project --python 3.13 python -m unittest discover -s ios/ci -p "test_*.py" -v
 
-      - name: Pomocnik uruchamia się na Pythonie 3.9 (systemowy python3 starszych obrazów macOS)
+      - name: Podsumowanie wyników działa na Pythonie 3.9 (systemowy python3 na macOS)
         run: uv run --no-project --python 3.9 python -m py_compile ios/ci/xcresult_summary.py
 
       - name: Sucha próba kroków macos-ci.sh (bez Xcode)

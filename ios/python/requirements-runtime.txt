@@ -1,4 +1,4 @@
-# Zależności Pythona, które trafiają do aplikacji iOS (krok 2 planu).
+# Zależności Pythona, które trafiają do aplikacji iOS.
 # Wyłącznie koła czysto pythonowe. Celowo bez:
 # - lxml: brak kół dla iOS; zastępuje go programista_bridge.lxml_shim,
 # - platformdirs: rdzeń (src/tvguide_app/core) go nie importuje; używają go
