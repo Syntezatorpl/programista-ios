@@ -76,6 +76,27 @@ oczekuj_stanu wejscia failure
 wejscia 1 zapisz ""
 wejscia 0 porownaj ""
 
+# --- podział testów na dwa symulatory -----------------------------------------------------
+grupa() { # grupa <numer> <lista testów> — argumenty xcodebuild tej grupy do $tmp/grupa.txt
+    (cd "$tmp" && bash ios/ci/macos-ci.sh __podzial "$2") > "$tmp/podzial.txt" 2>&1
+    if [ "$1" = 1 ]; then
+        sed -n '/^\[grupa 1\]/,/^\[grupa 2\]/p' "$tmp/podzial.txt" > "$tmp/grupa.txt"
+    else
+        sed -n '/^\[grupa 2\]/,$p' "$tmp/podzial.txt" > "$tmp/grupa.txt"
+    fi
+}
+grupa 1 ""
+zawiera "$tmp/grupa.txt" "-only-testing:ProgramistaTests"
+zawiera "$tmp/grupa.txt" "-only-testing:ProgramistaUITests/RemindersScreensTests"
+grupa 2 ""
+zawiera "$tmp/grupa.txt" "-only-testing:ProgramistaUITests"
+zawiera "$tmp/grupa.txt" "-skip-testing:ProgramistaUITests/RemindersScreensTests"
+grupa 1 "ProgramistaUITests/RadioScreensTests ProgramistaUITests/RemindersScreensTests/test11_systemPermissionDialog"
+zawiera "$tmp/grupa.txt" "-only-testing:ProgramistaUITests/RemindersScreensTests/test11_systemPermissionDialog"
+if grep -qF "RadioScreensTests" "$tmp/grupa.txt"; then zle "klasa spoza GRUPA_1 w grupie 1"; else ok "klasa spoza GRUPA_1 poza grupą 1"; fi
+grupa 2 "ProgramistaUITests/RadioScreensTests ProgramistaUITests/RemindersScreensTests/test11_systemPermissionDialog"
+zawiera "$tmp/grupa.txt" "-only-testing:ProgramistaUITests/RadioScreensTests"
+
 # --- pomijanie po błędzie poprzednich kroków --------------------------------------------
 uruchom 0 budowanie-symulator
 oczekuj_stanu budowanie-symulator skipped
@@ -93,6 +114,7 @@ for krok in symulator narzedzia python projekt budowanie-symulator testy budowan
 done
 echo failure > "$stan_dir/testy"
 printf 'udid=0000\nname=iPhone SE (3rd generation)\nruntime=iOS 26.5\n' > "$stan_dir/symulator.env"
+printf 'udid=0001\nname=iPhone SE (3rd generation) (2)\nruntime=iOS 26.5\n' > "$stan_dir/symulator-2.env"
 echo "Programista-lokalny-abcdef0.ipa" > "$stan_dir/ipa-nazwa"
 echo 14050734 > "$stan_dir/ipa-bajty"
 mkdir -p "$logs/transkrypty" "$logs/zrzuty"
@@ -105,7 +127,9 @@ cat > "$logs/xcodebuild-test.log" << 'LOG'
 Test Case '-[ProgramistaUITests.TelevisionScreensTests test01_stations]' passed (40.2 seconds).
 PROGRAMISTA-MOST list_sources tv: 191 stacji
 PROGRAMISTA-AUDYT-WYNIK tv-stacje: 0 uwag
-PROGRAMISTA-AUDYT-WYJATEK tv-blad-listy: Dynamic Type „Spróbuj ponownie”
+PROGRAMISTA-AUDYT-WYJATEK id=[tv-blad-listy: Spróbuj ponownie nad paskiem zakładek (dynamic-type)] ekran=tv-blad-listy typ=dynamic-type
+PROGRAMISTA-AUDYT-WYJATEK id=[szukaj: Widok] ekran=szukaj-wyniki typ=dynamic-type
+PROGRAMISTA-AUDYT-WYJATEK id=[szukaj: Widok] ekran=szukaj-wg-dni typ=dynamic-type
 PROGRAMISTA-AUDYT-NIEPOWTARZALNA ekran=tv-wg-kanalow-ciemny typ=dynamic-type element=9 „Stacje” | w próbach: 1 z 2
 PROGRAMISTA-TRANSKRYPT tv-zgodny: zgodny
 Test Case '-[ProgramistaUITests.TelevisionScreensTests test06_stationListErrorThenRetry]' failed (61.0 seconds).
@@ -117,6 +141,8 @@ uruchom 0 podsumowanie
 oczekuj_stanu podsumowanie success
 podsumowanie="$tmp/ios/build/artefakty/podsumowanie.txt"
 zawiera "$podsumowanie" "Symulator: iPhone SE (3rd generation), iOS 26.5"
+zawiera "$podsumowanie" "Drugi symulator: iPhone SE (3rd generation) (2), iOS 26.5"
+zawiera "$podsumowanie" "2 id=[szukaj: Widok]"
 zawiera "$podsumowanie" "IPA: Programista-lokalny-abcdef0.ipa, 14050734 bajtów"
 zawiera "$podsumowanie" "Testy na symulatorze: failure, 7 s"
 zawiera "$podsumowanie" "Transkrypty z przebiegu: 3; różne od wzorca z commita: 1; nowe ekrany bez wzorca: 1; ekrany tylko we wzorcach (niesprawdzane w tym przebiegu): 1."
@@ -124,7 +150,7 @@ zawiera "$podsumowanie" "- tv-rozny.txt"
 zawiera "$podsumowanie" "- tv-nowy.txt"
 zawiera "$podsumowanie" "PROGRAMISTA-MOST list_sources tv: 191 stacji"
 zawiera "$podsumowanie" "PROGRAMISTA-AUDYT-WYNIK tv-stacje: 0 uwag"
-zawiera "$podsumowanie" "PROGRAMISTA-AUDYT-WYJATEK tv-blad-listy"
+zawiera "$podsumowanie" "PROGRAMISTA-AUDYT-WYJATEK id=[tv-blad-listy: Spróbuj ponownie"
 zawiera "$podsumowanie" "Uwagi niepowtarzalne: 1"
 zawiera "$podsumowanie" "PROGRAMISTA-AUDYT-NIEPOWTARZALNA ekran=tv-wg-kanalow-ciemny"
 zawiera "$podsumowanie" "Executed 2 tests, with 1 failure"

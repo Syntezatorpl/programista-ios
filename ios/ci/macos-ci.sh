@@ -10,13 +10,15 @@
 #   wejscia               ustawienia przebiegu ze zmiennych PROGRAMISTA_TESTY, PROGRAMISTA_TYLKO_TESTY
 #                         i PROGRAMISTA_TRANSKRYPTY (ustawia je lokalnie.sh)
 #   diagnostyka           środowisko: macOS, Xcode, środowiska i typy symulatorów, narzędzia
-#   symulator             wybór albo utworzenie „iPhone SE (3rd generation)” i jego start
+#   symulator             wybór albo utworzenie dwóch symulatorów „iPhone SE (3rd generation)”
+#                         i ich start (bez testów — tylko pierwszy, jako cel budowania)
 #   narzedzia             uv i XcodeGen w przypiętych wersjach, ze sprawdzeniem SHA-256
 #   python                pakiet Python-Apple-support i katalog Pythona aplikacji (cache)
 #   projekt               projekt Xcode z ios/project.yml (XcodeGen)
 #   budowanie-symulator   xcodebuild build-for-testing (limit 15 min)
-#   testy                 xcodebuild test-without-building (limit LIMIT_TESTOW); w trybie
-#                         „sama kompilacja” pominięty
+#   testy                 xcodebuild test-without-building na dwóch symulatorach naraz (grupy
+#                         klas w GRUPA_1 i reszta; limit LIMIT_TESTOW); w trybie „sama
+#                         kompilacja” pominięty
 #   zawartosc-paczki      rozmiary i zawartość aplikacji na symulator
 #   logi-pythona          logi Pythona z kontenera aplikacji i raporty awarii (bez testów pominięty)
 #   budowanie-urzadzenie  xcodebuild build: Release, generic/platform=iOS, bez podpisu (limit 12 min)
@@ -37,7 +39,9 @@
 # `wynik`. Dzięki temu podsumowanie i artefakty powstają także po błędzie kompilacji albo testów.
 #
 # Zmienne (opcjonalne): PROGRAMISTA_TRANSKRYPTY (porownaj|nagraj), PROGRAMISTA_TYLKO_TESTY,
-# PROGRAMISTA_TESTY (uruchom|pomin), PROGRAMISTA_IPA_NAZWA, PROGRAMISTA_LIMIT_TESTOW_SEKUNDY, PROGRAMISTA_LIMIT_TESTU_SEKUNDY, PROGRAMISTA_CACHE, PROGRAMISTA_NARZEDZIA, SIMULATOR_NAME, SIMULATOR_TYPE.
+# PROGRAMISTA_TESTY (uruchom|pomin), PROGRAMISTA_IPA_NAZWA, PROGRAMISTA_LIMIT_TESTOW_SEKUNDY,
+# PROGRAMISTA_LIMIT_TESTU_SEKUNDY, PROGRAMISTA_CACHE, PROGRAMISTA_NARZEDZIA, SIMULATOR_NAME,
+# SIMULATOR_NAME_2, SIMULATOR_TYPE.
 #
 # Zgodność: /bin/bash 3.2 z macOS (bez tablic asocjacyjnych i bez pustych tablic przy `set -u`).
 #
@@ -58,6 +62,8 @@ XCODEGEN_VERSION="2.49.0"
 XCODEGEN_SHA256="ae5598b33a19ad1e23e775d6648f97375c3529c970905f489358a21055b65e53"
 export SIMULATOR_NAME="${SIMULATOR_NAME:-iPhone SE (3rd generation)}"
 export SIMULATOR_TYPE="${SIMULATOR_TYPE:-com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation}"
+# Drugi symulator tego samego typu: testy biegną na dwóch symulatorach naraz.
+SIMULATOR_NAME_2="${SIMULATOR_NAME_2:-$SIMULATOR_NAME (2)}"
 OCZEKIWANE_SRODOWISKO="${PROGRAMISTA_SRODOWISKO_SYMULATORA:-iOS 26.5}"
 BUNDLE_ID="io.github.syntezatorpl.programista"
 PROJECT="ios/Programista.xcodeproj"
@@ -66,6 +72,10 @@ LOGS="ios/build/logs"
 STAN="ios/build/ci-stan"
 ARTEFAKTY="ios/build/artefakty"
 WYNIKI_TESTOW="ios/build/TestResults.xcresult"
+# Testy pierwszego symulatora: integracyjne z próbą dymną na prawdziwym Pythonie i najdłuższe
+# klasy interfejsu, razem mniej więcej połowa czasu testów. Pozostałe klasy interfejsu — także
+# nowe — biegną na drugim symulatorze.
+GRUPA_1="ProgramistaTests ProgramistaUITests/RealBackendSmokeTests ProgramistaUITests/RemindersScreensTests ProgramistaUITests/DataHelpScreensTests ProgramistaUITests/SearchScreensTests ProgramistaUITests/CategoryScreensTests"
 # Limit kroku testów, domyślnie 100 minut; lokalnie.sh ustawia 300 (opcja --limit-testow).
 LIMIT_TESTOW="${PROGRAMISTA_LIMIT_TESTOW_SEKUNDY:-6000}"
 # Limit pojedynczego testu (-maximum-test-execution-time-allowance), domyślnie 10 minut;
@@ -106,6 +116,87 @@ pomin() {
 # symulator udid|name|runtime — wartość zapisana przez ios/scripts/pick_simulator.py
 symulator() {
     grep "^$1=" "$STAN/symulator.env" 2>/dev/null | tail -n 1 | cut -d= -f2- || true
+}
+
+# Ten sam zapis dla drugiego symulatora (pusty, gdy go nie ma).
+symulator_2() {
+    grep "^$1=" "$STAN/symulator-2.env" 2>/dev/null | tail -n 1 | cut -d= -f2- || true
+}
+
+# podzial_testow <lista testów> — argumenty -only-testing i -skip-testing dla dwóch symulatorów,
+# po jednym w wierszu, w $STAN/grupa-1.args i $STAN/grupa-2.args. Pusta lista to wszystkie testy.
+# Pozycja należy do pierwszej grupy, gdy jest klasą z GRUPA_1 (albo jej testem, albo całym
+# pakietem ProgramistaTests); cały pakiet ProgramistaUITests dzieli się na klasy z GRUPA_1
+# i resztę.
+podzial_testow() {
+    local tylko=$1 nazwa g pierwsza
+    : > "$STAN/grupa-1.args"
+    : > "$STAN/grupa-2.args"
+    if [ -z "$tylko" ]; then
+        tylko="ProgramistaTests ProgramistaUITests"
+    fi
+    for nazwa in $tylko; do
+        if [ "$nazwa" = "ProgramistaUITests" ]; then
+            echo "-only-testing:ProgramistaUITests" >> "$STAN/grupa-2.args"
+            for g in $GRUPA_1; do
+                case "$g" in
+                    ProgramistaUITests/*)
+                        echo "-only-testing:$g" >> "$STAN/grupa-1.args"
+                        echo "-skip-testing:$g" >> "$STAN/grupa-2.args"
+                        ;;
+                esac
+            done
+            continue
+        fi
+        pierwsza=0
+        for g in $GRUPA_1; do
+            case "$nazwa" in
+                "$g" | "$g"/*) pierwsza=1 ;;
+            esac
+        done
+        if [ "$pierwsza" -eq 1 ]; then
+            echo "-only-testing:$nazwa" >> "$STAN/grupa-1.args"
+        else
+            echo "-only-testing:$nazwa" >> "$STAN/grupa-2.args"
+        fi
+    done
+}
+
+# Czy grupa ma co uruchomić (przynajmniej jedno -only-testing).
+grupa_niepusta() {
+    grep -q '^-only-testing:' "$STAN/grupa-$1.args" 2> /dev/null
+}
+
+# Te same symulatory służą wszystkim przebiegom. Usunięcie aplikacji kasuje jej dane i zgodę
+# na powiadomienia, więc każdy przebieg zaczyna od stanu „nie zapytano”
+# (RemindersScreensTests.test11_systemPermissionDialog); xcodebuild instaluje ją od nowa.
+przygotuj_symulator() {
+    xcrun simctl bootstatus "$1" -b
+    xcrun simctl uninstall "$1" "$BUNDLE_ID" || true
+}
+
+# uruchom_grupe <nazwa> <udid> <plik argumentów> — xcodebuild test-without-building na jednym
+# symulatorze; pełny wydruk w logs/xcodebuild-test-<nazwa>.log, na ekran wybrane linie
+# z przedrostkiem grupy, kod wyjścia w $STAN/testy-<nazwa>.kod.
+uruchom_grupe() {
+    local nazwa=$1 udid=$2 plik=$3 xctestrun argument rc=0
+    local argumenty=()
+    while IFS= read -r argument; do
+        if [ -n "$argument" ]; then argumenty+=("$argument"); fi
+    done < "$plik"
+    xctestrun=$(find "$DERIVED/Build/Products" -maxdepth 1 -name '*.xctestrun' | head -n 1)
+    rm -rf "ios/build/TestResults-$nazwa.xcresult"
+    limit "$LIMIT_TESTOW" xcodebuild test-without-building \
+        -xctestrun "$xctestrun" \
+        -destination "id=$udid" \
+        -resultBundlePath "ios/build/TestResults-$nazwa.xcresult" \
+        -parallel-testing-enabled NO \
+        -test-timeouts-enabled YES -maximum-test-execution-time-allowance "$LIMIT_TESTU" \
+        ${argumenty[@]+"${argumenty[@]}"} \
+        2>&1 | tee "$LOGS/xcodebuild-test-$nazwa.log" \
+        | { grep -E "PROGRAMISTA-|Test Case|error:|XCTAssert|Executed|\*\* " | awk -v p="[$nazwa] " '{ print p $0; fflush() }' || true; } \
+        || rc=$?
+    echo "$rc" > "$STAN/testy-$nazwa.kod"
 }
 
 # limit <sekundy> <polecenie…> — po czasie polecenie dostaje SIGALRM (kod 142).
@@ -270,6 +361,20 @@ krok_symulator() {
     fi
     # Start od razu: symulator uruchamia się, gdy przygotowujemy Pythona i projekt.
     xcrun simctl boot "$udid" || true
+
+    # Drugi symulator tego samego typu i środowiska (pick_simulator.py tworzy go przy pierwszym
+    # przebiegu). Bez niego testy biegną po kolei na pierwszym.
+    : > "$STAN/symulator-2.env"
+    SIMULATOR_NAME="$SIMULATOR_NAME_2" GITHUB_OUTPUT="$STAN/symulator-2.env" python3 ios/scripts/pick_simulator.py \
+        || echo "UWAGA: brak drugiego symulatora — testy po kolei na pierwszym."
+    local udid2
+    udid2=$(symulator_2 udid)
+    if [ -z "$udid2" ] || [ "$udid2" = "$udid" ] || [ "$(symulator_2 runtime)" != "$runtime" ]; then
+        echo "UWAGA: drugi symulator niedostępny albo inny niż pierwszy — testy po kolei na pierwszym."
+        : > "$STAN/symulator-2.env"
+        return 0
+    fi
+    xcrun simctl boot "$udid2" || true
 }
 
 krok_narzedzia() {
@@ -351,35 +456,64 @@ krok_testy() {
         pomin "$BEZ_TESTOW_OPIS"
     fi
     wymaga budowanie-symulator
-    local udid tryb tylko nazwa rc=0
-    local only=()
+    local udid udid2 tryb tylko nazwa kod rc=0
     udid=$(symulator udid)
+    udid2=$(symulator_2 udid)
     tryb=$(tryb_transkryptow)
     tylko=$(wybrane_testy)
-    xcrun simctl bootstatus "$udid" -b
-    # Ten sam symulator służy wszystkim przebiegom. Usunięcie aplikacji kasuje jej dane i zgodę
-    # na powiadomienia, więc każdy przebieg zaczyna od stanu „nie zapytano”
-    # (RemindersScreensTests.test11_systemPermissionDialog); xcodebuild instaluje ją od nowa.
-    xcrun simctl uninstall "$udid" "$BUNDLE_ID" || true
-    for nazwa in $tylko; do
-        only+=("-only-testing:$nazwa")
-    done
     echo "Transkrypty: $tryb; wybrane testy: ${tylko:-wszystkie}"
     # Przekazywane przez xcodebuild do procesu testów (prefiks TEST_RUNNER_).
     export TEST_RUNNER_PROGRAMISTA_TRANSKRYPTY="$tryb"
-    rm -rf "$WYNIKI_TESTOW"
-    limit "$LIMIT_TESTOW" xcodebuild test-without-building \
-        -project "$PROJECT" -scheme Programista \
-        -destination "id=$udid" \
-        -derivedDataPath "$DERIVED" \
-        -resultBundlePath "$WYNIKI_TESTOW" \
-        -parallel-testing-enabled NO \
-        -test-timeouts-enabled YES -maximum-test-execution-time-allowance "$LIMIT_TESTU" \
-        ${only[@]+"${only[@]}"} \
-        2>&1 | tee "$LOGS/xcodebuild-test.log" \
-        | { grep -E "PROGRAMISTA-|Test Case|error:|XCTAssert|Executed|\*\* " || true; } \
-        || rc=$?
+    rm -rf "$WYNIKI_TESTOW" "$STAN"/testy-*.kod "$LOGS"/xcodebuild-test-*.log
+    podzial_testow "$tylko"
+    if [ -n "$udid2" ] && grupa_niepusta 1 && grupa_niepusta 2; then
+        echo "Dwa symulatory naraz: grupa 1 — $(symulator name), grupa 2 — $(symulator_2 name)."
+        przygotuj_symulator "$udid"
+        przygotuj_symulator "$udid2"
+        uruchom_grupe 1 "$udid" "$STAN/grupa-1.args" &
+        uruchom_grupe 2 "$udid2" "$STAN/grupa-2.args" &
+        wait
+    else
+        # Jeden symulator: lista z --tylko-testy (pusta — wszystkie testy) w jednym xcodebuild.
+        przygotuj_symulator "$udid"
+        : > "$STAN/grupa-1.args"
+        for nazwa in $tylko; do
+            echo "-only-testing:$nazwa" >> "$STAN/grupa-1.args"
+        done
+        uruchom_grupe 1 "$udid" "$STAN/grupa-1.args"
+    fi
+    cat "$LOGS"/xcodebuild-test-*.log > "$LOGS/xcodebuild-test.log"
+    polacz_wyniki
+    for kod in "$STAN"/testy-*.kod; do
+        nazwa=$(basename "$kod" .kod)
+        if [ "$(cat "$kod")" -ne 0 ]; then
+            rc=$(cat "$kod")
+            echo "${nazwa}: kod $rc"
+        fi
+    done
     koniec_limitu "$rc" "$LIMIT_TESTOW"
+}
+
+# Jeden pakiet wyników (ios/build/TestResults.xcresult) z wyników grup.
+polacz_wyniki() {
+    local wynik n=0 pierwszy=""
+    local pakiety=()
+    for wynik in ios/build/TestResults-*.xcresult; do
+        if [ -d "$wynik" ]; then
+            pakiety+=("$wynik")
+            n=$((n + 1))
+            if [ -z "$pierwszy" ]; then pierwszy=$wynik; fi
+        fi
+    done
+    if [ "$n" -eq 0 ]; then
+        echo "Brak pakietów wyników testów."
+    elif [ "$n" -eq 1 ]; then
+        mv "$pierwszy" "$WYNIKI_TESTOW"
+    elif xcrun xcresulttool merge --output-path "$WYNIKI_TESTOW" "${pakiety[@]}"; then
+        rm -rf "${pakiety[@]}"
+    else
+        echo "UWAGA: nie udało się połączyć wyników grup (${pakiety[*]})."
+    fi
 }
 
 krok_zawartosc_paczki() {
@@ -405,35 +539,46 @@ krok_zawartosc_paczki() {
 }
 
 krok_logi_pythona() {
-    local udid container logs log
+    local udid udid2
     if bez_testow; then
         pomin "tryb „sama kompilacja” — aplikacja nie była uruchamiana na symulatorze."
     fi
     udid=$(symulator udid)
     if [ -z "$udid" ]; then pomin "brak symulatora"; fi
-    container=$(xcrun simctl get_app_container "$udid" "$BUNDLE_ID" data 2> /dev/null || true)
-    if [ -n "$container" ]; then
-        echo "Kontener danych: $container"
-        find "$container/Library" -maxdepth 4 -not -path '*/pycache/*' | head -n 80 || true
-        echo "Pliki .pyc w Caches: $(liczba_plikow "$container/Library/Caches/Programista/pycache" '*.pyc')"
-        echo "Kopia zapasowa paczek: $(xattr -p com.apple.metadata:com_apple_backup_excludeItem "$container/Library/Application Support/Programista/providers" 2>&1 | head -c 200)"
-        logs="$container/Library/Caches/Programista/logs"
-        if [ -d "$logs" ]; then
-            mkdir -p "$LOGS/python-logs"
-            cp "$logs"/*.log* "$LOGS/python-logs/" 2> /dev/null || true
-            for log in "$logs"/*.log; do
-                if [ -f "$log" ]; then
-                    echo "=== $(basename "$log") ==="
-                    tail -n 120 "$log"
-                fi
-            done
-        fi
-    else
-        echo "Aplikacja nie jest zainstalowana na symulatorze."
+    logi_pythona_symulatora "$udid" "$LOGS/python-logs"
+    udid2=$(symulator_2 udid)
+    if [ -n "$udid2" ]; then
+        echo "=== drugi symulator ==="
+        logi_pythona_symulatora "$udid2" "$LOGS/python-logs/2"
     fi
     mkdir -p "$LOGS/crashes"
     find "$HOME/Library/Logs/DiagnosticReports" -name 'Programista*' -exec cp {} "$LOGS/crashes/" \; 2> /dev/null || true
     ls -la "$LOGS/crashes"
+}
+
+# logi_pythona_symulatora <udid> <katalog> — kontener danych aplikacji i logi Pythona.
+logi_pythona_symulatora() {
+    local container logs log
+    container=$(xcrun simctl get_app_container "$1" "$BUNDLE_ID" data 2> /dev/null || true)
+    if [ -z "$container" ]; then
+        echo "Aplikacja nie jest zainstalowana na symulatorze $1."
+        return 0
+    fi
+    echo "Kontener danych: $container"
+    find "$container/Library" -maxdepth 4 -not -path '*/pycache/*' | head -n 80 || true
+    echo "Pliki .pyc w Caches: $(liczba_plikow "$container/Library/Caches/Programista/pycache" '*.pyc')"
+    echo "Kopia zapasowa paczek: $(xattr -p com.apple.metadata:com_apple_backup_excludeItem "$container/Library/Application Support/Programista/providers" 2>&1 | head -c 200)"
+    logs="$container/Library/Caches/Programista/logs"
+    if [ -d "$logs" ]; then
+        mkdir -p "$2"
+        cp "$logs"/*.log* "$2/" 2> /dev/null || true
+        for log in "$logs"/*.log; do
+            if [ -f "$log" ]; then
+                echo "=== $(basename "$log") ==="
+                tail -n 120 "$log"
+            fi
+        done
+    fi
 }
 
 krok_budowanie_urzadzenie() {
@@ -568,6 +713,9 @@ krok_podsumowanie() {
         echo "Commit: $(git rev-parse HEAD 2> /dev/null) ($(git log -1 --format=%s 2> /dev/null | cut -c1-100))"
         echo "Xcode: $(xcodebuild -version 2> /dev/null | tr '\n' ' ')"
         echo "Symulator: $(symulator name), $(symulator runtime)"
+        if [ -n "$(symulator_2 udid)" ]; then
+            echo "Drugi symulator: $(symulator_2 name), $(symulator_2 runtime)"
+        fi
         if bez_testow; then
             echo "$BEZ_TESTOW_OPIS"
         else
@@ -596,6 +744,11 @@ krok_podsumowanie() {
         grep -hE "PROGRAMISTA-AUDYT(-WYJATEK)? " "$test_log" 2> /dev/null | LC_ALL=C cut -c1-900 | LC_ALL=C sort -u
         # Uwagi, które nie wróciły w każdej próbie audytu ekranu (AccessibilityAudit.swift):
         # nie oblewają testu, ale mają być widoczne.
+        # Ile razy zadziałał każdy wyjątek (identyfikator z AuditExceptions): wyjątek, którego nie
+        # ma w kolejnych pełnych przebiegach, można usunąć.
+        echo "--- audyt dostępności: użycie wyjątków (liczba, identyfikator) ---"
+        grep -ohE "PROGRAMISTA-AUDYT-WYJATEK id=\[[^]]*\]" "$test_log" 2> /dev/null | sed 's/^PROGRAMISTA-AUDYT-WYJATEK //' \
+            | LC_ALL=C sort | uniq -c | LC_ALL=C sort -rn
         echo "--- audyt dostępności: uwagi niepowtarzalne (odrzucone po powtórzeniu audytu) ---"
         n=$(grep -cE "PROGRAMISTA-AUDYT-NIEPOWTARZALNA " "$test_log" 2> /dev/null)
         echo "Uwagi niepowtarzalne: ${n:-0}"
@@ -669,6 +822,17 @@ uzycie() {
     echo "Użycie: bash ios/ci/macos-ci.sh <krok> [argumenty]"
     echo "Kroki: $WSZYSTKIE_KROKI wynik"
 }
+
+if [ "${1:-}" = "__podzial" ]; then
+    # Sucha próba podziału testów (test-macos-ci.sh): podzial_testow "<lista>", wynik na ekran.
+    mkdir -p "$STAN"
+    podzial_testow "${2:-}"
+    echo "[grupa 1]"
+    cat "$STAN/grupa-1.args"
+    echo "[grupa 2]"
+    cat "$STAN/grupa-2.args"
+    exit 0
+fi
 
 if [ "${1:-}" = "__krok" ]; then
     # Proces potomny: jeden krok z pełnym `set -e` (w procesie głównym krok jest wołany

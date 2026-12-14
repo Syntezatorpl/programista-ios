@@ -27,10 +27,12 @@ Skrypt `ios/ci/lokalnie.sh` wykonuje po kolei kroki `ios/ci/macos-ci.sh`: ustawi
 
 - `bash ios/ci/lokalnie.sh` — pełny zestaw testów z porównaniem transkryptów, potem IPA.
 - `bash ios/ci/lokalnie.sh --bez-testow` — sama kompilacja i IPA (poprawka, którą właściciel sprawdza na telefonie; decyzja z 2026-12-10).
-- `bash ios/ci/lokalnie.sh --tylko-testy "ProgramistaUITests/FavoritesScreensTests ProgramistaTests/FavoritesNowTvIntegrationTests"` — wybrane klasy albo metody testów (nazwy jak w `-only-testing`).
+- `bash ios/ci/lokalnie.sh --tylko-testy "ProgramistaUITests/FavoritesScreensTests ProgramistaTests/TvFavoritesScreensIntegrationTests"` — wybrane klasy albo metody testów (nazwy jak w `-only-testing`).
 - `bash ios/ci/lokalnie.sh --tylko-testy "…" --nagraj --zapisz-wzorce` — nowe wzorce transkryptów: nagranie i kopia do `ios/ProgramistaUITests/Transkrypty`. Każdą zmianę wzorca przejrzyj w `git diff` przed commitem.
 - `--limit-testow <minuty>` — limit kroku testów (domyślnie 300 minut; pojedynczy test przerywa się po 30 minutach).
 - `bash ios/ci/lokalnie.sh --help` — opis opcji.
+
+Testy biegną naraz na dwóch symulatorach tego samego typu: „iPhone SE (3rd generation)” i „iPhone SE (3rd generation) (2)”, który krok `symulator` tworzy przy pierwszym przebiegu. Pierwszy dostaje testy integracyjne, próbę dymną i najdłuższe klasy interfejsu (`GRUPA_1` w `ios/ci/macos-ci.sh`), drugi — pozostałe klasy; z obu symulatorów przed testami usuwana jest aplikacja. Logi obu grup są w `ios/build/logs/xcodebuild-test-1.log` i `-2.log` (razem w `xcodebuild-test.log`), a wyniki — w jednym pakiecie `ios/build/TestResults.xcresult`. Gdy drugiego symulatora nie da się utworzyć, testy biegną po kolei na pierwszym.
 
 Przebieg zawsze zaczyna od czystego stanu (`ios/build/ci-stan`, `ios/build/logs`, `ios/build/artefakty`). Katalog `ios/build/` jest w `.gitignore`.
 

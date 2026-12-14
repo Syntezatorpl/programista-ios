@@ -217,14 +217,14 @@ Każdy z tych plików miał na początku komentarz „PLIK DO PODMIANY” i nale
 
 ### Uruchamianie
 
-- Testy działają na macOS, symulator „iPhone SE (3rd generation)”: `bash ios/ci/lokalnie.sh` z opcjami `--tylko-testy "ProgramistaUITests/FavoritesScreensTests …"` (wybrane klasy albo metody) i `--nagraj --zapisz-wzorce` (nowe wzorce transkryptów); opis: `docs/ios/mac-lokalnie.md`.
-- `AppSession(tab:scenario:dark:largestText:)` — uruchomienie aplikacji na atrapie (`PROGRAMISTA_UI_ATRAPA=1`): przykładowe odpowiedzi mostu z `ios/ProgramistaKit/Fixtures/`, „dziś” = 2026-12-08, bez sieci. `mock: false` — prawdziwy Python (testy dymne).
+- Testy działają na macOS, na dwóch symulatorach „iPhone SE (3rd generation)” naraz (podział klas: `GRUPA_1` w `ios/ci/macos-ci.sh`): `bash ios/ci/lokalnie.sh` z opcjami `--tylko-testy "ProgramistaUITests/FavoritesScreensTests …"` (wybrane klasy albo metody) i `--nagraj --zapisz-wzorce` (nowe wzorce transkryptów); opis: `docs/ios/mac-lokalnie.md`.
+- `AppSession(tab:scenario:dark:largestText:likeVoiceOver:)` — uruchomienie aplikacji na atrapie (`PROGRAMISTA_UI_ATRAPA=1`): przykładowe odpowiedzi mostu z `ios/ProgramistaKit/Fixtures/`, „dziś” = 2026-12-08, bez sieci. `mock: false` — prawdziwy Python (testy dymne).
 - Atrapa (`UITestTransport` w pakiecie): dopasowanie przykładów jak `MockTransport`, ulubione trzymane w pamięci (dodanie, usunięcie, `favorites_list`, `is_favorite` w listach stacji; lista `list_sources` rodzaju `favorites` to zawsze przykład). Analiza udogodnień kończy się w każdym wariancie przy pierwszym odpytaniu (gotowy indeks z przykładu). Warianty (`PROGRAMISTA_UI_SCENARIUSZ`): `standardowy`, `blad-listy` (pierwsze `list_sources` z błędem sieci), `wolny` (listy wczytują się bez końca), `analiza-udogodnien` (analiza trwa: 22 procent, krok 4 z 18; przerwanie przyjęte), `szukaj-bez-sieci` (wyniki z lokalnego indeksu z ostrzeżeniem; pierwsze wyszukiwanie bez wyników; szczegóły bez serwera; sprawdzenie dostawców się nie udaje), `szukaj-bledy` (pierwsze wyszukiwanie: błąd lokalnej bazy; pierwsze „Pokaż więcej”: błąd sieci). Nowy wariant — w `UITestScenario` w pakiecie, z testem na Linuksie (przypadek na końcu wyliczenia).
 - Wymiana z aplikacją przez katalog (`PROGRAMISTA_UI_KANAL`): `session.readTranscript(…)`, `session.performCustomAction("Dodaj do ulubionych", on: "TVP 1")` — akcja niestandardowa VoiceOver wykonywana w aplikacji tą samą drogą co z pokrętła „Akcje”.
 
 ### Transkrypty dostępności
 
-- `session.checkScreen("nazwa-ekranu")` — transkrypt i audyt naraz; tak sprawdzać każdy ekran.
+- `session.checkScreen("nazwa-ekranu")` — transkrypt i audyt naraz; tak sprawdzać każdy układ ekranu. Stan, który różni się od innego, już audytowanego ekranu tylko treścią (np. lista po usunięciu wiersza, stan „na żywo”, formularz po „Wyślij”), ma sam transkrypt: `session.checkTranscript(…)`.
 - Transkrypt to plik `ios/ProgramistaUITests/Transkrypty/<nazwa-ekranu>.txt`: elementy w kolejności czytania VoiceOver, z obszarem (pasek nawigacji, treść, pasek zakładek), etykietą, wartością, cechami („przycisk”, „nagłówek”, „wybrany”…), akcjami niestandardowymi i podpowiedziami, z uwagami (brak etykiety, emoji, etykieta dłuższa niż 160 znaków), a na końcu ogłoszenia zakończenia i błędów od poprzedniego zapisu. Listy leniwe są przewijane do końca.
 - Odczyt robi aplikacja (`UITestSupport/AccessibilityTreeReader.swift`) przez protokół `UIAccessibility` — tam są cechy i akcje niestandardowe, których XCUITest nie pokazuje. Kolejność to przybliżenie zasad VoiceOver; ostatecznie sprawdza człowiek z listą kontrolną.
 - Porównanie z wzorcem: różnica = błąd testu z wierszami „-”/„+”. Nowy ekran albo świadoma zmiana: przebieg z nagraniem transkryptów (`bash ios/ci/lokalnie.sh --tylko-testy "…" --nagraj --zapisz-wzorce`; wyniki w `ios/build/logs/transkrypty/`, różnice w `ios/build/logs/transkrypty-roznice.diff`), przejrzenie każdej zmiany w `git diff` jak użytkownik VoiceOver i commit do `Transkrypty/`.
@@ -232,18 +232,18 @@ Każdy z tych plików miał na początku komentarz „PLIK DO PODMIANY” i nale
 
 ### Audyt dostępności
 
-- `session.audit("nazwa-ekranu")` — `performAccessibilityAudit` dla wszystkich rodzajów uwag. Uwaga bez wyjątku = błąd testu, jeśli jest powtarzalna.
+- `session.audit("nazwa-ekranu")` — `performAccessibilityAudit`: w zwykłym wariancie wszystkie rodzaje uwag, w trybie ciemnym tylko kontrast, przy największym tekście wszystko poza kontrastem (`AccessibilityAudit.types`). Uwaga bez wyjątku = błąd testu, jeśli jest powtarzalna. Log wypisuje przy każdej uwadze objętej wyjątkiem jego identyfikator (`PROGRAMISTA-AUDYT-WYJATEK id=[…]`), a podsumowanie liczy użycia każdego wyjątku.
 - Powtórka audytu (od wspólnej weryfikacji kroków 8–10): po uwadze nieobjętej wyjątkiem test czeka, aż drzewo elementów przestanie się zmieniać (najwyżej 8 s), i powtarza audyt ekranu, najwyżej 2 razy. Test nie przechodzi, gdy ta sama uwaga (rodzaj i element: typ i etykieta) wraca w każdej próbie (`PROGRAMISTA-AUDYT … | w próbach: 3 z 3`). Uwagi, które nie wróciły, są wypisywane jako `PROGRAMISTA-AUDYT-NIEPOWTARZALNA` z liczbą prób i liczone w `PROGRAMISTA-AUDYT-WYNIK … niepowtarzalne=N proby=P`; podsumowanie przebiegu ma dla nich osobną część. Powód: na maszynach Codemagic uwagi Dynamic Type „partially unsupported” pojawiały się losowo, w każdym przebiegu na innych elementach (krok 15). Nie ma wyjątków zbiorczych dla ekranów `-ax5`, `-ciemny` ani dla całego rodzaju uwag.
 - Wyjątki: `AuditException` z rodzajem, ekranami, etykietą elementu, fragmentem opisu i obowiązkowym uzasadnieniem. Lista kroku 7: `AuditExceptions.shell` w `Support/AccessibilityAudit.swift`. Kroki 8–10: nowy plik `Support/AuditExceptions+<Funkcja>.swift` z `extension AuditExceptions { static let <funkcja>: [AuditException] = [...] }`; podłączenie do `all` wymaga jednej linii w pliku wspólnym — kroki dopisują ją na końcu wyrażenia `all` każdy w osobnej linii, co git scala bez konfliktu, jeśli linie nie sąsiadują (w razie konfliktu właściciel zachowuje obie).
 - Ekrany kluczowe kroku dodatkowo przy największym Dynamic Type (`largestText: true`) i w trybie ciemnym (`dark: true`), ze zrzutem ekranu (`session.screenshot(…)`, artefakt `logs/zrzuty/`).
 
 ### Gdzie kroki dokładają testy
 
-- Krok 8: `ios/ProgramistaUITests/FavoritesScreensTests.swift`, `NowTvScreensTests.swift`, `CategoryScreensTests.swift`; integracyjne: `ios/ProgramistaTests/FavoritesNowTvIntegrationTests.swift` (klasa `TvFavoritesScreensIntegrationTests`).
+- Krok 8: `ios/ProgramistaUITests/FavoritesScreensTests.swift`, `NowTvScreensTests.swift`, `CategoryScreensTests.swift`; integracyjne: `ios/ProgramistaTests/TvFavoritesScreensIntegrationTests.swift`.
 - Krok 9: `ios/ProgramistaUITests/AccessibilityTabScreensTests.swift`, `SearchScreensTests.swift`; integracyjne: `ios/ProgramistaTests/AccessibilitySearchIntegrationTests.swift`.
 - Krok 10: `ios/ProgramistaUITests/ArchiveScreensTests.swift`, `DataHelpScreensTests.swift`; integracyjne: `ios/ProgramistaTests/ArchiveMaintenanceIntegrationTests.swift`.
 - Testy pakietu (Linux): nowy plik `ios/ProgramistaKit/Tests/ProgramistaKitTests/<Funkcja>InterfaceTests.swift`.
-- Klasy testów integracyjnych są wykonywane w kolejności nazw: `AccessibilitySearchIntegrationTests` i `ArchiveMaintenanceIntegrationTests` biegną przed `PythonBackendIntegrationTests` (kroku 6), więc nie zakładają pobranych paczek dostawców (wołają `update_providers` bez wymuszenia albo nie potrzebują paczek); `TvFavoritesScreensIntegrationTests` ma nazwę na „Tv”, żeby biec po `PythonBackendIntegrationTests` i `ScheduleScreensIntegrationTests`.
+- Klasy testów integracyjnych nie zależą od kolejności: każda w `setUp` czeka na wspólne przygotowanie zaplecza (`TestBackend.prepare()` w `LiveSupport.swift`: start środowiska i `update_providers` bez wymuszenia, raz na proces).
 
 ## Wyjątki od audytu dostępności (krok 7, kroki 8–10 i przegląd w kroku 11)
 
@@ -259,6 +259,8 @@ Lista w `ios/ProgramistaUITests/Support/AccessibilityAudit.swift` (`AuditExcepti
 - Dynamic Type przycisku „Spróbuj ponownie” tylko na ekranie błędu listy stacji (`tv-blad-listy`) — ten sam przycisk wyżej na ekranie (błąd listy programów) przechodzi; tu przy powiększaniu wchodzi pod pasek zakładek. Jedyny wyjątek przypisany do konkretnego ekranu.
 
 ### Wyjątki kroków 8–10 (wspólna weryfikacja na Codemagic)
+
+Krok 36 przyciął wyjątki według dwóch pełnych przebiegów: usunął wpisy, które ani razu nie zadziałały, i ekrany bez audytu (warianty ciemne sprawdzają już tylko kontrast, stany różniące się tylko treścią nie mają audytu). Aktualna lista jest w plikach `Support/AuditExceptions+*.swift` (wzorce: `systemTextStyle`, `choiceMenuValue`, `nearTabBar`, `noElement`); listy niżej opisują stan sprzed kroku 36.
 
 Pliki `Support/AuditExceptions+<Funkcja>.swift`, dołączone do `AuditExceptions.all`. Nowe pole `detail` zawęża wyjątek do odmiany uwagi (fragment `compactDescription`).
 
@@ -278,7 +280,7 @@ Pliki `Support/AuditExceptions+<Funkcja>.swift`, dołączone do `AuditExceptions
 
 ### Wyjątki kroku 16b (przypomnienia)
 
-Plik `Support/AuditExceptions+Reminders.swift`, każdy wpis z uwagi powtarzalnej (3 z 3 prób) w przebiegach Codemagic 25 i 26, wszystkie Dynamic Type „partially unsupported” dla tekstu w stylach systemowych w dolnej części ekranu (ten sam wzorzec co w kroku 11, „Przegląd w kroku 11”):
+Plik `Support/AuditExceptions+Przypomnienia.swift` (do kroku 36 `+Reminders`), każdy wpis z uwagi powtarzalnej (3 z 3 prób) w przebiegach Codemagic 25 i 26, wszystkie Dynamic Type „partially unsupported” dla tekstu w stylach systemowych w dolnej części ekranu (ten sam wzorzec co w kroku 11, „Przegląd w kroku 11”):
 
 - szczegóły programu (`tv-`, `kategorie-`, `szukaj-`, `udogodnienia-`, `radio-`, `teraz-w-tv-szczegoly`, `przypomnienia-szczegoly`, `przypomnienia-szczegoly-niedostepne`): nagłówek „Przypomnienie” i stan sekcji („Bez przypomnienia.”, „Przypomnienie niedostępne: …”) — sekcja jest pod opisem, 20–90 pt nad paskiem zakładek;
 - `przypomnienia-teraz-w-tv`: te same teksty co wyjątek `teraz-w-tv`;

@@ -11,53 +11,62 @@ enum Paths {
         .deletingLastPathComponent()
     /// Wzorce transkryptów w repozytorium (jeden plik na ekran).
     static let transcripts = repository.appendingPathComponent("ios/ProgramistaUITests/Transkrypty")
-    /// Transkrypty z bieżącego przebiegu (artefakt CI razem z logami).
+    /// Transkrypty z bieżącego przebiegu (razem z logami przebiegu).
     static let transcriptOutput = repository.appendingPathComponent("ios/build/logs/transkrypty")
-    /// Zrzuty ekranu (artefakt CI): układ przy największym Dynamic Type i w trybie ciemnym.
+    /// Zrzuty ekranu: układ przy największym Dynamic Type i w trybie ciemnym.
     static let screenshots = repository.appendingPathComponent("ios/build/logs/zrzuty")
     /// Katalogi wymiany z aplikacją.
     static let channels = repository.appendingPathComponent("ios/build/kanal-testow")
 }
 
-/// Tryb transkryptów: `nagraj` zapisuje wzorce w repozytorium (pierwszy przebieg
-/// i świadoma zmiana interfejsu), domyślnie `porownaj` — różnica z wzorcem to błąd
-/// testu. W przebiegu na Macu: opcja `--nagraj` skryptu `ios/ci/lokalnie.sh`
-/// (zmienna `TEST_RUNNER_PROGRAMISTA_TRANSKRYPTY`).
-enum TranscriptMode {
-    static var isRecording: Bool {
-        ProcessInfo.processInfo.environment["PROGRAMISTA_TRANSKRYPTY"] == "nagraj"
-    }
-}
-
-/// Wersja aplikacji w transkrypcie „O programie” (krok 11): każde nowe wydanie zmienia
-/// numer wersji i kompilacji, a wzorzec ma być stały — inaczej każda zmiana wersji
-/// wymagałaby nagrania wzorca (dziennik, „Odłożone do kroku 11”). Zapis „wersja WERSJA,
-/// kompilacja KOMPILACJA” zastępuje liczby w transkrypcie z przebiegu i we wzorcu.
-enum TranscriptVersion {
-    static func normalized(_ text: String) -> String {
-        text.replacingOccurrences(
-            of: #"Aplikacja: wersja [0-9][0-9A-Za-z.\-]*(, kompilacja [0-9A-Za-z.\-]+)?"#,
-            with: "Aplikacja: wersja WERSJA, kompilacja KOMPILACJA",
-            options: .regularExpression
-        )
-    }
+/// Identyfikatory wierszy z przykładowych odpowiedzi atrapy, z których korzysta wiele testów.
+/// Dzień przykładów to wtorek 2026-12-08, a „teraz” w atrapie to 19:00: „Kawa czy herbata?”
+/// (06:00–19:30) jest emitowana, „Wiadomości” (19:30) i „Pogoda” (20:05) są przed emisją.
+enum Row {
+    static let tvp1 = "stacja:teleman/TVP-1"
+    static let jedynka = "stacja:polskieradio/jedynka"
+    static let today = "dzien:2026-12-08"
+    static let kawa = "program:06:00|Kawa czy herbata?|0"
+    static let wiadomosci = "program:19:30|Wiadomości|0"
+    static let pogoda = "program:20:05|Pogoda|0"
+    static let tvFavorite = "ulubiona:tv/teleman/TVP-1"
+    static let radioFavorite = "ulubiona:radio/polskieradio/jedynka"
 }
 
 /// Jedno uruchomienie aplikacji w teście interfejsu. Domyślnie na atrapie z przykładowymi
 /// odpowiedziami mostu (powtarzalne dane, bez sieci); `mock: false` — prawdziwy Python.
+/// `likeVoiceOver` — wiersze zachowują się jak przy działającym VoiceOver (`RowActionWays`
+/// w aplikacji): menu kontekstowe i akcje nazwane, bez przesunięcia w bok.
 @MainActor
 final class AppSession {
     let app = XCUIApplication()
+    /// Wariant wyglądu: audyt trybu ciemnego sprawdza tylko kontrast, a audyt największego
+    /// tekstu — wszystko poza kontrastem (`AccessibilityAudit.types`).
+    let dark: Bool
+    let largestText: Bool
     private let channel: URL
     private var nextRequest = 1
+
+    /// Długość przytrzymania, które otwiera menu kontekstowe wiersza.
+    static let pressDuration: TimeInterval = 1.2
+    /// Najdłuższe czekanie na element przed pierwszym przewinięciem listy w dół (`scrollTo`)
+    /// i w górę (`scrollBackTo`). Przy wierszu poniżej ekranu, którego lista leniwa jeszcze nie
+    /// utworzyła, to czas stracony, ale krótsze czekanie zaczyna przewijać listę, która jeszcze
+    /// się wczytuje (np. wyniki wyszukiwania przy dwóch symulatorach naraz), i audyt widzi wtedy
+    /// inny fragment ekranu niż we wzorcowym przebiegu.
+    static let scrollWait: TimeInterval = 5
+    static let scrollBackWait: TimeInterval = 3
 
     init(
         mock: Bool = true,
         tab: String? = nil,
         scenario: String? = nil,
         dark: Bool = false,
-        largestText: Bool = false
+        largestText: Bool = false,
+        likeVoiceOver: Bool = false
     ) {
+        self.dark = dark
+        self.largestText = largestText
         channel = Paths.channels.appendingPathComponent(UUID().uuidString)
         try? FileManager.default.createDirectory(at: channel, withIntermediateDirectories: true)
         var environment: [String: String] = [
@@ -76,6 +85,9 @@ final class AppSession {
         }
         if dark {
             environment["PROGRAMISTA_UI_WYGLAD"] = "ciemny"
+        }
+        if likeVoiceOver {
+            environment["PROGRAMISTA_UI_JAK_VOICEOVER"] = "1"
         }
         var arguments = ["-AppleLanguages", "(pl)", "-AppleLocale", "pl_PL"]
         if largestText {
@@ -104,6 +116,16 @@ final class AppSession {
         app.buttons.matching(NSPredicate(format: "label == %@", label)).firstMatch
     }
 
+    /// Element o identyfikatorze zaczynającym się od `prefix` i etykiecie zawierającej `text`
+    /// (wiersze „Teraz w TV” mają w identyfikatorze stację z pakietu).
+    func element(withIdentifierPrefix prefix: String, labelContaining text: String) -> XCUIElement {
+        app.descendants(matching: .any)
+            .matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", prefix, text))
+            .firstMatch
+    }
+
+    // MARK: - Czekanie
+
     @discardableResult
     func wait(
         _ element: XCUIElement, _ description: String, timeout: TimeInterval = 15,
@@ -118,7 +140,7 @@ final class AppSession {
         return found
     }
 
-    /// Czeka, aż etykieta elementu spełni warunek.
+    /// Czeka, aż etykieta (albo inna właściwość z `format`) elementu spełni warunek.
     @discardableResult
     func waitForLabel(
         _ element: XCUIElement, _ format: String, _ argument: String, timeout: TimeInterval = 15,
@@ -133,6 +155,39 @@ final class AppSession {
         return true
     }
 
+    /// Czeka, aż wartość elementu (np. przełącznika: „0”, „1”) będzie równa podanej.
+    @discardableResult
+    func waitForValue(
+        _ element: XCUIElement, _ value: String, timeout: TimeInterval = 10,
+        file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        let predicate = NSPredicate(format: "value == %@", value)
+        let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: predicate, object: element)], timeout: timeout)
+        if result != .completed {
+            let current = element.exists ? String(describing: element.value) : "brak elementu"
+            XCTFail("Wartość elementu nie jest „\(value)”: \(current)", file: file, line: line)
+            return false
+        }
+        return true
+    }
+
+    /// Czeka, aż element zniknie (np. wiersz po usunięciu z ulubionych).
+    @discardableResult
+    func waitUntilGone(
+        _ element: XCUIElement, _ description: String, timeout: TimeInterval = 10,
+        file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        let gone = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: element)
+        let result = XCTWaiter().wait(for: [gone], timeout: timeout)
+        if result != .completed {
+            XCTFail("Element nadal jest na ekranie: \(description)", file: file, line: line)
+            return false
+        }
+        return true
+    }
+
+    // MARK: - Stuknięcia i przewijanie
+
     func tap(_ identifier: String, _ description: String, file: StaticString = #filePath, line: UInt = #line) {
         let target = element(identifier)
         if wait(target, description, file: file, line: line) {
@@ -140,18 +195,33 @@ final class AppSession {
         }
     }
 
-    /// Lista SwiftUI tworzy wiersze leniwie: przy dużym tekście wiersz poniżej ekranu nie
-    /// istnieje, dopóki się do niego nie przewinie (ustalenie z kroku 6).
+    /// Przewija listę w dół, aż element będzie na ekranie. Lista SwiftUI tworzy wiersze
+    /// leniwie: przy dużym tekście wiersz poniżej ekranu nie istnieje, dopóki się do niego nie
+    /// przewinie. `velocity: .slow` — krótsze przewinięcia, które nie mijają niskiego elementu;
+    /// `requireHittable: false` dla tekstu, którego XCUITest nie uznaje za „do stuknięcia”
+    /// nawet na ekranie (wystarcza, że istnieje).
     @discardableResult
     func scrollTo(
         _ identifier: String, _ description: String, maxSwipes: Int = 10,
+        velocity: XCUIGestureVelocity = .default, requireHittable: Bool = true,
         file: StaticString = #filePath, line: UInt = #line
     ) -> XCUIElement {
-        let target = element(identifier)
-        _ = target.waitForExistence(timeout: 5)
+        scrollTo(
+            element(identifier), description, maxSwipes: maxSwipes, velocity: velocity,
+            requireHittable: requireHittable, file: file, line: line
+        )
+    }
+
+    @discardableResult
+    func scrollTo(
+        _ target: XCUIElement, _ description: String, maxSwipes: Int = 10,
+        velocity: XCUIGestureVelocity = .default, requireHittable: Bool = true,
+        file: StaticString = #filePath, line: UInt = #line
+    ) -> XCUIElement {
+        _ = target.waitForExistence(timeout: Self.scrollWait)
         var swipes = 0
-        while (!target.exists || !target.isHittable), swipes < maxSwipes {
-            app.swipeUp()
+        while !Self.isReady(target, requireHittable: requireHittable), swipes < maxSwipes {
+            app.swipeUp(velocity: velocity)
             swipes += 1
         }
         wait(target, "\(description) (po \(swipes) przewinięciach)", timeout: 3, file: file, line: line)
@@ -161,24 +231,27 @@ final class AppSession {
     /// Przewija listę w górę, aż element będzie widoczny (gdy leży nad bieżącym miejscem
     /// listy, np. przycisk nad listą po powrocie z ekranu przy największym tekście). Bez
     /// przewijania, gdy już jest widoczny: przeciągnięcie w dół na samej górze listy odświeża.
-    /// `velocity: .slow` (krok 28, przebieg na Macu): krótsze przewinięcie, które nie przeskakuje niskiego
-    /// elementu — na symulatorze x86_64 zwykłe przeciągnięcie potrafi przewinąć listę o więcej
-    /// niż ekran i minąć przycisk aż do samej góry listy.
+    /// `velocity: .slow`: na symulatorze x86_64 zwykłe przeciągnięcie potrafi przewinąć listę
+    /// o więcej niż ekran i minąć niski przycisk aż do samej góry listy.
     @discardableResult
     func scrollBackTo(
         _ identifier: String, _ description: String, maxSwipes: Int = 10,
-        velocity: XCUIGestureVelocity = .default,
+        velocity: XCUIGestureVelocity = .default, requireHittable: Bool = true,
         file: StaticString = #filePath, line: UInt = #line
     ) -> XCUIElement {
         let target = element(identifier)
-        _ = target.waitForExistence(timeout: 3)
+        _ = target.waitForExistence(timeout: Self.scrollBackWait)
         var swipes = 0
-        while (!target.exists || !target.isHittable), swipes < maxSwipes {
+        while !Self.isReady(target, requireHittable: requireHittable), swipes < maxSwipes {
             app.swipeDown(velocity: velocity)
             swipes += 1
         }
         wait(target, "\(description) (po \(swipes) przewinięciach w górę)", timeout: 3, file: file, line: line)
         return target
+    }
+
+    private static func isReady(_ target: XCUIElement, requireHittable: Bool) -> Bool {
+        target.exists && (!requireHittable || target.isHittable)
     }
 
     /// Przewija do elementu i stuka w niego.
@@ -189,93 +262,14 @@ final class AppSession {
         }
     }
 
-    /// Wstecz: pierwszy przycisk paska nawigacji (gest „szorowania” robi to samo w VoiceOver).
-    func goBack() {
-        let back = app.navigationBars.firstMatch.buttons.firstMatch
-        if back.waitForExistence(timeout: 5) {
-            back.tap()
-        }
-    }
-
-    /// Przycisk zakładki po etykiecie VoiceOver, a gdy go nie ma — po pozycji na pasku
-    /// (etykiety sprawdza osobno `SkeletonScreensTests.test01_placeholderTabs`).
-    func selectTab(_ label: String, index: Int, file: StaticString = #filePath, line: UInt = #line) {
-        let tab = app.tabBars.buttons.matching(NSPredicate(format: "label == %@", label)).firstMatch
-        if tab.waitForExistence(timeout: 5) {
-            tab.tap()
-            return
-        }
-        print("PROGRAMISTA-UI-ZAKLADKA brak etykiety „\(label)”, wybór po pozycji \(index)")
-        let byIndex = app.tabBars.buttons.element(boundBy: index)
-        if wait(byIndex, "zakładka nr \(index + 1)", file: file, line: line) {
-            byIndex.tap()
-        }
-    }
-
-    /// Nazwy widoków przeglądarki (pozycje menu „Widok”).
-    static let viewModeTitles = ["wg kanałów", "wg dni", "wg kategorii"]
-
-    /// Wybór widoku przeglądarki („wg kanałów”, „wg dni”, „wg kategorii”). Sprawdza skutek
-    /// (menu zamknięte, wybór „Widok” pokazuje nową pozycję) i ponawia raz, zanim zgłosi błąd:
-    /// na maszynach Codemagic dotknięcie pozycji menu raz nie zadziałało (menu zostało otwarte,
-    /// wybór bez zmian; krok 15).
-    func chooseViewMode(_ title: String, file: StaticString = #filePath, line: UInt = #line) {
-        let option = button(title)
-        for attempt in 1...2 {
-            // Po nieudanej próbie menu bywa nadal otwarte — wtedy tylko ponowne dotknięcie pozycji.
-            if !(option.exists && option.isHittable) {
-                tap("viewModePicker", "wybór widoku", file: file, line: line)
-            }
-            guard wait(option, "pozycja widoku „\(title)”", file: file, line: line) else { return }
-            option.tap()
-            if viewModeShows(title, option: option) { return }
-            print("PROGRAMISTA-UI-WIDOK próba \(attempt): po dotknięciu „\(title)” menu nadal otwarte albo wybór bez zmian (\(element("viewModePicker").label), \(element("viewModePicker").value as? String ?? "-"))")
-        }
-        XCTFail("Wybór widoku „\(title)” nie zadziałał w 2 próbach", file: file, line: line)
-    }
-
-    /// Menu „Widok” zamknięte i wybór pokazuje pozycję `title` (etykieta albo wartość). Jeśli
-    /// wybór nie pokazuje żadnej nazwy widoku, wystarcza zamknięte menu.
-    private func viewModeShows(_ title: String, option: XCUIElement, timeout: TimeInterval = 3) -> Bool {
-        let picker = element("viewModePicker")
-        let deadline = Date().addingTimeInterval(timeout)
-        repeat {
-            let menuClosed = !option.exists || !option.isHittable
-            if menuClosed {
-                let shown = "\(picker.label) \(picker.value as? String ?? "")"
-                if shown.contains(title) || !Self.viewModeTitles.contains(where: { shown.contains($0) }) {
-                    return true
-                }
-            }
-            RunLoop.current.run(until: Date().addingTimeInterval(0.25))
-        } while Date() < deadline
-        return false
+    /// Przesuwa treść ekranu w górę o `points` przeciągnięciem bez rozpędu (przewinięcie
+    /// o dokładną odległość, np. żeby wielowierszowy nagłówek był cały nad paskiem zakładek).
+    func dragContentUp(by points: CGFloat) {
+        let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -points)))
     }
 
     // MARK: - Wymiana z aplikacją
-
-    /// Transkrypt dostępności bieżącego ekranu z aplikacji (`nil` po przekroczeniu czasu).
-    func readTranscript(_ screen: String) -> String? {
-        send(["rodzaj": "transkrypt", "ekran": screen])
-    }
-
-    /// Wykonuje akcję niestandardową VoiceOver na elemencie o etykiecie (dokładnej albo jej początku).
-    @discardableResult
-    func performCustomAction(
-        _ action: String, on element: String,
-        file: StaticString = #filePath, line: UInt = #line
-    ) -> Bool {
-        guard let result = send(["rodzaj": "akcja", "element": element, "akcja": action]) else {
-            XCTFail("Brak odpowiedzi aplikacji na akcję „\(action)”", file: file, line: line)
-            return false
-        }
-        print("PROGRAMISTA-UI-AKCJA \(result)")
-        if !result.hasPrefix("WYKONANO") {
-            XCTFail(result, file: file, line: line)
-            return false
-        }
-        return true
-    }
 
     /// Zlecenie dla aplikacji i jej odpowiedź (`nil` po przekroczeniu czasu).
     func send(_ fields: [String: String], timeout: TimeInterval = 45) -> String? {
@@ -302,62 +296,5 @@ final class AppSession {
         }
         print("PROGRAMISTA-UI-KANAL brak odpowiedzi na zlecenie \(id) (\(fields))")
         return nil
-    }
-
-    // MARK: - Transkrypty, audyt, zrzuty
-
-    /// Zapisuje transkrypt ekranu i porównuje go ze wzorcem w repozytorium
-    /// (`ios/ProgramistaUITests/Transkrypty/<ekran>.txt`).
-    func checkTranscript(_ screen: String, file: StaticString = #filePath, line: UInt = #line) {
-        guard let text = readTranscript(screen).map(TranscriptVersion.normalized) else {
-            XCTFail("Brak transkryptu „\(screen)” z aplikacji", file: file, line: line)
-            print("PROGRAMISTA-TRANSKRYPT-AWARYJNY \(screen)")
-            print(app.debugDescription)
-            return
-        }
-        try? FileManager.default.createDirectory(at: Paths.transcriptOutput, withIntermediateDirectories: true)
-        try? text.write(to: Paths.transcriptOutput.appendingPathComponent("\(screen).txt"), atomically: true, encoding: .utf8)
-        let reference = Paths.transcripts.appendingPathComponent("\(screen).txt")
-        if TranscriptMode.isRecording {
-            try? FileManager.default.createDirectory(at: Paths.transcripts, withIntermediateDirectories: true)
-            try? text.write(to: reference, atomically: true, encoding: .utf8)
-            print("PROGRAMISTA-TRANSKRYPT \(screen): nagrany")
-            return
-        }
-        guard let expected = try? String(contentsOf: reference, encoding: .utf8) else {
-            XCTFail("Brak wzorca transkryptu „\(screen)” (Transkrypty/\(screen).txt). Nagraj go: transkrypty=nagraj.", file: file, line: line)
-            print("PROGRAMISTA-TRANSKRYPT \(screen): brak wzorca")
-            return
-        }
-        let difference = TranscriptDifference.lines(expected: expected, actual: text)
-        if difference.isEmpty {
-            print("PROGRAMISTA-TRANSKRYPT \(screen): zgodny")
-        } else {
-            print("PROGRAMISTA-TRANSKRYPT \(screen): RÓŻNICA\n" + difference.joined(separator: "\n"))
-            XCTFail("Transkrypt „\(screen)” różni się od wzorca:\n" + difference.joined(separator: "\n"), file: file, line: line)
-        }
-    }
-
-    /// `performAccessibilityAudit` bieżącego ekranu z wyjątkami z `AuditExceptions`.
-    func audit(_ screen: String, file: StaticString = #filePath, line: UInt = #line) {
-        AccessibilityAudit.run(app: app, screen: screen, file: file, line: line)
-    }
-
-    func screenshot(_ name: String) {
-        try? FileManager.default.createDirectory(at: Paths.screenshots, withIntermediateDirectories: true)
-        let shot = XCUIScreen.main.screenshot()
-        try? shot.pngRepresentation.write(to: Paths.screenshots.appendingPathComponent("\(name).png"))
-        let attachment = XCTAttachment(screenshot: shot)
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        XCTContext.runActivity(named: "Zrzut \(name)") { activity in
-            activity.add(attachment)
-        }
-    }
-
-    /// Transkrypt i audyt ekranu naraz — standard dla każdego ekranu.
-    func checkScreen(_ screen: String, file: StaticString = #filePath, line: UInt = #line) {
-        checkTranscript(screen, file: file, line: line)
-        audit(screen, file: file, line: line)
     }
 }

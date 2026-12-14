@@ -18,9 +18,29 @@ enum TestBackend {
     }()
 
     static var interpreter: PythonInterpreter { shared.interpreter }
+
+    /// Wspólne przygotowanie dla wszystkich klas (`setUp`): start środowiska i aktualizacja
+    /// paczek dostawców bez wymuszenia, jak aplikacja przy starcie — raz na proces, bez względu
+    /// na to, która klasa biegnie pierwsza. Błąd serwisu przy aktualizacji trafia tylko do logu:
+    /// klasy działają wtedy na paczkach wbudowanych i same pomijają testy na żywych serwisach.
+    static func prepare() async throws {
+        try await preparation.value
+    }
+
+    private static let preparation = Task {
+        _ = try await shared.startup.run()
+        do {
+            let update = try await TestLog.timed("przygotowanie_update_providers_s") {
+                try await shared.updateProviders(forceCheck: false)
+            }
+            TestLog.note("PRZYGOTOWANIE", update.message)
+        } catch let error as BridgeError where Live.isServiceSide(error) {
+            TestLog.note("PRZYGOTOWANIE", "aktualizacja dostawców: serwis niedostępny (\(error.code)): \(error.message)")
+        }
+    }
 }
 
-/// Pomiary i odpowiedzi do logu przebiegu CI (wiersze `PROGRAMISTA-…`).
+/// Pomiary i odpowiedzi do logu przebiegu (wiersze `PROGRAMISTA-…`).
 enum TestLog {
     static func metric(_ name: String, _ value: Double) {
         print(String(format: "PROGRAMISTA-METRYKA %@=%.3f", name, value))
@@ -51,8 +71,8 @@ enum TestLog {
 ///   test jest pomijany z opisem.
 /// - Błąd aplikacji: każdy inny kod (`bad_args`, `bad_response`, `transport`, `internal`,
 ///   `storage`, `io` i pozostałe) — test kończy się niepowodzeniem.
-/// - Znane usterki dostawców po stronie autora (dziennik, krok 3): Radio Gdańsk,
-///   Radio Poznań, TOK FM, wPolsce24, TV Puls — pomijane z góry.
+/// - Znane usterki dostawców po stronie autora: Radio Gdańsk, Radio Poznań, TOK FM,
+///   wPolsce24, TV Puls — pomijane z góry.
 enum Live {
     static let knownBroken = ["gdańsk", "poznań", "tok fm", "wpolsce", "puls"]
 

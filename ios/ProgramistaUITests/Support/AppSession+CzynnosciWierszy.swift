@@ -1,12 +1,11 @@
 import XCTest
 
-/// Pomocnicze kroki testów interfejsu: czynności na wierszach, linie transkryptu.
+/// Czynności na wierszach: przesunięcie w bok, menu kontekstowe, akcje nazwane (pokrętło
+/// „Czynności” VoiceOver) i porównanie akcji elementu wiersza z oczekiwanymi.
 extension AppSession {
     /// Akcje elementu wiersza z odczytu w aplikacji (to dostaje VoiceOver, z akcjami
     /// dziedziczonymi z komórki listy).
     struct RowActionCounts {
-        /// Publiczne `accessibilityCustomActions` o danej nazwie.
-        let declared: Int
         /// Niepubliczne `_accessibilityCustomActions` o danej nazwie (z nich korzysta VoiceOver).
         let runtime: Int
         /// Wszystkie akcje elementu (dowolna nazwa); -1 — brak w odpowiedzi.
@@ -25,10 +24,9 @@ extension AppSession {
         }
     }
 
-    /// Akcje elementu wiersza (`akcje-wiersza`): odpowiedź aplikacji do logu z prefiksem
-    /// `PROGRAMISTA-AKCJE` (podsumowanie przebiegu) i liczby do sprawdzeń.
-    @discardableResult
-    func printRowActions(_ title: String, row identifier: String, action: String) -> RowActionCounts? {
+    /// Akcje elementu wiersza (zlecenie `akcje-wiersza`): odpowiedź aplikacji do logu
+    /// z prefiksem `PROGRAMISTA-AKCJE` i liczby do sprawdzeń.
+    private func rowActions(_ title: String, row identifier: String, action: String) -> RowActionCounts? {
         guard let text = send(["rodzaj": "akcje-wiersza", "element": identifier, "akcja": action]) else {
             print("PROGRAMISTA-AKCJE \(title) brak odpowiedzi aplikacji")
             return nil
@@ -46,32 +44,49 @@ extension AppSession {
                 names = Self.actionNames(fromAllLine: line)
             }
         }
-        guard element.count >= 2 else { return nil }
-        var counts = RowActionCounts(declared: element[element.count - 2], runtime: element[element.count - 1])
-        counts.allOnElement = everything
-        counts.allNames = names
-        return counts
+        guard let runtime = element.last else { return nil }
+        return RowActionCounts(runtime: runtime, allOnElement: everything, allNames: names)
     }
 
-    /// Akcje elementu wiersza jak przy VoiceOver — dokładnie te nazwy, w tej kolejności
-    /// (każda akcja raz; nic nie dokłada drugiej pozycji). Zwraca liczby do dalszych sprawdzeń.
-    @discardableResult
+    /// Akcje elementu wiersza — dokładnie te nazwy, w tej kolejności (każda akcja raz; nic nie
+    /// dokłada drugiej pozycji). Jak przy VoiceOver są to akcje nazwane w kolejności menu
+    /// kontekstowego; bez VoiceOver — akcja przycisku przesunięcia w bok. Pusta lista: wiersz
+    /// bez żadnej akcji (np. program, który trwa).
     func assertRowActions(
         _ title: String, row identifier: String, expected: [String],
         file: StaticString = #filePath, line: UInt = #line
-    ) -> RowActionCounts? {
-        let counts = printRowActions(title, row: identifier, action: expected.first ?? "-")
+    ) {
+        let counts = rowActions(title, row: identifier, action: expected.first ?? "-")
         print("PROGRAMISTA-AKCJE-WYNIK \(title): \(counts?.allNames ?? []) (oczekiwane \(expected))")
         XCTAssertEqual(counts?.allOnElement, expected.count, "\(title): liczba akcji na elemencie wiersza", file: file, line: line)
         XCTAssertEqual(counts?.allNames ?? [], expected, "\(title): akcje elementu wiersza i ich kolejność", file: file, line: line)
-        if !expected.isEmpty {
-            XCTAssertEqual(counts?.runtime, 1, "\(title): „\(expected[0])” dokładnie raz", file: file, line: line)
-        }
-        return counts
+        XCTAssertEqual(counts?.runtime, expected.isEmpty ? 0 : 1, "\(title): „\(expected.first ?? "-")” na elemencie wiersza", file: file, line: line)
     }
 
-    /// Akcja z menu kontekstowego wiersza (przytrzymanie; z VoiceOver — stuknięcie dwukrotne
+    /// Akcja przycisku przesunięcia w bok (bez VoiceOver).
+    @discardableResult
+    func performSwipeAction(
+        _ action: String, on identifier: String, _ description: String,
+        file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        let row = element(identifier)
+        guard wait(row, description, file: file, line: line) else { return false }
+        row.swipeLeft()
+        let button = self.button(action)
+        guard wait(button, "przycisk przesunięcia „\(action)” — \(description)", file: file, line: line) else {
+            return false
+        }
+        button.tap()
+        return true
+    }
+
+    /// Otwiera menu kontekstowe wiersza przytrzymaniem (z VoiceOver — stuknięcie dwukrotne
     /// z przytrzymaniem).
+    func openContextMenu(on row: XCUIElement) {
+        row.press(forDuration: Self.pressDuration)
+    }
+
+    /// Akcja z menu kontekstowego wiersza.
     @discardableResult
     func performContextMenuAction(
         _ action: String, on identifier: String, _ description: String,
@@ -79,7 +94,7 @@ extension AppSession {
     ) -> Bool {
         let row = element(identifier)
         guard wait(row, description, file: file, line: line) else { return false }
-        row.press(forDuration: 1.2)
+        openContextMenu(on: row)
         let button = self.button(action)
         guard wait(button, "pozycja menu kontekstowego „\(action)” — \(description)", timeout: 8, file: file, line: line) else {
             return false
@@ -88,11 +103,22 @@ extension AppSession {
         return true
     }
 
-    /// Linie transkryptu bieżącego ekranu zawierające tekst (do logu).
-    func transcriptLines(_ screen: String, containing texts: [String]) -> [String] {
-        let transcript = readTranscript(screen) ?? ""
-        return transcript.split(separator: "\n").map(String.init).filter { line in
-            texts.contains { line.contains($0) }
+    /// Wykonuje akcję nazwaną VoiceOver (pokrętło „Czynności”) na elemencie o etykiecie
+    /// (dokładnej albo jej początku).
+    @discardableResult
+    func performCustomAction(
+        _ action: String, on element: String,
+        file: StaticString = #filePath, line: UInt = #line
+    ) -> Bool {
+        guard let result = send(["rodzaj": "akcja", "element": element, "akcja": action]) else {
+            XCTFail("Brak odpowiedzi aplikacji na akcję „\(action)”", file: file, line: line)
+            return false
         }
+        print("PROGRAMISTA-UI-AKCJA \(result)")
+        if !result.hasPrefix("WYKONANO") {
+            XCTFail(result, file: file, line: line)
+            return false
+        }
+        return true
     }
 }

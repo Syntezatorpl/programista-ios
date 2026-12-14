@@ -3,23 +3,25 @@ import ProgramistaKit
 import XCTest
 @testable import Programista
 
-/// Testy integracyjne kroku 6 na symulatorze: prawdziwy osadzony CPython przez
-/// `PythonBackend` (typowany `Backend` z ProgramistaKit nad `PythonTransport`).
+/// Most na symulatorze: prawdziwy osadzony CPython przez `PythonBackend` (typowany `Backend`
+/// z ProgramistaKit nad `PythonTransport`) — start, ping, cache SQLite, HTTPS, pobranie paczek,
+/// listy, ulubione, ustawienia, analiza udogodnień, współbieżność, anulowanie i błędy.
+/// Ramówki i szczegóły na żywych serwisach sprawdzają testy ekranów (`ScheduleScreensIntegrationTests`,
+/// `AccessibilitySearchIntegrationTests`). Testy zależne od żywych serwisów odróżniają „serwis
+/// niedostępny” od błędu aplikacji (`Live`). Serwer wyszukiwania autora jest zablokowany
+/// (`TestBackend.blockedHubURL`).
 ///
-/// Testy z kroku 2 (ping, cache SQLite, HTTPS, pobranie paczek) są przeniesione na
-/// nowe zaplecze. Testy zależne od żywych serwisów odróżniają „serwis niedostępny”
-/// od błędu aplikacji (`Live`). Serwer wyszukiwania autora jest zablokowany
-/// (`TestBackend.blockedHubURL`): wyszukiwanie sprawdzane jest wyłącznie lokalnie.
-///
-/// Każdy pomiar trafia do wiersza `PROGRAMISTA-METRYKA` w logu przebiegu CI.
-/// XCTest wykonuje metody w kolejności nazw (test01…, test02…).
+/// Każdy pomiar trafia do wiersza `PROGRAMISTA-METRYKA` w logu przebiegu. XCTest wykonuje
+/// metody w kolejności nazw (test01…, test02…); start interpretera i środowiska mierzy
+/// wspólne przygotowanie (`TestBackend.prepare`), a test01–test03 sprawdzają jego wynik.
 final class PythonBackendIntegrationTests: XCTestCase {
     private var backend: PythonBackend { TestBackend.shared }
     private var environment: AppEnvironment { TestBackend.shared.environment }
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         continueAfterFailure = true
+        try await TestBackend.prepare()
     }
 
     // MARK: - Start
@@ -40,7 +42,9 @@ final class PythonBackendIntegrationTests: XCTestCase {
         }
         XCTAssertTrue(ping.pythonVersion.hasPrefix("3.13."), ping.pythonVersion)
         XCTAssertEqual(ping.platform, "ios")
-        XCTAssertEqual(ping.coreVersion, "0.2.0")
+        XCTAssertNotNil(ping.coreVersion.range(of: #"^[0-9]+\.[0-9]+\.[0-9]+"#, options: .regularExpression), "wersja rdzenia: \(ping.coreVersion)")
+        let diagnostics = try await backend.diagnostics()
+        XCTAssertEqual(diagnostics.app.coreVersion, ping.coreVersion, "ta sama wersja rdzenia w ping i diagnostics")
         XCTAssertTrue(ping.lxmlShimActive, "na iOS nie ma lxml, obejście powinno być aktywne")
         XCTAssertTrue(ping.sslCertFileSetByBridge, "SSL_CERT_FILE: \(ping.sslCertFile ?? "brak")")
         XCTAssertTrue(ping.sslCertFile?.hasSuffix("/app_packages/certifi/cacert.pem") ?? false, ping.sslCertFile ?? "brak")
@@ -95,8 +99,7 @@ final class PythonBackendIntegrationTests: XCTestCase {
         XCTAssertTrue(result.urllib.ok, "urllib: \(result.urllib.error ?? "-")")
     }
 
-    /// Sedno wariantu A: pobranie paczek dostawców do katalogu zapisywalnego i załadowanie
-    /// pobranego kodu (z kroku 2, teraz przez typowane zaplecze).
+    /// Pobranie paczek dostawców do katalogu zapisywalnego i załadowanie pobranego kodu.
     func test06_updateProvidersDownloadsAndLoadsPacks() async throws {
         let before = try await backend.listSources(kind: .radio, forceRefresh: false)
         TestLog.metric("stacje_radiowe_przed", Double(before.count))
@@ -123,7 +126,7 @@ final class PythonBackendIntegrationTests: XCTestCase {
         XCTAssertGreaterThan(after.count, 6, "więcej stacji niż 6 wbudowanych")
     }
 
-    // MARK: - Listy, ramówki, szczegóły
+    // MARK: - Listy
 
     func test07_listsOfStationsAndDays() async throws {
         let radioDays = try await TestLog.timed("list_days_radio_s") { try await backend.listDays(kind: .radio, forceRefresh: false, pastDays: false) }
@@ -157,28 +160,7 @@ final class PythonBackendIntegrationTests: XCTestCase {
         }
     }
 
-    func test08_scheduleAndDetailsForTvStation() async throws {
-        var problems: [String] = []
-        let item = try await Live.scheduleAndDetails(
-            kind: .tv, preferred: ["TVP 1", "TVP 2", "Polsat", "TVN"], backend: backend, problems: &problems
-        )
-        if item == nil {
-            throw XCTSkip("Żadna stacja TV nie dała ramówki: \(problems.joined(separator: " | "))")
-        }
-    }
-
-    func test09_scheduleAndDetailsForRadioStation() async throws {
-        var problems: [String] = []
-        let item = try await Live.scheduleAndDetails(
-            kind: .radio, preferred: ["Polskie Radio Jedynka", "Jedynka", "Trójka", "RMF FM", "Radio ZET"],
-            backend: backend, problems: &problems
-        )
-        if item == nil {
-            throw XCTSkip("Żadna stacja radiowa nie dała ramówki: \(problems.joined(separator: " | "))")
-        }
-    }
-
-    // MARK: - Ulubione, ustawienia, wyszukiwanie lokalne
+    // MARK: - Ulubione i ustawienia
 
     func test10_favoritesAddListRemove() async throws {
         let radio = try await backend.listSources(kind: .radio, forceRefresh: false)
@@ -208,25 +190,6 @@ final class PythonBackendIntegrationTests: XCTestCase {
         XCTAssertEqual(reread, changed, "zapisane w settings.json")
         let restored = try await backend.updateSettings(SettingsUpdate(searchKindFilters: .init(archive: original.searchKindFilters.archive)))
         XCTAssertEqual(restored, original)
-    }
-
-    func test12_localSearchAfterViewingSchedule() async throws {
-        var problems: [String] = []
-        let viewed = try await Live.scheduleAndDetails(kind: .radio, preferred: ["Polskie Radio Jedynka", "Jedynka"], backend: backend, problems: &problems)
-        guard let item = viewed else {
-            throw XCTSkip("Brak obejrzanej ramówki do wyszukania: \(problems.joined(separator: " | "))")
-        }
-        let word = String(item.title.split(separator: " ").max { $0.count < $1.count } ?? Substring(item.title))
-        let results = try await TestLog.timed("search_lokalne_s") { try await backend.search(query: word, kinds: [.radio]) }
-        TestLog.note("WYSZUKIWANIE", "„\(word)”: \(results.statusText); \(results.warning ?? "-")")
-        XCTAssertEqual(results.mode, .local, "serwer autora zablokowany — wyniki z lokalnego indeksu")
-        XCTAssertNotNil(results.warning, "ostrzeżenie o braku połączenia z serwerem wyszukiwania")
-        XCTAssertGreaterThan(results.count, 0, "obejrzana ramówka jest w lokalnym indeksie")
-        let searchId = try XCTUnwrap(results.searchId)
-        let source = try XCTUnwrap(results.sources.first)
-        let day = try XCTUnwrap(results.days.first?.day)
-        let schedule = try await backend.searchSchedule(searchId: searchId, source: source, day: day)
-        XCTAssertEqual(schedule.searchId, searchId)
     }
 
     // MARK: - Analiza udogodnień

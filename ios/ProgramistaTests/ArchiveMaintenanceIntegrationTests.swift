@@ -3,21 +3,19 @@ import ProgramistaKit
 import XCTest
 @testable import Programista
 
-/// Krok 10: ekrany Programów archiwalnych, menu Dane i Pomoc na prawdziwym moście —
-/// te same modele, które rysuje interfejs (`ArchiveModel` → `ProgramListModel` →
-/// `ProgramDetailsModel`, `MaintenanceModel`, `AboutModel`, `LogViewerModel`,
-/// `FeedbackFormModel`). Błędy serwisów nie wywracają testu (`Live`), błędy aplikacji — tak.
+/// Ekrany Programów archiwalnych, menu Dane i Pomoc na prawdziwym moście — te same modele,
+/// które rysuje interfejs (`ArchiveModel` → `ProgramListModel` → `ProgramDetailsModel`,
+/// `MaintenanceModel`, `AboutModel`, `LogViewerModel`, `FeedbackFormModel`). Błędy serwisów
+/// nie wywracają testu (`Live`), błędy aplikacji — tak.
 ///
-/// Kolejność klas: według nazw, więc ta klasa może biec przed
-/// `PythonBackendIntegrationTests`. Nie zakłada więc pobranych paczek (archiwum ma
-/// dostawcę wbudowanego w rdzeń) i nie czyści cache: `clear_cache` na prawdziwym moście
-/// zmusiłby kolejne klasy do ponownego pobierania z sieci. Czyszczenie sprawdzają testy
-/// mostu w Pythonie (krok 3) i testy modelu w pakiecie. Aktualizacja dostawców tutaj nie
-/// psuje kolejnych klas (`test06` kroku 6 nie zakłada pierwszego pobrania).
+/// Klasa nie czyści cache: `clear_cache` na prawdziwym moście zmusiłby pozostałe klasy do
+/// ponownego pobierania z sieci. Czyszczenie sprawdzają testy mostu w Pythonie i testy
+/// modelu w pakiecie.
 final class ArchiveMaintenanceIntegrationTests: XCTestCase {
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         continueAfterFailure = true
+        try await TestBackend.prepare()
     }
 
     @MainActor
@@ -35,7 +33,6 @@ final class ArchiveMaintenanceIntegrationTests: XCTestCase {
         XCTAssertEqual(years, years.sorted(by: >), "lata od najnowszego, jak na desktopie")
         XCTAssertEqual(archive.monthRows(in: 1995).count, 12)
 
-        // Ten sam dzień co w pomiarach kroku 4.
         let march = ArchiveModel.MonthKey(year: 1995, month: 3)
         let started = TestLog.now()
         await archive.loadDaysIfNeeded(in: march)
@@ -111,9 +108,8 @@ final class ArchiveMaintenanceIntegrationTests: XCTestCase {
         XCTAssertEqual(announcer.texts.last, update.message, "wynik ręcznej aktualizacji ogłoszony")
         XCTAssertEqual(maintenance.updateRows.count, update.updated.count)
         XCTAssertTrue(maintenance.loadErrorRows.isEmpty, "błędy ładowania: \(maintenance.loadErrorRows.map(\.accessibilityLabel))")
-        // Krok 11 (kontrakt 4): listy wczytują się ponownie tylko po nowych paczkach; przy
-        // „Dostawcy są aktualni.” most niczego nie unieważnia, a aplikacja niczego nie przeładowuje
-        // (pełny przebieg 12 na Codemagic: paczki były już aktualne, `changed: false`).
+        // Listy wczytują się ponownie tylko po nowych paczkach: przy „Dostawcy są aktualni.”
+        // most niczego nie unieważnia, a aplikacja niczego nie przeładowuje.
         XCTAssertEqual(context.dataRevision, update.changed ? 1 : 0, "listy zakładek wczytają się ponownie tylko po zmianie paczek")
         for row in maintenance.providerRows {
             XCTAssertFalse(row.accessibilityLabel.isEmpty)
@@ -131,7 +127,8 @@ final class ArchiveMaintenanceIntegrationTests: XCTestCase {
         let versions = about.versionRows.map(\.text)
         XCTAssertEqual(versions.count, 3, "\(versions)")
         XCTAssertEqual(versions.first, "Aplikacja: wersja \(environment.appVersion)")
-        XCTAssertTrue(versions.contains("Rdzeń z wersji na komputery: 0.2.0"), "\(versions)")
+        let core = try await TestBackend.shared.ping().coreVersion
+        XCTAssertTrue(versions.contains("Rdzeń z wersji na komputery: \(core)"), "\(versions)")
         XCTAssertTrue(versions.last?.hasPrefix("Python 3.13.") == true, "\(versions)")
 
         let log = try XCTUnwrap(about.currentLog, "plik logu bieżącego uruchomienia")
@@ -153,13 +150,13 @@ final class ArchiveMaintenanceIntegrationTests: XCTestCase {
         let form = FeedbackFormModel(context: context)
         await form.loadLogFilesIfNeeded()
         XCTAssertFalse(form.logFileRows.isEmpty, "pliki logów do wyboru")
-        form.title = "Test integracyjny kroku 10"
+        form.title = "Test integracyjny formularza zgłoszenia"
         form.descriptionText = "Zgłoszenie przygotowane w teście; nie jest nigdzie wysyłane."
         let result = await form.prepare()
         let problem = form.state.error?.message ?? form.validationMessage ?? "-"
         let prepared = try XCTUnwrap(result, problem)
         XCTAssertTrue(prepared.subject.hasPrefix("Programista iOS: "), prepared.subject)
-        XCTAssertTrue(prepared.text.contains("Test integracyjny kroku 10"))
+        XCTAssertTrue(prepared.text.contains("Test integracyjny formularza zgłoszenia"))
         XCTAssertNotNil(prepared.log, "dołączony log")
         for path in prepared.attachments {
             XCTAssertTrue(FileManager.default.fileExists(atPath: path), "plik do arkusza udostępniania: \(path)")

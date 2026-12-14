@@ -3,16 +3,15 @@ import ProgramistaKit
 import XCTest
 @testable import Programista
 
-/// Krok 7: ekrany Telewizji i Radia na prawdziwym moście — te same modele, które rysuje
-/// interfejs (`ScheduleBrowserModel` → `StationDaysModel` / `DayStationsModel` →
-/// `ProgramListModel` → `ProgramDetailsModel`), w obu widokach: „wg kanałów”
-/// i „wg dni”. Błędy serwisów nie wywracają testu (`Live`), błędy aplikacji — tak.
-/// Klasa uruchamia się po `PythonBackendIntegrationTests` (kolejność nazw), więc
-/// paczki dostawców są już pobrane.
+/// Ekrany Telewizji i Radia na prawdziwym moście — te same modele, które rysuje interfejs
+/// (`ScheduleBrowserModel` → `StationDaysModel` / `DayStationsModel` → `ProgramListModel` →
+/// `ProgramDetailsModel`), w obu widokach: „wg kanałów” i „wg dni”. Błędy serwisów nie
+/// wywracają testu (`Live`), błędy aplikacji — tak.
 final class ScheduleScreensIntegrationTests: XCTestCase {
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         continueAfterFailure = true
+        try await TestBackend.prepare()
     }
 
     @MainActor

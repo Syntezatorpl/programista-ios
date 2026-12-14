@@ -1,8 +1,8 @@
 import XCTest
 
-/// Zakładka Radio na atrapie (krok 7): oba widoki i wszystkie poziomy nawigacji,
-/// ulubione przyciskiem przesunięcia (dla VoiceOver akcja niestandardowa). Transkrypt
-/// i audyt każdego ekranu.
+/// Zakładka Radio na atrapie: oba widoki i wszystkie poziomy nawigacji, ulubione przyciskiem
+/// przesunięcia (jak przy VoiceOver — `FavoriteRowActionsTests`). Transkrypt i audyt każdego
+/// ekranu.
 final class RadioScreensTests: XCTestCase {
     override func setUp() {
         super.setUp()
@@ -13,20 +13,20 @@ final class RadioScreensTests: XCTestCase {
     func test01_byChannelDownToDetails() {
         let session = AppSession(tab: "radio")
         session.launch()
-        let jedynka = session.element("stacja:polskieradio/jedynka")
+        let jedynka = session.element(Row.jedynka)
         session.wait(jedynka, "Polskie Radio Jedynka")
         session.checkScreen("radio-wg-kanalow")
 
-        session.performSwipeAction("Dodaj do ulubionych", on: "stacja:polskieradio/jedynka", "Polskie Radio Jedynka")
+        session.performSwipeAction("Dodaj do ulubionych", on: Row.jedynka, "Polskie Radio Jedynka")
         session.waitForLabel(jedynka, "label == %@", "Polskie Radio Jedynka, ulubiona")
-        session.performSwipeAction("Usuń z ulubionych", on: "stacja:polskieradio/jedynka", "Polskie Radio Jedynka, ulubiona")
+        session.performSwipeAction("Usuń z ulubionych", on: Row.jedynka, "Polskie Radio Jedynka, ulubiona")
         session.waitForLabel(jedynka, "label == %@", "Polskie Radio Jedynka")
 
-        session.tap("stacja:polskieradio/jedynka", "Polskie Radio Jedynka")
-        session.wait(session.element("dzien:2026-12-08"), "dzień dzisiejszy Jedynki")
+        session.tap(Row.jedynka, "Polskie Radio Jedynka")
+        session.wait(session.element(Row.today), "dzień dzisiejszy Jedynki")
         session.checkScreen("radio-stacja-dni")
 
-        session.tap("dzien:2026-12-08", "dzień dzisiejszy")
+        session.tap(Row.today, "dzień dzisiejszy")
         session.wait(session.element("program:06:00|Sygnały dnia|0"), "pierwsza audycja")
         session.checkScreen("radio-programy")
 
@@ -41,7 +41,7 @@ final class RadioScreensTests: XCTestCase {
     func test02_byDay() {
         let session = AppSession(tab: "radio")
         session.launch()
-        session.wait(session.element("stacja:polskieradio/jedynka"), "Polskie Radio Jedynka")
+        session.wait(session.element(Row.jedynka), "Polskie Radio Jedynka")
         session.chooseViewMode("wg dni")
         session.wait(session.element("dzien:2026-12-10"), "trzeci dzień radia")
         session.checkScreen("radio-wg-dni")

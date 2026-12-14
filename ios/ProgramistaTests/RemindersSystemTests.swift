@@ -6,7 +6,7 @@ import UserNotifications
 import XCTest
 @testable import Programista
 
-/// Krok 16b: część systemowa przypomnień na symulatorze (`docs/ios/powiadomienia.md`, 11.2):
+/// Część systemowa przypomnień na symulatorze (`docs/ios/powiadomienia.md`):
 /// wyzwalacz kalendarzowy w strefie `Europe/Warsaw` przy innej strefie procesu, próba limitu
 /// oczekujących powiadomień, kategorie i treść żądań adaptera, klucze `Info.plist` sprawdzania
 /// w tle, adapter `BGTaskScheduler` i zgodność reguły wbudowanej czasu polskiego z bazą stref
@@ -19,11 +19,11 @@ final class RemindersSystemTests: XCTestCase {
         ISO8601DateFormatter().date(from: text)!
     }
 
-    // MARK: wyzwalacz (6.3)
+    // MARK: wyzwalacz
 
     /// `nextTriggerDate()` wyzwalacza zbudowanego dla Warszawy jest tą samą bezwzględną chwilą,
     /// gdy proces działa w innej strefie (zima i lato). Gdyby system pominął strefę ze składników
-    /// daty, adapter musiałby przejść na `UNTimeIntervalNotificationTrigger` (projekt, 6.3).
+    /// daty, adapter musiałby przejść na `UNTimeIntervalNotificationTrigger`.
     func test01_calendarTriggerKeepsWarsawInstantInOtherZones() {
         let originalTZ = ProcessInfo.processInfo.environment["TZ"]
         let originalDefault = NSTimeZone.default
@@ -63,15 +63,15 @@ final class RemindersSystemTests: XCTestCase {
         XCTAssertEqual(PolishTimeZone.standard.date(day: day, time: time), cases[1].1)
     }
 
-    // MARK: limit oczekujących (6.2)
+    // MARK: limit oczekujących
 
     // Próba limitu (70 żądań, odczyt oczekujących) i zapis przez adapter z odczytem skrótu są
     // w `RemindersScreensTests.test11_systemPermissionDialog` (zlecenie `proba-powiadomien`,
     // w procesie aplikacji po zgodzie z okna systemu): w gospodarzu testów jednostkowych bez
-    // zgody system przyjmuje żądania bez błędu, ale żadnego nie zatrzymuje (przebieg 25:
-    // 70 dodanych, 0 oczekujących).
+    // zgody system przyjmuje żądania bez błędu, ale żadnego nie zatrzymuje (70 dodanych,
+    // 0 oczekujących).
 
-    // MARK: kategorie i treść żądań (6.9, 6.10)
+    // MARK: kategorie i treść żądań
 
     func test03_categoriesAndRequestContent() async throws {
         UserNotificationScheduler.registerCategories(center: center)
@@ -121,7 +121,7 @@ final class RemindersSystemTests: XCTestCase {
         print("PROGRAMISTA-POWIADOMIENIA zgoda w gospodarzu testów: \(state.rawValue)")
     }
 
-    // MARK: sprawdzanie w tle (6.6)
+    // MARK: sprawdzanie w tle
 
     /// Klucze `Info.plist` w paczce aplikacji (gospodarz testów) i adapter `BGTaskScheduler`.
     /// Na symulatorze `submit` zwykle kończy się błędem „niedostępne” — wynik trafia do logu.
@@ -154,11 +154,11 @@ final class RemindersSystemTests: XCTestCase {
         XCTAssertFalse(afterCancel.contains { $0.identifier == BackgroundRefreshIdentifiers.task })
     }
 
-    // MARK: czas polski (6.3)
+    // MARK: czas polski
 
     /// Reguła wbudowana w pakiet (UTC+1, letni UTC+2 od ostatniej niedzieli marca do ostatniej
     /// niedzieli października, zmiana o 01:00 UTC) zgadza się z bazą stref iOS co godzinę przez
-    /// lata 2024–2032 (krok 16a sprawdził to na Linuksie).
+    /// lata 2024–2032 (to samo sprawdzają testy pakietu na Linuksie).
     func test06_builtInPolishTimeMatchesSystemZone() {
         XCTAssertTrue(PolishTimeZone.standard.usesSystemZone)
         let start = utc("2024-01-01T00:00:00Z")

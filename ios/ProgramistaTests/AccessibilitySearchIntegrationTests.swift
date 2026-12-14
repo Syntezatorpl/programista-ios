@@ -3,7 +3,7 @@ import ProgramistaKit
 import XCTest
 @testable import Programista
 
-/// Krok 9: zakładki udogodnień i Szukaj na prawdziwym moście — te same modele, które
+/// Zakładki udogodnień i Szukaj na prawdziwym moście — te same modele, które
 /// rysuje interfejs (`AccessibilityTabModel`, `SearchModel`, `ProgramListModel`,
 /// `ProgramDetailsModel`). Błędy serwisów nie wywracają testu (`Live`), błędy aplikacji — tak.
 ///
@@ -11,33 +11,23 @@ import XCTest
 /// wyszukiwanie sprawdza ścieżkę bez sieci: lokalny indeks obejrzanych ramówek, ostrzeżenie
 /// i tekst „w pobranych danych”. Do serwera wyszukiwania nie idzie żadne zapytanie.
 ///
-/// Klasa biegnie przed `PythonBackendIntegrationTests` (kolejność nazw), więc sama dba
-/// o paczki dostawców (`update_providers` bez wymuszenia, jak aplikacja przy starcie).
 /// Analiza udogodnień sięga do stron nadawców i plików EPG TV Puls (jak desktop przy
 /// starcie); po `analysisLimit` sekundach jest przerywana, a test pomijany z opisem.
 final class AccessibilitySearchIntegrationTests: XCTestCase {
-    /// Najdłuższy czas analizy w teście (na komputerze na zimno około 35 s).
-    /// Krok 11: było 90 s — w przebiegach Codemagic analiza trwała 47 s, 66 s i raz ponad 90 s
-    /// (test pominięty). 180 s z zapasem na wolniejszą sieć; dłużej tylko wtedy, gdy sieć zawodzi.
+    /// Najdłuższy czas analizy w teście (na komputerze na zimno około 35 s, na symulatorze
+    /// zwykle 40–70 s, czasem ponad 90 s). 180 s z zapasem na wolniejszą sieć; dłużej tylko
+    /// wtedy, gdy sieć zawodzi.
     private let analysisLimit: Double = 180
 
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         continueAfterFailure = true
+        try await TestBackend.prepare()
     }
 
     @MainActor
     func test40_accessibilityTabAnalysisListsAndLabels() async throws {
         let backend = TestBackend.shared
-        do {
-            let update = try await TestLog.timed("update_providers_krok9_s") { try await backend.updateProviders(forceCheck: false) }
-            TestLog.note("UPDATE", update.message)
-        } catch {
-            if let problem = Live.serviceProblem(error, context: "update_providers") {
-                throw XCTSkip(problem)
-            }
-            return
-        }
         let announcer = RecordingAnnouncer()
         let context = ModelContext(backend: backend, announcer: announcer)
         let model = AccessibilityTabModel(context: context)
