@@ -1,6 +1,6 @@
 # Kontrole skryptów przebiegu na Macu (ios/ci/) na Linuksie: błąd w skrypcie wychodzi
 # przy pull requeście, a nie dopiero w przebiegu na Macu. Uruchamia się tylko przy zmianach
-# tych plików (filtr paths), około 1 minuty. Opis: docs/ios/mac-lokalnie.md.
+# tych plików (filtr paths), około 1 minuty. Opis: docs/ios/budowanie-i-testy.md.
 name: ios-ci-scripts
 
 on:

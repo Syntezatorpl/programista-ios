@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Przebieg na Macu: wszystkie kroki ios/ci/macos-ci.sh po kolei — symulator, testy z audytem
 # dostępności i transkryptami, budowanie na urządzenie bez podpisu, plik IPA.
-# Opis: docs/ios/mac-lokalnie.md.
+# Opis: docs/ios/budowanie-i-testy.md.
 #
 #   bash ios/ci/lokalnie.sh [opcje]
 #

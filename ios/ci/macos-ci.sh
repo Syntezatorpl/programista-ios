@@ -2,7 +2,7 @@
 # Budowanie i testy aplikacji iOS na macOS: symulator, testy (most, paczki dostawców,
 # interfejs z audytem dostępności i transkryptami), budowanie na urządzenie bez podpisu, IPA.
 #
-# Woła go ios/ci/lokalnie.sh, po jednym kroku na wywołanie. Opis: docs/ios/mac-lokalnie.md.
+# Woła go ios/ci/lokalnie.sh, po jednym kroku na wywołanie. Opis: docs/ios/budowanie-i-testy.md.
 #
 #   bash ios/ci/macos-ci.sh <krok> [argumenty]
 #

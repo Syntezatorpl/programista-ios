@@ -1,6 +1,6 @@
 # Polityka prywatności — Programista na iOS
 
-Polityka prywatności aplikacji Programista na iOS. Tekst powstał na podstawie `PRIVACY.md` autora wersji na komputery (tamtego pliku nie zmieniano) i jest dostosowany do iOS. Aplikacja pokazuje politykę na ekranie „O programie” → „Polityka prywatności” (`ios/ProgramistaKit/Sources/ProgramistaKit/Content/PrivacyPolicy.swift`) — od wersji 0.1.1 ten sam tekst co tutaj, bez ostatniej części o różnicach wobec oryginału (wersja 0.1.0 pokazywała wcześniejszy szkic). Test pakietu na Linuksie (`DataHelpInterfaceTests`, `privacyPolicyIsInDocumentAndReadable`) pilnuje, że tekst w aplikacji i ten dokument się zgadzają, łącznie z datą; przy zmianie jednego trzeba zmienić drugi.
+Polityka prywatności aplikacji Programista na iOS. Tekst powstał na podstawie `PRIVACY.md` autora wersji na komputery (tamtego pliku się nie zmienia) i jest dostosowany do iOS. Aplikacja pokazuje ten sam tekst na ekranie „O programie” → „Polityka prywatności” (`ios/ProgramistaKit/Sources/ProgramistaKit/Content/PrivacyPolicy.swift`), bez ostatniej części o różnicach wobec oryginału. Test pakietu (`DataHelpInterfaceTests`, `privacyPolicyIsInDocumentAndReadable`) pilnuje, że tekst w aplikacji i ten dokument się zgadzają, łącznie z datą; przy zmianie jednego trzeba zmienić drugi.
 
 Ostatnia aktualizacja: 2026-12-11
 
