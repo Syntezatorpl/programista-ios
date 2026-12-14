@@ -346,7 +346,7 @@ Dodatki w pakiecie (od kroku 34 rozdzielone: kandydat do `ReminderCandidate.swif
 ## Dodatki kroku 22 (odświeżenie czynności wiersza)
 
 - `RowActionRefresh` (`VoiceOver/RowActionRefresh.swift`): reguły odświeżenia czynności wiersza po akcji nazwanej z pokrętła „Czynności” (piąty test na telefonie: VoiceOver trzymał starą czynność, aż fokus zszedł z wiersza i wrócił). `actionPerformed(names:opensOverlay:)` przed czynnością (czynności z arkuszem — nic), `namesChanged(to:overlayPresented:)` — opóźnienie odświeżenia (`Timing.afterChange`, 450 ms) albo `nil` (bez akcji z pokrętła, te same nazwy, nakładka, ponad `Timing.window` = 30 s od akcji), `cancel()` — czynność z menu kontekstowego. Kolejność „odświeżenie, potem ogłoszenie”: aplikacja woła z tym samym opóźnieniem `AnnouncementScheduler.focusWillMove(after:)`.
-- W aplikacji: `RowActionsRefresher` i `RowActionsRefreshMode` (`ios/Programista/Shared/RowActionsRefresh.swift`; opis w `docs/ios/interfejs.md`, „Akcje na wierszach”).
+- W aplikacji: `RowActionsRefresher` (`ios/Programista/Shared/RowActionsRefresh.swift`; opis w `docs/ios/interfejs.md`, „Akcje na wierszach”).
 - Testy: `RowActionRefreshTests` (reguły, teksty czynności, kolejność z `AnnouncementScheduler` dla ulubionych i przypomnień, ogłoszenie przerwane odświeżeniem).
 
 ## Dodatki kroku 28 (wcześniejsze dni)
