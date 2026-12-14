@@ -480,15 +480,15 @@ def test_lists_stay_after_update_without_new_packs(radio_pack):
 
 
 def test_lists_are_recomputed_after_midnight_and_after_ttl(radio_pack, monkeypatch):
-    from programista_bridge import listings, methods
+    from programista_bridge import clock, listings
 
     ok("list_days", {"kind": "radio"})
     calls = _list_days_calls()
-    monkeypatch.setattr(methods, "_today", lambda: TODAY + timedelta(days=1))
+    monkeypatch.setattr(clock, "today", lambda: TODAY + timedelta(days=1))
     result = ok("days_for_source", {"kind": "radio", "source": radio_pack["Alfa"]})
     assert _list_days_calls() > calls
     assert result["today"] == iso(1)
-    monkeypatch.setattr(methods, "_today", lambda: TODAY)
+    monkeypatch.setattr(clock, "today", lambda: TODAY)
 
     ok("list_days", {"kind": "radio"})
     calls = _list_days_calls()

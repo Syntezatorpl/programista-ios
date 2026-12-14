@@ -15,14 +15,14 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 from datetime import date
-from typing import Any, TypeVar
+from typing import Any
 
 from tvguide_app.core.favorites import FavoriteRef, decode_favorite_source_id
 from tvguide_app.core.models import Source
 from tvguide_app.core.providers.base import ScheduleProvider
 from tvguide_app.core.settings import SearchKindFilters, TvAccessibilityFilters
 
-from programista_bridge import a11y, clock, full_day, past_days
+from programista_bridge import a11y, clock, full_day, past_days, search
 from programista_bridge.codec import (
     bool_arg,
     date_arg,
@@ -34,8 +34,8 @@ from programista_bridge.codec import (
     source_from_json,
     source_to_json,
 )
-from programista_bridge.errors import BAD_ARGS, UNSUPPORTED, BridgeError, ProviderFailure, pack_load_message
-from programista_bridge.kinds import KINDS, KindSpec, resolve_kind
+from programista_bridge.errors import BAD_ARGS, UNSUPPORTED, BridgeError, pack_load_message, provider_call
+from programista_bridge.kinds import KINDS, KindSpec, allowed_days, resolve_kind
 from programista_bridge.registry import method
 from programista_bridge.runtime import (
     LOG_KEEP_FILES,
@@ -46,31 +46,9 @@ from programista_bridge.runtime import (
 
 _LOG = logging.getLogger("programista.bridge")
 
-T = TypeVar("T")
-
-
-def provider_call(fn: Callable[[], T], *, friendly_empty: str | None = None) -> T:
-    """Wywołanie kodu dostawcy: jego wyjątki stają się błędami `provider`/`network`."""
-    try:
-        return fn()
-    except BridgeError:
-        raise
-    except Exception as e:  # noqa: BLE001 - każdy błąd dostawcy wraca do Swifta jako JSON
-        raise ProviderFailure(e, friendly_empty=friendly_empty) from e
-
-
-_provider_call = provider_call
-
 
 def kind_provider(rt: Runtime, spec: KindSpec) -> ScheduleProvider:
     return getattr(rt, spec.provider_attr)
-
-
-_provider = kind_provider
-
-
-def _today() -> date:
-    return clock.today()
 
 
 def add_to_search_index(rt: Runtime, search_kind: str | None, items: list[Any]) -> None:
@@ -84,7 +62,7 @@ def add_to_search_index(rt: Runtime, search_kind: str | None, items: list[Any]) 
         _LOG.warning("Indeks wyszukiwania: %s: %s", type(e).__name__, e)
 
 
-def _source_json(rt: Runtime, spec: KindSpec, source: Source) -> dict[str, Any]:
+def source_json(rt: Runtime, spec: KindSpec, source: Source) -> dict[str, Any]:
     """Stacja z informacją „czy ulubiona” (dla ulubionych: z opisem wpisu)."""
     data = source_to_json(source)
     if spec.kind == "favorites":
@@ -104,26 +82,10 @@ def _source_json(rt: Runtime, spec: KindSpec, source: Source) -> dict[str, Any]:
     return data
 
 
-def _allowed_days(provider: ScheduleProvider, provider_id: str) -> set[date] | None:
-    """Dni dostawcy albo None („wszystkie dni”) — jak `_build_days_by_provider_id`.
-
-    Desktop pyta zawsze z `force_refresh=False`: po `list_days(force_refresh=True)`
-    złożony dostawca ma już świeże dni każdego dostawcy w pamięci.
-    """
-    days_for_provider = getattr(provider, "list_days_for_provider", None)
-    if not callable(days_for_provider):
-        return None
-    try:
-        return set(days_for_provider(provider_id, force_refresh=False))
-    except Exception as e:  # noqa: BLE001 - jak na desktopie: dostawca bez listy dni = wszystkie dni
-        _LOG.warning("list_days_for_provider(%s): %s: %s", provider_id, type(e).__name__, e)
-        return None
-
-
 def fetch_sources(rt: Runtime, spec: KindSpec, *, force: bool, today: date) -> list[Source]:
     generation = rt.listings.generation()
-    provider = _provider(rt, spec)
-    sources = _provider_call(lambda: provider.list_sources(force_refresh=force))
+    provider = kind_provider(rt, spec)
+    sources = provider_call(lambda: provider.list_sources(force_refresh=force))
     rt.listings.put("sources", spec.kind, today, sources, generation=generation)
     return sources
 
@@ -131,8 +93,8 @@ def fetch_sources(rt: Runtime, spec: KindSpec, *, force: bool, today: date) -> l
 def fetch_days(rt: Runtime, spec: KindSpec, *, force: bool, today: date) -> list[date]:
     """Dni dostawcy (przed regułą radia); zapamiętane dla `days_for_source`/`sources_for_day`."""
     generation = rt.listings.generation()
-    provider = _provider(rt, spec)
-    days = _provider_call(lambda: provider.list_days(force_refresh=force))
+    provider = kind_provider(rt, spec)
+    days = provider_call(lambda: provider.list_days(force_refresh=force))
     rt.listings.put("days", spec.kind, today, days, generation=generation)
     return days
 
@@ -153,7 +115,7 @@ def _remembered_days(rt: Runtime, spec: KindSpec, *, force: bool, today: date) -
 
 
 class _PastDays:
-    """Krok 28: minione dni stacji rodzaju (`past_days.py`), liczone raz na dostawcę.
+    """Minione dni stacji rodzaju (`past_days.py`), liczone raz na dostawcę.
 
     Dla `favorites` — dni dostawcy ulubionej stacji w jej rodzaju (`tv` albo `radio`): rdzeń
     (`FavoritesProvider.list_days`, plik autora) liczy dni radia od dziś, więc most sięga
@@ -169,7 +131,7 @@ class _PastDays:
     def for_provider(self, spec: KindSpec, provider_id: str) -> set[date]:
         key = (spec.kind, provider_id)
         if key not in self._by_provider:
-            allowed = _allowed_days(_provider(self._rt, spec), provider_id)
+            allowed = allowed_days(kind_provider(self._rt, spec), provider_id)
             kind_days: list[date] = []
             if allowed is None:
                 kind_days = _remembered_raw_days(self._rt, spec, force=False, today=self._today)
@@ -202,6 +164,32 @@ def _a11y_context(rt: Runtime, today: date) -> tuple[a11y.A11yIndex, frozenset[s
     return index, a11y.selected_features(filters), extra
 
 
+def _a11y_days(
+    rt: Runtime,
+    today: date,
+    *,
+    wants_past: bool,
+    days_of: Callable[[a11y.A11yIndex, frozenset[str]], list[date]],
+    source: Source | None = None,
+) -> tuple[list[date], dict[str, Any], dict[str, Any]]:
+    """Dni z indeksu udogodnień (`days_of` wybiera listę) z polami wyniku list dni.
+
+    Z prośbą o minione dni lista i opis indeksu pochodzą z indeksu z minionymi dniami
+    (`a11y.past_index`); bez prośby `can_load_earlier` mówi, czy prośba może coś dołożyć.
+    """
+    index, selected, extra = _a11y_context(rt, today)
+    default = days_of(index, selected)
+    days = default
+    if wants_past:
+        past_index = a11y.past_index(rt, index)
+        days = days_of(past_index, selected)
+        extra["a11y_index"] = a11y.index_json(past_index)
+    fields = past_days.result_fields(requested=wants_past, default=default, merged=days)
+    if not wants_past:
+        fields["can_load_earlier"] = a11y.has_past_candidates(index, source)
+    return days, fields, extra
+
+
 # --- ramówki --------------------------------------------------------------------
 
 
@@ -212,14 +200,14 @@ def list_sources(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
     extra: dict[str, Any] = {}
     if spec.a11y_index:
         # `_nav_root_sources`: stacje mające choć jeden pasujący (albo nieznany) dzień.
-        index, selected, extra = _a11y_context(rt, _today())
+        index, selected, extra = _a11y_context(rt, clock.today())
         sources = index.root_sources(selected)
     else:
-        sources = fetch_sources(rt, spec, force=force, today=_today())
+        sources = fetch_sources(rt, spec, force=force, today=clock.today())
     return {
         "kind": spec.kind,
         "count": len(sources),
-        "sources": [_source_json(rt, spec, s) for s in sources],
+        "sources": [source_json(rt, spec, s) for s in sources],
         **extra,
     }
 
@@ -229,26 +217,17 @@ def list_days(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
     spec = resolve_kind(args)
     force = bool_arg(args, "force_refresh", False)
     wants_past = bool_arg(args, "past_days", False)
-    today = _today()
+    today = clock.today()
     extra: dict[str, Any] = {}
     if spec.a11y_index:
         # `_nav_root_days`: dni mające choć jedną pasującą (albo nieznaną) stację.
-        index, selected, extra = _a11y_context(rt, today)
-        default = index.root_days(selected)
-        if wants_past:
-            # Krok 28: indeks z minionymi dniami (liczony raz, `a11y.past_index`).
-            past_index = a11y.past_index(rt, index)
-            days = past_index.root_days(selected)
-            extra["a11y_index"] = a11y.index_json(past_index)
-        else:
-            days = default
-        fields = past_days.result_fields(requested=wants_past, default=default, merged=days)
-        if not wants_past:
-            fields["can_load_earlier"] = a11y.has_past_candidates(index)
+        days, fields, extra = _a11y_days(
+            rt, today, wants_past=wants_past, days_of=lambda index, selected: index.root_days(selected)
+        )
     else:
         raw = fetch_days(rt, spec, force=force, today=today)
         default = spec.filter_days(raw, today)
-        # Krok 28: minione dni stacji rodzaju (`past_days.py`).
+        # Minione dni: suma minionych dni dostawców stacji rodzaju (`past_days.py`).
         sources = _remembered_sources(rt, spec, force=False, today=today)
         merged = past_days.merge(default, _PastDays(rt, spec, today).for_sources(sources))
         days = merged if wants_past else default
@@ -269,35 +248,31 @@ def days_for_source(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
     source = source_from_json(args.get("source"))
     force = bool_arg(args, "force_refresh", False)
     wants_past = bool_arg(args, "past_days", False)
-    provider = _provider(rt, spec)
-    today = _today()
+    provider = kind_provider(rt, spec)
+    today = clock.today()
     extra: dict[str, Any] = {}
     if spec.a11y_index:
         # `_nav_child_days_for_source` zakładki udogodnień.
-        index, selected, extra = _a11y_context(rt, today)
-        default = index.days_for_source(source, selected)
-        if wants_past:
-            past_index = a11y.past_index(rt, index)
-            days = past_index.days_for_source(source, selected)
-            extra["a11y_index"] = a11y.index_json(past_index)
-        else:
-            days = default
-        fields = past_days.result_fields(requested=wants_past, default=default, merged=days)
-        if not wants_past:
-            fields["can_load_earlier"] = a11y.has_past_candidates(index, source)
+        days, fields, extra = _a11y_days(
+            rt,
+            today,
+            wants_past=wants_past,
+            days_of=lambda index, selected: index.days_for_source(source, selected),
+            source=source,
+        )
     else:
         # Jak rozwinięcie stacji na desktopie: lista dni z ostatniego `list_days` rodzaju.
         default = _remembered_days(rt, spec, force=force, today=today)
-        allowed = _allowed_days(provider, str(source.provider_id))
+        allowed = allowed_days(provider, str(source.provider_id))
         if allowed is not None:
             default = [d for d in default if d in allowed]
-        # Krok 28: minione dni dostawcy stacji (`past_days.py`).
+        # Minione dni dostawcy stacji (`past_days.py`).
         merged = past_days.merge(default, _PastDays(rt, spec, today).for_source(source))
         days = merged if wants_past else default
         fields = past_days.result_fields(requested=wants_past, default=default, merged=merged)
     return {
         "kind": spec.kind,
-        "source": _source_json(rt, spec, source),
+        "source": source_json(rt, spec, source),
         "today": today.isoformat(),
         "count": len(days),
         "days": [d.isoformat() for d in days],
@@ -312,8 +287,8 @@ def sources_for_day(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
     day = date_arg(args, "day")
     force = bool_arg(args, "force_refresh", False)
     wants_past = bool_arg(args, "past_days", False)
-    provider = _provider(rt, spec)
-    today = _today()
+    provider = kind_provider(rt, spec)
+    today = clock.today()
     extra: dict[str, Any] = {}
     if spec.a11y_index:
         # `_nav_child_sources_for_day` zakładki udogodnień.
@@ -328,7 +303,7 @@ def sources_for_day(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
         sources = _remembered_sources(rt, spec, force=force, today=today)
         days = _remembered_days(rt, spec, force=force, today=today)
         allowed_by_provider = {
-            pid: _allowed_days(provider, pid) for pid in sorted({str(s.provider_id) for s in sources})
+            pid: allowed_days(provider, pid) for pid in sorted({str(s.provider_id) for s in sources})
         }
         selected = []
         for source in sources:
@@ -336,8 +311,9 @@ def sources_for_day(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
             if allowed is None or day in allowed:
                 selected.append(source)
         if wants_past and day not in days:
-            # Krok 28: dzień miniony (spoza listy rodzaju) — stacje, których dostawca go ma
-            # (`past_days.py`; w Ulubionych także zamiast reguły 3: tylko stacje z tym dniem).
+            # Dzień miniony (spoza listy rodzaju) — stacje, których dostawca go ma
+            # (`past_days.py`). W Ulubionych też: każda ulubiona stacja ma wszystkie dni
+            # od dziś, ale minione dni tylko swojego dostawcy.
             resolver = _PastDays(rt, spec, today)
             selected = [s for s in sources if day in resolver.for_source(s)]
             days = past_days.merge(days, resolver.for_sources(sources))
@@ -347,7 +323,7 @@ def sources_for_day(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
         "today": today.isoformat(),
         "day_listed": day in days,
         "count": len(selected),
-        "sources": [_source_json(rt, spec, s) for s in selected],
+        "sources": [source_json(rt, spec, s) for s in selected],
         "past_days": wants_past,
         **extra,
     }
@@ -360,17 +336,13 @@ def get_schedule(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
     day = date_arg(args, "day")
     force = bool_arg(args, "force_refresh", False)
     wants_full_day = bool_arg(args, "full_day", False)
-    provider = _provider(rt, spec)
-    items = _provider_call(lambda: provider.get_schedule(source, day, force_refresh=force))
-    # Krok 20 (rozszerzenie spoza wersji desktop): dzisiejsza ramówka Teleman.pl zaczyna się
-    # od trwającego programu; `full_day` dokleja wcześniejsze pozycje doby (`full_day.py`).
-    station = full_day.teleman_station(spec.kind, source)
-    earlier_possible = station is not None and day == _today()
-    earlier: list[Any] = []
-    if wants_full_day and station is not None and earlier_possible:
-        parsed = _provider_call(lambda: full_day.fetch_full_day(rt, station, day, force=force))
-        earlier = full_day.earlier_items(items, parsed, source=source, day=day)
-        items = earlier + items
+    provider = kind_provider(rt, spec)
+    items = provider_call(lambda: provider.get_schedule(source, day, force_refresh=force))
+    # Rozszerzenie spoza wersji desktop: dzisiejsza ramówka Teleman.pl zaczyna się od
+    # trwającego programu; `full_day` dokleja wcześniejsze pozycje doby (`full_day.py`).
+    items, earlier_fields = full_day.with_earlier(
+        rt, spec.kind, source, day, items, requested=wants_full_day, force=force
+    )
     # Jak `_load_schedule` na desktopie: do indeksu trafia cała ramówka (także w zakładce
     # udogodnień, przed filtrami; indeks rdzenia sam pomija tam pozycje bez udogodnień).
     add_to_search_index(rt, spec.search_kind, items)
@@ -387,13 +359,11 @@ def get_schedule(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
         items = shown
     return {
         "kind": spec.kind,
-        "source": _source_json(rt, spec, source),
+        "source": source_json(rt, spec, source),
         "day": day.isoformat(),
         "count": len(items),
         "items": [item_to_json(item) for item in items],
-        "can_load_earlier": earlier_possible and not wants_full_day,
-        "full_day": wants_full_day and earlier_possible,
-        "earlier_count": len(earlier),
+        **earlier_fields,
         **extra,
     }
 
@@ -403,8 +373,8 @@ def get_details(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
     spec = resolve_kind(args)
     item = item_from_json(args.get("item"))
     force = bool_arg(args, "force_refresh", False)
-    provider = _provider(rt, spec)
-    text = _provider_call(lambda: provider.get_item_details(item, force_refresh=force))
+    provider = kind_provider(rt, spec)
+    text = provider_call(lambda: provider.get_item_details(item, force_refresh=force))
     return {"kind": spec.kind, "text": text or ""}
 
 
@@ -485,16 +455,13 @@ def favorite_remove(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
 
 # --- ustawienia -----------------------------------------------------------------
 
-_A11Y_KEYS = ("ad", "jm", "n")
-_SEARCH_KEYS = ("tv", "radio", "tv_accessibility", "archive")
 
-
-def _settings_json(rt: Runtime) -> dict[str, Any]:
-    a11y = rt.settings_store.get_tv_accessibility_filters()
-    search = rt.settings_store.get_search_kind_filters()
+def settings_json(rt: Runtime) -> dict[str, Any]:
+    a11y_filters = rt.settings_store.get_tv_accessibility_filters()
+    search_filters = rt.settings_store.get_search_kind_filters()
     return {
-        "tv_accessibility_filters": {k: getattr(a11y, k) for k in _A11Y_KEYS},
-        "search_kind_filters": {k: getattr(search, k) for k in _SEARCH_KEYS},
+        "tv_accessibility_filters": {k: getattr(a11y_filters, k) for k in a11y.FILTER_KEYS},
+        "search_kind_filters": {k: getattr(search_filters, k) for k in search.ALL_KINDS},
     }
 
 
@@ -514,7 +481,7 @@ def _merge_flags(value: Any, keys: tuple[str, ...], name: str, current: object) 
 
 @method("get_settings", summary="Ustawienia użytkownika (filtry udogodnień i wyszukiwania).")
 def get_settings(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:  # noqa: ARG001
-    return _settings_json(rt)
+    return settings_json(rt)
 
 
 @method("set_settings", summary="Zapisuje część ustawień; pozostałe bez zmian.")
@@ -527,26 +494,26 @@ def set_settings(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
         )
     store = rt.settings_store
     # Najpierw sprawdzenie obu grup, potem zapis — błąd nie zostawia połowy zmian.
-    a11y = search = None
+    a11y_flags = search_flags = None
     if "tv_accessibility_filters" in args:
-        a11y = _merge_flags(
+        a11y_flags = _merge_flags(
             args["tv_accessibility_filters"],
-            _A11Y_KEYS,
+            a11y.FILTER_KEYS,
             "tv_accessibility_filters",
             store.get_tv_accessibility_filters(),
         )
     if "search_kind_filters" in args:
-        search = _merge_flags(
+        search_flags = _merge_flags(
             args["search_kind_filters"],
-            _SEARCH_KEYS,
+            search.ALL_KINDS,
             "search_kind_filters",
             store.get_search_kind_filters(),
         )
-    if a11y is not None:
-        store.set_tv_accessibility_filters(TvAccessibilityFilters(**a11y))
-    if search is not None:
-        store.set_search_kind_filters(SearchKindFilters(**search))
-    return _settings_json(rt)
+    if a11y_flags is not None:
+        store.set_tv_accessibility_filters(TvAccessibilityFilters(**a11y_flags))
+    if search_flags is not None:
+        store.set_search_kind_filters(SearchKindFilters(**search_flags))
+    return settings_json(rt)
 
 
 # --- utrzymanie -----------------------------------------------------------------
@@ -560,8 +527,8 @@ def update_providers(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
         if result.updated:
             # Nowe paczki: listy i indeks udogodnień trzeba policzyć od nowa (desktop odświeża
             # wtedy wszystkie zakładki i liczy indeks od nowa). Bez nowych paczek dane się nie
-            # zmieniają, więc gotowe listy i indeks zostają (wersja 4 kontraktu, krok 11):
-            # aplikacja nie analizuje udogodnień drugi raz po każdym sprawdzeniu przy starcie.
+            # zmieniają, więc gotowe listy i indeks zostają: aplikacja nie analizuje udogodnień
+            # drugi raz po każdym sprawdzeniu przy starcie.
             rt.listings.invalidate()
             rt.a11y.invalidate()
     _LOG.info("update_providers: %s", result.message)
@@ -571,8 +538,8 @@ def update_providers(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
         "message": result.message,
         "changed": bool(result.updated),
         "updated": [{"kind": u.kind, "version": u.version} for u in result.updated],
-        # Krok 17: komunikat dla użytkownika (ekran „Aktualizuj dostawców”); surowy tekst
-        # wyjątku jest w logu (wyżej) i w `providers_status` (`load_error`, diagnostyka).
+        # Komunikat dla użytkownika (ekran „Aktualizuj dostawców”); surowy tekst wyjątku
+        # jest w logu (wyżej) i w `providers_status` (`load_error`, diagnostyka).
         "load_errors": {
             kind: pack_load_message(message) for kind, message in rt.providers.last_load_errors.items()
         },

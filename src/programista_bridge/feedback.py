@@ -3,9 +3,9 @@
 Wzór: `gui/feedback_dialog.py` (formularz: kategoria, tytuł, opis, e-mail, „Dołącz
 log”) i `sygnalista_reporter` (diagnostyka w `collect_diagnostics`, przygotowanie
 logu w `prepare_log_file`). Port **niczego nie wysyła**: Sygnalista zakłada
-zgłoszenia w repozytorium autora wersji desktop, a port nie ma na to zgody
-(PLAN.md, sekcja 5, „Pomoc i pozostałe”). Most przygotowuje tekst i pliki, a Swift
-przekazuje je do systemowego arkusza udostępniania (krok 10).
+zgłoszenia w repozytorium autora wersji desktop, a zgoda autora na port go nie
+obejmuje. Most przygotowuje tekst i pliki, a Swift przekazuje je do systemowego
+arkusza udostępniania.
 
 Diagnostyka nie zawiera danych osobowych: bez ścieżek plików, identyfikatora
 instalacji i klucza serwera wyszukiwania, nazw ulubionych stacji ani e-maila.
@@ -23,9 +23,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from programista_bridge import lxml_shim, methods
 from programista_bridge.codec import bool_arg, str_arg
 from programista_bridge.errors import BAD_ARGS, INVALID_INPUT, BridgeError
-from programista_bridge.registry import method
+from programista_bridge.registry import BRIDGE_API_VERSION, method
+from programista_bridge.runtime import current_log_file, list_log_files
 
 _LOG = logging.getLogger("programista.bridge")
 
@@ -38,18 +40,14 @@ MAX_LOG_BYTES = 2_000_000
 APP_NAME = "Programista iOS"
 
 
-def _bridge_api_version() -> int:
-    from programista_bridge.bridge import BRIDGE_API_VERSION
+def os_info(*, machine: bool) -> dict[str, Any]:
+    """System i wersja; na iOS z modelem urządzenia i informacją o symulatorze.
 
-    return BRIDGE_API_VERSION
-
-
-def _os_info() -> dict[str, Any]:
-    info: dict[str, Any] = {
-        "system": platform.system(),
-        "release": platform.release(),
-        "machine": platform.machine(),
-    }
+    `machine` dodaje architekturę (diagnostyka zgłoszenia; `ping` podaje ją osobno).
+    """
+    info: dict[str, Any] = {"system": platform.system(), "release": platform.release()}
+    if machine:
+        info["machine"] = platform.machine()
     ios_ver = getattr(platform, "ios_ver", None)
     if callable(ios_ver) and sys.platform == "ios":
         try:
@@ -69,12 +67,8 @@ def collect(rt: Any) -> dict[str, Any]:
 
     from tvguide_app import __version__ as core_version
 
-    from programista_bridge import lxml_shim
-
     status = rt.providers_status()
     favorites = rt.favorites_store.list_entries()
-    a11y_filters = rt.settings_store.get_tv_accessibility_filters()
-    search_filters = rt.settings_store.get_search_kind_filters()
     try:
         lang = locale.getlocale()
     except (ValueError, TypeError):  # pragma: no cover - zależne od platformy
@@ -84,10 +78,10 @@ def collect(rt: Any) -> dict[str, Any]:
             "name": APP_NAME,
             "version": rt.app_version,
             "user_agent": rt.user_agent,
-            "bridge_api_version": _bridge_api_version(),
+            "bridge_api_version": BRIDGE_API_VERSION,
             "core_version": core_version,
         },
-        "os": _os_info(),
+        "os": os_info(machine=True),
         "python": {
             "python_version": platform.python_version(),
             "implementation": platform.python_implementation(),
@@ -113,10 +107,7 @@ def collect(rt: Any) -> dict[str, Any]:
             for k in status["kinds"]
         ],
         "settings": {
-            "tv_accessibility_filters": {k: getattr(a11y_filters, k) for k in ("ad", "jm", "n")},
-            "search_kind_filters": {
-                k: getattr(search_filters, k) for k in ("tv", "radio", "tv_accessibility", "archive")
-            },
+            **methods.settings_json(rt),
             "favorites_count": len(favorites),
             "search_server_registered": rt.settings_store.get_hub_api_key() is not None,
         },
@@ -129,8 +120,6 @@ def diagnostics(rt: Any, args: dict[str, Any]) -> dict[str, Any]:  # noqa: ARG00
 
 
 def _log_file_arg(rt: Any, args: dict[str, Any]) -> Path | None:
-    from programista_bridge.runtime import current_log_file, list_log_files
-
     value = str_arg(args, "log_file", required=False)
     if value is None:
         # Jak `_detect_log_path` na desktopie: plik logu bieżącego uruchomienia.

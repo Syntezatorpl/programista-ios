@@ -55,7 +55,7 @@ def radio_pack(initialized, tmp_path, monkeypatch):
 
 def test_extension_table_matches_live_findings():
     # Sprawdzone na żywych serwisach 2026-12-11: Teleman.pl do minus 13 (minus 14 → 301).
-    assert past_days.TELEMAN_PAST_DAYS == 13
+    assert past_days.TV_PAST_DAYS == 13
     assert set(past_days.EXTENSIONS["tv"]) == {"teleman", "tvp-extra", "tvp-vod-live", "kanalzero"}
     assert set(past_days.EXTENSIONS["tv_accessibility"]) == {"tvp"}
     assert "radio" not in past_days.EXTENSIONS, "radio: tylko dni podane przez dostawcę"

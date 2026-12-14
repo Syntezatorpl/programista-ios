@@ -9,7 +9,7 @@ Kod: `src/programista_bridge/`. Testy: `tests_ios/test_bridge*.py`. Przykładowe
 Od wersji 3 Swift (ProgramistaKit, krok 5) opiera się na tym dokumencie i na przykładowych odpowiedziach. Dlatego:
 
 - Każda zmiana kontraktu — nowa metoda, nowe lub usunięte pole, inne znaczenie pola, nowy kod błędu, inna reguła — wymaga w tym samym pull requeście:
-  - podniesienia `BRIDGE_API_VERSION` w `src/programista_bridge/bridge.py`;
+  - podniesienia `BRIDGE_API_VERSION` w `src/programista_bridge/registry.py`;
   - opisu zmiany w tym dokumencie, w sekcji „Zmiany względem …” dla nowej wersji;
   - ponownego wygenerowania przykładowych odpowiedzi (polecenie w „Przykładowe odpowiedzi”);
   - aktualizacji modeli Swift, jeśli zmiana ich dotyczy.

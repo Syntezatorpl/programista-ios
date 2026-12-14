@@ -28,13 +28,6 @@ from typing import Any, Callable
 
 from programista_bridge import lxml_shim
 
-# Wersja kontraktu. Od wersji 3 (krok 4) kontrakt jest zamrożony: każda zmiana
-# wymaga podniesienia wersji i nowych przykładowych odpowiedzi (`ios/ProgramistaKit/Fixtures`).
-# 1 — krok 2 (szkic), 2 — krok 3, 3 — krok 4 (zamrożony), 4 — krok 11 (`update_providers`
-# bez nowych paczek nie unieważnia list ani indeksu udogodnień), 5 — krok 20 (`full_day`),
-# 6 — krok 28 (minione dni: `past_days`, `can_load_earlier`, `earlier_days`).
-BRIDGE_API_VERSION = 6
-
 # Domyślny adres dla `selftest_https`: ten sam plik, który pobiera aktualizacja dostawców.
 DEFAULT_HTTPS_URL = (
     "https://github.com/michaldziwisz/programista-providers/releases/latest/download/latest.json"
@@ -96,7 +89,8 @@ from programista_bridge.errors import (  # noqa: E402
     BridgeError,
     error_from_exception,
 )
-from programista_bridge.registry import METHODS, method  # noqa: E402
+from programista_bridge.registry import BRIDGE_API_VERSION, METHODS, method  # noqa: E402
+from programista_bridge.runtime import Runtime, RuntimePaths, close_logging, configure_logging  # noqa: E402
 
 _gate = RuntimeGate()
 
@@ -179,25 +173,6 @@ def _check_bs4_lxml_name() -> str:
     return f"parser „lxml”: {type(soup.builder).__name__}"
 
 
-def _os_description() -> dict[str, Any]:
-    info: dict[str, Any] = {"system": platform.system(), "release": platform.release()}
-    ios_ver = getattr(platform, "ios_ver", None)
-    if callable(ios_ver) and sys.platform == "ios":
-        try:
-            ios = ios_ver()
-            info.update(
-                {
-                    "system": ios.system,
-                    "release": ios.release,
-                    "model": ios.model,
-                    "is_simulator": ios.is_simulator,
-                }
-            )
-        except Exception as e:  # noqa: BLE001 - diagnostyka nie może przerwać ping
-            info["ios_ver_error"] = f"{type(e).__name__}: {e}"
-    return info
-
-
 # --- metody bez środowiska ------------------------------------------------------
 
 
@@ -214,7 +189,7 @@ def _ping(_args: dict[str, Any]) -> dict[str, Any]:
         "python": sys.version,
         "platform": sys.platform,
         "machine": platform.machine(),
-        "os": _os_description(),
+        "os": feedback.os_info(machine=False),
         "core_version": core_version,
         "bs4_version": bs4.__version__,
         "requests_version": requests.__version__,
@@ -259,8 +234,6 @@ def _init_result(runtime: Any, *, reused: bool) -> dict[str, Any]:
 @method("init", runtime=False, summary="Tworzy środowisko rdzenia w podanych katalogach.")
 def _init(args: dict[str, Any]) -> dict[str, Any]:
     global _runtime
-    from programista_bridge.runtime import Runtime, RuntimePaths, configure_logging
-
     from tvguide_app import __version__ as core_version
 
     data_dir = Path(str_arg(args, "data_dir"))
@@ -310,7 +283,7 @@ def _init(args: dict[str, Any]) -> dict[str, Any]:
         return _init_result(runtime, reused=False)
 
 
-# --- testy własne (bramka kroku 2) ----------------------------------------------
+# --- testy własne ---------------------------------------------------------------
 
 
 @method("selftest_cache", summary="Zapis i odczyt w pliku cache SQLite.")
@@ -415,8 +388,6 @@ def call(method: str, args_json: str | None = None) -> str:
 def _reset_for_tests() -> None:
     """Zamyka środowisko uruchomieniowe (tylko testy i narzędzia)."""
     global _runtime
-    from programista_bridge.runtime import close_logging
-
     with _gate.exclusive():
         if _runtime is not None:
             _runtime.close()
