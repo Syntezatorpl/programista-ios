@@ -1,6 +1,6 @@
 import Foundation
 
-/// Etykiety VoiceOver wierszy list (PLAN.md, 6.1, punkty 2 i 9): jeden element na
+/// Etykiety VoiceOver wierszy list (reguły dostępności 2 i 9): jeden element na
 /// wiersz, pełna polska etykieta, zwięźle (monitory brajlowskie), bez emoji,
 /// bez skrótów AD/JM/N i bez myślników w zakresach czasu.
 public enum VoiceOverLabels {
@@ -79,7 +79,7 @@ public enum VoiceOverLabels {
     }
 
     /// Wiersz stacji: „TVP 1” albo „TVP 1, ulubiona”. `name` — nazwa do pokazania, gdy inna
-    /// niż `station.name` (Ulubione bez prefiksu, krok 17).
+    /// niż `station.name` (Ulubione bez prefiksu).
     public static func stationRow(_ station: Station, showsFavoriteState: Bool = true, name: String? = nil) -> String {
         let shown = name ?? station.name
         if showsFavoriteState, station.isFavorite == true {
@@ -120,7 +120,7 @@ public enum VoiceOverLabels {
 
     /// Wiersz stacji z wynikami wyszukiwania: nazwa (z dopiskiem typu, gdy most go dodał).
     public static func searchSourceRow(_ source: SearchSource) -> String {
-        // Krok 20: z liczbą wyników („Radio Kielce, 82 wyniki”) — po „Pokaż więcej” liczba
+        // Z liczbą wyników („Radio Kielce, 82 wyniki”) — po „Pokaż więcej” liczba
         // rośnie także wtedy, gdy nie doszła żadna nowa stacja.
         guard let count = source.count else { return source.name }
         return source.name + ", " + PolishPlural.nominative(count, .result)
@@ -143,7 +143,7 @@ public enum VoiceOverLabels {
         return text
     }
 
-    /// Wartość paska postępu analizy udogodnień: „22 procent, krok 4 z 18”.
+    /// Wartość paska postępu analizy udogodnień: „22 procent, krok N z M”.
     public static func analysisProgressValue(_ status: A11yJobStatus) -> String {
         let percent = max(0, min(100, status.percent ?? 0))
         if let done = status.done, let total = status.total, total > 0 {

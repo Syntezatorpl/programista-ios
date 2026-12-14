@@ -1,6 +1,6 @@
 import Foundation
 
-/// Teksty ekranów Programów archiwalnych (krok 10; `ArchiveTab` w `gui/schedule_tabs.py`).
+/// Teksty ekranów Programów archiwalnych (`ArchiveTab` w `gui/schedule_tabs.py`).
 /// Teksty desktopu są dosłowne; „nowy” — dla iOS, bo drzewo desktopu zamieniono
 /// na nawigację w głąb (rok → miesiąc → dzień → stacja → programy → szczegóły).
 public enum ArchiveText {

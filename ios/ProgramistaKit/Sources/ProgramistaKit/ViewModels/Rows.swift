@@ -5,7 +5,7 @@ import Foundation
 public struct StationRow: Identifiable, Hashable, Sendable {
     public let station: Station
     /// Nazwa na ekranie: zwykle `station.name`; w Ulubionych bez prefiksu „TV: ” / „Radio: ”,
-    /// bo rodzaj podaje nagłówek sekcji (krok 17).
+    /// bo rodzaj podaje nagłówek sekcji.
     public let name: String
     public let accessibilityLabel: String
     /// „Dodaj do ulubionych” / „Usuń z ulubionych” albo brak, gdy rodzaj nie ma ulubionych.
@@ -36,7 +36,7 @@ public struct DayRow: Identifiable, Hashable, Sendable {
         self.accessibilityLabel = VoiceOverLabels.dayRow(day, today: today)
     }
 
-    /// Krok 20: dzień z wynikami wyszukiwania — z liczbą wyników („Dziś, wtorek, 8 grudnia,
+    /// Dzień z wynikami wyszukiwania — z liczbą wyników („Dziś, wtorek, 8 grudnia,
     /// 3 wyniki”); bez liczby — jak zwykły wiersz dnia.
     public init(day: CalendarDay, today: CalendarDay, resultCount: Int?) {
         self.day = day

@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Wiersz stacji z wynikami wyszukiwania. Krok 20: z liczbą wyników („TVP 1, 12 wyników”),
+/// Wiersz stacji z wynikami wyszukiwania, z liczbą wyników („TVP 1, 12 wyników”),
 /// także napisem pod nazwą (`countText`).
 public struct SearchSourceRow: Identifiable, Hashable, Sendable {
     public let source: SearchSource
@@ -77,7 +77,7 @@ public final class SearchModel {
         (results?.sources ?? []).map(SearchSourceRow.init)
     }
 
-    /// Widok „wg dni”: dni z wynikami, z liczbą wyników (krok 20).
+    /// Widok „wg dni”: dni z wynikami, z liczbą wyników.
     public var dayRows: [DayRow] {
         (results?.days ?? []).map { DayRow(day: $0.day, today: today, resultCount: $0.count) }
     }
@@ -140,7 +140,7 @@ public final class SearchModel {
             statusText = results.statusText
             let announcement = AnnouncementTexts.searchFinished(results)
             if results.searchId == nil || results.count == 0 {
-                // Krok 9: pusty wynik mówi w treści ekranu także, dlaczego wyniki są lokalne
+                // Pusty wynik mówi w treści ekranu także, dlaczego wyniki są lokalne
                 // („Brak wyników (w pobranych danych). Nie udało się połączyć…”).
                 state = .empty(message: results.searchId == nil ? UIText.enterQuery : announcement)
                 selectedSourceID = nil
@@ -181,9 +181,9 @@ public final class SearchModel {
             state = .loaded(results)
             statusText = results.statusText
             keepSelection(in: results)
-            // Krok 20 (trzeci test: „VO widzi pierwsze 3 i nie pokazuje więcej”): kolejna strona
-            // trafia często do stacji (dni) już na liście, więc ogłoszenie mówi, ile wierszy
-            // doszło w bieżącym widoku — albo że wyniki doszły do wierszy z listy.
+            // Kolejna strona trafia często do stacji (dni) już na liście, więc ogłoszenie mówi,
+            // ile wierszy doszło w bieżącym widoku — albo że wyniki doszły do wierszy z listy
+            // (bez tego wyglądało, jakby „Pokaż więcej” nic nie dodało).
             let newRows: Int
             switch grouping {
             case .byStation:

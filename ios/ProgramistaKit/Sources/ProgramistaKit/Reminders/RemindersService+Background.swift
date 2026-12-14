@@ -1,8 +1,6 @@
 import Foundation
 
 extension RemindersService {
-    // MARK: sprawdzanie w tle (decyzja 13, sekcja 6.6)
-
     /// Żądanie następnego uruchomienia w tle albo `nil` (nic do sprawdzania).
     public func backgroundRefreshRequest() -> BackgroundRefreshRequest? {
         BackgroundRefreshPlanner.nextEarliestBegin(reminders: reminders, now: now(), options: backgroundOptions)
@@ -26,7 +24,7 @@ extension RemindersService {
         }
     }
 
-    /// Jedno uruchomienie w tle (obsługa `BGAppRefreshTask` w 16b): plan od najbliższej emisji,
+    /// Jedno uruchomienie w tle (obsługa `BGAppRefreshTask` w aplikacji): plan od najbliższej emisji,
     /// zapytania partiami po `concurrentQueries` do `deadline` albo anulowania zadania (system
     /// kończy czas — `expirationHandler`), uzgodnienie bez ogłoszeń, nowy plan powiadomień,
     /// zapis stanu i zgłoszenie następnego żądania. Wymaga uruchomionego mostu.

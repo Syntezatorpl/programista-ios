@@ -1,7 +1,7 @@
 import Foundation
 
-/// Krok 16a: uzgadnianie przypomnienia z odświeżoną ramówką (`docs/ios/powiadomienia.md`,
-/// sekcja 6.6) — czysta funkcja. Reguły w kolejności:
+/// Uzgadnianie przypomnienia z odświeżoną ramówką (`docs/ios/powiadomienia.md`) — czysta
+/// funkcja. Reguły w kolejności:
 /// 1. ten sam tytuł znormalizowany i ta sama chwila — bez zmian;
 /// 2. ten sam tytuł, inna chwila w oknie ±3 godzin — zmiana godziny (przy kilku kandydatach
 ///    najbliższy pierwotnej chwili);

@@ -182,7 +182,7 @@ public protocol DayClock: Sendable {
     func today() -> CalendarDay
 }
 
-/// Stały dzień: testy i podglądy.
+/// Stały dzień: testy i atrapa testów interfejsu.
 public struct FixedDayClock: DayClock {
     public var day: CalendarDay
 

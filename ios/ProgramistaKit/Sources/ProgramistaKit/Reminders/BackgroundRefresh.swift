@@ -1,11 +1,10 @@
 import Foundation
 
-/// Krok 16a: sprawdzanie ramówek w tle (decyzja właściciela 13, 2026-12-10: „Tak”;
-/// `docs/ios/powiadomienia.md`, sekcja 6.6). Tu jest część sprawdzalna na Linuksie: które
-/// ramówki sprawdzić, w jakiej kolejności i ile w jednym uruchomieniu, kiedy najwcześniej
-/// następne uruchomienie, zapis stanu. Część systemową (`BGTaskScheduler`, `BGAppRefreshTask`,
-/// klucze `Info.plist`, start osadzonego Pythona w tle) robi aplikacja w kroku 16b przez
-/// `BackgroundRefreshScheduling`.
+/// Sprawdzanie ramówek w tle (`docs/ios/powiadomienia.md`). Tu jest część sprawdzalna
+/// na Linuksie: które ramówki sprawdzić, w jakiej kolejności i ile w jednym uruchomieniu,
+/// kiedy najwcześniej następne uruchomienie, zapis stanu. Część systemową (`BGTaskScheduler`,
+/// `BGAppRefreshTask`, klucze `Info.plist`, start osadzonego Pythona w tle) robi aplikacja
+/// przez `BackgroundRefreshScheduling`.
 ///
 /// iOS nie gwarantuje, kiedy i czy zadanie się uruchomi: `earliestBeginDate` to tylko „nie
 /// wcześniej niż”; odświeżanie w tle wyłącza użytkownik (Ustawienia, „Odświeżanie w tle”)
@@ -175,7 +174,7 @@ public struct BackgroundRefreshRequest: Hashable, Sendable {
     }
 }
 
-/// Stałe części systemowej (krok 16b, `ios/project.yml`):
+/// Stałe części systemowej (`ios/project.yml`):
 /// - `Info.plist`: `UIBackgroundModes` z wartością `fetch` (Apple: „Executing app refresh tasks
 ///   requires setting the fetch UIBackgroundModes capability”) i `BGTaskSchedulerPermittedIdentifiers`
 ///   z identyfikatorem zadania;
@@ -190,7 +189,7 @@ public enum BackgroundRefreshIdentifiers {
     public static let backgroundModesKey = "UIBackgroundModes"
 }
 
-/// Systemowy planista zadań w tle (adapter `BGTaskScheduler` w kroku 16b) i jego wersja w pamięci.
+/// Systemowy planista zadań w tle (adapter `BGTaskScheduler` w aplikacji) i jego wersja w pamięci.
 public protocol BackgroundRefreshScheduling: Sendable {
     /// Zgłasza (albo zastępuje) żądanie o tym identyfikatorze.
     func submit(_ request: BackgroundRefreshRequest) async throws

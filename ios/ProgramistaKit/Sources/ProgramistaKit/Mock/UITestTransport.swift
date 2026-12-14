@@ -9,7 +9,7 @@ public enum UITestScenario: String, CaseIterable, Sendable {
     case stationsError = "blad-listy"
     /// Listy stacji i dni wczytują się bardzo długo (stan ładowania na ekranie).
     case slow = "wolny"
-    /// Analiza udogodnień trwa (22 procent, krok 4 z 18) i sama się nie kończy; most
+    /// Analiza udogodnień trwa (22 procent, 4 z 18 kroków analizy) i sama się nie kończy; most
     /// przyjmuje „Przerwij analizę” (zadanie nadal trwa, z prośbą o przerwanie).
     case accessibilityAnalysis = "analiza-udogodnien"
     /// Brak sieci w wyszukiwaniu — jak w moście, wyniki z lokalnego indeksu z ostrzeżeniem

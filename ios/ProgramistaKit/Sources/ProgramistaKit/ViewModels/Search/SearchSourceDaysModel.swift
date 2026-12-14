@@ -4,8 +4,9 @@ import Observation
 /// Dni z wynikami jednej stacji w zakładce Szukaj (rozwinięcie stacji w drzewie wyników
 /// desktopu). Dni są już w wynikach, więc bez filtra ekran niczego nie wczytuje.
 ///
-/// Krok 18: przy stacji typu „Telewizja” będącej kanałem sportowym (od kroku 19 — z kategorii
-/// Sport, `LiveSportChannels`) — przełącznik „Pokaż tylko programy na żywo” (wspólny filtr aplikacji, `LiveSportFilter`). Gdy działa, lista
+/// Przy stacji typu „Telewizja” będącej kanałem sportowym (z kategorii Sport,
+/// `LiveSportChannels`) — przełącznik „Pokaż tylko programy na żywo” (wspólny filtr
+/// aplikacji, `LiveSportFilter`). Gdy działa, lista
 /// to dni, w których wśród znalezionych programów stacji jest transmisja na żywo (pozycja
 /// z tym samym dniem i godziną rozpoczęcia co na liście transmisji Teleman.pl). Wyniki
 /// każdego dnia daje `search_schedule` (wyniki są w pamięci mostu, bez sieci).
@@ -32,7 +33,7 @@ public final class SearchSourceDaysModel {
         self.context = context
     }
 
-    /// Kanał sportowy z przełącznikiem; `nil` — ekran bez przełącznika. Krok 19: według
+    /// Kanał sportowy z przełącznikiem; `nil` — ekran bez przełącznika. Według
     /// kategorii Sport; może się pojawić po wejściu na ekran i potem nie znika (`LiveChannelLatch`).
     public var liveChannel: LiveSportChannel? {
         liveLatch.resolve(context.liveSportFilter.channel(for: source))
@@ -182,7 +183,7 @@ struct LiveDayCount: Sendable {
 }
 
 extension SearchModel {
-    /// Ekran dni z wynikami jednej stacji (krok 18: z przełącznikiem przy kanale sportowym).
+    /// Ekran dni z wynikami jednej stacji (z przełącznikiem przy kanale sportowym).
     public func makeSourceDays(_ source: SearchSource) -> SearchSourceDaysModel {
         SearchSourceDaysModel(search: self, source: source, context: context)
     }

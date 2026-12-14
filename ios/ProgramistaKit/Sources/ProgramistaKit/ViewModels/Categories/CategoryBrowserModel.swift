@@ -12,8 +12,8 @@ public final class CategoryBrowserModel {
     private let context: ModelContext
     private let requests = RequestSequence()
 
-    /// Stan przełącznika „Pokaż tylko programy na żywo”. Od kroku 18 to wspólny filtr
-    /// aplikacji (`ModelContext.liveSportFilter`), ten sam co przy kanałach sportowych.
+    /// Stan przełącznika „Pokaż tylko programy na żywo” — wspólny filtr aplikacji
+    /// (`ModelContext.liveSportFilter`), ten sam co przy kanałach sportowych.
     public var liveOnly: Bool { context.liveSportFilter.isOn }
     /// Lista transmisji na żywo wspólnego filtra.
     public var liveSport: LoadState<LiveSport> { context.liveSportFilter.broadcasts }
@@ -50,7 +50,7 @@ public final class CategoryBrowserModel {
         days(for: station, in: category).map { DayRow(day: $0, today: today) }
     }
 
-    /// Krok 28: minione dni stacji kategorii (dni Teleman.pl z `earlier_days`); w Sporcie
+    /// Minione dni stacji kategorii (dni Teleman.pl z `earlier_days`); w Sporcie
     /// z filtrem na żywo — żadnych (dni transmisji to wycinek listy transmisji).
     public func earlierDays(for station: Station, in category: TvCategory) -> [CalendarDay] {
         guard !isLiveActive(in: category) else { return [] }

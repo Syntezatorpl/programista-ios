@@ -18,8 +18,8 @@ enum FavoriteActions {
         }
     }
 
-    /// Krok 20 (trzeci test na telefonie, decyzja właściciela): w zakładce Ulubione ogłoszenie
-    /// bez przedrostka rodzaju — „Usunięto z ulubionych: TVP 1”, nie „…: TV: TVP 1” (most
+    /// W zakładce Ulubione ogłoszenie bez przedrostka rodzaju — „Usunięto z ulubionych:
+    /// TVP 1”, nie „…: TV: TVP 1”, bo rodzaj podaje nagłówek sekcji (most
     /// podaje komunikat z nazwą z prefiksem, jak pasek stanu desktopu; wiersz i ogłoszenie
     /// biorą samą nazwę stacji, `FavoriteRows.displayName`). Tytuły dalszych ekranów zostają
     /// z prefiksem.

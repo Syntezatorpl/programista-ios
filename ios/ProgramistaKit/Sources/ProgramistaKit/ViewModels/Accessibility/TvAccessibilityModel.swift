@@ -21,7 +21,7 @@ public final class TvAccessibilityModel {
     public private(set) var analysis: AnalysisPhase = .idle
     public private(set) var analysisError: BridgeError?
     /// Czy ogłaszać przebieg analizy i wynik list (start, postęp, koniec, przerwanie, błąd).
-    /// Krok 11: analiza rusza w tle zaraz po starcie aplikacji (jak na desktopie), także gdy
+    /// Analiza rusza w tle zaraz po starcie aplikacji (jak na desktopie), także gdy
     /// użytkownik jest w innej zakładce — wtedy bez ogłoszeń, żeby VoiceOver nie mówił
     /// o udogodnieniach na ekranie Telewizji. Zakładka na ekranie włącza ogłoszenia.
     @ObservationIgnored public var announcesWork = true
@@ -48,7 +48,7 @@ public final class TvAccessibilityModel {
         return Double(max(0, min(100, percent))) / 100
     }
 
-    /// Wartość paska postępu dla VoiceOver: „22 procent, krok 4 z 18”.
+    /// Wartość paska postępu dla VoiceOver: „22 procent, krok N z M”.
     public var progressValueText: String? {
         job.map(VoiceOverLabels.analysisProgressValue)
     }

@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// Szczegóły programu: najpierw skrót, potem pełny opis z sieci (PLAN.md, sekcja 5).
+/// Szczegóły programu: najpierw skrót, potem pełny opis z sieci.
 @MainActor
 @Observable
 public final class ProgramDetailsModel {

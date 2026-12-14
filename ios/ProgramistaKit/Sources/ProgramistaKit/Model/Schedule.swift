@@ -279,12 +279,12 @@ public struct DayList: Hashable, Sendable, Codable {
     public var days: [CalendarDay]
     public var a11yIndex: A11yIndexSummary?
     public var filters: AccessibilityFilters?
-    /// Krok 28 (wersja 6): bez `past_days` — czy prośba o minione dni dołoży choć jeden
-    /// dzień (przycisk „Pokaż wcześniejsze dni”). Brak w odpowiedziach sprzed kroku 28.
+    /// Bez `past_days` — czy prośba o minione dni dołoży choć jeden dzień (przycisk „Pokaż
+    /// wcześniejsze dni”). Pole opcjonalne w kontrakcie.
     public var canLoadEarlier: Bool?
-    /// Krok 28: lista z minionymi dniami (`past_days`).
+    /// Lista z minionymi dniami (`past_days`).
     public var pastDays: Bool?
-    /// Krok 28: ile dni dołożyła prośba o minione dni.
+    /// Ile dni dołożyła prośba o minione dni.
     public var earlierCount: Int?
 
     public init(
@@ -321,12 +321,12 @@ public struct StationDays: Hashable, Sendable, Codable {
     public var days: [CalendarDay]
     public var a11yIndex: A11yIndexSummary?
     public var filters: AccessibilityFilters?
-    /// Krok 28 (wersja 6): bez `past_days` — czy prośba o minione dni dołoży choć jeden
-    /// dzień (przycisk „Pokaż wcześniejsze dni”). Brak w odpowiedziach sprzed kroku 28.
+    /// Bez `past_days` — czy prośba o minione dni dołoży choć jeden dzień (przycisk „Pokaż
+    /// wcześniejsze dni”). Pole opcjonalne w kontrakcie.
     public var canLoadEarlier: Bool?
-    /// Krok 28: lista z minionymi dniami (`past_days`).
+    /// Lista z minionymi dniami (`past_days`).
     public var pastDays: Bool?
-    /// Krok 28: ile dni dołożyła prośba o minione dni.
+    /// Ile dni dołożyła prośba o minione dni.
     public var earlierCount: Int?
 
     public init(
@@ -364,7 +364,7 @@ public struct DayStations: Hashable, Sendable, Codable {
     public var sources: [Station]
     public var a11yIndex: A11yIndexSummary?
     public var filters: AccessibilityFilters?
-    /// Krok 28: zapytanie z minionymi dniami (`past_days`).
+    /// Zapytanie z minionymi dniami (`past_days`).
     public var pastDays: Bool?
 
     public init(kind: ScheduleKind, day: CalendarDay, today: CalendarDay, dayListed: Bool = true, sources: [Station], pastDays: Bool? = nil) {
@@ -399,12 +399,12 @@ public struct ScheduleResult: Hashable, Sendable, Codable {
     public var filters: AccessibilityFilters?
     /// Udogodnienia: „Brak programów spełniających wybrane udogodnienia.” albo brak.
     public var message: String?
-    /// Krok 20: dzisiejsza ramówka zaczyna się od trwającego programu (Teleman.pl), a most może
-    /// dołożyć wcześniejsze programy (`full_day`). Brak w odpowiedziach sprzed kroku 20.
+    /// Dzisiejsza ramówka zaczyna się od trwającego programu (Teleman.pl), a most może dołożyć
+    /// wcześniejsze programy (`full_day`). Pole opcjonalne w kontrakcie.
     public var canLoadEarlier: Bool?
-    /// Krok 20: lista z wcześniejszymi programami (cała doba).
+    /// Lista z wcześniejszymi programami (cała doba).
     public var fullDay: Bool?
-    /// Krok 20: ile pozycji na początku listy to wcześniejsze programy.
+    /// Ile pozycji na początku listy to wcześniejsze programy.
     public var earlierCount: Int?
 
     public init(

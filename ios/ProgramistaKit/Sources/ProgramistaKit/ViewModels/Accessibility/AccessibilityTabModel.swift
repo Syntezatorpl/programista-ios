@@ -1,9 +1,8 @@
 import Foundation
 import Observation
 
-/// Sekcja stanu analizy na ekranie zakładki udogodnień: co pokazać i jaki przycisk
-/// (PLAN.md, sekcja 5: „Analiza udogodnień ukrywająca puste stacje i dni → 1:1,
-/// z widocznym postępem”). `nil` z `AccessibilityTabModel.analysisSection` — sekcji nie ma
+/// Sekcja stanu analizy na ekranie zakładki udogodnień: co pokazać i jaki przycisk (analiza
+/// jak na desktopie, z widocznym postępem). `nil` z `AccessibilityTabModel.analysisSection` — sekcji nie ma
 /// (analiza zakończona albo jeszcze nie sprawdzona).
 public struct AnalysisSection: Hashable, Sendable {
     public enum Action: Hashable, Sendable {
@@ -29,7 +28,7 @@ public struct AnalysisSection: Hashable, Sendable {
     /// W toku: pasek postępu (0…1; `nil` — postęp nieokreślony).
     public let isRunning: Bool
     public let progressFraction: Double?
-    /// W toku: wartość paska dla VoiceOver i napis pod paskiem, np. „22 procent, krok 4 z 18”.
+    /// W toku: wartość paska dla VoiceOver i napis pod paskiem, np. „22 procent, krok N z M”.
     public let progressValue: String?
     public let action: Action
 
@@ -42,7 +41,7 @@ public struct AnalysisSection: Hashable, Sendable {
     }
 }
 
-/// Model ekranu zakładki „Programy TV z udogodnieniami” (krok 9) nad `TvAccessibilityModel`:
+/// Model ekranu zakładki „Programy TV z udogodnieniami” nad `TvAccessibilityModel`:
 /// wejście do zakładki i ponowna analiza po zmianie danych, odświeżanie (desktop:
 /// `refresh_all` liczy indeks od nowa), sekcja stanu analizy, „Spróbuj ponownie” przy
 /// błędzie list i ogłoszenie wyniku po zmianie filtrów. Logika tutaj, żeby widok SwiftUI
@@ -69,8 +68,8 @@ public final class AccessibilityTabModel {
     public var hasLoaded: Bool { loadedDataRevision != nil }
 
     /// Czy ogłaszać przebieg analizy i wynik list (`TvAccessibilityModel.announcesWork`):
-    /// `true`, gdy zakładka jest wybrana. Krok 11: analiza startuje w tle po sprawdzeniu
-    /// dostawców przy starcie aplikacji, także gdy na ekranie jest inna zakładka.
+    /// `true`, gdy zakładka jest wybrana. Analiza startuje w tle po sprawdzeniu dostawców
+    /// przy starcie aplikacji, także gdy na ekranie jest inna zakładka.
     public var announcesWork: Bool {
         get { analysis.announcesWork }
         set { analysis.announcesWork = newValue }

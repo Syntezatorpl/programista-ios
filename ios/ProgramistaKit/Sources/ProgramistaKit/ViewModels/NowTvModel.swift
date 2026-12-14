@@ -101,7 +101,7 @@ public final class NowTvModel {
     }
 }
 
-/// Krok 8: ekran „Teraz w TV” — wczytanie przy pierwszym wejściu i fokus VoiceOver.
+/// Ekran „Teraz w TV” — wczytanie przy pierwszym wejściu i fokus VoiceOver.
 extension NowTvModel {
     /// Identyfikator nagłówka sekcji „Teraz” albo „Za chwilę” (fokus, testy interfejsu).
     public nonisolated static func headerFocusID(current: Bool) -> String {
@@ -158,7 +158,7 @@ extension NowTvModel {
     }
 }
 
-/// Krok 8: kolumny wiersza „Teraz w TV” na ekranie (VoiceOver czyta `accessibilityLabel`).
+/// Kolumny wiersza „Teraz w TV” na ekranie (VoiceOver czyta `accessibilityLabel`).
 extension NowTvRow {
     /// Kolumny „Od” i „Do”: „19:30–20:05”.
     public var timeColumnText: String {

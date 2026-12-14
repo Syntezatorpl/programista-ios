@@ -1,8 +1,7 @@
 import Foundation
 
+/// Uzgadnianie przypomnień z ramówką (`ReminderReconciler`).
 extension RemindersService {
-    // MARK: uzgadnianie z ramówką (sekcja 6.6)
-
     /// Wczytana lista programów (dowolny ekran) — bez dodatkowych zapytań. Pomija listy, które
     /// nie są pełną ramówką stacji: wycinki transmisji na żywo, wyniki wyszukiwania, archiwum.
     public func ingest(_ items: [ScheduleItem], from listSource: ProgramListModel.Source, showsLiveOnly: Bool) {
@@ -84,8 +83,8 @@ extension RemindersService {
         return checkedCount
     }
 
-    /// Wyniki zapytań naniesione na przypomnienia (reguły 6.6). Przypomnienie z nieudanym
-    /// zapytaniem zostaje bez zmian i bez adnotacji (reguła 5).
+    /// Wyniki zapytań naniesione na przypomnienia (`ReminderReconciler`). Przypomnienie
+    /// z nieudanym zapytaniem zostaje bez zmian i bez adnotacji.
     func apply(
         _ results: [ReminderReconciler.Query: Result<[ScheduleItem], BridgeError>], to ids: [UUID]
     ) -> (checked: Int, changed: [Reminder], firstError: BridgeError?) {
@@ -134,7 +133,7 @@ extension RemindersService {
         await checkSchedules(forceRefresh: false, userInitiated: false)
     }
 
-    /// Wynik wyszukiwania: dzień emisji ustalany z ramówki stacji (sekcja 6.4) — pozycja
+    /// Wynik wyszukiwania: dzień emisji ustalany z ramówki stacji — pozycja
     /// odszukana po tytule i godzinie. Bez odpowiedzi albo bez pozycji kandydat zostaje
     /// niesprawdzony (przypomnienie dostanie adnotację „nie sprawdzono w ramówce”).
     public func verified(_ candidate: ReminderCandidate) async -> ReminderCandidate {

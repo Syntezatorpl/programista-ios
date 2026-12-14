@@ -1,6 +1,6 @@
 import Foundation
 
-/// Krok 16a: teksty przypomnień o emisji (`docs/ios/powiadomienia.md`, sekcja 10).
+/// Teksty przypomnień o emisji (`docs/ios/powiadomienia.md`).
 /// Wszystkie są nowe — wersja desktop nie ma przypomnień ani powiadomień. Wzorce przejęte
 /// z oryginału: para „Dodaj…”/„Usuń…” i komunikat „<czynność>: <nazwa>” (ulubione),
 /// „rozpocznie się” z okna „Teraz w TV”. Zasady: po polsku, bez emoji, do 160 znaków
@@ -65,7 +65,7 @@ public enum ReminderText {
         return parts.dropLast().joined(separator: ", ") + " i " + last
     }
 
-    // MARK: czynności przy programie (sekcje 4.2 i 10.1)
+    // MARK: czynności przy programie
 
     /// Szybka opcja z bieżącym czasem domyślnym: „Przypomnij 15 minut przed”,
     /// „Przypomnij minutę przed”, „Przypomnij półtorej godziny przed”, „Przypomnij dzień przed”;
@@ -76,12 +76,12 @@ public enum ReminderText {
 
     public static let chooseTime = "Wybierz czas przypomnienia…"
     public static let removeReminder = "Usuń przypomnienie"
-    /// Decyzja właściciela 6 (2026-12-10): „edytuj przypomnienie…” — jako pozycja menu wielką literą.
+    /// „Edytuj przypomnienie…” — jako pozycja menu wielką literą.
     public static let changeReminder = "Edytuj przypomnienie…"
     /// Stan w wierszu (na ekranie i na końcu etykiety VoiceOver).
     public static let rowState = "z przypomnieniem"
 
-    // MARK: suwak i odstępy (sekcje 5.2 i 5.3)
+    // MARK: suwak i odstępy
 
     public static let leadSliderLabel = "Przypomnij przed emisją"
 
@@ -102,7 +102,7 @@ public enum ReminderText {
 
     public static let repeatDisabledHint = "Odstępy działają, gdy przypomnienie jest przed emisją."
 
-    /// Podsumowanie słowne ustawień (sekcja 5.3), liczone ze skali i serii:
+    /// Podsumowanie słowne ustawień, liczone ze skali i serii:
     /// - „Jedno przypomnienie 15 minut przed emisją.”
     /// - „Pierwsze przypomnienie 15 minut przed emisją, potem co 5 minut, razem 4. Ostatnie w chwili rozpoczęcia.”
     /// - „Pierwsze przypomnienie dzień przed emisją, potem co 5 minut w ostatnich 40 minutach, razem 10. Ostatnie w chwili rozpoczęcia.”
@@ -124,7 +124,7 @@ public enum ReminderText {
         return text
     }
 
-    // MARK: szczegóły programu (sekcja 10.1)
+    // MARK: szczegóły programu
 
     public static let detailsHeading = "Przypomnienie"
     public static let detailsNone = "Bez przypomnienia."
@@ -141,7 +141,7 @@ public enum ReminderText {
         return text + "."
     }
 
-    /// Powód braku opcji (sekcja 4.5): „Przypomnienie niedostępne: brak godziny emisji.” i podobne.
+    /// Powód braku opcji: „Przypomnienie niedostępne: brak godziny emisji.” i podobne.
     public static func unavailable(_ reason: ReminderUnavailability) -> String? {
         switch reason {
         case .noStartTime: return "Przypomnienie niedostępne: brak godziny emisji."
@@ -152,7 +152,7 @@ public enum ReminderText {
         }
     }
 
-    // MARK: arkusz „Przypomnienie” (sekcja 4.3)
+    // MARK: arkusz „Przypomnienie”
 
     public static let sheetTitle = "Przypomnienie"
     public static let setReminder = "Ustaw przypomnienie"
@@ -185,7 +185,7 @@ public enum ReminderText {
         return texts.count == 1 ? "Przypomnienie o \(list)." : "Przypomnienia o \(list)."
     }
 
-    // MARK: ekran „Przypomnienia” (sekcja 8)
+    // MARK: ekran „Przypomnienia”
 
     public static let remindersTitle = "Przypomnienia"
     public static let notificationSettings = "Ustawienia powiadomień"
@@ -222,7 +222,7 @@ public enum ReminderText {
         return text
     }
 
-    // Adnotacje uzgodnienia z ramówką (sekcja 6.6).
+    // Adnotacje uzgodnienia z ramówką.
     public static func annotationTimeChanged(from time: ClockTime) -> String {
         "godzina zmieniona z \(time.text)"
     }
@@ -234,7 +234,7 @@ public enum ReminderText {
     public static let annotationMissing = "nie ma w aktualnej ramówce"
     public static let annotationUnverified = "nie sprawdzono w ramówce"
 
-    // MARK: ekran „Ustawienia powiadomień” (sekcje 5 i 6.1)
+    // MARK: ekran „Ustawienia powiadomień”
 
     public static let consentHeading = "Zgoda"
     public static let timeHeading = "Czas przypomnienia"
@@ -245,21 +245,21 @@ public enum ReminderText {
     public static let allowNotifications = "Zezwól na powiadomienia"
     public static let openSettings = "Otwórz Ustawienia"
 
-    // MARK: okno po odmowie (sekcja 6.1)
+    // MARK: okno po odmowie
 
     public static let deniedAlertTitle = "Powiadomienia są wyłączone"
     public static let deniedAlertMessage =
         "Przypomnienie zapisano, ale pojawi się dopiero po włączeniu powiadomień dla Programisty w Ustawieniach."
     public static let notNow = "Nie teraz"
 
-    // MARK: błędy (sekcja 10.1)
+    // MARK: błędy
 
     public static let saveFailed = "Nie udało się zapisać przypomnienia."
     public static let scheduleFailed = "Nie udało się zaplanować powiadomienia."
     public static let fileUnreadable = "Nie udało się odczytać zapisanych przypomnień. Zachowano kopię pliku."
     public static let alreadyRemoved = "To przypomnienie zostało już usunięte."
 
-    // MARK: powiadomienia (sekcja 10.2)
+    // MARK: powiadomienia
 
     /// Treść: „TVP 1, 19:30, rozpocznie się za 15 minut.”, „TVP 1, 19:30, rozpoczyna się teraz.”,
     /// w innej strefie „TVP 1, 19:30 czasu polskiego, rozpocznie się za 15 minut.”.
@@ -276,7 +276,7 @@ public enum ReminderText {
     public static let guardianTitle = "Przypomnienia"
     public static let guardianBody = "Otwórz Programistę, aby zaplanować kolejne przypomnienia."
 
-    // MARK: ogłoszenia VoiceOver (sekcje 4.6, 6.6, 8 i 10.3)
+    // MARK: ogłoszenia VoiceOver
 
     /// „Ustawiono przypomnienie: Wiadomości, 15 minut przed.”,
     /// „Ustawiono przypomnienie: Wiadomości, 15 minut przed, potem co 5 minut.”.

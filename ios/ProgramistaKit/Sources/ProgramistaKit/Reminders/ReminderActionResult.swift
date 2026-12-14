@@ -2,13 +2,13 @@ import Foundation
 import Observation
 
 /// Wynik czynności na przypomnieniu. Ogłoszenia usługa przekazuje sama do `Announcer`
-/// z `ModelContext` (pole `announcement` — dla testów i dziennika).
+/// z `ModelContext` (pole `announcement` — dla testów).
 public struct ReminderActionResult: Hashable, Sendable {
     public enum Status: Hashable, Sendable {
         case done
         /// Program już ma przypomnienie (np. drugie stuknięcie przed odświeżeniem wiersza).
         case alreadySet
-        /// Program nie kwalifikuje się (sekcja 4.5) — opcji nie powinno być na ekranie.
+        /// Program nie kwalifikuje się (`ReminderUnavailability`) — opcji nie powinno być na ekranie.
         case unavailable
         /// Przypomnienia już nie ma.
         case notFound
@@ -19,7 +19,7 @@ public struct ReminderActionResult: Hashable, Sendable {
     public var status: Status
     public var reminderID: UUID?
     public var announcement: String?
-    /// Pokaż okno „Powiadomienia są wyłączone” (sekcja 6.1) — tylko za pierwszym razem po odmowie;
+    /// Pokaż okno „Powiadomienia są wyłączone” — tylko za pierwszym razem po odmowie;
     /// wtedy bez ogłoszenia (okno mówi to samo).
     public var showsDeniedAlert: Bool
     /// Nie udało się zaplanować któregoś powiadomienia (ogłoszone osobno).
@@ -34,7 +34,7 @@ public struct ReminderActionResult: Hashable, Sendable {
     }
 }
 
-/// Dokąd prowadzi stuknięcie powiadomienia (sekcja 6.8).
+/// Dokąd prowadzi stuknięcie powiadomienia.
 public enum ReminderRoute: Hashable, Sendable {
     /// Szczegóły programu z zapisanej pozycji i źródła (fokus na nagłówku).
     case details(reminderID: UUID, source: ProgramDetailsModel.Source)

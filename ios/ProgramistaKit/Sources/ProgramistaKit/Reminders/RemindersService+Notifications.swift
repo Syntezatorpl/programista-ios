@@ -1,8 +1,7 @@
 import Foundation
 
+/// Powiadomienia przypomnień: reakcja na powiadomienie i uzgodnienie planu z systemem.
 extension RemindersService {
-    // MARK: powiadomienia
-
     /// Reakcja na powiadomienie (`didReceive`). „Nie przypominaj więcej” usuwa przypomnienie
     /// bez ogłoszenia (aplikacja zwykle działa w tle).
     public func handleNotification(identifier: String, action: NotificationResponseAction) async -> ReminderRoute {
@@ -13,7 +12,7 @@ extension RemindersService {
         guard let parsed = NotificationIdentifiers.parse(identifier) else { return .none }
         switch action {
         case .stop:
-            // Najpierw oczekujące — nawet gdy zapis pliku się nie uda (sekcja 6.9).
+            // Najpierw oczekujące — nawet gdy zapis pliku się nie uda.
             await scheduler.removePending(NotificationIdentifiers.all(for: parsed.id))
             _ = await remove(parsed.id, announces: false)
             return .none
@@ -26,7 +25,7 @@ extension RemindersService {
         }
     }
 
-    /// Uzgodnienie planu z systemem (sekcja 6.2): szeregowo, idempotentnie. Zwraca `false`,
+    /// Uzgodnienie planu z systemem (`NotificationPlanner`): szeregowo, idempotentnie. Zwraca `false`,
     /// gdy któregoś powiadomienia nie udało się dodać.
     @discardableResult
     public func syncNotifications() async -> Bool {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// Dodatki kroku 10 do `ArchiveModel` dla ekranów nawigacji w głąb: wczytanie lat przy
+/// Dodatki `ArchiveModel` dla ekranów nawigacji w głąb: wczytanie lat przy
 /// pierwszym pojawieniu się ekranu, identyfikatory wierszy (fokus VoiceOver i testy
 /// interfejsu) i wiersz, na który ma trafić fokus po wejściu albo powrocie na ekran.
 extension ArchiveModel {

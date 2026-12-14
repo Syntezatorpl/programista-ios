@@ -79,7 +79,7 @@ public final class ProgramListModel {
         }
     }
 
-    /// Fokus po wejściu i po przeładowaniu (PLAN.md, 6.1, punkt 6): wybrany wiersz,
+    /// Fokus po wejściu i po przeładowaniu (reguła dostępności 6): wybrany wiersz,
     /// a bez niego pierwszy; `nil` — tytuł ekranu.
     public var preferredFocusRowID: String? {
         if let selectedRowID, rows.contains(where: { $0.id == selectedRowID }) {
@@ -88,7 +88,7 @@ public final class ProgramListModel {
         if let first = rows.first {
             return first.id
         }
-        // Krok 18: pusta lista po wczytaniu (np. brak transmisji na żywo) — przełącznik.
+        // Pusta lista po wczytaniu (np. brak transmisji na żywo) — przełącznik.
         return showsLiveToggle && state.phase == .empty ? LiveSportChannels.toggleFocusID : nil
     }
 
@@ -97,7 +97,7 @@ public final class ProgramListModel {
         "\(state.phase)|\(showsLiveOnly)|\(showsEarlier)"
     }
 
-    /// Wczytuje listę. Krok 18: przy działającym filtrze na żywo i kanale sportowym — tylko
+    /// Wczytuje listę. Przy działającym filtrze na żywo i kanale sportowym — tylko
     /// pozycje na żywo; „Odśwież” (`forceRefresh`) pobiera wtedy także listę transmisji od nowa.
     /// `liveToggled` — wczytanie po włączeniu przełącznika: ogłoszenie „Pobrano transmisje na
     /// żywo: N.” zamiast „Wczytano N programów.”.

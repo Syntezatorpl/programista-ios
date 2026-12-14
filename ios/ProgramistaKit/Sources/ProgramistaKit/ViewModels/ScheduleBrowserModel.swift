@@ -12,7 +12,7 @@ public final class ScheduleBrowserModel {
         case byChannel
         case byDay
         /// Tylko Telewizja (desktop: `TvTab`, trzecia pozycja „Widok:”). Listę kategorii
-        /// pokazuje `CategoryBrowserModel` (krok 8); w tym trybie przeglądarka nie ogłasza
+        /// pokazuje `CategoryBrowserModel`; w tym trybie przeglądarka nie ogłasza
         /// swoich list.
         case byCategory
 
@@ -45,12 +45,12 @@ public final class ScheduleBrowserModel {
     public private(set) var accessibilityIndex: A11yIndexSummary?
     public var selectedStationID: StationID?
     public var selectedDay: CalendarDay?
-    /// Krok 28: most ma minione dni do dołożenia (`can_load_earlier` z `list_days`).
+    /// Most ma minione dni do dołożenia (`can_load_earlier` z `list_days`).
     public private(set) var canLoadEarlierDays = false
-    /// Krok 28: lista dni zawiera minione dni (po „Pokaż wcześniejsze dni”; zostaje po
+    /// Lista dni zawiera minione dni (po „Pokaż wcześniejsze dni”; zostaje po
     /// „Odśwież” i po zmianie danych).
     public private(set) var showsPastDays = false
-    /// Krok 28: trwa wczytywanie minionych dni.
+    /// Trwa wczytywanie minionych dni.
     public private(set) var isLoadingEarlierDays = false
 
     private let context: ModelContext
@@ -192,7 +192,7 @@ public final class ScheduleBrowserModel {
     }
 
     /// Zakładka Ulubione: sekcje Radio i Telewizja w kolejności mostu (najpierw radio),
-    /// wiersze bez prefiksu rodzaju (`FavoriteRows.sections`, krok 17).
+    /// wiersze bez prefiksu rodzaju (`FavoriteRows.sections`).
     public var favoriteSections: [FavoriteSection] {
         FavoriteRows.sections(stations.value ?? [])
     }
@@ -338,7 +338,7 @@ public final class ScheduleBrowserModel {
         let remaining = (stations.value ?? []).filter { $0.id != station.id }
         applyStations(remaining)
         loadedFavoritesRevision = context.favoritesRevision
-        // Dni ulubionych to suma dni stacji (reguła 4) — po usunięciu mogą się zmienić.
+        // Dni ulubionych to suma dni stacji (kontrakt mostu) — po usunięciu mogą się zmienić.
         await loadDays(forceRefresh: false, announce: false)
     }
 

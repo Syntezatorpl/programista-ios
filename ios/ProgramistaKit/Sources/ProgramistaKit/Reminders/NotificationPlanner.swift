@@ -1,10 +1,10 @@
 import Foundation
 
-/// Krok 16a: planowanie powiadomień (`docs/ios/powiadomienia.md`, sekcja 6.2) — czysta funkcja.
+/// Planowanie powiadomień (`docs/ios/powiadomienia.md`) — czysta funkcja.
 /// System zachowuje 64 najwcześniejsze oczekujące powiadomienia: 60 miejsc na przypomnienia,
 /// 1 na „strażnika”, 3 w rezerwie.
 ///
-/// 1. Dla każdego przypomnienia seria (sekcja 5.3) bez chwil wcześniejszych niż „teraz + 30 s”.
+/// 1. Dla każdego przypomnienia seria (`ReminderSeries`) bez chwil wcześniejszych niż „teraz + 30 s”.
 /// 2. Wszystkie chwile rosnąco (przy remisie: wcześniejszy program, potem identyfikator).
 /// 3. Pierwsze 60; jeśli zostały inne — strażnik minutę po 60. chwili.
 /// 4. Identyfikatory `przyp.<uuid>.<numer>` i `przyp.straznik`; w `userInfo` skrót treści i daty.
@@ -100,7 +100,7 @@ public enum NotificationPlanner {
         return NotificationChanges(add: add, remove: remove)
     }
 
-    /// Powiadomienie jednej chwili serii (sekcja 6.10).
+    /// Powiadomienie jednej chwili serii.
     static func notification(
         for reminder: Reminder, entry: ReminderSeries.Entry, hasLater: Bool,
         zone: PolishTimeZone, deviceOffset: (Date) -> Int, options: NotificationPlanOptions
@@ -132,7 +132,7 @@ public enum NotificationPlanner {
         )
     }
 
-    /// Strażnik (sekcja 6.2, punkt 3): „Przypomnienia” — „Otwórz Programistę, aby zaplanować kolejne przypomnienia.”
+    /// Strażnik (punkt 3 wyżej): „Przypomnienia” — „Otwórz Programistę, aby zaplanować kolejne przypomnienia.”
     static func guardian(at date: Date) -> PlannedNotification {
         let digest = digestText([String(Int(date.timeIntervalSince1970)), ReminderText.guardianTitle, ReminderText.guardianBody])
         return PlannedNotification(

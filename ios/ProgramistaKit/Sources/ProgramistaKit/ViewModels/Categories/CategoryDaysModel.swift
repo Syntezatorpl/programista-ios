@@ -10,7 +10,7 @@ public final class CategoryDaysModel {
     public let station: Station
     public let screens: CategoryScreensModel
     public var selectedDay: CalendarDay?
-    /// Krok 28: lista zawiera minione dni (do opuszczenia ekranu, także po „Odśwież”).
+    /// Lista zawiera minione dni (do opuszczenia ekranu, także po „Odśwież”).
     public private(set) var showsPastDays = false
 
     init(categoryID: String, station: Station, screens: CategoryScreensModel) {
@@ -32,13 +32,13 @@ public final class CategoryDaysModel {
         return days.map { DayRow(day: $0, today: categories.today) }
     }
 
-    /// Krok 28: minione dni Teleman.pl, których lista jeszcze nie ma.
+    /// Minione dni Teleman.pl, których lista jeszcze nie ma.
     private var earlierDays: [CalendarDay] {
         guard let category = screens.category(id: categoryID) else { return [] }
         return screens.categories.earlierDays(for: station, in: category)
     }
 
-    /// Krok 28: przycisk „Pokaż wcześniejsze dni” na początku listy dni (jest co dołożyć, bez
+    /// Przycisk „Pokaż wcześniejsze dni” na początku listy dni (jest co dołożyć, bez
     /// filtra na żywo). Dni przychodzą z listą kategorii, więc przycisk niczego nie wczytuje.
     public var showsEarlierDaysButton: Bool {
         !showsPastDays && !earlierDays.isEmpty

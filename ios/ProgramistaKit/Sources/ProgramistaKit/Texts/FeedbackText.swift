@@ -1,9 +1,8 @@
 import Foundation
 
-/// Teksty formularza „Zgłoś błąd lub sugestię” (krok 10; `FeedbackDialog` w
-/// `gui/feedback_dialog.py`). Pola i przyciski desktopu są w `UIText` (krok 5);
-/// tu są teksty nowe, bo zgłoszenie idzie przez systemowy arkusz udostępniania,
-/// a nie do usługi Sygnalista autora (PLAN.md, sekcja 5: zamiennik).
+/// Teksty formularza „Zgłoś błąd lub sugestię” (`FeedbackDialog` w `gui/feedback_dialog.py`).
+/// Pola i przyciski desktopu są w `UIText`; tu są teksty nowe, bo zgłoszenie idzie przez
+/// systemowy arkusz udostępniania, a nie do usługi Sygnalista autora.
 public enum FeedbackText {
     /// Nowy: opis działania formularza na początku ekranu.
     public static let intro =
@@ -11,8 +10,7 @@ public enum FeedbackText {
     /// Adaptacja ostrzeżenia desktopu „Uwaga: jeśli wpiszesz e-mail, będzie publiczny
     /// w zgłoszeniu na GitHub.” — zgłoszenie z portu nie trafia na GitHub.
     public static let emailNote = "Uwaga: e-mail trafi do treści zgłoszenia, więc zobaczy go każdy, komu je wyślesz."
-    /// Krok 17 (punkt 76 testu na telefonie, propozycja właściciela): pola wymagane
-    /// oznaczone słowem — na ekranie i dla VoiceOver; desktop: „Tytuł:” i „Opis:”.
+    /// Pola wymagane oznaczone słowem — na ekranie i dla VoiceOver; desktop: „Tytuł:” i „Opis:”.
     public static let titleField = "\(UIText.feedbackTitleField) (wymagane)"
     public static let descriptionField = "\(UIText.feedbackDescriptionField) (wymagane)"
     /// Desktop: nazwa dostępna pola ścieżki logu „Plik logu” (z przyciskiem „Wybierz…”).

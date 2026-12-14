@@ -148,7 +148,7 @@ public struct TranscriptElement: Hashable, Sendable {
 }
 
 /// Transkrypt dostępności ekranu: to, co po kolei przeczyta VoiceOver przy przesuwaniu
-/// palcem w prawo od początku ekranu (PLAN.md, 6.1, „Weryfikacja bez Maca i bez wzroku”).
+/// palcem w prawo od początku ekranu.
 public struct AccessibilityTranscript: Hashable, Sendable {
     public var screen: String
     /// Ustawienia, w których powstał zapis (np. „tekst: domyślny”, „wygląd: jasny”).

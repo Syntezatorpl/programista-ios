@@ -1,18 +1,15 @@
 import Foundation
 import Observation
 
-// Krok 18: filtr „Pokaż tylko programy na żywo” przy kanałach sportowych — rozszerzenie
-// względem desktopu z decyzji właściciela (PLAN.md, sekcja 5, „Odstępstwa od desktopu”).
-// Desktop ma to pole wyboru tylko w widoku „wg kategorii”, w kategorii Sport (`TvTab`).
-// Właściciel po teście na telefonie (2026-12-09): „Kanały sportowe - filtr na żywo
-// przypisany do wszystkich kanałów ze słowem Sport w nazwie. Powinien być możliwy do
-// wybrania z poziomu wyboru kanału z głównej listy i z wyników filtrowania i wyszukiwania,
-// nie tylko w filtrze kategorii.”
+// Filtr „Pokaż tylko programy na żywo” przy kanałach sportowych — rozszerzenie względem
+// desktopu, który ma to pole wyboru tylko w widoku „wg kategorii”, w kategorii Sport (`TvTab`).
+// Tu przełącznik jest też przy kanale sportowym wybranym z głównej listy, w Ulubionych
+// i w wynikach wyszukiwania.
 //
-// - Reguła „kanał sportowy” jest tylko tutaj (`LiveSportChannels`). Krok 19 (decyzja właściciela
-//   z 2026-12-10): kanał z kategorii Sport Teleman.pl (`SportCategoryStations`, z `tv_categories`),
-//   a dopasowanie po nazwie („sport” w nazwie) zostaje tylko jako cichy zapas, gdy lista stacji
-//   kategorii nie jest jeszcze znana albo nie dała się pobrać.
+// - Reguła „kanał sportowy” jest tylko tutaj (`LiveSportChannels`): kanał z kategorii Sport
+//   Teleman.pl (`SportCategoryStations`, z `tv_categories`), a dopasowanie po nazwie („sport”
+//   w nazwie) zostaje tylko jako cichy zapas, gdy lista stacji kategorii nie jest jeszcze
+//   znana albo nie dała się pobrać.
 // - Filtr jest jeden na aplikację (`ModelContext.liveSportFilter`), jak jedno pole wyboru
 //   desktopu: ten sam stan w kategorii Sport, przy kanałach z głównej listy, w Ulubionych
 //   i w wynikach wyszukiwania. Nie jest zapamiętywany między uruchomieniami (desktop też nie).
@@ -34,7 +31,7 @@ public struct LiveSportChannel: Hashable, Sendable {
     }
 }
 
-/// Stacje kategorii Sport Teleman.pl („Sportowe”, w moście `live_filter`) — krok 19: reguła
+/// Stacje kategorii Sport Teleman.pl („Sportowe”, w moście `live_filter`) — reguła
 /// kanału z przełącznikiem „Pokaż tylko programy na żywo”. Stacja należy do kategorii, gdy ma
 /// tego samego dostawcę i identyfikator co stacja kategorii, a bez tego — tę samą nazwę (jak
 /// dopasowanie kanału do listy transmisji, `LiveSport.station(for:)`).
@@ -62,20 +59,20 @@ public struct SportCategoryStations: Hashable, Sendable {
     }
 }
 
-/// Reguła „kanał sportowy” (kroki 18 i 19) i dopasowanie kanału do listy transmisji.
+/// Reguła „kanał sportowy” i dopasowanie kanału do listy transmisji.
 public enum LiveSportChannels {
     /// Identyfikator przełącznika przy kanale (fokus VoiceOver, testy interfejsu); przełącznik
     /// w kategorii Sport ma `CategoryScreensModel.liveToggleFocusID`.
     public static let toggleFocusID = "kanal:na-zywo"
 
-    /// Zapasowa reguła (krok 18): „sport” w nazwie, bez rozróżniania wielkości liter, także
-    /// jako część wyrazu („Polsat Sport 1”, „Eleven Sports 2”, „Eurosport 1”, „SportKlub”).
-    /// Od kroku 19 tylko wtedy, gdy lista stacji kategorii Sport nie jest znana.
+    /// Zapasowa reguła: „sport” w nazwie, bez rozróżniania wielkości liter, także jako część
+    /// wyrazu („Polsat Sport 1”, „Eleven Sports 2”, „Eurosport 1”, „SportKlub”) — tylko
+    /// wtedy, gdy lista stacji kategorii Sport nie jest znana.
     public static func isSportChannel(name: String) -> Bool {
         name.lowercased().contains("sport")
     }
 
-    /// Reguła kroku 19 (decyzja właściciela z 2026-12-10): kanał z kategorii Sport, a gdy jej
+    /// Reguła: kanał z kategorii Sport, a gdy jej
     /// lista stacji nie jest znana (`sportStations == nil`) — „sport” w nazwie.
     public static func isSportChannel(id: StationID, name: String, sportStations: SportCategoryStations?) -> Bool {
         guard let sportStations else { return isSportChannel(name: name) }
@@ -186,11 +183,11 @@ struct LiveStarts {
     }
 }
 
-/// Filtr „Pokaż tylko programy na żywo” — jeden na aplikację (krok 18): przełącznik
+/// Filtr „Pokaż tylko programy na żywo” — jeden na aplikację: przełącznik
 /// w kategorii Sport i przy każdym kanale sportowym zmienia ten sam stan. Lista transmisji
 /// z `live_sport`; przy błędzie wraca poprzedni stan (desktop: odznacza pole i przywraca listę).
 ///
-/// Krok 19: tu jest też lista stacji kategorii Sport (`sportStations`) — reguła, przy których
+/// Tu jest też lista stacji kategorii Sport (`sportStations`) — reguła, przy których
 /// kanałach jest przełącznik. Pobierana raz, po cichu (bez ogłoszeń), przy starcie aplikacji
 /// (`AppServices`); widok „wg kategorii” odświeża ją swoją odpowiedzią `tv_categories`. Po
 /// nieudanym pobraniu (np. bez internetu przy pierwszym uruchomieniu — strona kategorii ma
@@ -204,7 +201,7 @@ public final class LiveSportFilter {
     public private(set) var broadcasts: LoadState<LiveSport> = .idle
     /// Rośnie po każdym udanym pobraniu listy (ekrany przeliczają wtedy swoje wycinki).
     public private(set) var revision = 0
-    /// Krok 19: stacje kategorii Sport. Bez wartości (przed pobraniem, w czasie pierwszego
+    /// Stacje kategorii Sport. Bez wartości (przed pobraniem, w czasie pierwszego
     /// pobierania, po błędzie albo bez kategorii Sport) obowiązuje zapasowa reguła po nazwie.
     public private(set) var sportStations: LoadState<SportCategoryStations> = .idle
 
@@ -226,7 +223,7 @@ public final class LiveSportFilter {
     /// Lista transmisji, gdy filtr działa.
     public var activeList: LiveSport? { isActive ? broadcasts.value : nil }
 
-    // MARK: stacje kategorii Sport (krok 19)
+    // MARK: stacje kategorii Sport
 
     /// Kanał z przełącznikiem dla stacji z listy rodzaju ramówki (reguła: `LiveSportChannels`).
     public func channel(for station: Station, kind: ScheduleKind) -> LiveSportChannel? {

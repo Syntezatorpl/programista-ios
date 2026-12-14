@@ -20,8 +20,8 @@ public struct SearchSource: Hashable, Sendable, Codable, Identifiable {
     public var kindLabel: String
     /// Dni z wynikami (tylko w `sources`, widok „wg kanałów”).
     public var days: [CalendarDay]?
-    /// Krok 20: liczba wyników stacji (w `sources` — wszystkie dni, w `days[].sources` — ten
-    /// dzień); brak w `search_schedule` i w odpowiedziach sprzed kroku 20.
+    /// Liczba wyników stacji (w `sources` — wszystkie dni, w `days[].sources` — ten dzień);
+    /// brak w `search_schedule` (pole opcjonalne w kontrakcie).
     public var count: Int?
 
     public init(providerId: String, sourceId: String, name: String, kind: ContentKind, kindLabel: String, days: [CalendarDay]? = nil, count: Int? = nil) {

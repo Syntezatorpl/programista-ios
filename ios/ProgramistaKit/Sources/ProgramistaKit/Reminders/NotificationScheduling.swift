@@ -1,9 +1,9 @@
 import Foundation
 
-/// Krok 16a: systemowe centrum powiadomień widziane przez pakiet (`docs/ios/powiadomienia.md`,
-/// sekcje 6.1, 6.2 i 9.1). Pakiet nie importuje `UserNotifications` (Linux); adapter nad
-/// `UNUserNotificationCenter` powstaje w aplikacji w kroku 16b i tłumaczy te typy na
-/// `UNNotificationRequest`, `UNCalendarNotificationTrigger` (strefa `Europe/Warsaw`) i kategorie.
+/// Systemowe centrum powiadomień widziane przez pakiet (`docs/ios/powiadomienia.md`). Pakiet
+/// nie importuje `UserNotifications` (Linux); adapter nad `UNUserNotificationCenter` jest
+/// w aplikacji i tłumaczy te typy na `UNNotificationRequest`, `UNCalendarNotificationTrigger`
+/// (strefa `Europe/Warsaw`) i kategorie.
 
 /// Stan zgody na powiadomienia (`UNAuthorizationStatus` sprowadzony do trzech przypadków:
 /// `provisional` i `ephemeral` adapter traktuje jak `authorized`).
@@ -71,7 +71,7 @@ public struct PendingNotification: Hashable, Sendable {
     }
 }
 
-/// Identyfikatory, kategorie i klucze `userInfo` (sekcje 6.2 i 6.9).
+/// Identyfikatory, kategorie i klucze `userInfo`.
 public enum NotificationIdentifiers {
     public static let prefix = "przyp."
     public static let guardian = "przyp.straznik"
@@ -109,7 +109,7 @@ public enum NotificationIdentifiers {
     }
 }
 
-/// Systemowe centrum powiadomień. Adapter w aplikacji (krok 16b) i `InMemoryNotificationScheduler`
+/// Systemowe centrum powiadomień. Adapter w aplikacji i `InMemoryNotificationScheduler`
 /// (testy, atrapa interfejsu). Wywołania mogą pochodzić z dowolnego wątku.
 public protocol NotificationScheduling: Sendable {
     /// Bieżący stan zgody (`notificationSettings()`).

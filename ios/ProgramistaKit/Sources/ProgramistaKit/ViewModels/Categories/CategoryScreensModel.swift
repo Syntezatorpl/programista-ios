@@ -1,11 +1,11 @@
 import Foundation
 import Observation
 
-/// Krok 8: widok „wg kategorii” Telewizji (desktop: `TvTab`, „Widok: wg kategorii”):
+/// Widok „wg kategorii” Telewizji (desktop: `TvTab`, „Widok: wg kategorii”):
 /// kategorie na ekranie głównym zakładki → stacje kategorii (w kategorii Sport z
 /// przełącznikiem „Pokaż tylko programy na żywo”) → dni → programy → szczegóły.
 ///
-/// Listy liczy `CategoryBrowserModel` (krok 5). Ten model dokłada to, czego potrzebują
+/// Listy liczy `CategoryBrowserModel`. Ten model dokłada to, czego potrzebują
 /// ekrany: listy dla filtru stacji podanego przez ekran (na liście kategorii — pole „Filtr
 /// stacji” zakładki, na ekranie stacji kategorii — jego kopia startowa, jak stacje dnia
 /// w widoku „wg dni”), stan ulubionych zgodny z innymi zakładkami (lista kategorii

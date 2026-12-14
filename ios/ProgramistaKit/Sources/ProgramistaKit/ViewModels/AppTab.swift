@@ -1,6 +1,6 @@
 import Foundation
 
-/// Zakładki paska aplikacji (PLAN.md, sekcja 5: „Nawigacja główna”). iPhone mieści pięć
+/// Zakładki paska aplikacji (nawigacja główna). iPhone mieści pięć
 /// pozycji; Programy archiwalne oraz polecenia menu Dane i Pomoc są w menu „Więcej”.
 public enum AppTab: String, CaseIterable, Hashable, Sendable, Identifiable {
     case television = "telewizja"

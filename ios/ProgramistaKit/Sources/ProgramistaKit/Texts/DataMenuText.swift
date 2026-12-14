@@ -1,6 +1,6 @@
 import Foundation
 
-/// Teksty menu Dane (krok 10; `MainFrame` w `gui/main_frame.py`): ekran „Aktualizuj
+/// Teksty menu Dane (`MainFrame` w `gui/main_frame.py`): ekran „Aktualizuj
 /// dostawców” i „Wyczyść cache”. Desktop pokazuje wynik obu poleceń tylko na pasku stanu
 /// (komunikat mostu, np. „Dostawcy są aktualni.”, „Wyczyszczono cache.”); nagłówki
 /// i opisy poniżej są nowe.

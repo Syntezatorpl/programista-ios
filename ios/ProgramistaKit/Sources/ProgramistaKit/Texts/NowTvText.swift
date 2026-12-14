@@ -1,6 +1,6 @@
 import Foundation
 
-/// Krok 8: teksty ekranu „Teraz w TV” (`gui/now_tv_dialog.py`, przycisk w `TvTab`
+/// Teksty ekranu „Teraz w TV” (`gui/now_tv_dialog.py`, przycisk w `TvTab`
 /// w `gui/schedule_tabs.py`). Teksty z desktopu są dosłowne; nowe — oznaczone „Nowy”.
 public enum NowTvText {
     /// Tytuł okna i nazwa przycisku „Teraz w TV”.

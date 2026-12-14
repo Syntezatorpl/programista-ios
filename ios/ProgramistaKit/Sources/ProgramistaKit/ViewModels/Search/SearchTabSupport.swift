@@ -20,7 +20,7 @@ public struct SearchStatusRow: Hashable, Sendable {
     }
 }
 
-/// Dodatki zakładki Wyszukiwanie dla interfejsu (krok 9): wiersz stanu, widoczność
+/// Dodatki zakładki Wyszukiwanie dla interfejsu: wiersz stanu, widoczność
 /// przycisków i identyfikatory wierszy dla fokusu VoiceOver i testów interfejsu.
 extension SearchModel {
     /// Identyfikator wiersza stacji z wynikami, np. „wynik:tv/teleman/TVP-1” (ta sama
@@ -45,7 +45,7 @@ extension SearchModel {
         case .loading:
             return SearchStatusRow(text: SearchTabText.searching, accessibilityLabel: SearchTabText.searching, isLoading: true)
         case .retrying:
-            // Krok 17: „Spróbuj ponownie” zostaje na czas wyszukiwania po błędzie — fokus
+            // „Spróbuj ponownie” zostaje na czas wyszukiwania po błędzie — fokus
             // VoiceOver na nim nie ginie, a wynik jest ogłaszany bez przerwania.
             return SearchStatusRow(
                 text: SearchTabText.searching, accessibilityLabel: SearchTabText.searching,

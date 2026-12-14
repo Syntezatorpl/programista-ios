@@ -12,7 +12,7 @@ public struct AboutRow: Identifiable, Hashable, Sendable {
     }
 }
 
-/// Ekran „O programie” (krok 10): wersje aplikacji, rdzenia i Pythona (`diagnostics`)
+/// Ekran „O programie”: wersje aplikacji, rdzenia i Pythona (`diagnostics`)
 /// oraz plik logu (`log_path`). Stan paczek dostawców daje `MaintenanceModel`.
 @MainActor
 @Observable
@@ -135,7 +135,7 @@ public struct LogPreview: Hashable, Sendable {
     }
 }
 
-/// Ekran podglądu pliku logu (krok 10, ekran „O programie”).
+/// Ekran podglądu pliku logu (z ekranu „O programie”).
 @MainActor
 @Observable
 public final class LogViewerModel {

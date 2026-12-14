@@ -1,17 +1,17 @@
 import Foundation
 import Observation
 
-/// Stan ładowania danych ekranu: jawne stany z PLAN.md (bezczynny, ładowanie, dane,
+/// Stan ładowania danych ekranu: jawne stany (bezczynny, ładowanie, dane,
 /// pusto, błąd z możliwością ponowienia). Przy ładowaniu i błędzie zostają poprzednie
 /// dane, żeby lista nie znikała w czasie odświeżania.
 public enum LoadState<Value: Sendable>: Sendable {
     case idle
     case loading(previous: Value?)
-    /// Krok 17: ponowne wczytanie po błędzie („Spróbuj ponownie”, odświeżenie). Faza jak
-    /// `loading`, ale ekran pokazuje dalej błąd z przyciskiem „Spróbuj ponownie”
-    /// (`displayedError`): element z fokusem VoiceOver nie znika na czas wczytywania, więc
-    /// VoiceOver nie przenosi fokusu i nie przerywa ogłoszenia wyniku (punkt 7 testu na
-    /// telefonie: „Spróbuj ponownie” z tym samym błędem nie dawało żadnego komunikatu).
+    /// Ponowne wczytanie po błędzie („Spróbuj ponownie”, odświeżenie). Faza jak `loading`,
+    /// ale ekran pokazuje dalej błąd z przyciskiem „Spróbuj ponownie” (`displayedError`):
+    /// element z fokusem VoiceOver nie znika na czas wczytywania, więc VoiceOver nie przenosi
+    /// fokusu i nie przerywa ogłoszenia wyniku (inaczej ten sam błąd po ponowieniu nie dawał
+    /// żadnego komunikatu).
     case retrying(BridgeError, previous: Value?)
     case loaded(Value)
     case empty(message: String)
@@ -54,7 +54,7 @@ public enum LoadState<Value: Sendable>: Sendable {
     }
 
     /// Błąd do pokazania w treści ekranu z „Spróbuj ponownie”: po błędzie i w czasie
-    /// ponownego wczytywania po nim (krok 17).
+    /// ponownego wczytywania po nim.
     public var displayedError: BridgeError? {
         error ?? retryingError
     }
@@ -153,7 +153,7 @@ public final class ModelContext {
     /// Rośnie po zmianie filtrów udogodnień; otwarte listy programów udogodnień
     /// wczytują się wtedy ponownie.
     public private(set) var accessibilityFiltersRevision = 0
-    /// Krok 18: filtr „Pokaż tylko programy na żywo” — jeden na aplikację (kategoria Sport
+    /// Filtr „Pokaż tylko programy na żywo” — jeden na aplikację (kategoria Sport
     /// i kanały sportowe; `LiveSportFilter`).
     public let liveSportFilter: LiveSportFilter
 
@@ -229,7 +229,7 @@ public final class ModelContext {
     /// - odpowiedź nieaktualną (nowsze żądanie z `sequence` albo anulowane zadanie)
     ///   zwraca jako `.superseded`, żeby model ją zignorował;
     /// - błędy zamienia na `BridgeError`.
-    /// `onStartAnnounced` (krok 7) — wołane, gdy start został ogłoszony; model może wtedy
+    /// `onStartAnnounced` — wołane, gdy start został ogłoszony; model może wtedy
     /// zapamiętać, że następne żądanie zastępujące to nie powinno ogłaszać startu drugi raz.
     public func run<Value: Sendable>(
         _ sequence: RequestSequence,

@@ -1,12 +1,11 @@
 import Foundation
 
-/// Teksty zakładki Wyszukiwanie (krok 9). Teksty desktopu (`gui/search_tab.py`) są
+/// Teksty zakładki Wyszukiwanie. Teksty desktopu (`gui/search_tab.py`) są
 /// w `UIText` i są tu tylko zebrane; „nowy” — dla iOS.
 public enum SearchTabText {
     /// Desktop: etykieta „Szukaj:” przed polem frazy (bez dwukropka, jak inne etykiety).
-    /// Krok 11: brzmienie oryginału zamiast „Fraza” z kroku 9 (VoiceOver czytał wtedy
-    /// podpowiedź „Wpisz frazę”). Pole i przycisk obok mają tę samą nazwę, jak na desktopie;
-    /// VoiceOver i brajl rozróżniają je rolą („pole tekstowe”, „przycisk”).
+    /// Pole i przycisk obok mają tę samą nazwę, jak na desktopie; VoiceOver i brajl
+    /// rozróżniają je rolą („pole tekstowe”, „przycisk”).
     public static let queryField = "Szukaj"
     /// Nowy: dodatkowa nazwa pola dla Sterowania głosem („Stuknij Fraza”), bo „Szukaj” to
     /// także przycisk i zakładka.

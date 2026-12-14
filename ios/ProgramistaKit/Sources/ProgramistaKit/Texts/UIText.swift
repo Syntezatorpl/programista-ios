@@ -8,7 +8,7 @@ public enum UIText {
     // MARK: wspólne
     public static let loadingDetails = "Ładowanie szczegółów…"
     public static let unknownError = "Nieznany błąd."
-    /// PLAN.md, sekcja 5: błędy w treści ekranu z przyciskiem „Spróbuj ponownie”.
+    /// Błędy są w treści ekranu z przyciskiem „Spróbuj ponownie”.
     public static let retry = "Spróbuj ponownie"
     public static let refresh = "Odśwież"
     public static let forceRefresh = "Wymuś odświeżenie"
@@ -107,7 +107,7 @@ public enum UIText {
     /// Desktop: komunikat pustego wycinka listy transmisji (`TvTab._load_schedule`).
     public static let noLiveForChannelAndDay = "Brak transmisji na żywo dla wybranego kanału i dnia."
 
-    // MARK: kanały sportowe (krok 18, rozszerzenie względem desktopu)
+    // MARK: kanały sportowe (rozszerzenie względem desktopu)
     /// Nowy, na wzór podpowiedzi pola wyboru w kategorii Sport: podpowiedź przełącznika przy kanale.
     public static let liveOnlyChannelHint = "Ogranicz kanał do transmisji oznaczonych jako na żywo w Teleman.pl"
     /// Nowy, na wzór `noLiveForChannelAndDay`: kanał bez transmisji na żywo na liście Teleman.pl.
@@ -123,7 +123,7 @@ public enum UIText {
         "Pobrano transmisje na żywo: \(count)."
     }
 
-    // MARK: wcześniejsze programy (krok 20, rozszerzenie spoza wersji desktop)
+    // MARK: wcześniejsze programy (rozszerzenie spoza wersji desktop)
 
     /// Przycisk na górze dzisiejszej listy programów.
     public static let showEarlierPrograms = "Pokaż wcześniejsze programy"
@@ -136,7 +136,7 @@ public enum UIText {
     /// Koniec, gdy dostawca nie ma wcześniejszych programów (np. tuż po początku doby).
     public static let noEarlierPrograms = "Brak wcześniejszych programów."
 
-    // MARK: wcześniejsze dni (krok 28, rozszerzenie spoza wersji desktop)
+    // MARK: wcześniejsze dni (rozszerzenie spoza wersji desktop)
 
     /// Przycisk na początku listy dni (`EarlierDays`).
     public static let showEarlierDays = "Pokaż wcześniejsze dni"
@@ -152,7 +152,7 @@ public enum UIText {
     // MARK: udogodnienia (`TvAccessibilityTab`)
     public static let filtersSaveFailed = "Nie udało się zapisać filtrów."
     public static let analyzing = "Analizowanie udogodnień…"
-    /// Nowy: przycisk przerwania analizy (zadanie w tle, PLAN.md: postęp i anulowanie).
+    /// Nowy: przycisk przerwania analizy (zadanie w tle z postępem i anulowaniem).
     public static let cancelAnalysis = "Przerwij analizę"
     /// Nowy: uruchomienie analizy z ekranu błędu `a11y_index_not_ready`.
     public static let startAnalysis = "Analizuj udogodnienia"

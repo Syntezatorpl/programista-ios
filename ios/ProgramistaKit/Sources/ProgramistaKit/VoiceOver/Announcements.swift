@@ -1,6 +1,6 @@
 import Foundation
 
-/// Ogłoszenie VoiceOver o stanie operacji (PLAN.md, 6.1, punkt 5). Aplikacja publikuje
+/// Ogłoszenie VoiceOver o stanie operacji (reguła dostępności 5). Aplikacja publikuje
 /// je w kolejce mowy, bez przenoszenia fokusu (`UIAccessibility.post(.announcement)`
 /// z `accessibilitySpeechQueueAnnouncement`) i z priorytetem z `priority`.
 public struct Announcement: Hashable, Sendable, CustomStringConvertible {
@@ -147,7 +147,7 @@ public enum AnnouncementTexts {
         return found + " w pobranych danych." + warning
     }
 
-    /// Nowy: koniec „Pokaż więcej”. Krok 20: z liczbą nowych wierszy bieżącego widoku
+    /// Nowy: koniec „Pokaż więcej”, z liczbą nowych wierszy bieżącego widoku
     /// (stacji albo dni) — kolejna strona trafia często do wierszy już na liście, a lista się
     /// nie wydłuża („Dodano 100 wyników. Razem: 200. Bez nowych stacji, wyniki doszły do stacji
     /// z listy.”).

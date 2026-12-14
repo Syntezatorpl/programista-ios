@@ -1,11 +1,11 @@
 import Foundation
 
-/// Teksty zakładki „Programy TV z udogodnieniami” (krok 9). Teksty desktopu
+/// Teksty zakładki „Programy TV z udogodnieniami”. Teksty desktopu
 /// (`TvAccessibilityTab` w `gui/schedule_tabs.py`) i mostu są dosłowne; „nowy” — dla iOS
 /// (desktop nie ma przerwania analizy ani paska postępu).
 public enum AccessibilityTabText {
-    /// Nagłówek sekcji filtrów: desktop „Udogodnienia:” bez dwukropka (jak „Programy”
-    /// w kroku 7 — dwukropek nic nie wnosi w mowie).
+    /// Nagłówek sekcji filtrów: desktop „Udogodnienia:” bez dwukropka (jak „Programy” —
+    /// dwukropek nic nie wnosi w mowie).
     public static let filtersHeader = "Udogodnienia"
     /// Nowy: nagłówek sekcji stanu analizy.
     public static let analysisHeader = "Analiza udogodnień"

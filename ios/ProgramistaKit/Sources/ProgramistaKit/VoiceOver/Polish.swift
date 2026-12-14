@@ -126,7 +126,7 @@ public enum PolishNames {
     }
 }
 
-/// Polskie etykiety dni, np. „Dziś, poniedziałek, 7 grudnia” (PLAN.md, sekcja 5).
+/// Polskie etykiety dni, np. „Dziś, poniedziałek, 7 grudnia”.
 public enum DayLabels {
     /// - „Dziś, poniedziałek, 7 grudnia”, „Jutro, wtorek, 8 grudnia”, „Wczoraj, niedziela, 6 grudnia”;
     /// - dalej sam dzień tygodnia i data: „środa, 9 grudnia”;

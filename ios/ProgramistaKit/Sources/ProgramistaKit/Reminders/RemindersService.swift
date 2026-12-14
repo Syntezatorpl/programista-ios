@@ -1,12 +1,12 @@
 import Foundation
 import Observation
 
-/// Krok 16a: usługa przypomnień — fasada dla interfejsu (`docs/ios/powiadomienia.md`, 9.1).
-/// Jedna na aplikację (w `AppServices` w kroku 16b). Trzyma listę przypomnień i ustawienia,
+/// Usługa przypomnień — fasada dla interfejsu (`docs/ios/powiadomienia.md`). Jedna na
+/// aplikację (w `AppServices`). Trzyma listę przypomnień i ustawienia,
 /// zapisuje plik, planuje powiadomienia przez `NotificationScheduling` (szeregowo, idempotentnie),
 /// uzgadnia przypomnienia z ramówką i ogłasza wyniki przez `ModelContext`.
 ///
-/// Kiedy wołać (aplikacja, krok 16b):
+/// Kiedy wołać (aplikacja):
 /// - `start()` — raz przy starcie (przed obsługą powiadomienia, które uruchomiło aplikację);
 /// - `appDidBecomeActive()` — przy każdym powrocie na pierwszy plan (`scenePhase == .active`);
 /// - `appDidEnterBackground()` — przy przejściu w tło (żądanie sprawdzania ramówek w tle);
@@ -23,7 +23,7 @@ public final class RemindersService {
     public private(set) var authorization: NotificationAuthorization = .notDetermined
     /// „Nie udało się odczytać zapisanych przypomnień. Zachowano kopię pliku.” albo brak.
     public private(set) var loadProblem: String?
-    /// Plik z nowszej wersji aplikacji — zmiany nie są zapisywane (sekcja 7).
+    /// Plik z nowszej wersji aplikacji — zmiany nie są zapisywane.
     public private(set) var isReadOnly = false
     /// Trwa sprawdzanie ramówek („Odśwież” na ekranie „Przypomnienia”).
     public internal(set) var isChecking = false
@@ -58,7 +58,7 @@ public final class RemindersService {
     public static let automaticInterval: TimeInterval = 3600
 
     /// - Parameters:
-    ///   - store: plik przypomnień; `nil` — tylko w pamięci (podglądy).
+    ///   - store: plik przypomnień; `nil` — tylko w pamięci (testy).
     ///   - scheduler: centrum powiadomień (adapter systemu albo `InMemoryNotificationScheduler`).
     ///   - now: zegar (testy i atrapa interfejsu: stała chwila).
     ///   - deviceOffset: przesunięcie strefy telefonu w danej chwili (dopisek „czasu polskiego”).
@@ -185,7 +185,7 @@ public final class RemindersService {
     }
 
     /// Opcje przy programie jako dane (nazwy, kolejność, szybka, arkusz, stan) — mechanizm
-    /// (akcja nazwana, przesunięcie, menu kontekstowe) wybiera interfejs (sekcja 4.2).
+    /// (akcja nazwana, przesunięcie, menu kontekstowe) wybiera interfejs.
     public func options(for candidate: ReminderCandidate) -> ReminderRowOptions {
         ReminderRowOptions.make(candidate: candidate, reminder: reminder(for: candidate), settings: settings, now: now())
     }
@@ -229,7 +229,7 @@ public final class RemindersService {
     }
 
     /// Nowe przypomnienie; `timing` z arkusza („Ustaw przypomnienie”) zapisuje się jako własny
-    /// czas, `nil` — czas domyślny (sekcja 5.4).
+    /// czas, `nil` — czas domyślny.
     public func add(_ candidate: ReminderCandidate, timing: ReminderTiming?) async -> ReminderActionResult {
         if let existing = reminder(for: candidate) {
             return ReminderActionResult(status: .alreadySet, reminderID: existing.id)
@@ -250,7 +250,7 @@ public final class RemindersService {
         guard !isReadOnly else {
             return failSave()
         }
-        // Zgoda przy pierwszym ustawieniu przypomnienia, przed planowaniem (sekcja 6.1).
+        // Zgoda przy pierwszym ustawieniu przypomnienia, przed planowaniem.
         if authorization == .notDetermined {
             authorization = await scheduler.authorization()
             if authorization == .notDetermined {
@@ -354,7 +354,7 @@ public final class RemindersService {
     }
 
     /// Zmiana ustawień domyślnych: przeliczenie serii przypomnień z czasem domyślnym, bez
-    /// ogłoszeń (sekcja 5.4). Okno odmowy (`deniedAlertShown`) zostaje bez zmian.
+    /// ogłoszeń. Okno odmowy (`deniedAlertShown`) zostaje bez zmian.
     @discardableResult
     public func updateSettings(_ newSettings: ReminderSettings) async -> Bool {
         var updated = newSettings

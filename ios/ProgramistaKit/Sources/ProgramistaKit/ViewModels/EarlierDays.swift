@@ -1,12 +1,11 @@
 import Foundation
 
-/// Krok 28 — wcześniejsze dni (rozszerzenie spoza wersji desktop, wersja 0.2.0). Propozycja
-/// właściciela z 2026-12-11, „Tak, wszędzie”: na listach dni w całej aplikacji możliwość
-/// wczytania minionych dni, na wzór „Pokaż wcześniejsze programy” z kroku 20.
+/// Wcześniejsze dni (rozszerzenie spoza wersji desktop): na listach dni w całej aplikacji
+/// możliwość wczytania minionych dni, na wzór „Pokaż wcześniejsze programy”.
 ///
 /// Wspólne reguły list dni (Telewizja i Radio — dni kanału i widok „wg dni”, Ulubione,
 /// udogodnienia, dni stacji w widoku „wg kategorii”):
-/// - domyślnie lista jest taka jak w 0.1.x (minione dni ukryte); natywny przycisk „Pokaż
+/// - domyślnie minione dni są ukryte; natywny przycisk „Pokaż
 ///   wcześniejsze dni” na początku listy, gdy most ma minione dni (`can_load_earlier`);
 /// - przycisk wczytuje wszystkie minione dni naraz; ogłoszenie startu z opóźnieniem
 ///   („Pobieranie wcześniejszych dni…”) i wyniku z liczbą („Wczytano wcześniejsze dni: 13.”)

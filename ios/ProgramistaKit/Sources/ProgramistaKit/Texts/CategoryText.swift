@@ -1,6 +1,6 @@
 import Foundation
 
-/// Krok 8: teksty widoku „wg kategorii” Telewizji (`TvTab` w `gui/schedule_tabs.py`).
+/// Teksty widoku „wg kategorii” Telewizji (`TvTab` w `gui/schedule_tabs.py`).
 public enum CategoryText {
     /// Nowy: nagłówek listy kategorii na ekranie głównym Telewizji (desktop: węzły
     /// pierwszego poziomu drzewa „Nawigacja:”).

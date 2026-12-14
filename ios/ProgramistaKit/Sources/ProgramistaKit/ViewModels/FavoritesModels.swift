@@ -1,17 +1,16 @@
 import Foundation
 import Observation
 
-/// Krok 8: wspólna logika list ulubionych (zakładka i stacje dnia w widoku „wg dni”):
-/// identyfikatory wierszy, podział na sekcje Radio i Telewizja i wiersz, na który przechodzi
-/// fokus VoiceOver po usunięciu stacji.
+/// Wspólna logika list ulubionych (zakładka i stacje dnia w widoku „wg dni”): identyfikatory
+/// wierszy, podział na sekcje Radio i Telewizja i wiersz, na który przechodzi fokus VoiceOver
+/// po usunięciu stacji.
 ///
-/// Krok 17 (punkty 50 i 52 testu na telefonie): wiersze bez prefiksu „TV: ” / „Radio: ”
-/// (rodzaj podaje nagłówek sekcji); bez przycisku „Usuń z ulubionych: …” nad listą i bez
-/// klawisza Delete — usuwa się wiersz, na którym jest fokus (akcja, menu kontekstowe,
-/// przesunięcie, tryb edycji).
+/// Wiersze bez prefiksu „TV: ” / „Radio: ” (rodzaj podaje nagłówek sekcji). Usuwa się wiersz,
+/// na którym jest fokus (akcja, menu kontekstowe, przesunięcie, tryb edycji) — przycisk nad
+/// listą działałby na wierszu ostatnio wskazanym fokusem, więc mógłby usunąć nie tę stację.
 public enum FavoriteRows {
-    /// Identyfikator komunikatu pustej listy — fokus po usunięciu ostatniej stacji
-    /// (PLAN.md, 6.1, punkt 6: fokus nie ginie po zmianie listy).
+    /// Identyfikator komunikatu pustej listy — fokus po usunięciu ostatniej stacji (fokus nie
+    /// ginie po zmianie listy, reguła dostępności 6).
     public static let emptyFocusID = "ulubione:pusta-lista"
 
     /// Identyfikator wiersza (fokus, testy interfejsu): „ulubiona:tv/teleman/TVP-1”.
@@ -26,7 +25,7 @@ public enum FavoriteRows {
 
     /// Sekcje w kolejności listy mostu (najpierw radio). Desktop pokazuje nazwy z prefiksem
     /// „Radio: ” albo „TV: ” w jednej liście; tu rodzaj podaje nagłówek sekcji, więc wiersz
-    /// ma samą nazwę stacji (krok 17, decyzja właściciela). Stacja zachowuje pełną nazwę
+    /// ma samą nazwę stacji. Stacja zachowuje pełną nazwę
     /// (tytuły dalszych ekranów, ogłoszenie po usunięciu).
     public static func sections(_ stations: [Station]) -> [FavoriteSection] {
         var order: [FavoriteKind] = []
@@ -124,7 +123,7 @@ public enum FavoriteRows {
     }
 }
 
-/// Krok 8: zakładka Ulubione (desktop: `FavoritesTab`) — przeglądarka ramówek rodzaju
+/// Zakładka Ulubione (desktop: `FavoritesTab`) — przeglądarka ramówek rodzaju
 /// `favorites` (`browser`: widoki „wg kanałów” i „wg dni”, dni, programy, szczegóły)
 /// z sekcjami Radio i Telewizja i usuwaniem stacji. Po usunięciu fokus VoiceOver
 /// przechodzi na sąsiedni wiersz albo na komunikat pustej listy.
@@ -207,9 +206,9 @@ public final class FavoritesModel {
     }
 }
 
-/// Krok 8: stacje ulubione w danym dniu (widok „wg dni” zakładki Ulubione,
+/// Stacje ulubione w danym dniu (widok „wg dni” zakładki Ulubione,
 /// `sources_for_day` rodzaju `favorites`), z sekcjami i usuwaniem jak na liście zakładki
-/// (desktop: klawisz Delete działa na każdej stacji w drzewie).
+/// (desktop pozwala usunąć każdą stację w drzewie).
 @MainActor
 @Observable
 public final class FavoriteDayStationsModel {

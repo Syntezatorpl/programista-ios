@@ -3,10 +3,10 @@ import Observation
 
 /// Dni stacji (widok „wg kanałów”: rozwinięcie stacji, `days_for_source`).
 ///
-/// Krok 18: przy kanale sportowym (`liveChannel`; Telewizja i telewizyjne stacje Ulubionych)
+/// Przy kanale sportowym (`liveChannel`; Telewizja i telewizyjne stacje Ulubionych)
 /// przełącznik „Pokaż tylko programy na żywo” — wspólny filtr aplikacji. Gdy działa, lista
 /// to dni z transmisjami na żywo kanału (z listy transmisji, bez wczytywania), a pusta —
-/// „Brak transmisji na żywo dla wybranego kanału.”. Krok 19: kanał sportowy to kanał
+/// „Brak transmisji na żywo dla wybranego kanału.”. Kanał sportowy to kanał
 /// z kategorii Sport (`LiveSportChannels`, lista stacji w `LiveSportFilter.sportStations`).
 @MainActor
 @Observable
@@ -16,11 +16,11 @@ public final class StationDaysModel {
     public private(set) var days: LoadState<[CalendarDay]> = .idle
     public private(set) var today: CalendarDay
     public var selectedDay: CalendarDay?
-    /// Krok 28: most ma minione dni stacji (`can_load_earlier` z `days_for_source`).
+    /// Most ma minione dni stacji (`can_load_earlier` z `days_for_source`).
     public private(set) var canLoadEarlierDays = false
-    /// Krok 28: lista zawiera minione dni (do opuszczenia ekranu, także po „Odśwież”).
+    /// Lista zawiera minione dni (do opuszczenia ekranu, także po „Odśwież”).
     public private(set) var showsPastDays = false
-    /// Krok 28: trwa wczytywanie minionych dni.
+    /// Trwa wczytywanie minionych dni.
     public private(set) var isLoadingEarlierDays = false
 
     private let context: ModelContext
@@ -36,7 +36,7 @@ public final class StationDaysModel {
         self.today = context.today()
     }
 
-    /// Kanał sportowy z przełącznikiem; `nil` — ekran bez przełącznika. Krok 19: według
+    /// Kanał sportowy z przełącznikiem; `nil` — ekran bez przełącznika. Według
     /// kategorii Sport, więc może się pojawić, gdy jej lista dotrze po wejściu na ekran
     /// (`LiveChannelLatch`: raz pokazany przełącznik nie znika).
     public var liveChannel: LiveSportChannel? {
@@ -45,7 +45,7 @@ public final class StationDaysModel {
 
     public var title: String { station.name }
 
-    // MARK: filtr na żywo (krok 18)
+    // MARK: filtr na żywo
 
     /// Przełącznik „Pokaż tylko programy na żywo” na ekranie.
     public var showsLiveToggle: Bool { liveChannel != nil }

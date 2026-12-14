@@ -1,14 +1,12 @@
 import Foundation
 
-/// Teksty ekranu „O programie” (krok 10). Ekran zastępuje „Sprawdź aktualizacje
-/// programu…” desktopu (PLAN.md, sekcja 5: iOS nie pozwala aplikacji instalować
-/// własnych aktualizacji), więc wszystkie teksty są nowe.
+/// Teksty ekranu „O programie”. Ekran zastępuje „Sprawdź aktualizacje programu…” desktopu
+/// (iOS nie pozwala aplikacji instalować własnych aktualizacji), więc wszystkie teksty są nowe.
 public enum AboutText {
     public static let title = ShellText.about
     public static let appName = "Programista na iOS"
-    /// Od wersji 0.1.1 bez „Nieoficjalny … nie wydaje ani nie wspiera”: autor wersji na komputery
-    /// zgodził się na port i jego udostępnienie (docs/ios/PLAN.md, 6.4; brzmienie — decyzja
-    /// właściciela z 2026-12-11).
+    /// Bez „Nieoficjalny … nie wydaje ani nie wspiera”: autor wersji na komputery zgodził się
+    /// na port i jego udostępnienie.
     public static let portNote = "Port aplikacji Programista na iPhone'a i iPada."
     public static let versionsHeader = "Wersje"
     public static let packsHeader = DataMenuText.packsHeader
@@ -18,8 +16,8 @@ public enum AboutText {
     public static let packsNote = "Paczki dostawców aktualizuje polecenie Aktualizuj dostawców w menu Więcej."
     public static let authorHeader = "Autor i podziękowania"
     public static let author = "Autor oryginalnej aplikacji Programista: Michał Dziwisz."
-    /// Autor aplikacji na iOS i informacja o Claude (wersja 0.1.1; brzmienie — decyzja
-    /// właściciela z 2026-12-11). Bez danych kontaktowych: adres jest tylko w polityce prywatności.
+    /// Autor aplikacji na iOS i informacja o Claude. Bez danych kontaktowych: adres jest tylko
+    /// w polityce prywatności.
     public static let iosAuthor =
         "Aplikację na iOS przygotował Adrian Potrzebowski z użyciem Claude, asystenta AI firmy Anthropic."
     public static let thanksAuthor =

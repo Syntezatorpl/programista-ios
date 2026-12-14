@@ -1,6 +1,6 @@
 import Foundation
 
-/// Krok 16a: zawartość pliku `przypomnienia.json` (`docs/ios/powiadomienia.md`, sekcja 7).
+/// Zawartość pliku `przypomnienia.json` (`docs/ios/powiadomienia.md`).
 public struct ReminderFile: Hashable, Sendable, Codable {
     public var version: Int
     public var settings: ReminderSettings
@@ -45,7 +45,7 @@ public struct ReminderMigrations: Sendable {
         self.steps = steps
     }
 
-    /// Wersja 1 — pierwsza (krok 16a), bez migracji.
+    /// Wersja 1 — pierwsza, bez migracji.
     public static let standard = ReminderMigrations(currentVersion: 1)
 
     struct MissingStep: Error {
@@ -164,7 +164,7 @@ public struct ReminderStore: Sendable {
         return directory.appendingPathComponent("przypomnienia-uszkodzone-\(compact).json")
     }
 
-    /// Sprzątanie (decyzja 15): przypomnienia 6 godzin po rozpoczęciu programu znikają.
+    /// Sprzątanie: przypomnienia 6 godzin po rozpoczęciu programu znikają.
     public static let retention: TimeInterval = 6 * 3600
 
     public static func removingExpired(_ reminders: [Reminder], now: Date) -> [Reminder] {

@@ -134,8 +134,8 @@ public struct TvCategories: Hashable, Sendable, Codable {
     public var emptyMessage: String?
     /// Dni wszystkich stacji kategorii (poza kategorią `sport` z filtrem na żywo).
     public var days: [CalendarDay]
-    /// Krok 28 (wersja 6): minione dni Teleman.pl (przycisk „Pokaż wcześniejsze dni” na dniach
-    /// stacji kategorii; aplikacja dokłada je sama). Brak w odpowiedziach sprzed kroku 28.
+    /// Minione dni Teleman.pl (przycisk „Pokaż wcześniejsze dni” na dniach stacji kategorii;
+    /// aplikacja dokłada je sama). Pole opcjonalne w kontrakcie.
     public var earlierDays: [CalendarDay]?
     public var categories: [TvCategory]
 
@@ -199,7 +199,7 @@ public struct CategorySchedule: Hashable, Sendable, Codable {
     public var items: [ScheduleItem]
     /// „Brak transmisji na żywo dla wybranego kanału i dnia.” przy pustym wycinku.
     public var emptyMessage: String?
-    /// Krok 20: jak w `ScheduleResult` (wcześniejsze programy dzisiejszej ramówki).
+    /// Jak w `ScheduleResult` (wcześniejsze programy dzisiejszej ramówki).
     public var canLoadEarlier: Bool?
     public var fullDay: Bool?
     public var earlierCount: Int?
