@@ -30,7 +30,6 @@ from programista_bridge.codec import (
     favorite_source,
     item_from_json,
     item_to_json,
-    object_arg,
     source_from_json,
     source_to_json,
 )

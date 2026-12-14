@@ -13,7 +13,7 @@ import pytest
 
 from programista_bridge import bridge
 from tests_ios.fakes import AUTHOR_FIXTURES, TELEMAN, teleman_show_html, teleman_station_html
-from tests_ios.pomocniki import TODAY, error, iso, ok
+from tests_ios.pomocniki import error, iso, ok
 
 
 @pytest.fixture
