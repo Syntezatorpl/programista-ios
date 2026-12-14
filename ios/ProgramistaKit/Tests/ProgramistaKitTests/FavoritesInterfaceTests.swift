@@ -122,8 +122,10 @@ struct FavoritesInterfaceTests {
 
         model.browser.viewMode = .byDay
         #expect(!model.canEdit)
-        #expect(model.rowFocusIDs.first == "dzien:2026-12-08")
-        #expect(model.rowFocusIDs.count == 14)
+        // Krok 28: przycisk „Pokaż wcześniejsze dni” przed dniami; fokus po wejściu na pierwszym dniu.
+        #expect(model.rowFocusIDs.first == EarlierDays.buttonFocusID)
+        #expect(model.rowFocusIDs.dropFirst().first == "dzien:2026-12-08")
+        #expect(model.rowFocusIDs.count == 15)
         #expect(model.preferredFocusRowID == "dzien:2026-12-08")
     }
 

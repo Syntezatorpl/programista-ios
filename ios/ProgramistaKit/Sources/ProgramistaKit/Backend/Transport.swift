@@ -53,7 +53,7 @@ public enum BridgeMethod: String, CaseIterable, Sendable {
     case selftestHttps = "selftest_https"
 
     /// Wersja kontraktu, z którą zgadzają się typy tego pakietu.
-    public static let contractVersion = 5
+    public static let contractVersion = 6
 }
 
 /// Wąski transport do mostu: jedno wywołanie — nazwa metody i argumenty JSON,

@@ -25,7 +25,8 @@
           "name": "Polskie Radio Jedynka",
           "is_favorite": false
         }
-      ]
+      ],
+      "past_days": false
     }
   }
 }

@@ -141,20 +141,29 @@ public struct TvCategories: Hashable, Sendable, Codable {
     public var emptyMessage: String?
     /// Dni wszystkich stacji kategorii (poza kategorią `sport` z filtrem na żywo).
     public var days: [CalendarDay]
+    /// Krok 28 (wersja 6): minione dni Teleman.pl (przycisk „Pokaż wcześniejsze dni” na dniach
+    /// stacji kategorii; aplikacja dokłada je sama). Brak w odpowiedziach sprzed kroku 28.
+    public var earlierDays: [CalendarDay]?
     public var categories: [TvCategory]
 
-    public init(today: CalendarDay, days: [CalendarDay], categories: [TvCategory], emptyMessage: String? = nil) {
+    public init(
+        today: CalendarDay, days: [CalendarDay], categories: [TvCategory], emptyMessage: String? = nil,
+        earlierDays: [CalendarDay]? = nil
+    ) {
         self.today = today
         self.count = categories.count
         self.emptyMessage = emptyMessage
         self.days = days
+        self.earlierDays = earlierDays
         self.categories = categories
     }
 
     enum CodingKeys: String, CodingKey {
         case today, count
         case emptyMessage = "empty_message"
-        case days, categories
+        case days
+        case earlierDays = "earlier_days"
+        case categories
     }
 }
 

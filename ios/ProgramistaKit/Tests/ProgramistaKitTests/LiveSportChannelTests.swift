@@ -139,7 +139,9 @@ struct LiveSportChannelScreenTests {
         #expect(model.dayRows.count == 14)
         #expect(env.texts == ["Wczytano 14 dni."])
         #expect(model.rowFocusIDs.first == SportStations.toggleID)
-        #expect(model.rowFocusIDs.count == 15)
+        // Krok 28: przełącznik, przycisk „Pokaż wcześniejsze dni” i 14 dni.
+        #expect(model.rowFocusIDs.dropFirst().first == EarlierDays.buttonFocusID)
+        #expect(model.rowFocusIDs.count == 16)
         #expect(model.preferredFocusRowID == "dzien:2026-12-08")
 
         await model.setLiveOnly(true)

@@ -155,7 +155,7 @@ def test_new_app_version_reinitializes_user_agent(clean_bridge, app_dirs):
 
 
 def test_init_reports_kinds_and_contract_version(initialized):
-    assert initialized["bridge_api_version"] == bridge.BRIDGE_API_VERSION == 5
+    assert initialized["bridge_api_version"] == bridge.BRIDGE_API_VERSION == 6
     kinds = {k["kind"]: k for k in initialized["kinds"]}
     assert list(kinds) == ["tv", "tv_accessibility", "radio", "favorites"]
     assert kinds["tv"] == {

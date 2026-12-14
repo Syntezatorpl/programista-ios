@@ -24,6 +24,9 @@
         "2026-12-08",
         "2026-12-09"
       ],
+      "can_load_earlier": true,
+      "past_days": false,
+      "earlier_count": 0,
       "a11y_index": {
         "job_id": "a11y_index-2",
         "today": "2026-12-08",

@@ -137,6 +137,14 @@ struct AccessibilityScreen: View {
 
     @ViewBuilder
     private var daysContent: some View {
+        // Krok 28: „Pokaż wcześniejsze dni” na początku listy dni (most liczy wtedy udogodnienia
+        // minionych dni TVP — kilkanaście sekund przy pierwszym użyciu po analizie).
+        EarlierDaysSection(
+            isShown: model.browser.showsEarlierDaysButton, isLoading: model.browser.isLoadingEarlierDays,
+            focus: $focusedRow
+        ) {
+            Task { @MainActor in await model.browser.loadEarlierDays() }
+        }
         LoadStateSection(state: model.browser.days, loadingText: AnnouncementTexts.loadingDays) {
             Task { @MainActor in await model.retryLists() }
         }

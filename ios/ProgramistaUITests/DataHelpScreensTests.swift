@@ -145,6 +145,28 @@ final class DataHelpScreensTests: XCTestCase {
         session.wait(session.element("screenHeading"), "nazwa aplikacji")
         session.screenshot("o-programie-\(suffix)")
         session.audit("o-programie-\(suffix)")
+
+        // Krok 28 (przebieg na Macu): zrzut polityki prywatności z nagłówkiem „Dane zapisywane na urządzeniu” —
+        // podstawa wyjątku „obcięty tekst” tego nagłówka (AuditExceptions+Pomoc.swift).
+        // Przy największym tekście „O programie” ma 18 stron: 10 przewinięć to około 79%.
+        let privacy = session.scrollTo("privacyRow", "Polityka prywatności", maxSwipes: 20)
+        if privacy.exists {
+            privacy.tap()
+        }
+        session.wait(session.labeled("Kto odpowiada za aplikację"), "pierwsza sekcja polityki")
+        let dataHeading = session.labeled("Dane zapisywane na urządzeniu")
+        var swipes = 0
+        while !(dataHeading.exists && dataHeading.isHittable), swipes < 15 {
+            session.app.swipeUp(velocity: .slow)
+            swipes += 1
+        }
+        session.wait(dataHeading, "nagłówek „Dane zapisywane na urządzeniu” (po \(swipes) przewinięciach)", timeout: 3)
+        // Jeszcze 300 pt przeciągnięciem bez rozpędu: przy największym tekście nagłówek ma kilka
+        // wierszy, a pętla kończy się, gdy widać pierwszy — reszta jest wtedy pod paskiem zakładek.
+        let start = session.app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
+        start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -300)))
+        session.screenshot("o-programie-prywatnosc-\(suffix)")
+        session.goBack()
         session.goBack()
 
         openFromMenu(session, "Aktualizuj dostawców")

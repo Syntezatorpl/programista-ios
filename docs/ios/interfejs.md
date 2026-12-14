@@ -289,6 +289,10 @@ Plik `Support/AuditExceptions+Reminders.swift`, każdy wpis z uwagi powtarzalnej
 
 Zrzuty `przypomnienia-*-ax5` i `-ciemny` (test `RemindersScreensTests.test10`) pokazują te teksty w pełnym powiększeniu, bez obcięcia. Wyjątki dla szczegółów z ekranów innych klas niż `TelevisionScreensTests` i `RemindersScreensTests` dopisane przed przebiegiem 27 (ten sam układ): przebieg 27 pokazał te same uwagi na `kategorie-`, `szukaj-`, `udogodnienia-`, `radio-` i `teraz-w-tv-szczegoly` (19–157 pt nad paskiem zakładek) i wyjątki je objęły.
 
+### Wyjątki kroku 28 (wcześniejsze dni)
+
+- `AuditExceptions+WczesniejszeDni.swift`: uwaga Dynamic Type („font sizes are …”) dla nagłówka „Dni” i przycisku „Pokaż wcześniejsze dni” na ekranach `wczesniejsze-dni-*` przed użyciem przycisku. Przebieg 48835772125: „Dni” na „wg dni” Telewizji (także w trybie ciemnym) i Radia, przycisk w udogodnieniach 27 pt nad paskiem zakładek — 3 z 3 prób. Ten sam nagłówek bez przycisku (`tv-wg-dni`, `radio-wg-dni`) przechodzi; przycisk spycha go niżej (reguła położenia, `systemTextStyleReason`). Zrzuty AX5 i w trybie ciemnym: tekst w pełnym powiększeniu, przycisk zawinięty, bez obcięcia. Przebieg 48849052129: ta sama uwaga dla „Dni” i „Teraz w TV” na `wczesniejsze-dni-tv-wg-dni-po-ciemny` (wcześniej bez uwag), więc wyjątek obejmuje też ekrany „-po”.
+
 ### Przegląd w kroku 11
 
 - Wyjątki, które nie zadziałały w żadnym z trzech ostatnich pełnych przebiegów (przebiegi 6–8 wspólnej weryfikacji: pełne dwa i jedna klasa), usunięte: nagłówek „Radio” w Ulubionych, „Wyniki: 100”, „Wyniki: 104”, „Programista na iOS”, „Kto odpowiada za aplikację”, kontrast „Dni” w `szukaj-wg-dni`. Gdyby któraś uwaga wróciła tylko w jednej próbie, liczy się jako niepowtarzalna, a nie jako błąd. „Wyniki: 2” też był usunięty, ale w pełnym przebiegu 12 kroku 11 wrócił w 3 z 3 prób (`szukaj-bez-sieci`, lista przewinięta przez test) — przywrócony.
@@ -309,6 +313,16 @@ Uwagi, które poprawiono w kodzie zamiast wyjątku (krok 7, przebiegi 1 i 2):
 - ukryte za paskiem zakładek wiersze przy AX5 — testy przewijają listę;
 - element bez opisu i za mały cel dotyku w trakcie pisania w filtrze — test chowa klawiaturę klawiszem Szukaj.
 
+## Co zmienił krok 28
+
+Wcześniejsze dni (wersja 0.2.0; rozszerzenie spoza wersji desktop, propozycja właściciela z 2026-12-11, „Tak, wszędzie”):
+
+- `Features/Schedule/EarlierDaysSection.swift`: natywny przycisk „Pokaż wcześniejsze dni” (`CommandRowButton`, identyfikator `earlierDaysButton`, fokus `EarlierDays.buttonFocusID` = `wczesniejsze-dni`) i wiersz „Pobieranie wcześniejszych dni…”. Na początku list dni: „wg dni” w `ScheduleBrowserScreen` (Telewizja, Radio), `FavoritesScreen` i `AccessibilityScreen`, dni kanału (`StationDaysScreen`) i dni stacji kategorii (`CategoryDaysScreen`). W Szukaj nie ma — lista dni stacji z wynikami niczego nie ukrywa.
+- Reguły w pakiecie (`EarlierDays`; modele `ScheduleBrowserModel`, `StationDaysModel`, `CategoryDaysModel`): przycisk, gdy most ma minione dni (`can_load_earlier`; w kategoriach `earlier_days`), nie przy filtrze na żywo; po użyciu minione dni nad dotychczasowymi, ogłoszenie z liczbą albo „Brak wcześniejszych dni.”, fokus na najbliższym minionym dniu (przycisk jest w `rowFocusIDs`, a `focusSettleToken` zawiera `showsPastDays`, więc `FocusPlanner` przenosi fokus, gdy przycisk znika). Stan zostaje po „Odśwież”.
+- `ScheduleBrowserScreen` bierze `settleToken` z modelu (`ScheduleBrowserModel.focusSettleToken`).
+- Atrapa: wariant `wczesniejsze-dni` (przedwczoraj i wczoraj); w pozostałych wariantach `can_load_earlier` wyłączony i `earlier_days` puste, więc dotychczasowe wzorce bez zmian. `FixtureCatalog.bestMatch`: przykład z `past_days: true` tylko dla wywołania z minionymi dniami.
+- Testy: `EarlierDaysScreensTests` (Telewizja „wg dni” i dni kanału, Radio, Ulubione, kategoria, udogodnienia, tryb ciemny i AX5), wzorce `wczesniejsze-dni-*`; `RemindersSystemTests.test05` — kompilacja 8.
+
 ## Dziennik zmian układu
 
 - Krok 7 (2026-12-08): pierwsza wersja.
@@ -320,6 +334,7 @@ Uwagi, które poprawiono w kodzie zamiast wyjątku (krok 7, przebiegi 1 i 2):
 - Krok 19 (2026-12-10): usunięta warstwa obsługi klawiaturą (`Features/Keyboard/`, skróty w menu „Więcej”, `KeyboardShortcutsTests`), `appTab` w `Navigation/AppTabEnvironment.swift`; wspólny „Widok” (`Shared/ViewModeMenu.swift`, `Menu` SwiftUI zamiast `Picker` w czterech ekranach), warianty akcji ulubionych (`Shared/FavoriteActionsVariant.swift`, `FavoriteActionsModifier`), zlecenie kanału testów `akcje-wiersza`, wariant atrapy `kategoria-sport`; części „Co zmienił krok 19” i „Akcje na wierszach (krok 19)” (od kroku 20 — „Akcje na wierszach”).
 - Krok 20 (2026-12-10): jeden wariant akcji wierszy `menu-przy-voiceover`, `onDelete` w Ulubionych tylko w trybie edycji, fokus i ogłoszenia po zamknięciu nakładek (`FocusPlanner`, `AppServices.overlayClosings`, `FocusRequest`, `FocusMoves`), wspólny wybór z menu `Shared/ChoiceMenu.swift`, liczby wyników w Szukaj, „Pokaż wcześniejsze programy” (`Features/Schedule/EarlierProgramsSection.swift`), warianty atrapy `wczesniejsze-programy` i `szukaj-nowe-stacje`; części „Co zmienił krok 20” i „Akcje na wierszach”.
 - Krok 21 (2026-12-10): wariant akcji wierszy `menu-i-akcja-przy-voiceover` (menu kontekstowe i akcje nazwane przy VoiceOver) zamiast `menu-przy-voiceover`, pomocnik testów `AppSession.assertRowActions`; części „Co zmienił krok 21” i „Akcje na wierszach”.
+- Krok 28 (2026-12-11): „Pokaż wcześniejsze dni” — nowy plik wspólny `Features/Schedule/EarlierDaysSection.swift` na sześciu ekranach list dni, wariant atrapy `wczesniejsze-dni`; część „Co zmienił krok 28”.
 - Krok 22 (2026-12-10): odświeżenie czynności wiersza po akcji z pokrętła — nowy plik wspólny `Shared/RowActionsRefresh.swift` (`RowActionsRefresher`, `RowActionsRefreshMode`), stan w `FavoriteActionsModifier` i `ReminderActionsModifier`, reguły w pakiecie (`RowActionRefresh`); części „Co zmienił krok 22” i „Akcje na wierszach” (odświeżenie czynności).
 - Krok 18 (2026-12-09): przełącznik na żywo przy kanałach sportowych (`Shared/LiveOnlyToggleSection.swift` na ekranach dni i programów kanału oraz dni i wyników stacji w Szukaj), wariant reprezentacji dostępności kontrolek z menu (`Shared/MenuControlAccessibility.swift`), zlecenia kanału testów `kontrolki` i `aktywuj`, `AppSession.send` dostępne dla rozszerzeń; część „Co zmienił krok 18”.
 - Krok 11 (2026-12-09): analiza udogodnień od startu aplikacji (model w `AppServices`, ogłoszenia przy wybranej zakładce), przeładowanie list tylko po nowych paczkach dostawców, pole „Szukaj”, wspólny `CommandRowButton` w `Shared/`, bez `PlaceholderScreen`, ikona i ekran startowy, testy klawiatury, przegląd wyjątków audytu (część „Przegląd w kroku 11”).

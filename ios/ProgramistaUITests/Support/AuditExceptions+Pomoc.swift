@@ -54,5 +54,9 @@ extension AuditExceptions {
             type: .contrast, region: .anywhere, screens: ["zglos-blad-gotowe"], elementLabel: "Błąd",
             reason: "Krok 26: wybrana kategoria „Błąd” (`ChoiceMenu`, kolor etykiety) na formularzu przewiniętym do „Wyślij” leży u góry ekranu (rama 290,98 w przebiegu 48690973501, 3 z 3 prób), tuż pod szklanym przyciskiem „Więcej” systemowego paska nawigacji, w górnej strefie wygaszania treści iOS 26 (scroll edge effect): audyt mierzy kontrast na tle przejścia. Napis leży poza 24-punktową strefą ogólnego wyjątku `belowNavigationBar`. Ten sam napis niżej na ekranie (zglos-blad-formularz y 332, zglos-blad-brak-tytulu y 232, zglos-blad-brak-opisu y 137, także w trybie ciemnym) i „Kategoria” w tym samym wierszu, z lewej, przechodzą audyt kontrastu."
         ),
+        AuditException(
+            type: .textClipped, region: .anywhere, screens: ["o-programie-prywatnosc"], elementLabel: "Dane zapisywane na urządzeniu",
+            reason: "Krok 28 (przebieg na Macu): nagłówek sekcji polityki prywatności (`SectionHeader`, styl systemowy, bez limitu linii) leży tuż nad pływającym paskiem zakładek (rama 16,499,343x40, 44 pt nad paskiem — o 4 pt poza strefą ogólnego `overTabBar`), więc przy powiększaniu tekstu przez audyt wchodzi pod pasek — ten sam powód co „Wyślij” wyżej. Ten sam nagłówek ma już wyjątek Dynamic Type (wyżej, „O programie i polityka prywatności”). Lokalny Mac z Intelem (Xcode 26.5, symulator iOS 26.5, 2026-12-13): uwaga w 3 z 3 prób w pełnym przebiegu na 2dfda2d i ponownie w 3 z 3 w osobnym przebiegu test04. Zrzut o-programie-prywatnosc-ax5 (test05, od kroku 28) pokazuje nagłówek przy największym tekście w czterech wierszach, w całości, bez obcięcia; zrzut o-programie-prywatnosc-ciemny — w zwykłym rozmiarze, nad paskiem zakładek."
+        ),
     ]
 }

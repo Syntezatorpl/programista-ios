@@ -148,6 +148,13 @@ struct FavoritesScreen: View {
 
     @ViewBuilder
     private var daysContent: some View {
+        // Krok 28: „Pokaż wcześniejsze dni” na początku listy dni.
+        EarlierDaysSection(
+            isShown: model.browser.showsEarlierDaysButton, isLoading: model.browser.isLoadingEarlierDays,
+            focus: $focusedRow
+        ) {
+            Task { await model.browser.loadEarlierDays() }
+        }
         LoadStateSection(state: model.browser.days, loadingText: AnnouncementTexts.loadingDays) {
             Task { await model.browser.load() }
         }

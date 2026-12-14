@@ -346,3 +346,12 @@ Nowy plik `Sources/ProgramistaKit/Reminders/ReminderInterfaceSupport.swift` (tes
 - `RowActionRefresh` (`VoiceOver/RowActionRefresh.swift`): reguły odświeżenia czynności wiersza po akcji nazwanej z pokrętła „Czynności” (piąty test na telefonie: VoiceOver trzymał starą czynność, aż fokus zszedł z wiersza i wrócił). `actionPerformed(names:opensOverlay:)` przed czynnością (czynności z arkuszem — nic), `namesChanged(to:overlayPresented:)` — opóźnienie odświeżenia (`Timing.afterChange`, 450 ms) albo `nil` (bez akcji z pokrętła, te same nazwy, nakładka, ponad `Timing.window` = 30 s od akcji), `cancel()` — czynność z menu kontekstowego. Kolejność „odświeżenie, potem ogłoszenie”: aplikacja woła z tym samym opóźnieniem `AnnouncementScheduler.focusWillMove(after:)`.
 - W aplikacji: `RowActionsRefresher` i `RowActionsRefreshMode` (`ios/Programista/Shared/RowActionsRefresh.swift`; opis w `docs/ios/interfejs.md`, „Akcje na wierszach”).
 - Testy: `RowActionRefreshTests` (reguły, teksty czynności, kolejność z `AnnouncementScheduler` dla ulubionych i przypomnień, ogłoszenie przerwane odświeżeniem).
+
+## Dodatki kroku 28 (wcześniejsze dni)
+
+- Kontrakt 6: `Backend.listDays(kind:forceRefresh:pastDays:)`, `daysForSource(…pastDays:)`, `sourcesForDay(…pastDays:)` (dawne sygnatury bez `pastDays` zostały jako rozszerzenie `Backend`; `past_days` trafia do argumentów tylko, gdy `true`); `DayList` i `StationDays`: `canLoadEarlier`, `pastDays`, `earlierCount`; `DayStations.pastDays`; `TvCategories.earlierDays`.
+- `EarlierDays` (`ViewModels/EarlierDays.swift`): identyfikator fokusu przycisku, liczba dołożonych dni, dzień do fokusu po wczytaniu, tekst wyniku, łączenie dni.
+- `ScheduleBrowserModel` i `StationDaysModel`: `canLoadEarlierDays`, `showsPastDays`, `isLoadingEarlierDays`, `showsEarlierDaysButton`, `loadEarlierDays()`; po „Pokaż wcześniejsze dni” każde kolejne wczytanie listy prosi o minione dni. `DayStationsModel` pyta o dzień miniony z `past_days`. `CategoryDaysModel`: `showsPastDays`, `showsEarlierDaysButton`, `loadEarlierDays()` (bez zapytania — dni z `earlier_days` listy kategorii); `CategoryBrowserModel.earlierDays(for:in:)`.
+- Teksty: `UIText.showEarlierDays`, `loadingEarlierDays`, `earlierDaysLoaded(_:)`, `noEarlierDays`.
+- Atrapa: `UITestScenario.earlierDays` (`wczesniejsze-dni`), `FixtureCatalog.bestMatch` z regułą `past_days`.
+- Testy: `EarlierDaysTests`, `Krok28MockScenarioTests`; liczby przycisku w `InterfaceSupportTests`, `FavoritesInterfaceTests`, `LiveSportChannelTests`.

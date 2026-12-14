@@ -155,7 +155,7 @@ public final class FavoritesModel {
 
     /// Zmienia się przy każdej zmianie wierszy bieżącego widoku (wczytanie, usunięcie).
     public var focusSettleToken: String {
-        "\(browser.viewMode.rawValue)|\(browser.stations.phase)|\(browser.days.phase)|"
+        "\(browser.viewMode.rawValue)|\(browser.stations.phase)|\(browser.days.phase)|\(browser.showsPastDays)|"
             + rowFocusIDs.joined(separator: ",")
     }
 

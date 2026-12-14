@@ -202,7 +202,7 @@ public final class AccessibilityTabModel {
     /// Zmienia się przy każdej zmianie stanu ekranu, po której trzeba sprawdzić fokus
     /// VoiceOver (`listFocus`): widok, listy i faza analizy.
     public var settleToken: String {
-        "\(browser.viewMode.rawValue)|\(browser.stations.phase)|\(browser.days.phase)|\(analysis.analysis)"
+        "\(browser.viewMode.rawValue)|\(browser.stations.phase)|\(browser.days.phase)|\(analysis.analysis)|\(browser.showsPastDays)"
     }
 
     /// Listy bieżącego widoku nie są w trakcie wczytywania ani analizy.

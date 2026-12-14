@@ -47,6 +47,13 @@ public final class ScheduleBrowserModel {
     public private(set) var activeFilters: AccessibilityFilters?
     public var selectedStationID: StationID?
     public var selectedDay: CalendarDay?
+    /// Krok 28: most ma minione dni do dołożenia (`can_load_earlier` z `list_days`).
+    public private(set) var canLoadEarlierDays = false
+    /// Krok 28: lista dni zawiera minione dni (po „Pokaż wcześniejsze dni”; zostaje po
+    /// „Odśwież” i po zmianie danych).
+    public private(set) var showsPastDays = false
+    /// Krok 28: trwa wczytywanie minionych dni.
+    public private(set) var isLoadingEarlierDays = false
 
     private let context: ModelContext
     private let stationRequests = RequestSequence()
@@ -103,18 +110,72 @@ public final class ScheduleBrowserModel {
             if let selectedDay, list.contains(selectedDay) {
                 return Self.focusID(selectedDay)
             }
-            return list.first.map(Self.focusID)
+            if let first = list.first {
+                return Self.focusID(first)
+            }
+            // Krok 28: pusta lista dni z przyciskiem „Pokaż wcześniejsze dni” — przycisk.
+            return showsEarlierDaysButton ? EarlierDays.buttonFocusID : nil
         case .byCategory:
             return nil
         }
     }
 
     /// Identyfikatory wierszy bieżącego widoku (do `FocusPlanner`).
+    /// Krok 28: w widoku „wg dni” z przyciskiem „Pokaż wcześniejsze dni” przed dniami — gdy
+    /// znika po użyciu, fokus idzie na dzień z modelu (najbliższy miniony dzień).
     public var visibleRowFocusIDs: [String] {
         switch viewMode {
         case .byChannel: return stationRows.map { Self.focusID($0.id) }
-        case .byDay: return (days.value ?? []).map(Self.focusID)
+        case .byDay:
+            let rows = (days.value ?? []).map(Self.focusID)
+            return showsEarlierDaysButton ? [EarlierDays.buttonFocusID] + rows : rows
         case .byCategory: return []
+        }
+    }
+
+    /// Zmienia się przy każdej zmianie list, po której trzeba sprawdzić fokus (krok 28: także
+    /// po wczytaniu minionych dni).
+    public var focusSettleToken: String {
+        "\(viewMode.rawValue)|\(stations.phase)|\(days.phase)|\(showsPastDays)"
+    }
+
+    // MARK: wcześniejsze dni (krok 28)
+
+    /// Przycisk „Pokaż wcześniejsze dni” na początku listy dni (widok „wg dni”): most ma minione
+    /// dni, lista jest wczytana (także pusta) i jeszcze ich nie pokazuje.
+    public var showsEarlierDaysButton: Bool {
+        viewMode == .byDay && canLoadEarlierDays && !showsPastDays && (days.phase == .loaded || days.phase == .empty)
+    }
+
+    /// „Pokaż wcześniejsze dni” (`EarlierDays`): lista dni z minionymi dniami od mostu.
+    public func loadEarlierDays() async {
+        guard showsEarlierDaysButton, !isLoadingEarlierDays else { return }
+        let previous = days.value ?? []
+        isLoadingEarlierDays = true
+        defer { isLoadingEarlierDays = false }
+        let request = dayRequests.begin()
+        daysAnnouncement = PendingAnnouncement()
+        let backend = context.backend
+        let kind = self.kind
+        let outcome = await context.run(dayRequests, request, startAnnouncement: UIText.loadingEarlierDays) {
+            try await backend.listDays(kind: kind, forceRefresh: false, pastDays: true)
+        }
+        switch outcome {
+        case .superseded:
+            return
+        case .failure(let error, _):
+            context.announce(.failed(AnnouncementTexts.error(error.message)))
+        case .success(let list, _):
+            showsPastDays = true
+            canLoadEarlierDays = false
+            today = list.today
+            accessibilityIndex = list.a11yIndex ?? accessibilityIndex
+            activeFilters = list.filters ?? activeFilters
+            selectedDay = EarlierDays.focusDay(previousFirst: previous.first, days: list.days)
+            // `focusSettleToken` zawiera `showsPastDays`, a przycisk znika spod fokusu, więc
+            // `FocusPlanner` przenosi fokus na dzień z modelu (`selectedDay`).
+            days = list.days.isEmpty ? .empty(message: UIText.noDays) : .loaded(list.days)
+            context.announce(.finished(EarlierDays.resultText(EarlierDays.addedCount(before: previous, after: list.days))))
         }
     }
 
@@ -226,11 +287,12 @@ public final class ScheduleBrowserModel {
         let announcing = announce || inherited.pending
         daysAnnouncement = PendingAnnouncement(pending: announcing, startAnnounced: inherited.startAnnounced)
         let startText = announcing && !inherited.startAnnounced ? AnnouncementTexts.loadingDays : nil
+        let pastDays = showsPastDays
         let outcome = await context.run(
             dayRequests, request, startAnnouncement: startText,
             onStartAnnounced: { [weak self] in self?.daysAnnouncement.startAnnounced = true }
         ) {
-            try await backend.listDays(kind: kind, forceRefresh: forceRefresh)
+            try await backend.listDays(kind: kind, forceRefresh: forceRefresh, pastDays: pastDays)
         }
         switch outcome {
         case .superseded(let cancelled):
@@ -250,6 +312,7 @@ public final class ScheduleBrowserModel {
             today = list.today
             accessibilityIndex = list.a11yIndex ?? accessibilityIndex
             activeFilters = list.filters ?? activeFilters
+            canLoadEarlierDays = list.canLoadEarlier ?? false
             days = list.days.isEmpty ? .empty(message: UIText.noDays) : .loaded(list.days)
             if let selectedDay, !list.days.contains(selectedDay) {
                 self.selectedDay = nil
@@ -355,6 +418,12 @@ public final class StationDaysModel {
     public private(set) var days: LoadState<[CalendarDay]> = .idle
     public private(set) var today: CalendarDay
     public var selectedDay: CalendarDay?
+    /// Krok 28: most ma minione dni stacji (`can_load_earlier` z `days_for_source`).
+    public private(set) var canLoadEarlierDays = false
+    /// Krok 28: lista zawiera minione dni (do opuszczenia ekranu, także po „Odśwież”).
+    public private(set) var showsPastDays = false
+    /// Krok 28: trwa wczytywanie minionych dni.
+    public private(set) var isLoadingEarlierDays = false
 
     private let context: ModelContext
     private let requests = RequestSequence()
@@ -426,6 +495,10 @@ public final class StationDaysModel {
         if let day = preferredFocusDay {
             return ScheduleBrowserModel.focusID(day)
         }
+        // Krok 28: pusta lista dni z przyciskiem „Pokaż wcześniejsze dni” — przycisk.
+        if showsEarlierDaysButton {
+            return EarlierDays.buttonFocusID
+        }
         // Pusta lista po wczytaniu (np. brak transmisji na żywo) — przełącznik; w czasie
         // pierwszego wczytywania — nic (fokus czeka na dni).
         return showsLiveToggle && (isLiveActive || days.phase == .empty) ? LiveSportChannels.toggleFocusID : nil
@@ -433,9 +506,51 @@ public final class StationDaysModel {
 
     /// Identyfikatory do `FocusPlanner`: przełącznik (gdy jest) i wiersze dni. Przełącznik jest
     /// na liście, żeby zmiana listy po jego przełączeniu nie przenosiła z niego fokusu.
+    /// Krok 28: przycisk „Pokaż wcześniejsze dni” przed dniami (gdy znika po użyciu, fokus
+    /// idzie na najbliższy miniony dzień).
     public var rowFocusIDs: [String] {
-        let rows = visibleDays.map(ScheduleBrowserModel.focusID)
+        var rows = visibleDays.map(ScheduleBrowserModel.focusID)
+        if showsEarlierDaysButton {
+            rows.insert(EarlierDays.buttonFocusID, at: 0)
+        }
         return showsLiveToggle ? [LiveSportChannels.toggleFocusID] + rows : rows
+    }
+
+    // MARK: wcześniejsze dni (krok 28)
+
+    /// Przycisk „Pokaż wcześniejsze dni” na początku listy: most ma minione dni stacji, lista
+    /// jest wczytana (także pusta), bez filtra na żywo (dni transmisji to wycinek listy
+    /// transmisji, bez minionych dni) i jeszcze bez minionych dni.
+    public var showsEarlierDaysButton: Bool {
+        canLoadEarlierDays && !showsPastDays && !isLiveActive && (days.phase == .loaded || days.phase == .empty)
+    }
+
+    /// „Pokaż wcześniejsze dni” (`EarlierDays`): dni stacji z minionymi dniami od mostu.
+    public func loadEarlierDays() async {
+        guard showsEarlierDaysButton, !isLoadingEarlierDays else { return }
+        let previous = days.value ?? []
+        isLoadingEarlierDays = true
+        defer { isLoadingEarlierDays = false }
+        let request = requests.begin()
+        let backend = context.backend
+        let kind = self.kind
+        let station = self.station
+        let outcome = await context.run(requests, request, startAnnouncement: UIText.loadingEarlierDays) {
+            try await backend.daysForSource(kind: kind, source: station, forceRefresh: false, pastDays: true)
+        }
+        switch outcome {
+        case .superseded:
+            return
+        case .failure(let error, _):
+            context.announce(.failed(AnnouncementTexts.error(error.message)))
+        case .success(let result, _):
+            showsPastDays = true
+            canLoadEarlierDays = false
+            today = result.today
+            selectedDay = EarlierDays.focusDay(previousFirst: previous.first, days: result.days)
+            days = result.days.isEmpty ? .empty(message: UIText.noDays) : .loaded(result.days)
+            context.announce(.finished(EarlierDays.resultText(EarlierDays.addedCount(before: previous, after: result.days))))
+        }
     }
 
     /// Lista dni jest gotowa (do `FocusPlanner`).
@@ -445,7 +560,8 @@ public final class StationDaysModel {
 
     /// Zmienia się przy każdej zmianie listy (do `FocusPlanner`).
     public var focusSettleToken: String {
-        "\(days.phase)|\(isLiveActive)|\(context.liveSportFilter.revision)|" + visibleDays.map(\.iso).joined(separator: ",")
+        "\(days.phase)|\(isLiveActive)|\(context.liveSportFilter.revision)|\(showsPastDays)|"
+            + visibleDays.map(\.iso).joined(separator: ",")
     }
 
     /// Przełącznik „Pokaż tylko programy na żywo”. Włączenie: lista transmisji, ogłoszenie
@@ -507,8 +623,9 @@ public final class StationDaysModel {
         let kind = self.kind
         let station = self.station
         let force = context.consumeForceRefresh(forceRefresh)
+        let pastDays = showsPastDays
         let outcome = await context.run(requests, request, startAnnouncement: AnnouncementTexts.loadingDays) {
-            try await backend.daysForSource(kind: kind, source: station, forceRefresh: force)
+            try await backend.daysForSource(kind: kind, source: station, forceRefresh: force, pastDays: pastDays)
         }
         switch outcome {
         case .superseded(let cancelled):
@@ -519,6 +636,7 @@ public final class StationDaysModel {
             context.announce(.failed(AnnouncementTexts.error(error.message)))
         case .success(let result, _):
             today = result.today
+            canLoadEarlierDays = result.canLoadEarlier ?? false
             days = result.days.isEmpty ? .empty(message: UIText.noDays) : .loaded(result.days)
             if let selectedDay, !result.days.contains(selectedDay) {
                 self.selectedDay = nil
@@ -592,8 +710,10 @@ public final class DayStationsModel {
         let kind = self.kind
         let day = self.day
         let force = context.consumeForceRefresh(forceRefresh)
+        // Krok 28: dzień miniony (z listy po „Pokaż wcześniejsze dni”) — stacje, których dostawca go ma.
+        let pastDays = day < today
         let outcome = await context.run(requests, request, startAnnouncement: AnnouncementTexts.loadingStations) {
-            try await backend.sourcesForDay(kind: kind, day: day, forceRefresh: force)
+            try await backend.sourcesForDay(kind: kind, day: day, forceRefresh: force, pastDays: pastDays)
         }
         switch outcome {
         case .superseded(let cancelled):

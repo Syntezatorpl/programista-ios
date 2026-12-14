@@ -9,7 +9,7 @@
     "ok": true,
     "result": {
       "reused": true,
-      "bridge_api_version": 5,
+      "bridge_api_version": 6,
       "paths": {
         "data_dir": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Application Support/Programista",
         "cache_dir": "/var/mobile/Containers/Data/Application/00000000-0000-4000-8000-000000000000/Library/Caches/Programista",

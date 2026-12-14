@@ -1,0 +1,39 @@
+Ekran: wczesniejsze-dni-tv-wg-dni-ax5
+Ustawienia: tekst: największy (AX5), wygląd: jasny
+Elementy w kolejności czytania: 27
+
+[pasek nawigacji]
+1. Telewizja — nagłówek
+2. Odśwież — przycisk
+3. Więcej — przycisk z menu
+4. Filtr stacji — pole wyszukiwania
+
+[treść]
+5. Widok, wg dni — przycisk z menu
+6. Teraz w TV — przycisk; podpowiedź: Pokaż programy emitowane teraz i rozpoczynające się za chwilę
+7. Pokaż wcześniejsze dni — przycisk
+8. Dni — nagłówek
+9. Dziś, wtorek, 8 grudnia — przycisk
+10. Jutro, środa, 9 grudnia — przycisk
+11. czwartek, 10 grudnia — przycisk
+12. piątek, 11 grudnia — przycisk
+13. sobota, 12 grudnia — przycisk
+14. niedziela, 13 grudnia — przycisk
+15. poniedziałek, 14 grudnia — przycisk
+16. wtorek, 15 grudnia — przycisk
+17. środa, 16 grudnia — przycisk
+18. czwartek, 17 grudnia — przycisk
+19. piątek, 18 grudnia — przycisk
+20. sobota, 19 grudnia — przycisk
+21. niedziela, 20 grudnia — przycisk
+22. poniedziałek, 21 grudnia — przycisk
+
+[pasek zakładek]
+23. Telewizja — przycisk, wybrany
+24. Programy TV z udogodnieniami — przycisk
+25. Radio — przycisk
+26. Ulubione — przycisk
+27. Szukaj — przycisk
+
+Ogłoszenia:
+- Wczytano 5 stacji.

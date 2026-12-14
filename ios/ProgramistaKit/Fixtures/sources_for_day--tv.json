@@ -43,7 +43,8 @@
           "name": "TVP Sport",
           "is_favorite": false
         }
-      ]
+      ],
+      "past_days": false
     }
   }
 }

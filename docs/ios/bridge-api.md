@@ -1,6 +1,6 @@
 # Kontrakt mostu Python ↔ Swift
 
-Wersja kontraktu: **5** (krok 20 — pola dodane, zgodne wstecz; wersja 4 z kroku 11, wersja 3 z kroku 4). **Kontrakt jest zamrożony** od 2026-12-08.
+Wersja kontraktu: **6** (krok 28 — argument i pola dodane, zgodne wstecz; wersja 5 z kroku 20, wersja 4 z kroku 11, wersja 3 z kroku 4). **Kontrakt jest zamrożony** od 2026-12-08.
 
 Kod: `src/programista_bridge/`. Testy: `tests_ios/test_bridge*.py`. Przykładowe odpowiedzi wszystkich metod: `ios/ProgramistaKit/Fixtures/` (zob. „Przykładowe odpowiedzi”). Ten dokument jest sprawdzany testami (`tests_ios/test_bridge_codec.py`): każda metoda mostu ma tu nagłówek, każdy kod błędu ma pozycję na liście, numer wersji zgadza się z kodem, a dokument nie zawiera tabel.
 
@@ -31,7 +31,7 @@ Od wersji 3 Swift (ProgramistaKit, krok 5) opiera się na tym dokumencie i na pr
 - Teksty są w UTF-8, polskie znaki bez sekwencji `\u`.
 - Most nie pamięta obiektów między wywołaniami: Swift odsyła stację i pozycję ramówki dokładnie takie, jakie dostał (zob. „Przekazywanie pozycji do `get_details`”). Wyjątkiem jest stan, który na desktopie trzymają zakładki: pamięć list (reguła 8), indeks udogodnień, wyszukiwania i zadania w tle. Ten stan jest tylko w pamięci i znika po ponownym uruchomieniu interpretera albo `init` z nowym środowiskiem; most zgłasza to kodami `a11y_index_not_ready`, `search_not_found` i `job_not_found`, a Swift wtedy powtarza operację.
 - `force_refresh` (domyślnie `false`) pomija cache, jak polecenie „Wymuś odświeżenie” (Ctrl+R) w wersji desktop. Zwykłe „Odśwież” (F5) to wywołanie z `force_refresh: false`.
-- Wersję kontraktu zwracają `ping`, `init` i `diagnostics` w polu `bridge_api_version`. Historia: 1 — szkic z kroku 2, 2 — krok 3, 3 — krok 4 (zamrożony), 4 — krok 11 (reguła unieważniania po `update_providers`), 5 — krok 20 (wcześniejsze programy `full_day`, liczby wyników w `search`). Zasady zmian: „Zamrożenie kontraktu”.
+- Wersję kontraktu zwracają `ping`, `init` i `diagnostics` w polu `bridge_api_version`. Historia: 1 — szkic z kroku 2, 2 — krok 3, 3 — krok 4 (zamrożony), 4 — krok 11 (reguła unieważniania po `update_providers`), 5 — krok 20 (wcześniejsze programy `full_day`, liczby wyników w `search`), 6 — krok 28 (wcześniejsze dni `past_days`). Zasady zmian: „Zamrożenie kontraktu”.
 - Teksty, które wersja desktop pokazuje na pasku stanu albo w panelu szczegółów i które zależą od wyniku (np. „Załadowano programy: 12. Emitowane teraz: 8.”), most zwraca gotowe w polach `status_text`, `message`, `empty_message`, `summary`, `text`. Teksty stałe, niezależne od danych, są w sekcji „Teksty interfejsu”.
 
 ## Współbieżność
@@ -219,6 +219,13 @@ Reguły przeniesione z `src/tvguide_app/gui/schedule_tabs.py`:
    - Indeks liczy się jak `_compute_a11y_pair_features`: stacje i dni rodzaju (z `force_refresh` przekazanym dalej), dni każdego dostawcy (`list_days_for_provider`; błąd = wszystkie dni), rozgrzanie cache w 4 wątkach (pierwsza stacja każdego dostawcy, każdy jego dzień), potem odczyt każdej pary z cache (zawsze bez `force_refresh`). Dzień spoza listy dostawcy daje pusty zbiór; błąd dostawcy przy parze — wynik nieznany (para pokazywana).
    - Bez gotowego indeksu te cztery metody zwracają `a11y_index_not_ready` (także w trakcie analizy, z innym komunikatem). Jak na desktopie, nowa analiza od razu unieważnia poprzedni indeks. Indeks jest ważny tylko w dniu, w którym go policzono (po północy trzeba go policzyć ponownie — adaptacja: aplikacja iOS może działać wiele dni bez ponownego uruchomienia), a `clear_cache` i `update_providers`, który zainstalował nowe paczki, go unieważniają (desktop liczy go wtedy od nowa). Od wersji 4 `update_providers` bez nowych paczek zostawia gotowy indeks.
    - Wyniki tych czterech metod mają pole `a11y_index` (`job_id`, `today` i liczby jak w `result` stanu zadania) oraz `filters`. Argument `force_refresh` jest w nich pomijany — odświeżenie list to `a11y_index_start` z `force_refresh: true`.
+10. **Wcześniejsze dni (krok 28, rozszerzenie spoza wersji desktop; `src/programista_bridge/past_days.py`).** Bez argumentu `past_days` listy dni są takie jak w wersji 5 i na desktopie (reguły 1–4). Z `past_days: true` metody `list_days`, `days_for_source` i `sources_for_day` dokładają minione dni (sprzed „dziś”) stacji rodzaju:
+    - radio — dni sprzed dziś, które dostawca sam podaje (`list_days_for_provider`), a które ukrywa reguła 1 (np. Polskie Radio — 7 dni, Radio 357 — 3 dni); most nie dokłada dni, których dostawca nie podaje;
+    - telewizja — dostawcy z rozszerzenia mostu (`EXTENSIONS` w `past_days.py`): Teleman.pl, `tvp-extra`, `tvp-vod-live` i Kanał Zero — 13 dni przed dziś (Teleman.pl przekierowuje dzień 14. wstecz na stronę bieżącą); pozostali dostawcy TV nie podają minionych dni;
+    - `tv_accessibility` — TVP (`tvp`), 13 dni; indeks udogodnień dla tych dni liczy się przy pierwszej prośbie (rozgrzanie cache w 4 wątkach, odczyt par, jak w regule 9) i zostaje przy indeksie do nowej analizy; filtry działają od razu, a dzień jest na liście tylko z pasującą (albo nieznaną) parą;
+    - `favorites` — każda ulubiona stacja dostaje minione dni swojego dostawcy w swoim rodzaju (TV albo radio), a nie wszystkie (reguła 3 dotyczy dni od dziś); rdzeń (`FavoritesProvider`) się nie zmienia;
+    - `sources_for_day` dla dnia minionego (spoza listy z `list_days`) zwraca z `past_days: true` stacje, których dostawca ma ten dzień, a `day_listed` mówi, czy dzień jest na liście z minionymi dniami;
+    - `get_schedule` i `get_details` działają dla każdego dnia bez nowego argumentu; `can_load_earlier` z `get_schedule` (wcześniejsze programy) dotyczy tylko dziś.
 
 ## Przekazywanie pozycji do `get_details`
 
@@ -285,6 +292,7 @@ Spis metod (w tej kolejności opisane niżej):
 - Dni danego rodzaju, po regule radia. Może sięgać do sieci: część dostawców radia czyta listę dni ze strony stacji (zob. „Długie wywołania”).
 - Argumenty: `kind`, `force_refresh`.
 - Wynik: `kind`, `today`, `count`, `days` (rosnąco). W rodzaju `tv_accessibility` także `a11y_index` i `filters`.
+- Od wersji 6 (reguła 10): argument `past_days` (domyślnie `false`) i pola `can_load_earlier` (bez `past_days`: czy prośba dołoży choć jeden dzień — przycisk „Pokaż wcześniejsze dni”; w `tv_accessibility` przed policzeniem minionych dni — czy są dla nich stacje), `past_days` (czy lista ma minione dni) i `earlier_count` (ile dni dołożyła prośba; 0 bez niej).
 - Zawsze pyta dostawcę i odświeża pamięć list (reguła 8). W rodzaju `tv_accessibility` czyta indeks udogodnień (reguła 9).
 - Desktop: lista dni w widoku „wg dni”.
 
@@ -293,6 +301,7 @@ Spis metod (w tej kolejności opisane niżej):
 - Dni dostępne dla stacji (widok „wg kanałów”: rozwinięcie stacji). Reguły 1–3, a w rodzaju `tv_accessibility` reguła 9 (z polami `a11y_index` i `filters`).
 - Argumenty: `kind`, `source`, `force_refresh`.
 - Wynik: `kind`, `source` (z `is_favorite`), `today`, `count`, `days`. Lista może być pusta, gdy dostawca stacji ma tylko dni sprzed dziś.
+- Od wersji 6 (reguła 10): argument `past_days` (domyślnie `false`) i pola `can_load_earlier` (bez `past_days`: czy prośba dołoży choć jeden dzień — przycisk „Pokaż wcześniejsze dni”; w `tv_accessibility` przed policzeniem minionych dni — czy są dla nich stacje), `past_days` (czy lista ma minione dni) i `earlier_count` (ile dni dołożyła prośba; 0 bez niej).
 - Korzysta z dni zapamiętanych przez ostatnie `list_days` (reguła 8); bez nich woła `list_days` i może sięgać do sieci.
 - Desktop: `_nav_child_days_for_source`.
 
@@ -301,6 +310,7 @@ Spis metod (w tej kolejności opisane niżej):
 - Stacje mające dany dzień (widok „wg dni”: rozwinięcie dnia). Reguły 1–3, a w rodzaju `tv_accessibility` reguła 9 (`day_listed` mówi wtedy, czy dzień jest w indeksie).
 - Argumenty: `kind`, `day`, `force_refresh`.
 - Wynik: `kind`, `day`, `today`, `day_listed` (czy dzień jest na liście z `list_days`), `count`, `sources`.
+- Od wersji 6: argument `past_days` (domyślnie `false`) i pole `past_days` — z `true` dzień miniony daje stacje, których dostawca go ma (reguła 10).
 - Korzysta ze stacji i dni zapamiętanych przez ostatnie `list_sources` i `list_days` (reguła 8); bez nich woła te metody i może sięgać do sieci.
 - Desktop: `_nav_child_sources_for_day`.
 
@@ -351,6 +361,7 @@ Spis metod (w tej kolejności opisane niżej):
 - Źródło: `TelemanProvider` z rdzenia (`category_provider` na desktopie).
 - Argumenty: `force_refresh`.
 - Wynik: `today`, `count`, `empty_message` („Teleman.pl nie zwrócił żadnych kategorii kanałów.” albo `null`), `days` (dni wszystkich stacji kategorii, poza kategorią `sport` z filtrem na żywo), `categories` (lista kategorii stacji).
+- Od wersji 6: `earlier_days` — minione dni Teleman.pl (13 dni przed dziś, rosnąco; reguła 10) do przycisku „Pokaż wcześniejsze dni” na dniach stacji kategorii. Aplikacja dokłada je do `days` sama, bez nowego wywołania; ramówka minionego dnia to zwykłe `category_schedule`.
 - Kategoria bez stacji nie jest pokazywana (rdzeń jej nie zwraca). Filtr stacji po nazwie działa po stronie Swifta; desktop ukrywa wtedy kategorie bez pasujących stacji.
 - Błędy: `network`, `provider` — „Nie udało się odczytać kategorii stacji z serwisu Teleman.pl. Układ strony mógł się zmienić.”.
 - Desktop: `TvTab._start_category_metadata_load`, `_build_category_nav_rows`.
@@ -731,6 +742,13 @@ Teksty stałe wersji desktop potrzebne ekranom iOS, których most nie zwraca, bo
 - Archiwum: „Wybierz: Rok → Miesiąc → Dzień → Stacja”; „Ładowanie…”, „Brak danych.”; „Rozwiń dzień (→) i wybierz stację.”; „Ładowanie dni: RRRR-MM…”, „Ładowanie stacji: RRRR-MM-DD…”; kolumny „Od”, „Tytuł”; „Opis:”.
 - Zgłoszenie: tytuł okna „Zgłoszenie do autora” (dla portu do zmiany, bo zgłoszenie trafia do osoby utrzymującej port); „Kategoria” z „Błąd” i „Sugestia”; „Tytuł”, „Opis”, „E-mail (opcjonalnie)”, „Dołącz log”; przyciski „Wyślij” i „Anuluj”.
 - Wspólne: „Ładowanie szczegółów…”, „Błąd:”, „Gotowe.”, „Nieznany błąd.”.
+
+## Zmiany względem wersji 5 (wersja 6, krok 28)
+
+- `bridge_api_version`: 5 → 6. Argument i pola dodane — zgodne wstecz (bez `past_days` listy jak w wersji 5; Swift traktuje brak pól jak `false`/`0`/pustą listę).
+- `list_days`, `days_for_source`, `sources_for_day`: argument `past_days` (minione dni — reguła 10, rozszerzenie spoza wersji desktop, decyzja właściciela z 2026-12-11), pola `can_load_earlier`, `past_days`, `earlier_count` (w `sources_for_day` samo `past_days`).
+- `tv_categories`: pole `earlier_days`.
+- `get_schedule`, `get_details`, `category_schedule` bez zmian: działały już dla każdego dnia.
 
 ## Zmiany względem wersji 4 (wersja 5, krok 20)
 

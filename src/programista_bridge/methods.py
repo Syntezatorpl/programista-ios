@@ -22,7 +22,7 @@ from tvguide_app.core.models import Source
 from tvguide_app.core.providers.base import ScheduleProvider
 from tvguide_app.core.settings import SearchKindFilters, TvAccessibilityFilters
 
-from programista_bridge import a11y, clock, full_day
+from programista_bridge import a11y, clock, full_day, past_days
 from programista_bridge.codec import (
     bool_arg,
     date_arg,
@@ -142,10 +142,56 @@ def _remembered_sources(rt: Runtime, spec: KindSpec, *, force: bool, today: date
     return remembered if remembered is not None else fetch_sources(rt, spec, force=force, today=today)
 
 
-def _remembered_days(rt: Runtime, spec: KindSpec, *, force: bool, today: date) -> list[date]:
+def _remembered_raw_days(rt: Runtime, spec: KindSpec, *, force: bool, today: date) -> list[date]:
+    """Dni rodzaju z pamięci list (przed regułą radia)."""
     remembered = None if force else rt.listings.get("days", spec.kind, today)
-    days = remembered if remembered is not None else fetch_days(rt, spec, force=force, today=today)
-    return spec.filter_days(days, today)
+    return remembered if remembered is not None else fetch_days(rt, spec, force=force, today=today)
+
+
+def _remembered_days(rt: Runtime, spec: KindSpec, *, force: bool, today: date) -> list[date]:
+    return spec.filter_days(_remembered_raw_days(rt, spec, force=force, today=today), today)
+
+
+class _PastDays:
+    """Krok 28: minione dni stacji rodzaju (`past_days.py`), liczone raz na dostawcę.
+
+    Dla `favorites` — dni dostawcy ulubionej stacji w jej rodzaju (`tv` albo `radio`): rdzeń
+    (`FavoritesProvider.list_days`, plik autora) liczy dni radia od dziś, więc most sięga
+    do dostawców rodzajów sam.
+    """
+
+    def __init__(self, rt: Runtime, spec: KindSpec, today: date) -> None:
+        self._rt = rt
+        self._spec = spec
+        self._today = today
+        self._by_provider: dict[tuple[str, str], set[date]] = {}
+
+    def for_provider(self, spec: KindSpec, provider_id: str) -> set[date]:
+        key = (spec.kind, provider_id)
+        if key not in self._by_provider:
+            allowed = _allowed_days(_provider(self._rt, spec), provider_id)
+            kind_days: list[date] = []
+            if allowed is None:
+                kind_days = _remembered_raw_days(self._rt, spec, force=False, today=self._today)
+            self._by_provider[key] = past_days.provider_past_days(
+                spec.kind, provider_id, allowed, kind_days, self._today
+            )
+        return self._by_provider[key]
+
+    def for_source(self, source: Source) -> set[date]:
+        if self._spec.kind == "favorites":
+            ref = decode_favorite_source_id(str(source.id))
+            spec = KINDS.get(ref.kind) if ref is not None else None
+            if ref is None or spec is None:
+                return set()
+            return self.for_provider(spec, ref.provider_id)
+        return self.for_provider(self._spec, str(source.provider_id))
+
+    def for_sources(self, sources: list[Source]) -> set[date]:
+        out: set[date] = set()
+        for source in sources:
+            out |= self.for_source(source)
+        return out
 
 
 def _a11y_context(rt: Runtime, today: date) -> tuple[a11y.A11yIndex, frozenset[str], dict[str, Any]]:
@@ -178,23 +224,41 @@ def list_sources(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-@method("list_days", network=True, summary="Dni danego rodzaju (radio: od dziś).")
+@method("list_days", network=True, summary="Dni danego rodzaju (radio: od dziś; z past_days także minione).")
 def list_days(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
     spec = resolve_kind(args)
     force = bool_arg(args, "force_refresh", False)
+    wants_past = bool_arg(args, "past_days", False)
     today = _today()
     extra: dict[str, Any] = {}
     if spec.a11y_index:
         # `_nav_root_days`: dni mające choć jedną pasującą (albo nieznaną) stację.
         index, selected, extra = _a11y_context(rt, today)
-        days = index.root_days(selected)
+        default = index.root_days(selected)
+        if wants_past:
+            # Krok 28: indeks z minionymi dniami (liczony raz, `a11y.past_index`).
+            past_index = a11y.past_index(rt, index)
+            days = past_index.root_days(selected)
+            extra["a11y_index"] = a11y.index_json(past_index)
+        else:
+            days = default
+        fields = past_days.result_fields(requested=wants_past, default=default, merged=days)
+        if not wants_past:
+            fields["can_load_earlier"] = a11y.has_past_candidates(index)
     else:
-        days = spec.filter_days(fetch_days(rt, spec, force=force, today=today), today)
+        raw = fetch_days(rt, spec, force=force, today=today)
+        default = spec.filter_days(raw, today)
+        # Krok 28: minione dni stacji rodzaju (`past_days.py`).
+        sources = _remembered_sources(rt, spec, force=False, today=today)
+        merged = past_days.merge(default, _PastDays(rt, spec, today).for_sources(sources))
+        days = merged if wants_past else default
+        fields = past_days.result_fields(requested=wants_past, default=default, merged=merged)
     return {
         "kind": spec.kind,
         "today": today.isoformat(),
         "count": len(days),
         "days": [d.isoformat() for d in days],
+        **fields,
         **extra,
     }
 
@@ -204,25 +268,40 @@ def days_for_source(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
     spec = resolve_kind(args)
     source = source_from_json(args.get("source"))
     force = bool_arg(args, "force_refresh", False)
+    wants_past = bool_arg(args, "past_days", False)
     provider = _provider(rt, spec)
     today = _today()
     extra: dict[str, Any] = {}
     if spec.a11y_index:
         # `_nav_child_days_for_source` zakładki udogodnień.
         index, selected, extra = _a11y_context(rt, today)
-        days = index.days_for_source(source, selected)
+        default = index.days_for_source(source, selected)
+        if wants_past:
+            past_index = a11y.past_index(rt, index)
+            days = past_index.days_for_source(source, selected)
+            extra["a11y_index"] = a11y.index_json(past_index)
+        else:
+            days = default
+        fields = past_days.result_fields(requested=wants_past, default=default, merged=days)
+        if not wants_past:
+            fields["can_load_earlier"] = a11y.has_past_candidates(index, source)
     else:
         # Jak rozwinięcie stacji na desktopie: lista dni z ostatniego `list_days` rodzaju.
-        days = _remembered_days(rt, spec, force=force, today=today)
+        default = _remembered_days(rt, spec, force=force, today=today)
         allowed = _allowed_days(provider, str(source.provider_id))
         if allowed is not None:
-            days = [d for d in days if d in allowed]
+            default = [d for d in default if d in allowed]
+        # Krok 28: minione dni dostawcy stacji (`past_days.py`).
+        merged = past_days.merge(default, _PastDays(rt, spec, today).for_source(source))
+        days = merged if wants_past else default
+        fields = past_days.result_fields(requested=wants_past, default=default, merged=merged)
     return {
         "kind": spec.kind,
         "source": _source_json(rt, spec, source),
         "today": today.isoformat(),
         "count": len(days),
         "days": [d.isoformat() for d in days],
+        **fields,
         **extra,
     }
 
@@ -232,12 +311,16 @@ def sources_for_day(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
     spec = resolve_kind(args)
     day = date_arg(args, "day")
     force = bool_arg(args, "force_refresh", False)
+    wants_past = bool_arg(args, "past_days", False)
     provider = _provider(rt, spec)
     today = _today()
     extra: dict[str, Any] = {}
     if spec.a11y_index:
         # `_nav_child_sources_for_day` zakładki udogodnień.
         index, features, extra = _a11y_context(rt, today)
+        if wants_past:
+            index = a11y.past_index(rt, index)
+            extra["a11y_index"] = a11y.index_json(index)
         selected = index.sources_for_day(day, features)
         days = index.days
     else:
@@ -252,6 +335,12 @@ def sources_for_day(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
             allowed = allowed_by_provider[str(source.provider_id)]
             if allowed is None or day in allowed:
                 selected.append(source)
+        if wants_past and day not in days:
+            # Krok 28: dzień miniony (spoza listy rodzaju) — stacje, których dostawca go ma
+            # (`past_days.py`; w Ulubionych także zamiast reguły 3: tylko stacje z tym dniem).
+            resolver = _PastDays(rt, spec, today)
+            selected = [s for s in sources if day in resolver.for_source(s)]
+            days = past_days.merge(days, resolver.for_sources(sources))
     return {
         "kind": spec.kind,
         "day": day.isoformat(),
@@ -259,6 +348,7 @@ def sources_for_day(rt: Runtime, args: dict[str, Any]) -> dict[str, Any]:
         "day_listed": day in days,
         "count": len(selected),
         "sources": [_source_json(rt, spec, s) for s in selected],
+        "past_days": wants_past,
         **extra,
     }
 

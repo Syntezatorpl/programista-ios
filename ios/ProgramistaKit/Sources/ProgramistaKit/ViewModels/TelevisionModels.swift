@@ -74,6 +74,14 @@ public final class CategoryBrowserModel {
         days(for: station, in: category).map { DayRow(day: $0, today: today) }
     }
 
+    /// Krok 28: minione dni stacji kategorii (dni Teleman.pl z `earlier_days`); w Sporcie
+    /// z filtrem na żywo — żadnych (dni transmisji to wycinek listy transmisji).
+    public func earlierDays(for station: Station, in category: TvCategory) -> [CalendarDay] {
+        guard !isLiveActive(in: category) else { return [] }
+        let days = Set(days(for: station, in: category))
+        return (state.value?.earlierDays ?? []).filter { !days.contains($0) }
+    }
+
     public func load(forceRefresh: Bool = false) async {
         let request = requests.begin()
         state = state.startingLoad()

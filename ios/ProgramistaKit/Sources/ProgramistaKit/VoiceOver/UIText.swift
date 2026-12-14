@@ -147,6 +147,19 @@ public enum UIText {
     /// Koniec, gdy dostawca nie ma wcześniejszych programów (np. tuż po początku doby).
     public static let noEarlierPrograms = "Brak wcześniejszych programów."
 
+    // MARK: wcześniejsze dni (krok 28, rozszerzenie spoza wersji desktop)
+
+    /// Przycisk na początku listy dni (`EarlierDays`).
+    public static let showEarlierDays = "Pokaż wcześniejsze dni"
+    /// Ogłoszenie startu (z opóźnieniem) i wiersz postępu.
+    public static let loadingEarlierDays = "Pobieranie wcześniejszych dni…"
+    /// Koniec: liczba minionych dni dołożonych nad dotychczasowymi.
+    public static func earlierDaysLoaded(_ count: Int) -> String {
+        "Wczytano wcześniejsze dni: \(count)."
+    }
+    /// Koniec, gdy minionych dni nie ma (np. w udogodnieniach żaden nie spełnia filtrów).
+    public static let noEarlierDays = "Brak wcześniejszych dni."
+
     // MARK: udogodnienia (`TvAccessibilityTab`)
     public static let featuresHeading = "Udogodnienia:"
     public static let filtersSaveFailed = "Nie udało się zapisać filtrów."
