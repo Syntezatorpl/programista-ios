@@ -1,7 +1,7 @@
 import Foundation
 
 /// Stałe teksty interfejsu. Tam, gdzie istnieją w wersji desktop
-/// (`src/tvguide_app/gui/`, `docs/ios/bridge-api.md`, „Teksty interfejsu”), są przeniesione
+/// (`src/tvguide_app/gui/`), są przeniesione
 /// dosłownie; teksty nowe (oznaczone „nowy”) powstały dla iOS, bo desktop pokazuje
 /// w tym miejscu tylko kolumnę, ikonę albo „Gotowe.”.
 public enum UIText {

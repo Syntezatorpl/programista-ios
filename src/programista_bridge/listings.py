@@ -5,7 +5,7 @@ węzłów drzewa (`_nav_child_days_for_source`, `_nav_child_sources_for_day`) ko
 już tylko z list zapamiętanych w zakładce. Most nie ma zakładek, więc `days_for_source`
 i `sources_for_day` biorą listy stąd zamiast pytać dostawców przy każdym rozwinięciu.
 To ważne, bo nawet przy ciepłym cache HTTP część dostawców przy każdej liście parsuje
-całe strony (pomiary w `docs/ios/bridge-api.md`, „Długie wywołania”).
+całe strony (zob. `docs/ios/bridge-api.md`, „Długie wywołania”).
 
 Zasady:
 

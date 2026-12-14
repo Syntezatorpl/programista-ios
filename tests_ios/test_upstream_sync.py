@@ -174,7 +174,7 @@ def repo_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
     r.write("src/programista_bridge/__init__.py", "")
     r.write("src/programista_bridge/bridge.py", BRIDGE)
     r.write("CLAUDE.md", "# zasady\n")
-    r.write("docs/ios/PLAN.md", "# plan\n")
+    r.write("docs/ios/README.md", "# opis\n")
     r.write(".github/workflows/ios-core-tests.yml", "name: ios\n")
     r.write(
         us.SYNC_FILE,

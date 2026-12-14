@@ -43,7 +43,7 @@ public enum ReminderText {
         "co " + duration(minutes: minutes)
     }
 
-    /// Miejscownik okresu na końcu serii (podsumowanie 5.3): „w ostatnich 40 minutach”,
+    /// Miejscownik okresu na końcu serii (podsumowanie serii, `docs/ios/powiadomienia.md`): „w ostatnich 40 minutach”,
     /// „w ostatnich 80 minutach”, „w ostatnich 2 godzinach”. Pełne godziny od dwóch wzwyż
     /// w godzinach, reszta w minutach (prościej dla ucha niż „godzinie i 20 minutach”).
     public static func lastPeriod(minutes: Int) -> String {

@@ -95,8 +95,8 @@ struct AppEnvironment: Sendable, Hashable {
     }
 
     /// Argumenty jedynego `init` mostu: wszystkie ścieżki i wersja aplikacji
-    /// (nagłówek User-Agent `programista-ios/<wersja> (+ios)`). Kontrakt w wersji 3 nie ma
-    /// innych flag `init`; wariant paczek obsługuje `PythonTransport` i `BundledProviderPacks`.
+    /// (nagłówek User-Agent `programista-ios/<wersja> (+ios)`). Kontrakt nie ma innych
+    /// flag `init`; wariant paczek obsługuje `PythonTransport` i `BundledProviderPacks`.
     var initArguments: InitArguments {
         InitArguments(
             dataDir: dataDirectory.path,
