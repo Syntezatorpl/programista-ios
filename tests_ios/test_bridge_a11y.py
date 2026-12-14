@@ -1,7 +1,7 @@
-"""Zakładka „Programy TV z udogodnieniami”: filtry, indeks udogodnień, zadanie w tle (krok 4).
+"""Zakładka „Programy TV z udogodnieniami”: filtry, indeks udogodnień, zadanie w tle.
 
 Wzór: `TvAccessibilityTab` w `gui/schedule_tabs.py`. Dane z atrapy paczki
-`tv_accessibility` (`A11Y_MODULE` w `fakes.py`): dwóch dostawców o różnych dniach.
+`tv_accessibility` (`fakes/packs/a11y.py`): dwóch dostawców o różnych dniach.
 
 Przesunięcie dnia względem dziś → udogodnienia w parze:
 
@@ -14,20 +14,15 @@ from __future__ import annotations
 
 import sys
 import threading
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 
 from programista_bridge import a11y, bridge, clock
-from tests_ios.conftest import error, ok
 from tests_ios.fakes import A11Y_MODULE, FakeRelease
+from tests_ios.pomocniki import TODAY, error, iso, ok
 
-TODAY = date.today()
 SCHEDULE_METHODS = ("list_sources", "list_days", "days_for_source", "sources_for_day")
-
-
-def iso(offset: int) -> str:
-    return (TODAY + timedelta(days=offset)).isoformat()
 
 
 def module():
@@ -327,8 +322,8 @@ def test_new_packs_and_clear_cache_invalidate_index(a11y_pack, tmp_path, monkeyp
 
 
 def test_update_without_new_packs_keeps_index(a11y_pack):
-    # Krok 11 (wersja 4): sprawdzenie dostawców bez nowych paczek (np. przy każdym starcie
-    # aplikacji) nie unieważnia gotowego indeksu — aplikacja nie analizuje drugi raz.
+    # Sprawdzenie dostawców bez nowych paczek (np. przy każdym starcie aplikacji)
+    # nie unieważnia gotowego indeksu — aplikacja nie analizuje drugi raz.
     built = build_index()
     days = ok("list_days", {"kind": "tv_accessibility"})["days"]
     result = ok("update_providers")

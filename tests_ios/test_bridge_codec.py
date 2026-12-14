@@ -1,4 +1,4 @@
-"""Kształty JSON mostu i zgodność kontraktu z `docs/ios/bridge-api.md` (krok 3)."""
+"""Kształty JSON mostu i zgodność kontraktu z `docs/ios/bridge-api.md`."""
 
 from __future__ import annotations
 
@@ -100,7 +100,7 @@ def test_contract_is_frozen_with_change_rules():
     text = _contract()
     assert "**Kontrakt jest zamrożony**" in text
     assert "## Zamrożenie kontraktu" in text
-    # Sekcja zmian bieżącej wersji (od wersji 4: „## Zmiany względem wersji 3 (wersja 4, krok 11)”).
+    # Sekcja zmian bieżącej wersji: „## Zmiany względem wersji N-1 (wersja N, …)”.
     assert re.search(rf"^## Zmiany względem .*\(wersja {bridge.BRIDGE_API_VERSION}[,)]", text, flags=re.MULTILINE)
 
 

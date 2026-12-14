@@ -1,7 +1,7 @@
 import Foundation
 
-/// Krok 16a: czas przypomnienia jednego programu — wyprzedzenie i odstęp
-/// (`docs/ios/powiadomienia.md`, sekcja 5.3). `intervalMinutes == nil` — bez odstępów.
+/// Czas przypomnienia jednego programu — wyprzedzenie i odstęp (`docs/ios/powiadomienia.md`).
+/// `intervalMinutes == nil` — bez odstępów.
 public struct ReminderTiming: Hashable, Sendable {
     /// Minuty przed rozpoczęciem programu (0 — w chwili rozpoczęcia).
     public var leadMinutes: Int
@@ -10,7 +10,7 @@ public struct ReminderTiming: Hashable, Sendable {
 
     public init(leadMinutes: Int, intervalMinutes: Int? = nil) {
         self.leadMinutes = max(0, leadMinutes)
-        // Odstępy działają tylko przed emisją (sekcja 5.3: przełącznik wyłączony przy zerze).
+        // Odstępy działają tylko przed emisją (przełącznik wyłączony przy zerze).
         if let intervalMinutes, intervalMinutes > 0, self.leadMinutes > 0 {
             self.intervalMinutes = intervalMinutes
         } else {
@@ -19,14 +19,14 @@ public struct ReminderTiming: Hashable, Sendable {
     }
 }
 
-/// Skala suwaka „Przypomnij przed emisją” i lista odstępów (sekcje 5.2 i 5.3).
+/// Skala suwaka „Przypomnij przed emisją” i lista odstępów.
 public enum ReminderScale {
-    /// 13 pozycji (decyzja właściciela 3, 2026-12-10): w chwili rozpoczęcia, 5, 10, 15, 30, 45 minut,
+    /// 13 pozycji: w chwili rozpoczęcia, 5, 10, 15, 30, 45 minut,
     /// godzinę, półtorej godziny, 2, 3, 6, 12 godzin, dzień. Jeden ruch palcem — jedna pozycja.
     public static let leadMinutes: [Int] = [0, 5, 10, 15, 30, 45, 60, 90, 120, 180, 360, 720, 1440]
     /// Domyślnie 15 minut (pozycja 3).
     public static let defaultLeadMinutes = 15
-    /// Wartości wyboru „Odstęp” (decyzja właściciela 4, 2026-12-10): 2, 5, 10, 15, 30 minut, godzinę.
+    /// Wartości wyboru „Odstęp”: 2, 5, 10, 15, 30 minut, godzinę.
     public static let intervalMinutes: [Int] = [2, 5, 10, 15, 30, 60]
     /// Domyślnie 5 minut.
     public static let defaultIntervalMinutes = 5
@@ -63,7 +63,7 @@ public enum ReminderScale {
     }
 }
 
-/// Ustawienia domyślne przypomnień — ekran „Ustawienia powiadomień” (sekcje 5 i 7).
+/// Ustawienia domyślne przypomnień — ekran „Ustawienia powiadomień”.
 /// W pliku `przypomnienia.json` pod kluczem `ustawienia`.
 public struct ReminderSettings: Hashable, Sendable, Codable {
     /// Wyprzedzenie z suwaka (wartość ze skali).
@@ -72,7 +72,7 @@ public struct ReminderSettings: Hashable, Sendable, Codable {
     public var repeats: Bool
     /// Wybrany odstęp (pamiętany także przy wyłączonym przełączniku).
     public var intervalMinutes: Int
-    /// Czy pokazano już okno „Powiadomienia są wyłączone” (sekcja 6.1 — tylko za pierwszym razem).
+    /// Czy pokazano już okno „Powiadomienia są wyłączone” (tylko za pierwszym razem).
     public var deniedAlertShown: Bool
 
     public init(
@@ -114,7 +114,7 @@ public struct ReminderSettings: Hashable, Sendable, Codable {
     }
 }
 
-/// Seria powiadomień jednego przypomnienia (sekcja 5.3). S — początek programu,
+/// Seria powiadomień jednego przypomnienia. S — początek programu,
 /// L — wyprzedzenie, I — odstęp:
 /// 1. bez odstępów: jedno w chwili S − L;
 /// 2. z odstępami: S − L, S − L + I, S − L + 2·I… dopóki chwila nie jest późniejsza niż S;
@@ -122,7 +122,7 @@ public struct ReminderSettings: Hashable, Sendable, Codable {
 /// 4. chwile w przeszłości są pomijane; gdy nie zostaje żadna — jedno w chwili S.
 public enum ReminderSeries {
     public static let maximumCount = 10
-    /// Zapas przy pomijaniu przeszłości (sekcja 6.2, punkt 1: „teraz + 30 s”).
+    /// Zapas przy pomijaniu przeszłości („teraz + 30 s”, jak w `NotificationPlanner`).
     public static let pastMargin: TimeInterval = 30
 
     /// Minuty przed rozpoczęciem, od pierwszego powiadomienia do ostatniego (po limicie 10).

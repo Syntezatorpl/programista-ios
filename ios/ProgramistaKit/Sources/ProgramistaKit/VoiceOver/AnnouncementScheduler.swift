@@ -1,9 +1,8 @@
 import Foundation
 
-/// Krok 17: kiedy publikować ogłoszenie VoiceOver, żeby nie zginęło (PLAN.md, 6.1,
-/// punkt 5; punkty 7, 48 i 100 testu na telefonie).
+/// Kiedy publikować ogłoszenie VoiceOver, żeby nie zginęło (reguła dostępności 5).
 ///
-/// Na telefonie ogłoszenia przepadały, gdy padały tuż przed zmianą fokusu VoiceOver:
+/// Ogłoszenia przepadają, gdy padają tuż przed zmianą fokusu VoiceOver:
 /// po starcie aplikacji (błąd po 12–23 ms, zanim VoiceOver przeczytał pierwszy element),
 /// po wejściu na ekran z danymi z pamięci („Wczytano N dni.” po 0 ms, zanim system i
 /// aplikacja przeniosły fokus po przejściu) i po zniknięciu elementu z fokusem.
@@ -25,9 +24,9 @@ import Foundation
 ///   Ten sam tekst ogłoszony ponownie nie jest pomijany — każde wczytanie zakończone
 ///   błędem ogłasza „Błąd: …”, także gdy błąd się powtarza.
 ///
-/// Krok 20 (punkty 121 i 122 trzeciego testu na telefonie: po „Ustaw przypomnienie” arkusz
-/// się zamyka, VoiceOver przenosi fokus na górę ekranu i przerywa „Ustawiono przypomnienie…”):
-/// nakładka (arkusz, okno potwierdzenia) zamykana czynnością, której wynik jest ogłaszany,
+/// Po „Ustaw przypomnienie” arkusz się zamyka, a VoiceOver przenosi fokus na górę ekranu
+/// i przerywa „Ustawiono przypomnienie…”. Dlatego nakładka (arkusz, okno potwierdzenia)
+/// zamykana czynnością, której wynik jest ogłaszany,
 /// wstrzymuje ogłoszenia (`holdForOverlay`) do chwili, gdy ekran pod nią przywróci fokus
 /// (`releaseOverlay`) — najdłużej `overlayHold`, gdyby nakładka się nie zamknęła (np. błąd
 /// zapisu zostawia arkusz otwarty). Czas zamknięcia nakładki nie jest znany z góry, dlatego
@@ -42,7 +41,7 @@ public final class AnnouncementScheduler {
         public var afterFocusMove: Duration
         public var retryWindow: Duration
         public var maxRetries: Int
-        /// Krok 20: najdłuższe wstrzymanie ogłoszeń przez zamykaną nakładkę (`holdForOverlay`).
+        /// Najdłuższe wstrzymanie ogłoszeń przez zamykaną nakładkę (`holdForOverlay`).
         public var overlayHold: Duration
 
         public init(

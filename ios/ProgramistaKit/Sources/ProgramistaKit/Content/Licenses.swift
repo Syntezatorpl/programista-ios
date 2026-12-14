@@ -1,10 +1,10 @@
 import Foundation
 
-/// Licencje pokazywane na ekranie „O programie” (krok 10).
+/// Licencje pokazywane na ekranie „O programie”.
 ///
 /// - `programistaMIT` to dosłowna treść pliku `LICENSE` repozytorium (licencja MIT
-///   aplikacji Programista, Michał Dziwisz; od kroku 23 pod jego linią linia praw
-///   autorskich portu na iOS, w aplikacji od wersji 0.1.1). Licencja wymaga zachowania
+///   aplikacji Programista, Michał Dziwisz; pod jego linią linia praw autorskich portu
+///   na iOS). Licencja wymaga zachowania
 ///   tej informacji we wszystkich kopiach programu; test na Linuksie porównuje tekst
 ///   z całym plikiem.
 /// - `components` — składniki wbudowane w aplikację: Python z pakietu BeeWare

@@ -111,7 +111,7 @@ Pełna procedura scalania, nowe wydanie paczek dostawców i cotygodniowe zadanie
 - `ios/python/pytest-shim.env` — to samo plus `PROGRAMISTA_FORCE_LXML_SHIM=1`.
 - `src/programista_bridge/lxml_shim.py` — obejście. `install()` nic nie robi, gdy prawdziwy `lxml` jest dostępny, chyba że wymuszono je parametrem `force=True` albo zmienną `PROGRAMISTA_FORCE_LXML_SHIM=1`.
 - `src/programista_bridge/pytest_plugin.py` — wtyczka pytest wywołująca `install()` przed testami. Dzięki niej testy autora z `tests/` działają z obejściem bez zmian w ich plikach.
-- `tests_ios/fakes.py` i `tests_ios/conftest.py` — atrapy dla testów mostu: sieć podstawiona pod `requests` (bez prawdziwych zapytań) i paczki dostawców budowane w katalogu tymczasowym.
+- `tests_ios/fakes/` i `tests_ios/conftest.py` — atrapy dla testów mostu: sieć podstawiona pod `requests` (bez prawdziwych zapytań) i paczki dostawców budowane w katalogu tymczasowym.
 - `ios/python/compare_parsers_live.py` — skrypt z prawdziwą siecią (porównanie parserów). Porównanie uruchamia od kroku 14 cotygodniowe zadanie CI `ios-providers-live`; lokalnie rzadko.
 - `ios/python/upstream_sync.py` — raport zmian u autora, strażnik plików autora, lista użycia rdzenia przez most, zapis punktu synchronizacji (`docs/ios/upstream-sync.json`).
 - `ios/python/providers_live_check.py` — ocena cotygodniowego porównania względem `docs/ios/znane-usterki-dostawcow.json`.

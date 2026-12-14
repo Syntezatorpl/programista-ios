@@ -3,8 +3,8 @@ import Testing
 
 @testable import ProgramistaKit
 
-/// Krok 22 — piąty test na telefonie (2026-12-10, `ios-cm-32`): po czynności z pokrętła
-/// „Czynności” wiersz ma od razu podawać nowe czynności („Usuń z ulubionych”, „Usuń
+/// Po czynności z pokrętła „Czynności” wiersz ma od razu podawać nowe czynności („Usuń
+/// z ulubionych”, „Usuń
 /// przypomnienie”), a ogłoszenie wyniku ma wybrzmieć po ponownym odczycie wiersza
 /// (`RowActionRefresh` i `AnnouncementScheduler.focusWillMove`).
 @MainActor
@@ -56,7 +56,7 @@ struct RowActionRefreshTests {
         let clock = TestClock()
         var refresh = RowActionRefresh(now: clock.now)
         // „Wybierz czas przypomnienia…” i „Edytuj przypomnienie…” otwierają arkusz: fokus wraca
-        // na wiersz po jego zamknięciu (krok 20), a VoiceOver pobiera wtedy czynności od nowa.
+        // na wiersz po jego zamknięciu, a VoiceOver pobiera wtedy czynności od nowa.
         refresh.actionPerformed(names: Self.withoutReminder, opensOverlay: ReminderOption.chooseTime.opensSheet)
         #expect(!refresh.isPending)
         clock.advance(.seconds(4))
@@ -74,7 +74,7 @@ struct RowActionRefreshTests {
         let delay6 = refresh.namesChanged(to: Self.removeFavorite, overlayPresented: false)
         #expect(delay6 == nil)
 
-        // Menu kontekstowe po nieudanej akcji z pokrętła: drogę menu obsługuje krok 20.
+        // Menu kontekstowe po nieudanej akcji z pokrętła: fokus wraca jak po nakładce.
         refresh.actionPerformed(names: Self.addFavorite, opensOverlay: false)
         refresh.cancel()
         #expect(!refresh.isPending)
@@ -98,7 +98,7 @@ struct RowActionRefreshTests {
         let clock = TestClock()
         var refresh = RowActionRefresh(now: clock.now)
         // Pierwsze przypomnienie po odmowie zgody: okno „Powiadomienia są wyłączone”; po jego
-        // zamknięciu fokus wraca na wiersz sam (krok 20).
+        // zamknięciu fokus wraca na wiersz sam.
         refresh.actionPerformed(names: Self.withoutReminder, opensOverlay: false)
         let delay10 = refresh.namesChanged(to: Self.withReminder, overlayPresented: true)
         #expect(delay10 == nil)
@@ -172,7 +172,7 @@ struct RowActionRefreshTests {
         let clock = TestClock()
         let scheduler = AnnouncementScheduler(now: clock.now)
         clock.advance(.seconds(5))
-        // Wolny telefon: ogłoszenie wyszło przed odświeżeniem i zostało przez nie przerwane.
+        // Wolne urządzenie: ogłoszenie wyszło przed odświeżeniem i zostało przez nie przerwane.
         scheduler.enqueue(.info("Dodano do ulubionych: TVP 1"))
         clock.advance(.milliseconds(150))
         #expect(scheduler.due().count == 1)

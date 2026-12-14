@@ -3,7 +3,7 @@ import Testing
 
 @testable import ProgramistaKit
 
-/// Krok 10: dodatki pakietu dla ekranów Programów archiwalnych (nawigacja w głąb
+/// Dodatki pakietu dla ekranów Programów archiwalnych (nawigacja w głąb
 /// rok → miesiąc → dzień → stacja → programy → szczegóły).
 @MainActor
 @Suite("Interfejs: Programy archiwalne")
@@ -18,8 +18,7 @@ struct ArchiveInterfaceTests {
         #expect(ArchiveText.programsHeader == "Programy")
         #expect(ArchiveText.loadingYears == "Ładowanie…")
         for text in [ArchiveText.hint, ArchiveText.yearsHeader, ArchiveText.monthsHeader] {
-            #expect(text.count <= TranscriptText.longLabelThreshold)
-            #expect(!TranscriptText.containsEmoji(text))
+            expectBrailleFriendly(text)
             #expect(!text.contains("→"))
         }
     }

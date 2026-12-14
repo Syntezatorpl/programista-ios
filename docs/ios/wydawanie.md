@@ -30,7 +30,7 @@ Stan na 2026-12-10 (krok 12). Procedura dla koordynatora, wykonywana z Windows (
 - Pole `CURRENT_PROJECT_VERSION` w `ios/project.yml`; w aplikacji `CFBundleVersion`, w „O programie” słowo „kompilacja”.
 - Liczba całkowita, która rośnie o 1 z każdą kompilacją przekazaną właścicielowi (każde nowe wydanie wstępne z nowym kodem aplikacji). Nie wraca do 1 przy nowej wersji. Od kroku 18: 0.1.0 miała kompilacje 1–6, wydana jest kompilacja 6. Następna kompilacja to 7, niezależnie od tego, czy będzie 0.1.1, czy 0.2.0.
 - Powód: w zgłoszeniach i na liście kontrolnej numer jednoznacznie wskazuje kompilację, a TestFlight i App Store (krok 24) wymagają rosnących numerów.
-- Razem z numerem zmienia się oczekiwanie w teście `ProgramistaTests/RemindersSystemTests.test05_backgroundRefreshKeysAndAdapter` i punkt „O programie” na liście kontrolnej. Wzorce transkryptów nie zależą od numeru (`TranscriptVersion`).
+- Razem z numerem zmienia się punkt „O programie” na liście kontrolnej. Test `ProgramistaTests/RemindersSystemTests.test05_backgroundRefreshKeysAndAdapter` sprawdza tylko, że numer jest dodatnią liczbą całkowitą, a wzorce transkryptów nie zależą od numeru (`TranscriptVersion`).
 
 ### Tagi
 
@@ -178,7 +178,7 @@ Niezmienne wydania (immutable releases) są w tym repozytorium wyłączone (spra
 
 ## Kolejne wydania (0.1.1 i dalej)
 
-1. Krok poprawek ustawia w `ios/project.yml` nową wersję i kolejny numer kompilacji, poprawia oczekiwanie w `RemindersSystemTests.test05` i punkt „O programie” na liście kontrolnej.
+1. Krok poprawek ustawia w `ios/project.yml` nową wersję i kolejny numer kompilacji oraz poprawia punkt „O programie” na liście kontrolnej.
 2. Kompilacja na Macu (`bash ios/ci/lokalnie.sh`, albo `--bez-testow` — decyzja właściciela) i wydanie wstępne `ios-mac-<numer kompilacji>` z plikiem IPA (`docs/ios/mac-lokalnie.md`), nigdy `ios-v*`.
 3. Test właściciela na telefonie; wynik w opisie pull requesta z opisem wydania.
 4. Pull request z opisem `docs/ios/wydania/ios-v<wersja>.md` (wzór: poprzedni opis; nowa suma, rozmiar, commit, zmiany, wynik testu, czego nie sprawdzono).

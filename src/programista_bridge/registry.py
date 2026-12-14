@@ -11,6 +11,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+# Wersja kontraktu (`docs/ios/bridge-api.md`). Kontrakt jest zamrożony: każda zmiana metod,
+# argumentów, kształtów odpowiedzi albo kodów błędów podnosi wersję i wymaga przegenerowania
+# przykładowych odpowiedzi (`ios/ProgramistaKit/Fixtures`).
+BRIDGE_API_VERSION = 6
+
 
 @dataclass(frozen=True)
 class MethodSpec:

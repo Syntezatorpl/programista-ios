@@ -3,10 +3,9 @@ import Testing
 
 @testable import ProgramistaKit
 
-/// Krok 8: logika zakładki Ulubione bez SwiftUI — sekcje Radio i Telewizja, usuwanie
+/// Logika zakładki Ulubione bez SwiftUI — sekcje Radio i Telewizja, usuwanie
 /// stacji (każda droga woła `FavoritesModel.remove`), fokus VoiceOver po zmianie listy,
-/// tryb edycji, widok „wg dni”, teksty. Krok 17: wiersze bez prefiksu rodzaju, bez
-/// przycisku nad listą i klawisza Delete.
+/// tryb edycji, widok „wg dni”, teksty. Wiersze bez prefiksu rodzaju, bez przycisku nad listą.
 @MainActor
 @Suite("Zakładka Ulubione")
 struct FavoritesInterfaceTests {
@@ -29,9 +28,8 @@ struct FavoritesInterfaceTests {
         #expect(FavoritesText.empty == "Brak ulubionych stacji.")
         #expect(FavoritesText.editModeRowLabel("TVP 1") == "Usuń, TVP 1")
         for text in [FavoritesText.emptyHint] {
-            #expect(!TranscriptText.containsEmoji(text), "\(text)")
+            expectBrailleFriendly(text)
             #expect(!text.contains("/"), "ukośnik byłby czytany na głos: \(text)")
-            #expect(text.count <= TranscriptText.longLabelThreshold, "za długi tekst: \(text)")
         }
     }
 
@@ -43,7 +41,7 @@ struct FavoritesInterfaceTests {
         await model.browser.loadIfNeeded()
         #expect(model.title == "Ulubione")
         #expect(model.sections.map(\.title) == ["Radio", "Telewizja"])
-        // Krok 17: rodzaj podaje nagłówek sekcji, wiersz ma samą nazwę (punkt 50).
+        // Rodzaj podaje nagłówek sekcji, wiersz ma samą nazwę.
         #expect(model.sections.map { $0.rows.map(\.accessibilityLabel) } == [
             ["Polskie Radio Jedynka"], ["TVP 1"],
         ])
@@ -68,7 +66,7 @@ struct FavoritesInterfaceTests {
 
         let radio = try #require(model.displayedStations.first)
         await model.remove(radio)
-        #expect(env.texts == ["Usunięto z ulubionych: Polskie Radio Jedynka"], "krok 20: bez przedrostka rodzaju")
+        #expect(env.texts == ["Usunięto z ulubionych: Polskie Radio Jedynka"], "bez przedrostka rodzaju")
         #expect(model.rowFocusIDs == [Self.tvID])
         #expect(model.focusAfterRemoval == Self.tvID)
         #expect(model.preferredFocusRowID == Self.tvID)
@@ -78,7 +76,7 @@ struct FavoritesInterfaceTests {
         await env.mock.enqueue(.favoriteRemove, try Self.removedTvp1())
         let tv = try #require(model.displayedStations.first)
         await model.remove(tv)
-        #expect(env.texts.last == "Usunięto z ulubionych: TVP 1", "krok 20: bez przedrostka rodzaju")
+        #expect(env.texts.last == "Usunięto z ulubionych: TVP 1", "bez przedrostka rodzaju")
         #expect(model.browser.stations == .empty(message: "Brak ulubionych stacji."))
         #expect(model.showsEmptyMessage)
         #expect(model.rowFocusIDs == [FavoriteRows.emptyFocusID])
@@ -122,7 +120,7 @@ struct FavoritesInterfaceTests {
 
         model.browser.viewMode = .byDay
         #expect(!model.canEdit)
-        // Krok 28: przycisk „Pokaż wcześniejsze dni” przed dniami; fokus po wejściu na pierwszym dniu.
+        // Przycisk „Pokaż wcześniejsze dni” przed dniami; fokus po wejściu na pierwszym dniu.
         #expect(model.rowFocusIDs.first == EarlierDays.buttonFocusID)
         #expect(model.rowFocusIDs.dropFirst().first == "dzien:2026-12-08")
         #expect(model.rowFocusIDs.count == 15)
@@ -187,7 +185,7 @@ struct FavoritesInterfaceTests {
 
         env.announcer.removeAll()
         await model.remove(favorites.sources[0])
-        #expect(env.texts == ["Usunięto z ulubionych: Polskie Radio Jedynka"], "krok 20: bez przedrostka rodzaju")
+        #expect(env.texts == ["Usunięto z ulubionych: Polskie Radio Jedynka"], "bez przedrostka rodzaju")
         #expect(model.rowFocusIDs == [Self.tvID])
         #expect(env.context.favoritesRevision == 1)
     }

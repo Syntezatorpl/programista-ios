@@ -1,4 +1,4 @@
-"""„Teraz w TV”, kategorie stacji i sport na żywo (krok 4).
+"""„Teraz w TV”, kategorie stacji i sport na żywo.
 
 Wzory: `gui/now_tv_dialog.py` i `TvTab` w `gui/schedule_tabs.py`. Dane z wbudowanego
 `TelemanProvider` z HTML-em podstawionym pod `requests` (`FakeWeb`), w tym próbki
@@ -8,14 +8,14 @@ autora `tests/fixtures/teleman_teraz.html`, `teleman_sport_live.html` i
 
 from __future__ import annotations
 
-from datetime import date, time, timedelta
+from datetime import time
 
 import pytest
 
 from programista_bridge import bridge
 from programista_bridge.television import format_now_tv_item
-from tests_ios.conftest import error, ok
 from tests_ios.fakes import AUTHOR_FIXTURES, TELEMAN, TV_MODULE, FakeRelease, teleman_show_html, teleman_station_html
+from tests_ios.pomocniki import TODAY, error, iso, ok
 from tvguide_app.core.models import NowTvItem, ProviderId, Source, SourceId
 from tvguide_app.core.providers.teleman import (
     parse_teleman_now_schedule,
@@ -23,7 +23,6 @@ from tvguide_app.core.providers.teleman import (
     parse_teleman_tv_categories,
 )
 
-TODAY = date.today()
 NOW_URL = TELEMAN + "/teraz"
 CATEGORIES_URL = TELEMAN + "/moje-stacje"
 SPORT_URL = TELEMAN + "/sport?live=1"
@@ -31,10 +30,6 @@ SPORT_URL = TELEMAN + "/sport?live=1"
 
 def fixture(name: str) -> str:
     return (AUTHOR_FIXTURES / name).read_text(encoding="utf-8")
-
-
-def iso(offset: int) -> str:
-    return (TODAY + timedelta(days=offset)).isoformat()
 
 
 def sport_page(rows: str) -> str:

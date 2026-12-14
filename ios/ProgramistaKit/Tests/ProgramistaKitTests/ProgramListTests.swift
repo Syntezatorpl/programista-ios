@@ -138,7 +138,6 @@ struct ProgramListTests {
         await model.load()
         #expect(model.state.phase == .failed)
         #expect(model.state.error?.code == .network)
-        #expect(model.state.error?.recovery == .retry)
         #expect(env.texts == ["Błąd: Nie udało się połączyć z serwisem Teleman.pl. Sprawdź połączenie z internetem."])
         await env.mock.enqueue(.getSchedule, .fixture("get_schedule--tv.json"))
         await model.load()

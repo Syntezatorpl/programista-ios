@@ -1,6 +1,6 @@
 # Przykładowe odpowiedzi mostu
 
-Pliki JSON w tym katalogu to odpowiedzi wszystkich metod mostu Pythona (`src/programista_bridge/`) w wersji kontraktu podanej w `index.json`. Służą jako dane dla `MockBackend` i testów modeli Swift w ProgramistaKit (krok 5).
+Pliki JSON w tym katalogu to odpowiedzi wszystkich metod mostu Pythona (`src/programista_bridge/`) w wersji kontraktu podanej w `index.json`. Służą jako dane dla `MockBackend` i testów modeli Swift w ProgramistaKit.
 
 - Każdy plik to jedno wywołanie: `method`, `args` i `response` (dokładnie to, co zwraca `call`).
 - Nazwy: `<metoda>.json`, `<metoda>--<wariant>.json`, a dla błędów `error--<kod>.json`.

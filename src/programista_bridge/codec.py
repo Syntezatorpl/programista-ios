@@ -23,6 +23,9 @@ ACCESSIBILITY_FEATURES: tuple[AccessibilityFeature, ...] = ("AD", "JM", "N")
 # (test `test_favorite_source_matches_core_provider` pilnuje zgodności).
 FAVORITE_NAME_PREFIX = {"tv": "TV: ", "radio": "Radio: "}
 
+# Szczegóły pozycji bez żadnego opisu — archiwum i wyniki wyszukiwania, jak na desktopie.
+NO_DETAILS = "Brak szczegółów."
+
 
 # --- argumenty ------------------------------------------------------------------
 

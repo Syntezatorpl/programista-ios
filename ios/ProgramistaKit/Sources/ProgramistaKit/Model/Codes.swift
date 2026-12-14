@@ -30,6 +30,16 @@ public struct ScheduleKind: StringCode {
     public static let favorites: ScheduleKind = "favorites"
 
     public static let all: [ScheduleKind] = [.tv, .tvAccessibility, .radio, .favorites]
+
+    /// Rodzaj wpisu ulubionych stacji zakładki: tylko w Telewizji i Radiu stacje dodaje się
+    /// do ulubionych (i tylko tam jest filtr stacji, jak w wersji desktop).
+    public var favoriteKind: FavoriteKind? {
+        switch self {
+        case .tv: return .tv
+        case .radio: return .radio
+        default: return nil
+        }
+    }
 }
 
 /// Typ treści: filtry i wyniki wyszukiwania, rodzaje paczek dostawców.
@@ -66,6 +76,12 @@ public struct FavoriteKind: StringCode {
 
     public static let tv: FavoriteKind = "tv"
     public static let radio: FavoriteKind = "radio"
+
+    /// Przedrostek nazwy stacji rodzaju `favorites`: „TV: ” albo „Radio: ”.
+    var namePrefix: String { self == .radio ? "Radio: " : "TV: " }
+
+    /// Przedrostki nazw stacji rodzaju `favorites`.
+    static let namePrefixes = [FavoriteKind.tv.namePrefix, FavoriteKind.radio.namePrefix]
 }
 
 /// Stan zadania analizy udogodnień.

@@ -4,15 +4,15 @@ Każdy błąd wraca do Swifta jako `{"code": …, "message": …}`; `message` je
 polsku i nadaje się do pokazania użytkownikowi oraz do odczytania przez VoiceOver.
 Pełna lista kodów: `ERROR_CODES` i `docs/ios/bridge-api.md`.
 
-Krok 17 (decyzja właściciela po teście na telefonie): desktop pokazuje w panelu
-szczegółów surowy tekst wyjątku (`str(wyjątek)`), np. „HTTPSConnectionPool(host=…):
-Max retries exceeded…”. Na iOS komunikat jest krótkim zdaniem dobranym do przyczyny
-(brak połączenia, przekroczony czas, błąd HTTP z kodem, błąd bezpiecznego połączenia,
-inny błąd sieci, zmiana strony serwisu, baza danych, plik, błąd aplikacji), bez
-adresów, nazw klas i tekstu wyjątku. Zostają polskie komunikaty napisane celowo przez
-rdzeń, paczki dostawców i most (np. Teleman: „Nie udało się połączyć z serwisem
-Teleman.pl…”) — `is_user_message`. Treść techniczna zostaje w polach `type`
-i `details` (ślad stosu), a most zapisuje ją w logu, który trafia do zgłoszeń.
+Zasada komunikatów: krótkie zdanie dobrane do przyczyny (brak połączenia, przekroczony
+czas, błąd HTTP z kodem, błąd bezpiecznego połączenia, inny błąd sieci, zmiana strony
+serwisu, baza danych, plik, błąd aplikacji), bez adresów, nazw klas i tekstu wyjątku —
+inaczej niż desktop, który pokazuje w panelu szczegółów surowy tekst wyjątku
+(`str(wyjątek)`), np. „HTTPSConnectionPool(host=…): Max retries exceeded…”. Zostają
+polskie komunikaty napisane celowo przez rdzeń, paczki dostawców i most (np. Teleman:
+„Nie udało się połączyć z serwisem Teleman.pl…”) — `is_user_message`. Treść techniczna
+zostaje w polach `type` i `details` (ślad stosu), a most zapisuje ją w logu, który
+trafia do zgłoszeń.
 """
 
 from __future__ import annotations
@@ -26,7 +26,8 @@ import sqlite3
 import ssl
 import traceback
 import urllib.error
-from typing import Any
+from collections.abc import Callable
+from typing import Any, TypeVar
 
 BAD_ARGS = "bad_args"
 UNKNOWN_METHOD = "unknown_method"
@@ -63,9 +64,7 @@ ERROR_CODES: dict[str, str] = {
     SELFTEST_FAILED: "Test własny mostu wykrył niezgodność.",
 }
 
-UNKNOWN_ERROR_MESSAGE = "Nieznany błąd."
-
-# --- komunikaty dla użytkownika (krok 17) ------------------------------------------
+# --- komunikaty dla użytkownika ------------------------------------------------------
 
 NETWORK_CONNECTION_MESSAGE = "Nie udało się połączyć z serwisem. Sprawdź połączenie z internetem."
 NETWORK_TIMEOUT_MESSAGE = "Przekroczono czas oczekiwania na odpowiedź serwisu."
@@ -123,6 +122,19 @@ class ProviderFailure(Exception):
         super().__init__(str(original))
         self.original = original
         self.friendly_empty = friendly_empty
+
+
+T = TypeVar("T")
+
+
+def provider_call(fn: Callable[[], T], *, friendly_empty: str | None = None) -> T:
+    """Wywołanie kodu dostawcy: jego wyjątki stają się błędami `provider`/`network`."""
+    try:
+        return fn()
+    except BridgeError:
+        raise
+    except Exception as e:  # noqa: BLE001 - każdy błąd dostawcy wraca do Swifta jako JSON
+        raise ProviderFailure(e, friendly_empty=friendly_empty) from e
 
 
 # --- rozpoznawanie komunikatów napisanych dla użytkownika -----------------------------
@@ -354,11 +366,6 @@ def classify(exc: BaseException) -> tuple[str, str]:
     if isinstance(inner, OSError):
         return IO, _io_message(inner)
     return INTERNAL, INTERNAL_MESSAGE
-
-
-def user_message(exc: BaseException) -> str:
-    """Sam komunikat dla użytkownika (np. ostrzeżenie wyszukiwania online)."""
-    return classify(exc)[1]
 
 
 def error_from_exception(exc: BaseException) -> dict[str, Any]:

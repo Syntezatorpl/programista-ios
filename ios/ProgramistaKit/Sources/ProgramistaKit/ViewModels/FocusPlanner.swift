@@ -1,6 +1,6 @@
 import Foundation
 
-/// Reguły przenoszenia fokusu VoiceOver na liście (PLAN.md, 6.1, punkt 6): po wejściu
+/// Reguły przenoszenia fokusu VoiceOver na liście (reguła dostępności 6): po wejściu
 /// na ekran fokus trafia na sensowny element, a po przeładowaniu listy nie ginie.
 /// Widok SwiftUI przekazuje tu zdarzenia (pojawienie się ekranu, zmiana fokusu
 /// użytkownika, koniec wczytywania) i ustawia `@AccessibilityFocusState` na zwrócony
@@ -18,24 +18,22 @@ import Foundation
 /// - Po przeładowaniu: jeśli wiersz z fokusem nadal istnieje, nic się nie dzieje
 ///   (wiersze mają stałe identyfikatory). Jeśli zniknął — fokus idzie na wiersz z modelu.
 ///
-/// Krok 17 (punkty 21 i 22 testu na telefonie: raz tytuł i po chwili „Telewizja, przycisk
-/// Wróć”, raz pierwszy wiersz; po powrocie raz otwierana stacja, raz góra ekranu) — jedno
-/// zachowanie na wszystkich ekranach list:
+/// Jedno zachowanie na wszystkich ekranach list (bez tego fokus trafiał raz na tytuł, raz
+/// na „Wróć”, raz na pierwszy wiersz):
 /// - po wejściu fokus na pierwszym wierszu (albo wybranym), po powrocie — na wierszu,
 ///   który był otwierany (`preferredRow` modelu); system czyta przy przejściu tytuł ekranu;
 /// - ekran zakładki (`focusOnAppear: false`) nie zabiera fokusu przy zmianie zakładki, ale
 ///   po powrocie z ekranu otwartego w tej zakładce (`screenDisappeared(coveredByPush: true)`)
-///   ustawia go jak każdy ekran — wcześniej zostawiał to systemowi;
+///   ustawia go jak każdy ekran;
 /// - VoiceOver po zakończeniu przejścia sam przenosi fokus (na „Wróć” albo górę ekranu),
 ///   czasem już po ustawieniu go przez aplikację. Dlatego widok próbuje kilka razy
 ///   (`focusAttempts`, `attempt`): jeśli w chwili próby fokus nie jest na wierszu docelowym
 ///   ani na innym wierszu listy, ustawia go znowu; gdy użytkownik stanął na innym wierszu
 ///   albo ekran zniknął — przestaje.
 ///
-/// Krok 20 (punkty 121 i 122 trzeciego testu na telefonie): po zamknięciu nakładki — arkusza
-/// „Przypomnienie”, okna („Powiadomienia są wyłączone”, potwierdzenie) albo menu kontekstowego
-/// wiersza — VoiceOver przenosił fokus na górę ekranu („Wróć”) zamiast na element, z którego
-/// nakładkę otwarto. Zasady:
+/// Po zamknięciu nakładki — arkusza „Przypomnienie”, okna („Powiadomienia są wyłączone”,
+/// potwierdzenie) albo menu kontekstowego wiersza — VoiceOver przenosi fokus na górę ekranu
+/// („Wróć”) zamiast na element, z którego nakładkę otwarto. Zasady:
 /// - `overlayPresented(rows:)` — nakładka przykryła ekran: trwające przeniesienie fokusu
 ///   przestaje (żeby nie ciągnąć fokusu spod arkusza), a wiersz, na którym ostatnio stał
 ///   użytkownik, i kolejność wierszy są zapamiętane;
@@ -59,8 +57,8 @@ public final class FocusPlanner {
         case stop
     }
 
-    /// Chwile kolejnych prób od decyzji o przeniesieniu fokusu (krok 17). Pierwsza — jak
-    /// do kroku 11: wiersz musi już istnieć, a VoiceOver skończyć zmianę ekranu.
+    /// Chwile kolejnych prób od decyzji o przeniesieniu fokusu. Pierwsza — gdy wiersz już
+    /// istnieje, a VoiceOver skończył zmianę ekranu.
     public static let defaultFocusAttempts: [Duration] = [.milliseconds(450), .milliseconds(1100), .milliseconds(1800)]
 
     public let focusOnAppear: Bool
@@ -73,7 +71,7 @@ public final class FocusPlanner {
     private var moveID = 0
     private var moveTarget: String?
     private var coveredByPush = false
-    /// Ekran widoczny: między `screenAppeared` a `screenDisappeared` (krok 20).
+    /// Ekran widoczny: między `screenAppeared` a `screenDisappeared`.
     private var isVisible = false
     /// Nakładka otwarta (`overlayPresented`) — wiersz z fokusem i kolejność wierszy z tej chwili.
     private var overlayOrigin: (row: String?, rows: [String])?
@@ -132,7 +130,7 @@ public final class FocusPlanner {
         self.coveredByPush = coveredByPush
     }
 
-    /// Krok 20: nakładka (arkusz, okno) przykryła ekran. `rows` — identyfikatory wierszy w tej
+    /// Nakładka (arkusz, okno) przykryła ekran. `rows` — identyfikatory wierszy w tej
     /// chwili (do wyboru sąsiada, gdyby wiersz zniknął, zanim nakładka się zamknie).
     public func overlayPresented(rows: [String]) {
         moveID += 1
@@ -142,7 +140,7 @@ public final class FocusPlanner {
         }
     }
 
-    /// Krok 20: nakładka (arkusz, okno, menu kontekstowe) się zamknęła — wiersz, na który ma wrócić
+    /// Nakładka (arkusz, okno, menu kontekstowe) się zamknęła — wiersz, na który ma wrócić
     /// fokus (`nil`: ekran niewidoczny albo nic do przywrócenia). Widok przenosi fokus tak jak
     /// po przejściu: `beginMove` i próby `attempt`.
     public func overlayDismissed(rows: [String], preferredRow: String?) -> String? {
@@ -169,7 +167,7 @@ public final class FocusPlanner {
     }
 
     /// Następny wiersz po `row` w dawnej kolejności, który nadal istnieje; przy ostatnim —
-    /// poprzedni (zasada usuwania z kroku 8: fokus na sąsiedni wiersz).
+    /// poprzedni (jak po usunięciu wiersza: fokus na sąsiedni wiersz).
     static func neighbour(of row: String, in order: [String], existing: [String]) -> String? {
         guard let index = order.firstIndex(of: row) else { return nil }
         let present = Set(existing)
@@ -206,7 +204,7 @@ public final class FocusPlanner {
     public func listLoaded(preferredRow: String?, focusedRow: String?, rows: [String]) -> String? {
         defer { waitingForInitialLoad = false }
         if overlayOrigin != nil {
-            // Krok 20: lista zmieniła się pod nakładką — fokus wróci przy jej zamknięciu
+            // Lista zmieniła się pod nakładką — fokus wróci przy jej zamknięciu
             // (`overlayDismissed`), a teraz nie może uciec spod arkusza.
             return nil
         }
@@ -223,5 +221,17 @@ public final class FocusPlanner {
             return preferredRow
         }
         return nil
+    }
+}
+
+/// Wiersz, na który ma trafić fokus VoiceOver po wejściu na ekran listy albo po powrocie
+/// na niego (reguła dostępności 6): ostatnio otwarty, jeśli nadal jest na liście,
+/// a bez niego pierwszy; pusta lista — brak (fokus zostaje na tytule ekranu).
+public enum ListFocusChoice {
+    public static func preferred(selected: String?, rows: [String]) -> String? {
+        if let selected, rows.contains(selected) {
+            return selected
+        }
+        return rows.first
     }
 }

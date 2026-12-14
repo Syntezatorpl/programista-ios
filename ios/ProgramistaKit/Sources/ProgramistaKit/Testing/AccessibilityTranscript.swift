@@ -1,3 +1,4 @@
+#if DEBUG
 import Foundation
 
 /// Cecha elementu dostępności (odpowiednik `UIAccessibilityTraits` bez UIKit, żeby zapis
@@ -5,9 +6,9 @@ import Foundation
 public enum TranscriptTrait: String, CaseIterable, Hashable, Sendable {
     case header
     case button
-    /// Krok 18: niepubliczna cecha UIKit nr 40 (`1 << 40`), którą SwiftUI daje kontrolce
-    /// `Menu` obok cechy przycisku — przycisk otwierający menu. Na iOS 27 VoiceOver czyta
-    /// „Więcej” z obiema cechami jako „przycisk, przycisk” (punkt 11 testu na telefonie).
+    /// Niepubliczna cecha UIKit nr 40 (`1 << 40`), którą SwiftUI daje kontrolce `Menu` obok
+    /// cechy przycisku — przycisk otwierający menu. VoiceOver czyta kontrolkę z obiema cechami
+    /// jako „przycisk, przycisk”.
     case menuButton
     case link
     case searchField
@@ -113,8 +114,7 @@ public struct TranscriptElement: Hashable, Sendable {
     }
 
     /// Wartość tak, jak ją mówi VoiceOver: przełącznik ma w UIKit wartość „1” albo „0”,
-    /// a VoiceOver czyta „włączony” albo „wyłączony” (krok 11; wcześniej transkrypt
-    /// pokazywał „wartość: 1”).
+    /// a VoiceOver czyta „włączony” albo „wyłączony”.
     var spokenValue: String? {
         guard traits.contains(.toggle), let value = Self.cleaned(value) else { return value }
         switch value {
@@ -148,7 +148,7 @@ public struct TranscriptElement: Hashable, Sendable {
 }
 
 /// Transkrypt dostępności ekranu: to, co po kolei przeczyta VoiceOver przy przesuwaniu
-/// palcem w prawo od początku ekranu (PLAN.md, 6.1, „Weryfikacja bez Maca i bez wzroku”).
+/// palcem w prawo od początku ekranu.
 public struct AccessibilityTranscript: Hashable, Sendable {
     public var screen: String
     /// Ustawienia, w których powstał zapis (np. „tekst: domyślny”, „wygląd: jasny”).
@@ -252,3 +252,4 @@ public enum TranscriptText {
         return lines
     }
 }
+#endif

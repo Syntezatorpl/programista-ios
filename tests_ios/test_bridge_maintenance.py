@@ -1,4 +1,4 @@
-"""Utrzymanie w moście: cache, porządki przy starcie, logi, User-Agent, dostawcy (krok 3)."""
+"""Utrzymanie w moście: cache, porządki przy starcie, logi, User-Agent, dostawcy."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ from datetime import date
 from pathlib import Path
 
 from programista_bridge import bridge, runtime
-from tests_ios.conftest import ok
 from tests_ios.fakes import TELEMAN, FakeRelease, teleman_station_html
+from tests_ios.pomocniki import ok
 from tvguide_app.core.cache import SqliteCache
 from tvguide_app.core.models import ProviderId, ScheduleItem, Source, SourceId
 from tvguide_app.core.search_index import SearchIndex

@@ -15,6 +15,60 @@ public struct ProviderRow: Identifiable, Hashable, Sendable {
     }
 }
 
+/// Wiersz paczki zaktualizowanej przez ostatnią aktualizację dostawców.
+public struct ProviderUpdateRow: Identifiable, Hashable, Sendable {
+    public let kind: ContentKind
+    /// „Telewizja: wersja 0.1.46”.
+    public let accessibilityLabel: String
+
+    public var id: ContentKind { kind }
+
+    public init(update: ProviderUpdate) {
+        self.kind = update.kind
+        self.accessibilityLabel = DataMenuText.updatedRow(update)
+    }
+}
+
+/// Wiersz błędu ładowania paczki (`load_errors` wyniku `update_providers`).
+public struct ProviderLoadErrorRow: Identifiable, Hashable, Sendable {
+    public let kind: ContentKind
+    /// „Radio: <komunikat>”.
+    public let accessibilityLabel: String
+
+    public var id: ContentKind { kind }
+
+    public init(kind: ContentKind, message: String) {
+        self.kind = kind
+        self.accessibilityLabel = DataMenuText.loadErrorRow(kind: kind, message: message)
+    }
+
+    /// Wiersze w kolejności rodzajów paczek (Telewizja, udogodnienia, Radio, archiwum),
+    /// nieznane rodzaje na końcu, alfabetycznie.
+    public static func makeRows(_ errors: [String: String]) -> [ProviderLoadErrorRow] {
+        let order = [ContentKind.tv, .tvAccessibility, .radio, .archive].map(\.rawValue)
+        let keys = errors.keys.sorted { first, second in
+            let firstIndex = order.firstIndex(of: first) ?? order.count
+            let secondIndex = order.firstIndex(of: second) ?? order.count
+            return firstIndex == secondIndex ? first < second : firstIndex < secondIndex
+        }
+        return keys.map { ProviderLoadErrorRow(kind: ContentKind(rawValue: $0), message: errors[$0] ?? "") }
+    }
+}
+
+/// Wiersz wyboru pliku logu w formularzu zgłoszenia.
+public struct LogFileRow: Identifiable, Hashable, Sendable {
+    public let file: LogFileInfo
+    /// „Dziś, wtorek, 8 grudnia, 12:00”.
+    public let label: String
+
+    public var id: String { file.path }
+
+    public init(file: LogFileInfo, today: CalendarDay) {
+        self.file = file
+        self.label = FeedbackText.logFileLabel(name: file.name, today: today)
+    }
+}
+
 /// Menu Dane i ekran „O programie”: aktualizacja dostawców, stan paczek, czyszczenie
 /// cache, pliki logów (`MainFrame` desktopu).
 @MainActor
@@ -26,21 +80,19 @@ public final class MaintenanceModel {
     public private(set) var providersMessage: String?
     public private(set) var isClearingCache = false
     public private(set) var cacheMessage: String?
-    public private(set) var logFiles: LoadState<LogFiles> = .idle
     /// Wynik ostatniej udanej aktualizacji (ręcznej albo przy starcie) — ekran
-    /// „Aktualizuj dostawców” pokazuje z niego, co się zmieniło (krok 10).
+    /// „Aktualizuj dostawców” pokazuje z niego, co się zmieniło.
     public private(set) var lastUpdate: UpdateProvidersResult?
-    /// Błąd ostatniej aktualizacji; czyszczony na początku następnej (krok 10).
+    /// Błąd ostatniej aktualizacji; czyszczony na początku następnej.
     public private(set) var updateError: BridgeError?
 
     private let context: ModelContext
     private let statusRequests = RequestSequence()
     private let updateRequests = RequestSequence()
     private let cacheRequests = RequestSequence()
-    private let logRequests = RequestSequence()
     /// Czy wynik trwającej aktualizacji ogłosić jak wynik polecenia ręcznego. Ręczne
     /// „Aktualizuj dostawców” w czasie sprawdzania przy starcie nie uruchamia drugiej
-    /// aktualizacji, tylko dołącza do trwającej i dostaje jej wynik (krok 10).
+    /// aktualizacji, tylko dołącza do trwającej i dostaje jej wynik.
     @ObservationIgnored private var announcesRunningUpdate = false
 
     public init(context: ModelContext) {
@@ -84,10 +136,10 @@ public final class MaintenanceModel {
         }
     }
 
-    /// „Aktualizuj dostawców” (Ctrl+U) albo sprawdzenie przy starcie (`automatic`).
+    /// „Aktualizuj dostawców” albo sprawdzenie przy starcie (`automatic`).
     /// Wykonuje się pojedynczo. Po zainstalowaniu nowych paczek zakładki wczytują listy od
     /// nowa, a zakładka udogodnień liczy indeks od nowa (most unieważnia je tylko wtedy —
-    /// kontrakt w wersji 4, krok 11). „Dostawcy są aktualni.” niczego nie przeładowuje:
+    /// kontrakt mostu). „Dostawcy są aktualni.” niczego nie przeładowuje:
     /// dane się nie zmieniły, a druga analiza udogodnień po każdym starcie ogłaszałaby
     /// drugi raz to samo. Sprawdzenie automatyczne ogłasza tylko faktyczną zmianę paczek.
     public func updateProviders(automatic: Bool = false) async {
@@ -156,27 +208,10 @@ public final class MaintenanceModel {
             context.announce(.finished(result.message))
         }
     }
-
-    public func loadLogFiles() async {
-        let request = logRequests.begin()
-        logFiles = logFiles.startingLoad()
-        let backend = context.backend
-        let outcome = await context.run(logRequests, request, startAnnouncement: nil) {
-            try await backend.logPath()
-        }
-        switch outcome {
-        case .superseded:
-            return
-        case .failure(let error, _):
-            logFiles = logFiles.failing(with: error)
-        case .success(let files, _):
-            logFiles = .loaded(files)
-        }
-    }
 }
 
 /// Formularz „Zgłoś błąd lub sugestię” (`FeedbackDialog`): kategoria, tytuł, opis, e-mail,
-/// „Dołącz log”. Zgłoszenie przygotowuje most; wysyłka przez arkusz udostępniania — krok 10.
+/// „Dołącz log”. Zgłoszenie przygotowuje most; wysyła je systemowy arkusz udostępniania.
 @MainActor
 @Observable
 public final class FeedbackFormModel {
@@ -201,7 +236,7 @@ public final class FeedbackFormModel {
     public private(set) var invalidField: Field?
     public private(set) var state: LoadState<PreparedFeedback> = .idle
     /// Pliki logów do wyboru (`log_path.files`, od najnowszego) — odpowiednik pola
-    /// „Plik logu” z przyciskiem „Wybierz…” desktopu (krok 10).
+    /// „Plik logu” z przyciskiem „Wybierz…” desktopu.
     public private(set) var logFiles: [LogFileInfo] = []
 
     private let context: ModelContext
@@ -214,7 +249,7 @@ public final class FeedbackFormModel {
 
     public var isPreparing: Bool { state.isLoading }
 
-    /// Wiersze wyboru pliku logu: „Dziś, wtorek, 8 grudnia, 12:00” (krok 10).
+    /// Wiersze wyboru pliku logu: „Dziś, wtorek, 8 grudnia, 12:00”.
     public var logFileRows: [LogFileRow] {
         let today = context.today()
         return logFiles.map { LogFileRow(file: $0, today: today) }
@@ -229,7 +264,7 @@ public final class FeedbackFormModel {
     }
 
     /// Wczytuje listę plików logów raz, po cichu: bez niej formularz działa
-    /// z logiem bieżącego uruchomienia (krok 10).
+    /// z logiem bieżącego uruchomienia.
     public func loadLogFilesIfNeeded() async {
         guard !logFilesLoaded else { return }
         logFilesLoaded = true

@@ -77,11 +77,6 @@ class Job:
                 self.total = total
             self._cond.notify_all()
 
-    def add_total(self, count: int) -> None:
-        with self._cond:
-            self.total += count
-            self._cond.notify_all()
-
     def advance(self, count: int = 1) -> None:
         with self._cond:
             self.done += count

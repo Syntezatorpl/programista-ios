@@ -28,12 +28,16 @@ public struct CountedNoun: Hashable, Sendable {
     public static let day = CountedNoun(one: "dzień", few: "dni", many: "dni")
     public static let result = CountedNoun(one: "wynik", few: "wyniki", many: "wyników")
     public static let category = CountedNoun(one: "kategoria", oneAccusative: "kategorię", few: "kategorie", many: "kategorii")
-    public static let broadcast = CountedNoun(one: "transmisja", oneAccusative: "transmisję", few: "transmisje", many: "transmisji")
     public static let year = CountedNoun(one: "rok", few: "lata", many: "lat")
     public static let month = CountedNoun(one: "miesiąc", few: "miesiące", many: "miesięcy")
     /// Tylko w mianowniku (etykiety): „2 dostawcy”, „5 dostawców”.
     public static let provider = CountedNoun(one: "dostawca", few: "dostawcy", many: "dostawców")
     public static let file = CountedNoun(one: "plik", few: "pliki", many: "plików")
+    /// „1 wiersz”, „2 wiersze”, „5 wierszy” (podgląd logu).
+    public static let line = CountedNoun(one: "wiersz", few: "wiersze", many: "wierszy")
+    /// Czas przypomnień.
+    static let minute = CountedNoun(one: "minuta", oneAccusative: "minutę", few: "minuty", many: "minut")
+    static let hour = CountedNoun(one: "godzina", oneAccusative: "godzinę", few: "godziny", many: "godzin")
 }
 
 /// Odmiana po liczebniku.
@@ -114,9 +118,15 @@ public enum PolishNames {
         guard let first = text.first else { return text }
         return first.lowercased() + text.dropFirst()
     }
+
+    /// Pierwsza litera wielka (początek zdania).
+    static func uppercasingFirst(_ text: String) -> String {
+        guard let first = text.first else { return text }
+        return first.uppercased() + text.dropFirst()
+    }
 }
 
-/// Polskie etykiety dni, np. „Dziś, poniedziałek, 7 grudnia” (PLAN.md, sekcja 5).
+/// Polskie etykiety dni, np. „Dziś, poniedziałek, 7 grudnia”.
 public enum DayLabels {
     /// - „Dziś, poniedziałek, 7 grudnia”, „Jutro, wtorek, 8 grudnia”, „Wczoraj, niedziela, 6 grudnia”;
     /// - dalej sam dzień tygodnia i data: „środa, 9 grudnia”;
@@ -132,12 +142,6 @@ public enum DayLabels {
         case -1: return "Wczoraj, " + text
         default: return text
         }
-    }
-
-    /// Etykieta z tekstu `RRRR-MM-DD`; zły tekst zostaje bez zmian.
-    public static func label(isoDate: String, today: CalendarDay) -> String {
-        guard let day = CalendarDay(iso: isoDate) else { return isoDate }
-        return label(for: day, today: today)
     }
 
     /// Ta sama etykieta wewnątrz zdania („Ładowanie stacji: dziś, wtorek, 8 grudnia…”).

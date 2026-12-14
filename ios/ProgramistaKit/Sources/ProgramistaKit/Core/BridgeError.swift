@@ -25,13 +25,6 @@ public enum BridgeErrorCode: Hashable, Sendable, CustomStringConvertible {
     /// Kod spoza tej listy (nowszy most). Komunikat z odpowiedzi nadal jest pokazywany.
     case unknown(String)
 
-    /// Kody zwracane przez most w wersji 3 kontraktu.
-    public static let bridgeCodes: [BridgeErrorCode] = [
-        .badArgs, .unknownMethod, .notInitialized, .unsupported, .invalidInput,
-        .a11yIndexNotReady, .jobNotFound, .searchNotFound, .network, .provider,
-        .providerPack, .storage, .io, .internalError, .selftestFailed,
-    ]
-
     public init(rawValue: String) {
         switch rawValue {
         case "bad_args": self = .badArgs
@@ -86,18 +79,6 @@ public enum BridgeErrorCode: Hashable, Sendable, CustomStringConvertible {
     public var description: String { rawValue }
 }
 
-/// Co interfejs może zaproponować po błędzie.
-public enum ErrorRecovery: Hashable, Sendable {
-    /// „Spróbuj ponownie” (kontrakt: przy każdym błędzie warto to zaproponować).
-    case retry
-    /// Listy zakładki udogodnień wymagają analizy (`a11y_index_start`).
-    case startAccessibilityAnalysis
-    /// Wyniki wyszukiwania wygasły: wyszukać ponownie.
-    case searchAgain
-    /// Dane wpisane przez użytkownika są niepełne: poprawić formularz.
-    case correctInput
-}
-
 /// Błąd mostu z polskim komunikatem z odpowiedzi (`message` nadaje się do pokazania).
 public struct BridgeError: Error, Hashable, Sendable, LocalizedError, CustomStringConvertible {
     public let code: BridgeErrorCode
@@ -117,15 +98,6 @@ public struct BridgeError: Error, Hashable, Sendable, LocalizedError, CustomStri
     public var errorDescription: String? { message }
 
     public var description: String { "\(code.rawValue): \(message)" }
-
-    public var recovery: ErrorRecovery {
-        switch code {
-        case .a11yIndexNotReady, .jobNotFound: return .startAccessibilityAnalysis
-        case .searchNotFound: return .searchAgain
-        case .invalidInput: return .correctInput
-        default: return .retry
-        }
-    }
 
     /// Błąd dowolnego typu jako `BridgeError` (np. błąd transportu albo dekodowania).
     public static func wrapping(_ error: Error) -> BridgeError {

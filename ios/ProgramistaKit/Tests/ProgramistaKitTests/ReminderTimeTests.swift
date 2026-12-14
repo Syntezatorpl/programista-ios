@@ -6,7 +6,7 @@ import Testing
 /// Czy obraz ma bazę stref czasowych (`tzdata`). Na iOS zawsze; na Linuksie zależy od obrazu.
 let systemWarsawZone = TimeZone(identifier: "Europe/Warsaw")
 
-@Suite("Przypomnienia: czas polski (sekcja 6.3)")
+@Suite("Przypomnienia: czas polski")
 struct ReminderPolishTimeTests {
     private func utc(_ text: String) -> Date {
         ReminderDateFormat.date(from: text)!
@@ -75,9 +75,9 @@ struct ReminderPolishTimeTests {
         }
     }
 
-    /// Informacja do dziennika: czy obraz `swift:6.3.3-noble` ma bazę stref.
-    @Test func reportsZoneSource() {
-        print("Strefa Europe/Warsaw z bazy systemu: \(systemWarsawZone != nil ? "tak" : "nie (reguła wbudowana)")")
+    /// Strefa z bazy systemu, gdy system ją ma (obraz Linuksa może jej nie mieć), a w innym
+    /// razie reguła wbudowana.
+    @Test func zoneSourceFollowsSystemDatabase() {
         #expect(PolishTimeZone.standard.usesSystemZone == (systemWarsawZone != nil))
         #expect(!PolishTimeZone.builtIn.usesSystemZone)
     }
@@ -93,9 +93,9 @@ struct ReminderPolishTimeTests {
     }
 }
 
-@Suite("Przypomnienia: dzień emisji po północy (sekcja 6.4)")
+@Suite("Przypomnienia: dzień emisji po północy")
 struct ReminderBroadcastDayTests {
-    /// Godziny ze sprawdzenia 2026-12-09 (TVP 1, Teleman, narzędzie wiersza poleceń mostu):
+    /// Godziny z prawdziwej ramówki TVP 1 z Telemana (narzędzie wiersza poleceń mostu):
     /// strona od 01:35, drobny skok wstecz 04:50 → 04:40, po 23:05 jeszcze 00:10, 02:10, 03:55, 04:40.
     static let telemanNight = [
         "01:35", "03:00", "04:50", "04:40", "05:25", "06:00", "08:00", "12:00", "16:00", "19:30", "20:05", "23:05",
@@ -164,7 +164,7 @@ struct ReminderBroadcastDayTests {
     }
 }
 
-@Suite("Przypomnienia: Teraz w TV (sekcja 6.4)")
+@Suite("Przypomnienia: Teraz w TV")
 struct ReminderNowTvTimeTests {
     private func nowTvItem(_ start: String, end: String? = nil, current: Bool = false) -> NowTvItem {
         NowTvItem(

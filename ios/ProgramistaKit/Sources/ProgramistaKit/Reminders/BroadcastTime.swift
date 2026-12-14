@@ -1,6 +1,6 @@
 import Foundation
 
-/// Krok 16a: czas polski (`docs/ios/powiadomienia.md`, sekcja 6.3). Most podaje dzień
+/// Czas polski (`docs/ios/powiadomienia.md`). Most podaje dzień
 /// `RRRR-MM-DD` i godzinę `GG:MM` bez strefy, a dostawcy czytają polskie strony — to czas
 /// polski. Pakiet liczy z nich bezwzględną chwilę w strefie `Europe/Warsaw` (z czasem letnim),
 /// żeby przypomnienie przyszło w prawdziwej chwili emisji także po zmianie strefy telefonu.
@@ -124,9 +124,9 @@ public struct PolishTimeZone: Hashable, Sendable {
     }
 }
 
-/// Dzień emisji po północy (sekcja 6.4). Teleman podaje ramówkę jako „dzień telewizyjny”:
-/// wszystkie pozycje strony mają `day` żądanego dnia, a strona sięga za północ (sprawdzone
-/// 2026-12-09: TVP 1 od 01:35 do 23:05 i dalej 00:10–04:40 następnego dnia). W liście
+/// Dzień emisji po północy. Teleman podaje ramówkę jako „dzień telewizyjny”: wszystkie
+/// pozycje strony mają `day` żądanego dnia, a strona sięga za północ (np. ramówka TVP 1
+/// od 01:35 do 23:05 i dalej 00:10–04:40 następnego dnia). W liście
 /// w kolejności dostawcy dzień przesuwa się o jeden, gdy godzina rozpoczęcia spada względem
 /// poprzedniej pozycji o więcej niż 6 godzin (23:05 → 00:10); drobne nieporządki dostawcy
 /// (04:50 → 04:40) dnia nie przesuwają. Pozycja z innym `day` niż poprzednia (dostawca sam
@@ -166,7 +166,7 @@ public enum BroadcastDayResolver {
     }
 }
 
-/// „Teraz w TV” (`now_tv`) nie ma dnia (sekcja 6.4): program z sekcji „Za chwilę” zaczyna się
+/// „Teraz w TV” (`now_tv`) nie ma dnia: program z sekcji „Za chwilę” zaczyna się
 /// w ciągu dwóch godzin, więc chwila rozpoczęcia to najbliższe wystąpienie `GG:MM` czasu
 /// polskiego od „teraz − 5 minut”.
 public enum NowTvBroadcast {
@@ -185,7 +185,7 @@ public enum NowTvBroadcast {
 }
 
 /// Zapis chwil w pliku przypomnień: ISO 8601 z przesunięciem czasu polskiego,
-/// np. `2026-12-10T19:30:00+01:00` (sekcja 7). Odczyt przyjmuje też `Z`.
+/// np. `2026-12-10T19:30:00+01:00`. Odczyt przyjmuje też `Z`.
 /// Własna implementacja (bez formatterów), żeby wynik był identyczny na Linuksie i na iOS.
 public enum ReminderDateFormat {
     public static func string(_ date: Date, zone: PolishTimeZone = .standard) -> String {

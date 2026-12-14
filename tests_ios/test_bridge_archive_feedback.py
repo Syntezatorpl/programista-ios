@@ -1,4 +1,4 @@
-"""Archiwum, lokalny indeks wyszukiwania, diagnostyka i zgłoszenia (krok 4).
+"""Archiwum, lokalny indeks wyszukiwania, diagnostyka i zgłoszenia.
 
 Wzory: `ArchiveTab` i `_format_archive_item_details` w `gui/schedule_tabs.py`,
 dopisywanie ramówek do `SearchIndex` w zakładkach, `gui/feedback_dialog.py`.
@@ -15,8 +15,8 @@ import pytest
 from programista_bridge import bridge
 from programista_bridge.archive import archive_title, format_archive_item_details
 from programista_bridge.runtime import current_log_file
-from tests_ios.conftest import error, ok
 from tests_ios.fakes import A11Y_MODULE, RADIO_DAYS_MODULE, TELEMAN, FakeRelease, teleman_station_html
+from tests_ios.pomocniki import error, ok
 from tvguide_app.core.models import ProviderId, ScheduleItem, Source, SourceId
 
 TVP1 = {"provider_id": "fake-archive", "id": "TVP 1", "name": "TVP 1"}

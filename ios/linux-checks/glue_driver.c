@@ -55,7 +55,7 @@ int main(int argc, char **argv) {
     check(before && strstr(before, "\"python_not_started\"") != NULL, "wywołanie przed startem zwraca błąd JSON", before);
     programista_python_free(before);
 
-    // Krok 6: kod bajtowy tylko w <katalog roboczy>/pycache (jak Caches w aplikacji).
+    // Kod bajtowy tylko w <katalog roboczy>/pycache (jak Caches w aplikacji).
     char pycache[4096];
     snprintf(pycache, sizeof(pycache), "%s/pycache", work);
     char *error = programista_python_start_with_cache(resources, pycache);

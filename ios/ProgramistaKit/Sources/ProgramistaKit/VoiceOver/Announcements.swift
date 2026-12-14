@@ -1,6 +1,6 @@
 import Foundation
 
-/// Ogłoszenie VoiceOver o stanie operacji (PLAN.md, 6.1, punkt 5). Aplikacja publikuje
+/// Ogłoszenie VoiceOver o stanie operacji (reguła dostępności 5). Aplikacja publikuje
 /// je w kolejce mowy, bez przenoszenia fokusu (`UIAccessibility.post(.announcement)`
 /// z `accessibilitySpeechQueueAnnouncement`) i z priorytetem z `priority`.
 public struct Announcement: Hashable, Sendable, CustomStringConvertible {
@@ -64,11 +64,6 @@ public struct AnnouncementPolicy: Hashable, Sendable {
     }
 
     public static let defaultStartDelay: Duration = .seconds(1)
-
-    /// Czy ogłosić start operacji, która trwa już `elapsed`.
-    public func shouldAnnounceStart(elapsed: Duration, isStillRunning: Bool) -> Bool {
-        isStillRunning && elapsed >= startDelay
-    }
 
     /// Kamienie milowe postępu analizy udogodnień, które warto ogłosić (co 25 procent).
     /// Dokładny postęp jest wartością paska postępu; ogłoszenia są rzadkie (najwyżej trzy
@@ -152,7 +147,7 @@ public enum AnnouncementTexts {
         return found + " w pobranych danych." + warning
     }
 
-    /// Nowy: koniec „Pokaż więcej”. Krok 20: z liczbą nowych wierszy bieżącego widoku
+    /// Nowy: koniec „Pokaż więcej”, z liczbą nowych wierszy bieżącego widoku
     /// (stacji albo dni) — kolejna strona trafia często do wierszy już na liście, a lista się
     /// nie wydłuża („Dodano 100 wyników. Razem: 200. Bez nowych stacji, wyniki doszły do stacji
     /// z listy.”).
@@ -193,27 +188,9 @@ public enum AnnouncementTexts {
     }
 }
 
-/// Odbiorca ogłoszeń. Aplikacja (krok 7) publikuje je przez `UIAccessibility`;
-/// testy i podglądy zapisują je w `RecordingAnnouncer`.
+/// Odbiorca ogłoszeń. Aplikacja publikuje je przez `UIAccessibility`; testy zapisują je
+/// w `RecordingAnnouncer`.
 @MainActor
 public protocol Announcer: AnyObject {
     func announce(_ announcement: Announcement)
-}
-
-/// Zapisuje ogłoszenia (testy, podglądy).
-@MainActor
-public final class RecordingAnnouncer: Announcer {
-    public private(set) var announcements: [Announcement] = []
-
-    public init() {}
-
-    public func announce(_ announcement: Announcement) {
-        announcements.append(announcement)
-    }
-
-    public var texts: [String] { announcements.map(\.text) }
-
-    public func removeAll() {
-        announcements.removeAll()
-    }
 }

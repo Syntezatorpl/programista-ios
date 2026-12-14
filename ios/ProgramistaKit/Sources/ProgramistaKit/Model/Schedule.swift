@@ -44,6 +44,13 @@ public struct Station: Hashable, Sendable, Codable, Identifiable {
 
     public var id: StationID { StationID(providerId: providerId, sourceId: sourceId) }
 
+    /// Kopia stacji ze znacznikiem ulubionej (`is_favorite`).
+    func markedFavorite(_ isFavorite: Bool) -> Station {
+        var copy = self
+        copy.isFavorite = isFavorite
+        return copy
+    }
+
     enum CodingKeys: String, CodingKey {
         case providerId = "provider_id"
         case sourceId = "id"
@@ -51,6 +58,13 @@ public struct Station: Hashable, Sendable, Codable, Identifiable {
         case isFavorite = "is_favorite"
         case favorite
         case days
+    }
+}
+
+extension [Station] {
+    /// Stacje ze znacznikiem ulubionej zmienionym dla stacji `id`.
+    func markingFavorite(_ id: StationID, _ isFavorite: Bool) -> [Station] {
+        map { $0.id == id ? $0.markedFavorite(isFavorite) : $0 }
     }
 }
 
@@ -188,20 +202,6 @@ public struct A11yIndexSummary: Hashable, Sendable, Codable {
     public var pairsWithoutFeatures: Int
     public var pairsUnknown: Int
 
-    public init(
-        jobId: String? = nil, today: CalendarDay? = nil, sources: Int, days: Int, pairs: Int,
-        pairsWithFeatures: Int, pairsWithoutFeatures: Int, pairsUnknown: Int
-    ) {
-        self.jobId = jobId
-        self.today = today
-        self.sources = sources
-        self.days = days
-        self.pairs = pairs
-        self.pairsWithFeatures = pairsWithFeatures
-        self.pairsWithoutFeatures = pairsWithoutFeatures
-        self.pairsUnknown = pairsUnknown
-    }
-
     enum CodingKeys: String, CodingKey {
         case jobId = "job_id"
         case today, sources, days, pairs
@@ -246,12 +246,6 @@ public struct AccessibilityFilters: Hashable, Sendable, Codable {
         copy.features = nil
         return copy
     }
-
-    /// Udogodnienia użyte do filtrowania: zaznaczone, a gdy żadne — wszystkie (reguła 9).
-    public var effectiveFeatures: [AccessibilityFeature] {
-        let selected = AccessibilityFeature.all.filter { isEnabled($0) }
-        return selected.isEmpty ? AccessibilityFeature.all : selected
-    }
 }
 
 /// Wynik `list_sources`.
@@ -285,12 +279,12 @@ public struct DayList: Hashable, Sendable, Codable {
     public var days: [CalendarDay]
     public var a11yIndex: A11yIndexSummary?
     public var filters: AccessibilityFilters?
-    /// Krok 28 (wersja 6): bez `past_days` — czy prośba o minione dni dołoży choć jeden
-    /// dzień (przycisk „Pokaż wcześniejsze dni”). Brak w odpowiedziach sprzed kroku 28.
+    /// Bez `past_days` — czy prośba o minione dni dołoży choć jeden dzień (przycisk „Pokaż
+    /// wcześniejsze dni”). Pole opcjonalne w kontrakcie.
     public var canLoadEarlier: Bool?
-    /// Krok 28: lista z minionymi dniami (`past_days`).
+    /// Lista z minionymi dniami (`past_days`).
     public var pastDays: Bool?
-    /// Krok 28: ile dni dołożyła prośba o minione dni.
+    /// Ile dni dołożyła prośba o minione dni.
     public var earlierCount: Int?
 
     public init(
@@ -327,12 +321,12 @@ public struct StationDays: Hashable, Sendable, Codable {
     public var days: [CalendarDay]
     public var a11yIndex: A11yIndexSummary?
     public var filters: AccessibilityFilters?
-    /// Krok 28 (wersja 6): bez `past_days` — czy prośba o minione dni dołoży choć jeden
-    /// dzień (przycisk „Pokaż wcześniejsze dni”). Brak w odpowiedziach sprzed kroku 28.
+    /// Bez `past_days` — czy prośba o minione dni dołoży choć jeden dzień (przycisk „Pokaż
+    /// wcześniejsze dni”). Pole opcjonalne w kontrakcie.
     public var canLoadEarlier: Bool?
-    /// Krok 28: lista z minionymi dniami (`past_days`).
+    /// Lista z minionymi dniami (`past_days`).
     public var pastDays: Bool?
-    /// Krok 28: ile dni dołożyła prośba o minione dni.
+    /// Ile dni dołożyła prośba o minione dni.
     public var earlierCount: Int?
 
     public init(
@@ -370,7 +364,7 @@ public struct DayStations: Hashable, Sendable, Codable {
     public var sources: [Station]
     public var a11yIndex: A11yIndexSummary?
     public var filters: AccessibilityFilters?
-    /// Krok 28: zapytanie z minionymi dniami (`past_days`).
+    /// Zapytanie z minionymi dniami (`past_days`).
     public var pastDays: Bool?
 
     public init(kind: ScheduleKind, day: CalendarDay, today: CalendarDay, dayListed: Bool = true, sources: [Station], pastDays: Bool? = nil) {
@@ -405,12 +399,12 @@ public struct ScheduleResult: Hashable, Sendable, Codable {
     public var filters: AccessibilityFilters?
     /// Udogodnienia: „Brak programów spełniających wybrane udogodnienia.” albo brak.
     public var message: String?
-    /// Krok 20: dzisiejsza ramówka zaczyna się od trwającego programu (Teleman.pl), a most może
-    /// dołożyć wcześniejsze programy (`full_day`). Brak w odpowiedziach sprzed kroku 20.
+    /// Dzisiejsza ramówka zaczyna się od trwającego programu (Teleman.pl), a most może dołożyć
+    /// wcześniejsze programy (`full_day`). Pole opcjonalne w kontrakcie.
     public var canLoadEarlier: Bool?
-    /// Krok 20: lista z wcześniejszymi programami (cała doba).
+    /// Lista z wcześniejszymi programami (cała doba).
     public var fullDay: Bool?
-    /// Krok 20: ile pozycji na początku listy to wcześniejsze programy.
+    /// Ile pozycji na początku listy to wcześniejsze programy.
     public var earlierCount: Int?
 
     public init(
@@ -456,10 +450,6 @@ public struct ScheduleDetails: Hashable, Sendable, Codable {
 /// Wynik z samym tekstem (`category_details`).
 public struct DetailsText: Hashable, Sendable, Codable {
     public var text: String
-
-    public init(text: String) {
-        self.text = text
-    }
 }
 
 /// Wynik z samym komunikatem (`clear_cache`).

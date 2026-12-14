@@ -3,7 +3,7 @@ import Testing
 
 @testable import ProgramistaKit
 
-/// Krok 8: logika ekranów „Teraz w TV” i widoku „wg kategorii” bez SwiftUI — wczytanie
+/// Logika ekranów „Teraz w TV” i widoku „wg kategorii” bez SwiftUI — wczytanie
 /// przy pierwszym wejściu, fokus VoiceOver, kolumny wiersza, filtr stacji zakładki
 /// w kategoriach, odświeżenie kategorii razem z ekranem głównym, przełącznik „na żywo”,
 /// ulubione zgodne z innymi zakładkami, teksty.
@@ -26,9 +26,8 @@ struct TelevisionInterfaceTests {
             CategoryText.liveOnlyToggle, CategoryText.liveOnlyHint, CategoryText.noLiveBroadcasts,
         ]
         for text in texts {
-            #expect(!TranscriptText.containsEmoji(text), "\(text)")
+            expectBrailleFriendly(text)
             #expect(!text.contains("/"), "ukośnik byłby czytany na głos: \(text)")
-            #expect(text.count <= TranscriptText.longLabelThreshold, "za długi tekst: \(text)")
         }
     }
 
