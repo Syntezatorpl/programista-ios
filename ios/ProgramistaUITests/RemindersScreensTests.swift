@@ -421,9 +421,10 @@ final class RemindersScreensTests: XCTestCase {
     // MARK: - Okno zgody systemu
 
     /// Prawdziwe centrum powiadomień (`system`): pierwsze przypomnienie wywołuje okno systemu
-    /// (SpringBoard); po „Pozwól” stan „Powiadomienia: włączone”. Symulator jest tworzony od nowa
-    /// w każdym przebiegu, więc stan to „nie zapytano” (`XCUIProtectedResource` nie ma pozycji
-    /// dla powiadomień). Chwile powiadomień atrapy (2026-12-08) są w przeszłości względem zegara
+    /// (SpringBoard); po „Pozwól” stan „Powiadomienia: włączone”. Wymaga stanu „nie zapytano”
+    /// (`XCUIProtectedResource` nie ma pozycji dla powiadomień): `macos-ci.sh` przed testami
+    /// usuwa aplikację z symulatora, co kasuje jej zgodę — ten sam symulator służy wszystkim
+    /// przebiegom. Chwile powiadomień atrapy (2026-12-08) są w przeszłości względem zegara
     /// symulatora — liczba oczekujących żądań trafia tylko do logu (prawdziwe żądania sprawdza
     /// `RemindersSystemTests`).
     @MainActor

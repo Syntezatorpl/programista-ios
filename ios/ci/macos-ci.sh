@@ -375,6 +375,10 @@ krok_testy() {
     tryb=$(tryb_transkryptow)
     tylko=$(wybrane_testy)
     xcrun simctl bootstatus "$udid" -b
+    # Ten sam symulator służy wszystkim przebiegom. Usunięcie aplikacji kasuje jej dane i zgodę
+    # na powiadomienia, więc każdy przebieg zaczyna od stanu „nie zapytano”
+    # (RemindersScreensTests.test11_systemPermissionDialog); xcodebuild instaluje ją od nowa.
+    xcrun simctl uninstall "$udid" "$BUNDLE_ID" || true
     for nazwa in $tylko; do
         only+=("-only-testing:$nazwa")
     done

@@ -33,10 +33,13 @@ final class RemindersSystemTests: XCTestCase {
             NSTimeZone.resetSystemTimeZone()
             NSTimeZone.default = originalDefault
         }
-        // 2027-03-20 19:15 czasu polskiego (zimowy, UTC+1) i 2027-07-01 19:15 (letni, UTC+2).
+        // 20 marca i 1 lipca 19:15 czasu polskiego w przyszłym roku: zawsze w przyszłości (jednorazowy
+        // wyzwalacz z przeszłości nie ma następnej chwili), 20 marca zawsze w czasie zimowym (UTC+1,
+        // zmiana czasu jest w ostatnią niedzielę marca), 1 lipca w letnim (UTC+2).
+        let year = Calendar(identifier: .gregorian).dateComponents(in: TimeZone(identifier: "UTC")!, from: Date()).year! + 1
         let cases: [(String, Date)] = [
-            ("zima", utc("2027-03-20T18:15:00Z")),
-            ("lato", utc("2027-07-01T17:15:00Z")),
+            ("zima", utc("\(year)-03-20T18:15:00Z")),
+            ("lato", utc("\(year)-07-01T17:15:00Z")),
         ]
         for zoneID in ["America/New_York", "Asia/Tokyo", "UTC", "Europe/Warsaw"] {
             setenv("TZ", zoneID, 1)
@@ -55,7 +58,7 @@ final class RemindersSystemTests: XCTestCase {
             }
         }
         // Ta sama chwila z pakietu (czas polski z bazy stref systemu).
-        let day = CalendarDay(year: 2027, month: 7, day: 1)!
+        let day = CalendarDay(year: year, month: 7, day: 1)!
         let time = ClockTime(hour: 19, minute: 15)!
         XCTAssertEqual(PolishTimeZone.standard.date(day: day, time: time), cases[1].1)
     }
@@ -128,9 +131,11 @@ final class RemindersSystemTests: XCTestCase {
         let permitted = info[BackgroundRefreshIdentifiers.permittedIdentifiersKey] as? [String] ?? []
         XCTAssertTrue(modes.contains(BackgroundRefreshIdentifiers.backgroundMode), "UIBackgroundModes: \(modes)")
         XCTAssertEqual(permitted, [BackgroundRefreshIdentifiers.task])
-        // Numer kompilacji z ios/project.yml (krok 28, wersja 0.2.0: 8; krok 27, wersja 0.1.1: 7; krok 22: 6; krok 21: 5;
-        // do kroku 21 było tu jeszcze „3” z kroku 16b).
-        XCTAssertEqual(info["CFBundleVersion"] as? String, "8")
+        // Numer kompilacji (`CURRENT_PROJECT_VERSION` z ios/project.yml) to dodatnia liczba całkowita.
+        // Właściwy numer sprawdza procedura wydania (docs/ios/wydawanie.md), więc test nie zmienia się
+        // z każdą kompilacją.
+        let build = info["CFBundleVersion"] as? String ?? ""
+        XCTAssertTrue((Int(build) ?? 0) > 0, "CFBundleVersion: \(build)")
 
         let scheduler = BackgroundRefreshTaskScheduler()
         let request = BackgroundRefreshRequest(earliestBeginDate: Date().addingTimeInterval(3600))
