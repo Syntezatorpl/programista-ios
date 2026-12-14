@@ -120,7 +120,7 @@ class ToolsStepTests(unittest.TestCase):
 
 class TimeLimitsTests(unittest.TestCase):
     """Limity czasu: krok testów i pojedynczy test. `macos-ci.sh` ma wartości domyślne,
-    a `lokalnie.sh` ustawia własne (docs/ios/mac-lokalnie.md)."""
+    a `lokalnie.sh` ustawia własne (docs/ios/budowanie-i-testy.md)."""
 
     REPO = Path(__file__).resolve().parents[2]
 

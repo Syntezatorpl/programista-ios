@@ -2,58 +2,68 @@
 
 Port aplikacji desktop „Programista” (Python + wxPython, autor: Michał Dziwisz) na iOS: interfejs SwiftUI + osadzony CPython 3.13 z niezmienionym rdzeniem `src/tvguide_app/core` i paczkami dostawców z `michaldziwisz/programista-providers`.
 
-Autorem aplikacji na iOS jest Adrian Potrzebowski. Aplikacja powstała z użyciem Claude, asystenta AI firmy Anthropic. Autorem oryginalnej aplikacji na komputery jest Michał Dziwisz, który zgodził się na port i jego udostępnienie oraz zaproponował wydanie w App Store przez swoje konto deweloperskie Apple (zakres zgody: paczki dostawców i serwer wyszukiwania; Sygnalista nie jest objęty — `docs/ios/PLAN.md`, 6.4). Dokumenty i opisy wydań podają autora aplikacji na iOS i informację o Claude (decyzja właściciela z 2026-12-10) — samo imię i nazwisko, bez danych kontaktowych. Wyjątek: polityka prywatności (`docs/ios/polityka-prywatnosci.md`, część „Kontakt”, i od wersji 0.1.1 jej tekst w aplikacji) podaje adres kontaktowy administratora (decyzja właściciela z 2026-12-11); nigdzie indziej go nie powtarzaj. Słowo „autor” bez dopowiedzenia oznacza w dokumentach autora wersji desktop.
+Autorem aplikacji na iOS jest Adrian Potrzebowski. Aplikacja powstała z użyciem Claude, asystenta AI firmy Anthropic. Autor oryginalnej aplikacji na komputery, Michał Dziwisz, zgodził się na port i jego udostępnienie oraz zaproponował wydanie w App Store przez swoje konto deweloperskie Apple. Zakres zgody: paczki dostawców i serwer wyszukiwania; usługa zgłoszeń Sygnalista nie jest objęta, więc zgłoszenia idą przez systemowy arkusz udostępniania. Dokumenty i opisy wydań podają autora aplikacji na iOS i informację o Claude — samo imię i nazwisko, bez danych kontaktowych. Jedyny wyjątek: polityka prywatności (`docs/ios/polityka-prywatnosci.md`, część „Kontakt”, i jej tekst w aplikacji) podaje adres kontaktowy administratora; nigdzie indziej go nie powtarzaj. „Autor” bez dopowiedzenia oznacza autora wersji desktop.
 
-## Zanim zaczniesz i gdy skończysz
+## Przed krokiem i po kroku
 
-- Przed każdym krokiem przeczytaj `docs/ios/PLAN.md`: sekcje 1–6 oraz swój krok w sekcji 8.
-- Przeczytaj opisy ostatnich scalonych pull requestów (`gh pr list --state merged --limit 5`, potem `gh pr view <numer>`).
-- Po kroku zapisz w opisie pull requesta: co zrobiono, czego nie sprawdzono, wyniki testów, zużyte minuty CI. Dziennik prac do kroku 22 i zapisy testów na telefonie zostały w prywatnym archiwum (`docs/ios/PLAN.md`, sekcja 2) — w tym repozytorium ich nie ma i nie twórz ich od nowa.
-- Każdy krok = osobna sesja = osobna gałąź `ios/krok-<n>-<nazwa>` i pull request do `main`. Pull requestów nie scala sesja, tylko właściciel repozytorium.
+- Przeczytaj `docs/ios/README.md` (opis techniczny, mapa dokumentów) i dokument obszaru, którego dotyczy krok; dopóki istnieje `docs/ios/plan-1.0.md` — także zasady wspólne i swój krok w nim.
+- Przeczytaj opisy ostatnich scalonych pull requestów (`gh pr list --state merged --limit 5`, `gh pr view <numer>`).
+- Krok = osobna sesja = gałąź `ios/krok-<n>-<nazwa>` = pull request do `main`. Scala go właściciel, nie sesja.
+- Opis pull requesta zwięźle, listami: co zrobiono, czego nie sprawdzono, wyniki testów, przebiegi na Macu. Bez tego, kto testował, na jakim urządzeniu i systemie, i bez cytatów właściciela.
+- Nie prowadź w repozytorium dziennika prac ani zapisów testów na telefonie (dawne są w prywatnym archiwum).
 
 ## Komunikacja
 
 - Odpowiedzi, dokumenty i teksty interfejsu po polsku. Teksty interfejsu przenoś dosłownie z oryginału, gdzie się da.
-- Właściciel korzysta z czytnika ekranu: w odpowiedziach i dokumentach listy zamiast szerokich tabel.
+- Właściciel korzysta z czytnika ekranu: listy zamiast szerokich tabel.
 
 ## Repozytorium
 
-- Repozytorium `Syntezatorpl/programista-ios` jest publiczne (od kroku 23; fork `michaldziwisz/programista`). Stan sprzed publikacji jest w prywatnym archiwum (tag `archiwum-przed-publikacja`). Nie publikuj danych kontaktowych właściciela ani autora (wyjątek: adres administratora w polityce prywatności) i nie dodawaj do repozytorium dziennika prac ani zapisów testów na telefonie.
+- `Syntezatorpl/programista-ios` jest publiczne (fork `michaldziwisz/programista`; stan sprzed publikacji: prywatne archiwum, tag `archiwum-przed-publikacja`). Nie publikuj danych kontaktowych właściciela ani autora.
+- **Commituj z adresem `364591715+Syntezatorpl@users.noreply.github.com`**: `git -c user.email=364591715+Syntezatorpl@users.noreply.github.com commit …`. Globalny `user.email` to prywatny adres, a GitHub odrzuca push, który go ujawnia. Nie zmieniaj konfiguracji `git`.
+- Edytuj tylko ścieżki portu (`port_paths` w `docs/ios/upstream-sync.json`). Wszystko inne należy do autora — **nie edytuj** m.in. `src/tvguide_app/**`, `src/sygnalista_reporter/**`, `tests/**`, `installer/**`, `scripts/**`, `.github/workflows/ci.yml`, `.github/workflows/build-binaries.yml`, `pyproject.toml`, `README.md`, `.gitignore`, `LICENSE`, `PRIVACY.md`, `docs/microsoft-store.md`, `run_programista.py`. Dzięki temu `git merge upstream/main` nie daje konfliktów. Wyjątek: do plików z `port_additions` (`LICENSE`: linia praw autorskich portu) wolno tylko dopisywać linie. Pilnuje tego strażnik `ios-upstream-guard` (`docs/ios/synchronizacja-upstream.md`).
 - `upstream` to oryginał autora z zablokowanym pushem. Nigdy nie wypychaj niczego do repozytoriów autora.
-- **Commituj z adresem `364591715+Syntezatorpl@users.noreply.github.com`**, np. `git -c user.email=364591715+Syntezatorpl@users.noreply.github.com commit ...`. Globalny `user.email` to prywatny adres, a GitHub odrzuca push commitów, które go ujawniają. Nie zmieniaj w tym celu konfiguracji `git`.
-- **Nie edytuj plików autora**: `src/tvguide_app/**`, `src/sygnalista_reporter/**`, `tests/**`, `installer/**`, `scripts/**`, `.github/workflows/ci.yml`, `.github/workflows/build-binaries.yml`, a także `pyproject.toml`, `README.md`, `.gitignore`, `LICENSE`. Dzięki temu `git merge upstream/main` nie daje konfliktów. Jedyny wyjątek: w `LICENSE` pod linią autora jest linia praw autorskich portu na iOS; do plików z listy `port_additions` (`docs/ios/upstream-sync.json`) wolno tylko dopisywać linie — pilnuje tego strażnik `ios-upstream-guard`.
-- Nowe pliki trafiają do: `src/programista_bridge/`, `ios/`, `docs/ios/`, `tests_ios/`, `.github/workflows/ios-*.yml`, `.github/README.md` (strona główna repozytorium).
-- Tagi wydań iOS: `ios-v<wersja>` (tworzy je koordynator, `docs/ios/wydawanie.md`); kompilacje testowe: `ios-mac-<numer kompilacji>`. **Nie twórz tagów `v*`** — należą do autora i uruchamiają jego workflow.
+- Tagi: wydania `ios-v<wersja>` (tworzy je koordynator, `docs/ios/wydawanie.md`), kompilacje testowe `ios-mac-<numer kompilacji>`. **Nie twórz tagów `v*`** — należą do autora i uruchamiają jego workflow „Build binaries”, który jest wyłączony i ma takim pozostać.
+- Gałąź zmieniającą `.github/workflows/*` wypychaj z danymi logowania `gh`: `git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push -u origin <gałąź>`.
 
-## CI i koszty
+## Budowanie i testy
 
-- Workflow autora „Build binaries” jest wyłączony (`gh workflow disable`) i ma takim pozostać: buduje na macOS i Windows przy tagach `v*`.
-- **GitHub Actions jest płatny także w tym repozytorium publicznym.** Wcześniejsze założenie, że standardowe maszyny są tu bezpłatne, było błędne: przebiegi macOS z 2026-12-11 naliczyły ponad 50 USD. Decyzja właściciela z 2026-12-11: „Okazuje się, że nawet na publicznych repo przebiegi w GH Actions są płatne i już mi naliczyły ponad 50usd. (…) Następne działania będą wykonywane na lokalnym Macu: pisanie kodu, uruchomienie, testy i kompilacja.” Na GitHubie zostają tylko kontrole Linuksa (pull requesty, `main`, cotygodniowy `ios-providers-live`) — też płatne, choć tanie; nie uruchamiaj ich ręcznie bez potrzeby. Nigdy nie używaj większych maszyn (`-large`, `-xlarge`).
-- Testy Pythona i logiki Swift bez interfejsu uruchamiaj na Linuksie.
-- **Przebiegi macOS: lokalny Mac właściciela**, skrypt `bash ios/ci/lokalnie.sh` (opcje `--bez-testow`, `--tylko-testy "..."`, `--nagraj --zapisz-wzorce`; opis: `docs/ios/mac-lokalnie.md`).
-- Tag `ios-v*` nie uruchamia żadnego workflow — wydanie dostaje bez ponownego budowania plik IPA z wydania wstępnego sprawdzony przez właściciela (`docs/ios/wydawanie.md`). Poprawkę, którą właściciel sprawdza ręcznie, kompiluj bez testów: `bash ios/ci/lokalnie.sh --bez-testow` (decyzja właściciela z 2026-12-10). Grupuj zmiany: pełny zestaw testów trwa ponad godzinę. Krok 2: najwyżej 8 przebiegów macOS, każdy zbiera maksimum diagnostyki.
-- Pliki IPA publikuj jako zasoby wydań albo artefakty z retencją 1–3 dni (miejsce na artefakty to tylko 500 MB). IPA z lokalnego Maca trafia do wydania wstępnego `ios-mac-<numer kompilacji>` (`docs/ios/mac-lokalnie.md`). Wydanie `ios-v<wersja>` tworzy koordynator po scaleniu opisu `docs/ios/wydania/ios-v<wersja>.md`, z tym samym plikiem, który właściciel sprawdził na telefonie (procedura, numeracja wersji i kompilacji: `docs/ios/wydawanie.md`).
+- Aplikacja powstaje i jest testowana na macOS: lokalny Mac właściciela, `bash ios/ci/lokalnie.sh` (opcje `--bez-testow`, `--tylko-testy "Klasa/test …"`, `--nagraj --zapisz-wzorce`, `--limit-testow`). Opis: `docs/ios/budowanie-i-testy.md`.
+- Zasady przebiegów:
+  - najpierw testy bez symulatora: Python w obu wariantach parsera, `swift test` w `ios/ProgramistaKit`;
+  - poprawkę sprawdzaną na telefonie kompiluj bez testów (`--bez-testow`);
+  - przebieg częściowy dla klas, których dotyczy zmiana; pełny (około 40 minut) na końcu kroku zmieniającego aplikację i przed wydaniem; grupuj zmiany;
+  - nowe wzorce transkryptów tylko zapowiedziane w opisie pull requesta, przejrzane w `git diff`;
+  - przebiegi po kolei, bo `lokalnie.sh` czyści na starcie wyniki poprzedniego; potrzebne wyniki skopiuj poza `ios/build/`.
+- IPA do testu na telefonie trafia do wydania wstępnego `ios-mac-<numer kompilacji>`; wydanie `ios-v<wersja>` dostaje ten sam plik, bez ponownego budowania (`docs/ios/wydawanie.md`).
+- Kontrole przy pull requestach i na `main` (także CI autora `ci.yml`) uruchamiają się same — nie uruchamiaj ich ręcznie i nie dodawaj workflow budujących na macOS.
 
-## Środowisko lokalne (Windows)
+## Środowisko
 
-- Brak systemowego Pythona i Swifta. Jest `uv` i `gh`.
-- **Swift, symulator, testy interfejsu i IPA: lokalny Mac właściciela** (od 2026-12-11; `docs/ios/mac-lokalnie.md`). Na Windows nie ma Swifta ani symulatora — sesja na Windows przygotowuje zmiany, a przebieg na Macu uruchamia właściciel albo sesja na Macu. Testy Pythona i pakietu Swift bez interfejsu można uruchamiać także na Macu.
-- Testy Pythona: `docs/ios/srodowisko-windows.md` (dwa warianty: z `lxml` i z obejściem).
-- `lxml` nie działa na iOS; zastępuje go `programista_bridge.lxml_shim` (`html.parser` zarejestrowany w `bs4` pod nazwą `"lxml"`). Każda zmiana parsowania musi przechodzić w obu wariantach.
+- Windows: brak systemowego Pythona i Swifta; jest `uv` i `gh`. Sesja przygotowuje zmiany i uruchamia testy Pythona; przebieg na Macu uruchamia właściciel albo sesja na Macu.
+- Lokalny Mac: Swift, symulator, testy interfejsu, IPA, testy Pythona i `swift test`. `gh` bywa poza `PATH` (`~/.local/bin/gh`).
+- `lxml` nie działa na iOS; zastępuje go `programista_bridge.lxml_shim` (`html.parser` zarejestrowany w `bs4` jako `"lxml"`). Każda zmiana parsowania musi przechodzić w obu wariantach.
 
-## Dostępność VoiceOver (każdy krok z interfejsem; szczegóły w PLAN.md, 6.1)
+## Dostępność VoiceOver (każdy krok z interfejsem)
 
 1. Wyłącznie natywne kontrolki SwiftUI; bez własnych rysowanych elementów, gestów bez alternatywy, informacji tylko kolorem lub ikoną.
 2. Wiersz listy = jeden element dostępności z pełną polską etykietą: godzina, tytuł, rodzaj, udogodnienia. Elementy dekoracyjne ukryte.
 3. Cechy zgodne z rolą (przycisk, nagłówek, wybrany); nagłówki sekcji oznaczone jako nagłówki.
-4. Akcje dodatkowe wierszy (ulubione, opcje przypomnień) dostępne dla VoiceOver z pokrętła „Czynności”, nie tylko gestem przesunięcia: każda akcja raz na pokrętle i działające menu kontekstowe (decyzja właściciela po trzecim teście na iPhonie, 2026-12-10, wiążąca dla całej aplikacji). Przy włączonym VoiceOver: menu kontekstowe (`.contextMenu`) i jawne akcje nazwane (`.accessibilityAction(named:)`) razem. Samo menu kontekstowe nie daje na iPhonie żadnej pozycji na pokrętle (czwarty test, `ios-cm-31`), a `.swipeActions` dublują pozycję (kroki 19 i 20), więc przy VoiceOver ich nie ma. Bez VoiceOver: menu kontekstowe i przesunięcie w bok. Wybór w jednym miejscu: `RowActionWays`. VoiceOver pobiera czynności elementu, gdy stawia na nim fokus, więc gdy akcja nazwana zmienia czynności wiersza, który zostaje na ekranie, aplikacja prosi VoiceOver o ponowny fokus na tym wierszu, a ogłoszenie wyniku pada po nim (`RowActionsRefresher`, krok 22; potwierdzone szóstym testem na `ios-cm-33`) — nowe akcje wierszy podpinaj przez `FavoriteActionsModifier` albo `ReminderActionsModifier`, które to robią. Symulator nie ma VoiceOver i nie pokazuje pozycji menu kontekstowego jako czynności — test interfejsu „jak przy VoiceOver” sprawdza, że element wiersza ma dokładnie akcje nazwane w kolejności menu, a menu otwiera się przytrzymaniem; liczbę pozycji na pokrętle i ich odświeżenie po akcji potwierdza dopiero odsłuch na telefonie. Wzorzec, fakty z telefonu i testy: `docs/ios/interfejs.md`, „Akcje na wierszach”.
+4. Akcje dodatkowe wierszy (ulubione, opcje przypomnień), w całej aplikacji: każda raz na pokrętle „Czynności” i w działającym menu kontekstowym. Przy VoiceOver menu kontekstowe (`.contextMenu`) i akcje nazwane (`.accessibilityAction(named:)`) razem, bez `.swipeActions`; bez VoiceOver menu kontekstowe i przesunięcie w bok. Wybór w jednym miejscu: `RowActionWays`. Nowe akcje podpinaj przez `FavoriteActionsModifier` albo `ReminderActionsModifier` — odświeżają czynności wiersza po akcji (`RowActionsRefresher`). Symulator nie pokazuje pozycji pokrętła; potwierdza je dopiero odsłuch na telefonie. Zasada, powody i testy: `docs/ios/interfejs.md`.
 5. Operacje w tle ogłaszane: start (z opóźnieniem), koniec z liczbą wyników, błąd. Ogłoszenia nie zabierają fokusu.
 6. Po wejściu na ekran fokus na tytule lub pierwszym wierszu; nie ginie po przeładowaniu listy.
 7. Ekrany modalne zamykane gestem „szorowania”; pociągnij-aby-odświeżyć ma odpowiednik w przycisku.
 8. Dynamic Type do największych rozmiarów bez obcinania, tryb ciemny, zwiększony kontrast, redukcja ruchu, cele dotyku co najmniej 44 pt.
-9. Voice Control, Switch Control, brajl (zwięzłe etykiety, bez emoji). Bez własnej obsługi klawiaturą (decyzja właściciela z 2026-12-10: aplikacja na telefon, obsługiwana dotykiem i gestami) — nie dodawaj skrótów klawiaturowych; funkcje systemu, np. polecenia VoiceOver z klawiatury Bluetooth, działają bez udziału aplikacji.
+9. Voice Control, Switch Control, brajl (zwięzłe etykiety, bez emoji). Bez własnej obsługi klawiaturą i skrótów klawiaturowych — aplikacja na telefon, obsługiwana dotykiem i gestami; funkcje systemu (np. polecenia VoiceOver z klawiatury Bluetooth) działają bez udziału aplikacji.
 10. Język aplikacji `pl`.
 
-Urządzenie testowe: iPhone SE 3. generacji (375 pt szerokości). Testy interfejsu w CI działają na symulatorze „iPhone SE (3rd generation)”, żeby transkrypty dostępności odpowiadały prawdziwemu urządzeniu. Układy muszą się mieścić na szerokości 375 pt także przy największych rozmiarach Dynamic Type.
+## Urządzenie testowe i weryfikacja
 
-Weryfikacja bez Maca: `performAccessibilityAudit` w testach interfejsu w CI, transkrypty dostępności w repozytorium, lista kontrolna `docs/ios/voiceover-checklist.md`.
+- iPhone SE 3. generacji (375 pt szerokości); układy mieszczą się na tej szerokości także przy największym Dynamic Type. Testy interfejsu działają na symulatorze „iPhone SE (3rd generation)”, żeby transkrypty odpowiadały prawdziwemu urządzeniu.
+- Weryfikacja: audyt `performAccessibilityAudit` i transkrypty dostępności (`ios/ProgramistaUITests/Transkrypty/`) na symulatorze, lista kontrolna `docs/ios/voiceover-checklist.md` na telefonie.
+
+## Komentarze i nazwy w kodzie
+
+- Komentarz tłumaczy „dlaczego” w bieżącym kodzie. Bez numerów kroków, dat, cytatów, testów na telefonie, przebiegów i dziennika prac.
+- Bez numerów sekcji dokumentów i punktów listy kontrolnej — najwyżej nazwa pliku, np. „zob. `docs/ios/powiadomienia.md`”. Dozwolone: „reguła dostępności 5”.
+- Nazwy plików i typów opisują funkcję, nie krok.
