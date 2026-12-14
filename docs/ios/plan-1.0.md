@@ -18,11 +18,12 @@ Stan na 2026-12-14. Wersja 0.2.0 jest wydana (`ios-v0.2.0`, `main` = `6637ec3`),
 - **Zmienia się to, czego użytkownik nie widzi:**
   - kod bez martwych fragmentów, bez rozstrzygniętych eksperymentów i bez komentarzy opowiadających historię kroków;
   - kod testowy poza kompilacją wydania;
-  - jedna droga budowania i testów na macOS — lokalny Mac (`ios/ci/lokalnie.sh`); koniec drogi Codemagic i, według decyzji 11, wyłączonego workflow `ios-build`;
+  - jedna droga budowania i testów na macOS — lokalny Mac (`ios/ci/lokalnie.sh`); koniec drogi Codemagic i wyłączonego workflow `ios-build` (decyzja 11);
   - szybszy pełny przebieg testów na lokalnym Macu (pomiar z 2026-12-13 na Macu z Intelem: 82 minuty, w tym testy 80 minut, 115 testów; cel: około 50 minut);
   - mniejszy plik IPA i szybszy pierwszy start — tylko jeśli pomiar pokaże wyraźny zysk;
   - dokumentacja opisuje wyłącznie stan faktyczny: około 250 KB zamiast dzisiejszych około 600 KB (`docs/ios/*.md`, 597 KB); `PLAN.md` (128 KB) zastępuje krótki opis techniczny.
-- **Poza zakresem:** App Store (krok 24), układ na iPada, nowe funkcje, zmiany kontraktu mostu. Minimalna wersja iOS zmienia się tylko według decyzji 9.
+- **Jedyna zmiana widoczna dla użytkownika:** minimalna wersja iOS 18.0 zamiast 17.0 (decyzja 9) — na iOS 17 wersji 1.0.0 nie da się zainstalować.
+- **Poza zakresem:** App Store (krok 24), układ na iPada, nowe funkcje, zmiany kontraktu mostu.
 
 ## 2. Zasady wspólne dla kroków 31–38
 
@@ -99,17 +100,14 @@ Każdy punkt ma rekomendację; bez odpowiedzi plan przyjmuje rekomendację.
    - gałęzie pomocnicze `ios/przekazanie-na-maca` i `ios/plan-1-0`.
    Rekomendacja: tak.
 8. **iPad, wiele okien:** `Info.plist` ma `UIApplicationSupportsMultipleScenes = true`, a stan aplikacji jest jeden na proces, więc dwa okna na iPadzie mogłyby pokazać ten sam arkusz. iPhone tego nie dotyczy. Rekomendacja: wyłączyć w kroku 35 (iPhone bez zmian).
-9. **Minimalna wersja iOS — 18.0? Do potwierdzenia.** W pierwszej wersji planu ten punkt urywa się po zdaniu „Minimalna wersja iOS to od teraz 18.”, bez rekomendacji; konspekt `README.md` (krok 37a) podawał „iOS 18+”. Stan dziś:
-   - `ios/project.yml` (`deploymentTarget`) i `ios/ProgramistaKit/Package.swift` (`.iOS(.v17)`) — iOS 17.0;
-   - `.github/README.md` — „iOS 17 lub nowszy”;
-   - w kodzie jedyne rozgałęzienie po wersji: `#available(iOS 18.0, *)` w `Navigation/RootTabView.swift` z `legacyTabView` dla iOS 17, którego symulator z iOS 26.5 nie sprawdza.
-   Przy 18.0 krok 35 zmienia `deploymentTarget` i `Package.swift`, usuwa `legacyTabView`, a opis wydania 1.0 uprzedza, że iOS 17 nie jest już obsługiwany. Bez potwierdzenia plan zostaje przy 17.0 (zgodnie z sekcją 1).
+9. **Minimalna wersja iOS: 18.0 — rozstrzygnięte przez właściciela 2026-12-14.** Dziś `ios/project.yml` (`deploymentTarget`) i `ios/ProgramistaKit/Package.swift` (`.iOS(.v17)`) mają iOS 17.0. Krok 35:
+   - `deploymentTarget` 18.0 i `platforms: [.iOS(.v18), …]` w `Package.swift`;
+   - usunąć gałąź dla iOS 17 w `Navigation/RootTabView.swift` (`#available(iOS 18.0, *)` i `legacyTabView`);
+   - poprawić zdania, które zmiana czyni fałszywymi: `.github/README.md` („iOS 17 lub nowszy”, linia 55), `docs/ios/programistakit.md` („iOS 17”, linia 10), `docs/ios/PLAN.md` („minimalny iOS 17.0”, linia 374).
+   Opis wydania 1.0.0 podaje, że wymagany jest iOS 18 lub nowszy.
 10. **Tryb powiadomień „Pilne” (Time Sensitive)** jest w kodzie planowania, ale nic go nie włącza: wymaga płatnego konta Apple, a flaga budowania, o której mówi komentarz, nie istnieje. Rekomendacja: zostawić kod (przyda się przy App Store), w dokumentach opisać jako wyłączony, komentarz poprawić.
-11. **Workflow `ios-build` (`.github/workflows/ios-build.yml`, 432 linie, wyłączony, płatny).** Nie korzysta z niego żaden test ani skrypt (tylko komentarze), a to samo robi lokalnie `ios/ci/macos-ci.sh`.
-    - Usunąć w kroku 32: znikają przy tym sprawy tagów `ios-build-*`, kroku „Wynik” przy „samej kompilacji” i grupy `concurrency`.
-    - Albo zostawić wyłączony jako opis dawnej drogi: wtedy krok 32 musi go poprawić (wyzwalacz tagów, wejście `release_tag`, „Wynik”, `concurrency`), a dokumenty opisywać jako nieużywany.
-    Rekomendacja: usunąć.
-12. **Wersje narzędzi.** Lokalny Mac ma Xcode 26.5 (Swift 6.3.2). `docs/ios/mac-lokalnie.md` wymaga Xcode 26.6, a kontrola na Linuksie przypina Swift 6.3.3 („Xcode 26.6”). Pełny przebieg z 2026-12-13 na Xcode 26.5 dał transkrypty zgodne z wzorcami. Rekomendacja: dokumenty podają Xcode 26.5 jako sprawdzony; obraz Swift na Linuksie bez zmian, dopóki kompiluje ten sam kod; aktualizacja Xcode na Macu — osobno, z pełnym przebiegiem przed i po.
+11. **Workflow `ios-build` (`.github/workflows/ios-build.yml`, 432 linie, wyłączony) — usunąć; rozstrzygnięte przez właściciela 2026-12-14.** Nie korzysta z niego żaden test ani skrypt (tylko komentarze), a to samo robi lokalnie `ios/ci/macos-ci.sh`. Usuwa go krok 32; znikają przy tym sprawy tagów `ios-build-*`, kroku „Wynik” przy „samej kompilacji” i grupy `concurrency`.
+12. **Wersje narzędzi: Xcode 26.5 zapisany jako sprawdzony — rozstrzygnięte przez właściciela 2026-12-14.** Lokalny Mac ma Xcode 26.5 (Swift 6.3.2); pełny przebieg z 2026-12-13 na nim dał transkrypty zgodne z wzorcami. Dokumenty (dziś `docs/ios/mac-lokalnie.md`: Xcode 26.6) podają Xcode 26.5. Obraz Swift na Linuksie (6.3.3, opisany jako „Xcode 26.6” w `ios-prebuild-checks.yml`) zostaje, dopóki kompiluje ten sam kod — poprawić tylko opis. Aktualizacja Xcode na Macu — osobno, z pełnym przebiegiem przed i po.
 13. **Dokumenty dla odbiorców i opisy wydań — rozstrzygnięte przez właściciela 2026-12-14:**
     - `docs/ios/mac-lokalnie.md` — usunąć; treść przechodzi do `budowanie-i-testy.md` (krok 37b);
     - `docs/ios/wydawanie.md` — przepisać pod Maca (krok 37b);
@@ -131,7 +129,7 @@ Każdy krok: cel, pliki (ścieżka — działanie), sprawdzenie, przebiegi macOS
 - `ios/ProgramistaTests/RemindersSystemTests.swift`:
   - test01: daty zimowa i letnia liczone od bieżącego roku. Dziś są stałe (2027-03-20 i 2027-07-01, linie 36–39 i 58), a jednorazowy wyzwalacz z przeszłości nie ma następnej chwili — **od 20 marca 2027 test zacznie padać**;
   - test05: bez sztywnego numeru kompilacji (dziś „8” z historią numerów w komentarzu, linie 131–133; trzeba go zmieniać przy każdej kompilacji, także przy 1.0). Wystarczy sprawdzić, że numer jest dodatnią liczbą całkowitą; właściwy numer pilnuje procedura wydania.
-- Pierwsza wersja planu miała tu dwie poprawki `ios-build.yml` (krok „Wynik” przy „samej kompilacji” i grupa `concurrency`). Odpadają: workflow jest wyłączony (decyzja 11), a lokalnie `macos-ci.sh wynik` przy `--bez-testow` sprawdza tylko kroki bez testów — przebieg `--bez-testow` z 2026-12-13 zakończył się sukcesem.
+- Pierwsza wersja planu miała tu dwie poprawki `ios-build.yml` (krok „Wynik” przy „samej kompilacji” i grupa `concurrency`). Odpadają: workflow usuwa krok 32 (decyzja 11), a lokalnie `macos-ci.sh wynik` przy `--bez-testow` sprawdza tylko kroki bez testów — przebieg `--bez-testow` z 2026-12-13 zakończył się sukcesem.
 
 **Pomiary (do opisu pull requesta):**
 
@@ -160,7 +158,7 @@ Każdy krok: cel, pliki (ścieżka — działanie), sprawdzenie, przebiegi macOS
 - `ios/ci/codemagic.sh`, `ios/ci/codemagic.py`, `ios/ci/check_codemagic_yaml.py`;
 - w `ios/ci/test_ci.py` — części Codemagic, w tym samym commicie, inaczej cały plik przestanie działać: importy (linie 24–25), testy pomocnika API (33–482), `CodemagicYamlRulesTests` (599–633) i ostatni test `TimeLimitsTests`, który czyta `codemagic.yaml` (696–709). Zostają `XcresultSummaryTests`, `ToolsStepTests` i reszta `TimeLimitsTests`;
 - `docs/ios/codemagic.md` — przed usunięciem opis plików `ios/ci` (linie 11–21) i kontroli bez macOS (178–190) przenieść do `docs/ios/mac-lokalnie.md`;
-- `.github/workflows/ios-build.yml` — według decyzji 11 (rekomendacja: usunąć);
+- `.github/workflows/ios-build.yml` (decyzja 11);
 - `ios/python/measure_bridge.py` — pomiary z wczesnych kroków; żaden workflow ani test go nie używa. Poprawić zdania, które go wskazują: `bridge-api.md` (linie 649, 677, 718), `srodowisko-windows.md` (92, 121).
 
 **Zostają, do posprzątania:**
@@ -177,7 +175,6 @@ Każdy krok: cel, pliki (ścieżka — działanie), sprawdzenie, przebiegi macOS
 
 - `docs/ios/upstream-sync.json` — z `port_paths` usunąć `codemagic.yaml`.
 - `tests_ios/test_upstream_sync.py` — ta sama lista (test porównuje obie, więc w tym samym commicie).
-- Tylko przy decyzji 11 „zostawić”: `ios-build.yml` bez wyzwalacza tagów `ios-build-*`, wejście `release_tag` tylko dla `ios-build-*`, krok „Wynik” przy `testy=pomin`, `concurrency` z nazwą gałęzi, komentarze bez kroków i maszyn Codemagic.
 - `.github/workflows/ios-prebuild-checks.yml`:
   - komentarz na początku: uzasadnienie „maszyny bezpłatne” jest błędne — Actions jest płatny; zostaje powód samych kontroli;
   - odwołania do `ios-build` (linie 102 i 169);
@@ -201,7 +198,11 @@ Każdy krok: cel, pliki (ścieżka — działanie), sprawdzenie, przebiegi macOS
 
 **Przebiegi macOS:** 1 „sama kompilacja” (`--bez-testow`) i 1 krótki częściowy (`--tylko-testy` dla jednej klasy) — zmiana wejść dotyka kroku testów i podsumowania.
 
-**Gotowe, gdy:** `git grep -i codemagic -- ios/ci .github/workflows` nic nie zwraca; pozostałe trafienia są tylko w komentarzach Swift (porządkują je kroki 35 i 36) i w dokumentach do przepisania w kroku 37.
+**Gotowe, gdy:**
+
+- `git grep -niE "codemagic|ios-build" -- ios/ci ios/python .github/workflows` nic nie zwraca (dziś `ios-build` wspominają m.in. `lokalnie.sh`, `macos-ci.sh`, `test_ci.py`, `fetch_provider_packs.py` i `ios-prebuild-checks.yml`; wzór `.github/workflows/ios-*.yml` w `upstream-sync.json` zostaje);
+- `git grep -n "ios-build" -- ios` nic nie zwraca (oba komentarze Swift poprawia ten krok);
+- pozostałe trafienia „Codemagic” są tylko w komentarzach Swift (porządkują je kroki 35 i 36) i w dokumentach do przepisania w kroku 37.
 
 ### Krok 33 — Most Pythona i jego testy
 
@@ -472,7 +473,7 @@ Poprawić treści nieaktualne, nie tylko historię:
 **Inne:**
 
 - `ios/Programista/Info.plist` — `UIApplicationSupportsMultipleScenes` według decyzji 8.
-- Minimalna wersja iOS według decyzji 9: przy 18.0 — `deploymentTarget` w `ios/project.yml`, `platforms` w `ios/ProgramistaKit/Package.swift` i usunięcie `legacyTabView` z `Navigation/RootTabView.swift`; przy 17.0 bez zmian.
+- Minimalna wersja iOS 18.0 (decyzja 9): `deploymentTarget` w `ios/project.yml`, `platforms` w `ios/ProgramistaKit/Package.swift`, usunięcie `#available(iOS 18.0, *)` i `legacyTabView` z `Navigation/RootTabView.swift`; zdania o iOS 17 w `.github/README.md`, `programistakit.md` i `PLAN.md`. Sprawdzenie: kompilacja w obu konfiguracjach i przebieg częściowy `SkeletonScreensTests` (pasek zakładek).
 
 **Sprawdzenie:**
 
@@ -567,7 +568,7 @@ Opcje `lokalnie.sh` (`--bez-testow`, `--tylko-testy`, `--nagraj`, `--zapisz-wzor
   1. Czym jest port; autorzy jednym zdaniem.
   2. Architektura: aplikacja SwiftUI → ProgramistaKit → `PythonBackend` → osadzony CPython 3.13 → `programista_bridge` → niezmieniony `tvguide_app.core` i paczki dostawców. Dlaczego osadzony Python: zgodność dostawców 1:1, aktualizacje paczek bez nowej wersji aplikacji, zmiany autora przez `git merge`. Obejście `lxml`.
   3. Dostawcy i przepływ danych, logika przeniesiona z interfejsu desktop do mostu (dziś `PLAN.md` 3.3 i 3.4 — wskazują je `ios/python/upstream_sync.py`, linia 59, i `synchronizacja-upstream.md`, linie 116, 126, 176; odwołania poprawić w tym kroku, także atrapę ścieżki w `tests_ios/test_upstream_sync.py`, linia 191). Dane na urządzeniu (pliki, katalogi, kopia zapasowa) i usługi sieciowe (paczki z GitHuba, serwer wyszukiwania, pliki EPG, strony stacji, nagłówek User-Agent).
-  4. Parametry: minimalna wersja iOS według decyzji 9 (dziś 17.0), iPhone (iPad w układzie iPhone'a), język `pl`, Python-Apple-support, rozmiar IPA, przełącznik paczek wbudowanych (w kodzie, dziś nieużywany).
+  4. Parametry: iOS 18 lub nowszy (decyzja 9), iPhone (iPad w układzie iPhone'a), język `pl`, Python-Apple-support, rozmiar IPA, przełącznik paczek wbudowanych (w kodzie, dziś nieużywany).
   5. Funkcje a wersja desktop: lista funkcji z oznaczeniem 1:1, adaptacja, zamiennik, rozszerzenie lub „nie dotyczy” i jednym zdaniem powodu. Bez „Stan: …” i bez numerów kroków.
   6. Mapa dokumentów.
 - `docs/ios/PLAN.md` — **usunąć**. Fakty nadal prawdziwe przechodzą do `README.md`, do `CLAUDE.md` (krok 37b) albo do zgłoszeń (decyzja 3). Fakty z kroków 29–30 (lokalny Mac, Intel, limity testów) — do `budowanie-i-testy.md` (krok 37b).
@@ -587,7 +588,7 @@ Opcje `lokalnie.sh` (`--bez-testow`, `--tylko-testy`, `--nagraj`, `--zapisz-wzor
   13. Historia wersji — jedna linia na wersję.
   Usunąć: „Teksty interfejsu” (teksty są w `UIText*` w pakiecie, a lista przeczy aplikacji), polecenia `uv` (linie 703–729, przechodzą do `budowanie-i-testy.md`), pomiary z kroków 2–4 (651–691, razem z `measure_bridge.py` usuniętym w kroku 32), numery kroków w nagłówku (linia 3), odwołania do dziennika. Pięć sekcji „Zmiany względem…” (746–779, w tym wersja 6 z kroku 28) → „Historia wersji”, jedna linia na wersję.
 - `tests_ios/test_bridge_codec.py` — test wymaga dziś sekcji „## Zmiany względem … (wersja N)”, czyli historii zmian w dokumencie. Zamienić na wymaganie „## Historia wersji” z wpisem bieżącej wersji. Pozostałe wymagania zostają: każda metoda, każdy kod błędu, wersja, zamrożenie, brak tabel.
-- `docs/ios/programistakit.md` (66 KB → około 30–35 KB). Sekcję „Dodatki kroku 28” rozpisać do obszarów; zdanie „lokalnie nie ma Swifta” (linia 14) jest fałszywe; wersje Swift i Xcode według decyzji 12. Układ według obszarów zamiast według kroków:
+- `docs/ios/programistakit.md` (66 KB → około 30–35 KB). Sekcję „Dodatki kroku 28” rozpisać do obszarów; zdanie „lokalnie nie ma Swifta” (linia 14) jest fałszywe; wersje narzędzi według decyzji 12 (Xcode 26.5 sprawdzony). Układ według obszarów zamiast według kroków:
   1. Zasady (platformy, narzędzia, dlaczego obraz Swift na Linuksie jest przypięty).
   2. Układ pakietu (pełny; dziś brakuje m.in. `Content/`, `Reminders/`, `Testing/`).
   3. Typy kontraktu i błędy.
@@ -674,7 +675,7 @@ Opcje `lokalnie.sh` (`--bez-testow`, `--tylko-testy`, `--nagraj`, `--zapisz-wzor
   4. Przykładowe odpowiedzi — przegenerowanie.
   5. Skrypty z prawdziwą siecią.
   6. Workflow: co sprawdza każdy i kiedy się uruchamia.
-  7. Przebiegi na lokalnym Macu: wymagania i pierwsze uruchomienie, `lokalnie.sh` z opcjami i limitami (300 minut na krok testów, 30 minut na test), wyniki w `ios/build/`, transkrypty (`porownaj` i `nagraj`), Mac z procesorem Intel i Apple, wersje narzędzi (decyzja 12), przebiegi po kolei.
+  7. Przebiegi na lokalnym Macu: wymagania i pierwsze uruchomienie, `lokalnie.sh` z opcjami i limitami (300 minut na krok testów, 30 minut na test), wyniki w `ios/build/`, transkrypty (`porownaj` i `nagraj`), Mac z procesorem Intel i Apple, wersje narzędzi (decyzja 12: Xcode 26.5 sprawdzony), przebiegi po kolei.
   8. Mapa plików narzędzi, w tym `ios/ci` (opis przeniesiony w kroku 32).
   Wchłania `docs/ios/mac-lokalnie.md` — usunąć go (decyzja 13) i poprawić odwołania do niego. Poprawić też odwołania w `.github/workflows/ios-core-tests.yml`, `docs/ios/synchronizacja-upstream.md`, `CLAUDE.md` i `.github/README.md`.
 - `docs/ios/wydawanie.md` (14 KB → około 9 KB), dla lokalnego Maca zamiast Windows (decyzja 13). Konspekt:
@@ -702,7 +703,7 @@ Opcje `lokalnie.sh` (`--bez-testow`, `--tylko-testy`, `--nagraj`, `--zapisz-wzor
 **Pliki:**
 
 - `ios/project.yml` — `MARKETING_VERSION: 1.0.0`, `CURRENT_PROJECT_VERSION` = następny numer kompilacji (wydana jest 8; jeśli odsłuch w kroku 35 dostał 9, to 10).
-- `docs/ios/wydania/ios-v1.0.0.md` — opis wydania, zwięzły i w trybie bezosobowym (decyzja 13): ta sama funkcjonalność co 0.2.0; porządki w kodzie; znane ograniczenia; plik i suma SHA-256; krótko o testach automatycznych; instalacja.
+- `docs/ios/wydania/ios-v1.0.0.md` — opis wydania, zwięzły i w trybie bezosobowym (decyzja 13): ta sama funkcjonalność co 0.2.0; wymagany iOS 18 lub nowszy (decyzja 9); porządki w kodzie; znane ograniczenia; plik i suma SHA-256; krótko o testach automatycznych; instalacja.
 - `docs/ios/plan-1.0.md` — usunąć.
 - `CLAUDE.md` — usunąć odwołanie do tego planu, jeśli zostało dodane na czas prac.
 
