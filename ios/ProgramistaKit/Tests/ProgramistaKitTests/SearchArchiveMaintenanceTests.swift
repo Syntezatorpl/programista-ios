@@ -18,7 +18,7 @@ struct SearchModelTests {
         #expect(model.canLoadMore)
         #expect(model.statusText == "Wyniki (online): 100 • następna strona")
         #expect(env.texts == ["Znaleziono 100 wyników online. Dostępna jest następna strona."])
-        // Krok 20: z liczbą wyników stacji i dnia.
+        // Z liczbą wyników stacji i dnia.
         #expect(model.sourceRows.map(\.accessibilityLabel) == [
             "Polskie Radio Jedynka, 1 wynik", "TVP 1 (Archiwum), 1 wynik", "TVP 1 (Telewizja), 1 wynik",
             "TVP 1 (TV z udogodnieniami), 1 wynik", "TVP Info, 96 wyników",
@@ -54,7 +54,7 @@ struct SearchModelTests {
         #expect(!model.canLoadMore)
         #expect(model.statusText == "Wyniki (online): 104")
         #expect(model.selectedSourceID == model.results?.sources[4].id)
-        #expect(env.texts.last == "Dodano 4 wyniki. Razem: 104. Bez nowych stacji, wyniki doszły do stacji z listy.", "krok 20: wyniki doszły do TVP Info, lista stacji bez zmian")
+        #expect(env.texts.last == "Dodano 4 wyniki. Razem: 104. Bez nowych stacji, wyniki doszły do stacji z listy.", "wyniki doszły do TVP Info, lista stacji bez zmian")
         #expect(model.sourceRows.last?.accessibilityLabel == "TVP Info, 100 wyników", "liczba przy stacji rośnie")
         #expect(await env.mock.calls(of: .searchMore).first?.arguments == .object(["search_id": .string("search-1")]))
         await model.loadMore()
@@ -251,7 +251,7 @@ struct MaintenanceModelTests {
         await model.updateProviders(automatic: true)
         #expect(model.providersMessage == "Dostawcy są aktualni.")
         #expect(env.texts.isEmpty)
-        // Krok 11: bez nowych paczek listy i indeks udogodnień zostają (most ich nie unieważnia).
+        // Bez nowych paczek listy i indeks udogodnień zostają (most ich nie unieważnia).
         #expect(env.context.dataRevision == 0)
     }
 
@@ -416,7 +416,7 @@ struct AnnouncementTimingTests {
         #expect(LoadState<[Int]>.empty(message: "Brak.").emptyMessage == "Brak.")
     }
 
-    /// Krok 17: ponowne wczytanie po błędzie pokazuje dalej błąd z „Spróbuj ponownie”.
+    /// Ponowne wczytanie po błędzie pokazuje dalej błąd z „Spróbuj ponownie”.
     @Test func loadStateRetryKeepsErrorOnScreen() {
         let error = BridgeError(code: .network, message: "Nie udało się połączyć z serwisem. Sprawdź połączenie z internetem.")
         let failed: LoadState<[Int]> = .failed(error, previous: [1])

@@ -3,7 +3,7 @@ import Testing
 
 @testable import ProgramistaKit
 
-// Krok 16a: pomocniki testów przypomnień (wspólne dla plików `Reminder*Tests.swift`)
+// Pomocniki testów przypomnień (wspólne dla plików `Reminder*Tests.swift`)
 // i kilka testów samych pomocników.
 
 /// Strefa testów: reguła wbudowana — wyniki nie zależą od bazy stref obrazu Linuksa.
@@ -130,7 +130,7 @@ struct ReminderEnvironment {
 }
 
 @Suite("Przypomnienia: pomocniki testów")
-struct ReminderSupportTests {
+struct ReminderTestSupportTests {
     @Test func warsawHelperUsesPolishTime() {
         // 2026-12-10 19:30 czasu polskiego (zima, UTC+1) to 18:30 UTC.
         #expect(warsaw("2026-12-10", "19:30") == Date(timeIntervalSince1970: 1_796_927_400))

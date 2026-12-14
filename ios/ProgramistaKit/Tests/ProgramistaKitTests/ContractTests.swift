@@ -26,7 +26,7 @@ struct FixtureDecodingTests {
     @Test func pingListsExactlyTheseMethods() throws {
         let ping: PingInfo = try fixtureResult("ping.json")
         #expect(ping.methods.sorted() == BridgeMethod.allCases.map(\.rawValue).sorted())
-        #expect(ping.bridgeApiVersion == 6, "krok 28: wersja 6")
+        #expect(ping.bridgeApiVersion == 6)
     }
 
     @Test(arguments: FixtureDecodingTests.successFiles)

@@ -82,11 +82,12 @@ public actor MockTransport: BridgeTransport {
     private var pendingGates: [String: [MockGate]] = [:]
     /// Opóźnienie każdej odpowiedzi (domyślnie brak).
     private var defaultDelay: Duration = .zero
-    private let sleep: @Sendable (Duration) async throws -> Void
+    /// Uśpienie zamiast `Task.sleep` (testy); `nil` — `Task.sleep`.
+    private let sleep: (@Sendable (Duration) async throws -> Void)?
 
     public init(
         catalog: FixtureCatalog,
-        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+        sleep: (@Sendable (Duration) async throws -> Void)? = nil
     ) {
         self.catalog = catalog
         self.sleep = sleep
@@ -163,8 +164,15 @@ public actor MockTransport: BridgeTransport {
         }
         let delay = planned.delay ?? delays[method] ?? defaultDelay
         if delay > .zero {
-            // Jak most Pythona: rozpoczętego wywołania nie da się przerwać.
-            try? await sleep(delay)
+            // Jak most Pythona: rozpoczętego wywołania nie da się przerwać. `Task.sleep` wprost,
+            // nie przez domknięcie domyślne: wywołanie zapisanego domknięcia asynchronicznego
+            // w anulowanym zadaniu kończyło się w testach pakietu (Swift 6.3.2) błędem
+            // „freed pointer was not the last allocation”, zależnie od układu modułu testów.
+            if let sleep {
+                try? await sleep(delay)
+            } else {
+                try? await Task.sleep(for: delay)
+            }
         }
         return try render(planned.response, method: method)
     }
@@ -201,7 +209,7 @@ public struct MockBackend: TransportBackend {
 
     public init(
         catalog: FixtureCatalog,
-        sleep: @escaping @Sendable (Duration) async throws -> Void = { try await Task.sleep(for: $0) }
+        sleep: (@Sendable (Duration) async throws -> Void)? = nil
     ) {
         self.mock = MockTransport(catalog: catalog, sleep: sleep)
     }

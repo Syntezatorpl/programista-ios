@@ -3,7 +3,7 @@ import Testing
 
 @testable import ProgramistaKit
 
-/// PLAN.md, 6.1: etykiety i ogłoszenia na dokładnych tekstach.
+/// Etykiety i ogłoszenia VoiceOver na dokładnych tekstach.
 @Suite("VoiceOver: etykiety dni")
 struct DayLabelTests {
     @Test func todayTomorrowYesterday() {
@@ -307,7 +307,7 @@ struct AnnouncementTextTests {
         #expect(AnnouncementTexts.moreResultsLoaded(added: 4, total: 104) == "Dodano 4 wyniki. Razem: 104.")
         #expect(AnnouncementTexts.moreResultsLoaded(added: 1, total: 101) == "Dodano 1 wynik. Razem: 101.")
         #expect(AnnouncementTexts.moreResultsLoaded(added: 0, total: 100) == "Brak kolejnych wyników. Razem: 100.")
-        // Krok 20: nowe wiersze bieżącego widoku albo ich brak.
+        // Nowe wiersze bieżącego widoku albo ich brak.
         #expect(AnnouncementTexts.moreResultsLoaded(added: 100, total: 200, newRows: 1, byDay: false)
             == "Dodano 100 wyników. Razem: 200. Nowe stacje: 1.")
         #expect(AnnouncementTexts.moreResultsLoaded(added: 100, total: 200, newRows: 0, byDay: false)
@@ -357,7 +357,7 @@ struct AnnouncementTextTests {
         #expect(UIText.showMore == "Pokaż więcej")
         #expect(UIText.retry == "Spróbuj ponownie")
         #expect(UIText.resultsLabel(3) == "Wyniki: 3")
-        // Pociągnij-aby-odświeżyć ma odpowiednik w przycisku i w menu (6.1, punkt 7).
+        // Pociągnij-aby-odświeżyć ma odpowiednik w przycisku i w menu (reguła dostępności 7).
         #expect(UIText.refresh == "Odśwież")
         #expect(UIText.forceRefresh == "Wymuś odświeżenie")
         #expect(UIText.updateProviders == "Aktualizuj dostawców")
@@ -368,5 +368,31 @@ struct AnnouncementTextTests {
         #expect(UIText.searchHint == "Wyszukiwanie online (jeśli dostępne) z fallbackiem na lokalny cache.")
         #expect(UIText.feedbackEmailField == "E-mail (opcjonalnie)")
         #expect(UIText.feedbackIncludeLog == "Dołącz log")
+    }
+}
+
+/// Zakładki paska aplikacji i teksty szkieletu (menu „Więcej”, nagłówki list).
+@Suite("Zakładki i teksty szkieletu")
+struct ShellTextTests {
+    @Test func tabTitlesAndLabels() {
+        #expect(AppTab.allCases.map(\.title) == ["Telewizja", "Udogodnienia", "Radio", "Ulubione", "Szukaj"])
+        #expect(AppTab.accessibility.accessibilityLabel == "Programy TV z udogodnieniami")
+        #expect(AppTab.accessibility.userInputLabels == ["Udogodnienia", "Programy TV z udogodnieniami"])
+        #expect(AppTab.radio.userInputLabels == ["Radio"])
+        #expect(AppTab(launchValue: "Radio") == .radio)
+        #expect(AppTab(launchValue: "nie-ma") == nil)
+    }
+
+    @Test func shellTextsHaveNoEmojiOrSlashes() {
+        let texts = [
+            ShellText.moreMenu, ShellText.dataSection, ShellText.helpSection, ShellText.refresh,
+            ShellText.forceRefresh, ShellText.updateProviders, ShellText.clearCache, ShellText.feedback,
+            ShellText.about, ShellText.archive,
+        ] + AppTab.allCases.flatMap { [$0.title, $0.accessibilityLabel] }
+        for text in texts {
+            expectBrailleFriendly(text)
+            #expect(!text.contains("/"), "ukośnik byłby czytany na głos: \(text)")
+        }
+        #expect(ShellText.feedback == "Zgłoś błąd lub sugestię")
     }
 }

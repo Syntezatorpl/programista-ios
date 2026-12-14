@@ -3,9 +3,9 @@ import Testing
 
 @testable import ProgramistaKit
 
-@Suite("Przypomnienia: teksty (sekcja 10)")
+@Suite("Przypomnienia: teksty")
 struct ReminderTextTests {
-    /// Odmiana „za…” (sekcja 10.2) — każda forma z projektu.
+    /// Odmiana „za…” — każda forma z projektu.
     @Test func inDurationForms() {
         #expect(ReminderText.inDuration(minutes: 1) == "za minutę")
         #expect(ReminderText.inDuration(minutes: 2) == "za 2 minuty")
@@ -36,7 +36,7 @@ struct ReminderTextTests {
         #expect(ReminderText.listJoined(["19:15", "19:20", "19:25", "19:30"]) == "19:15, 19:20, 19:25 i 19:30")
     }
 
-    /// Nazwa szybkiej opcji dla każdej pozycji skali (sekcja 4.2).
+    /// Nazwa szybkiej opcji dla każdej pozycji skali.
     @Test func quickActionForEveryScalePosition() {
         let expected = [
             "Przypomnij w chwili rozpoczęcia", "Przypomnij 5 minut przed", "Przypomnij 10 minut przed",
@@ -48,7 +48,7 @@ struct ReminderTextTests {
         #expect(ReminderScale.leadMinutes.map(ReminderText.quickAction) == expected)
     }
 
-    /// Wartość suwaka czytana jako czas (sekcja 5.2) — bez procentów.
+    /// Wartość suwaka czytana jako czas — bez procentów.
     @Test func sliderValues() {
         #expect(ReminderText.leadValue(minutes: 15) == "15 minut przed emisją")
         #expect(ReminderText.leadValue(minutes: 30) == "30 minut przed emisją")
@@ -62,7 +62,7 @@ struct ReminderTextTests {
         ])
     }
 
-    /// Podsumowania słowne (sekcja 5.3) — przykłady z projektu.
+    /// Podsumowania słowne — przykłady z projektu.
     @Test func timingSummaries() {
         #expect(ReminderText.timingSummary(ReminderTiming(leadMinutes: 15)) == "Jedno przypomnienie 15 minut przed emisją.")
         #expect(ReminderText.timingSummary(ReminderTiming(leadMinutes: 15, intervalMinutes: 5))
@@ -79,7 +79,7 @@ struct ReminderTextTests {
         #expect(ReminderText.timingSummary(ReminderTiming(leadMinutes: 0)) == "Jedno przypomnienie w chwili rozpoczęcia.")
     }
 
-    /// Szczegóły programu (sekcja 10.1).
+    /// Szczegóły programu.
     @Test func detailsTexts() {
         #expect(ReminderText.detailsState(ReminderTiming(leadMinutes: 15), firstAt: time("19:15")) == "15 minut przed emisją, o 19:15.")
         #expect(ReminderText.detailsState(ReminderTiming(leadMinutes: 15, intervalMinutes: 5), firstAt: time("19:15"))
@@ -95,7 +95,7 @@ struct ReminderTextTests {
         #expect(ReminderText.unavailable(.archive) == nil)
     }
 
-    /// Arkusz (sekcja 4.3): podsumowanie z godzinami.
+    /// Arkusz: podsumowanie z godzinami.
     @Test func sheetSummaries() {
         let four = ["19:15", "19:20", "19:25", "19:30"].map { (time: time($0), dayOffset: 0) }
         #expect(ReminderText.scheduleSummary(times: four, leadPassed: false, minutesToStart: 60) == "Przypomnienia o 19:15, 19:20, 19:25 i 19:30.")
@@ -108,7 +108,7 @@ struct ReminderTextTests {
             == "Przypomnienia o 19:30 poprzedniego dnia i 19:25.")
     }
 
-    /// Lista przypomnień i ustawienia (sekcje 8 i 10.1).
+    /// Lista przypomnień i ustawienia.
     @Test func listAndSettingsTexts() {
         #expect(ReminderText.removeAllQuestion(count: 5) == "Usunąć wszystkie przypomnienia (5)?")
         #expect(ReminderText.settingsRowValue(ReminderSettings(), authorization: .authorized) == "15 minut przed emisją")
@@ -120,7 +120,7 @@ struct ReminderTextTests {
         #expect(ReminderText.annotationOtherTitle("Sport") == "w ramówce jest teraz: Sport")
     }
 
-    /// Treść powiadomień (sekcja 10.2).
+    /// Treść powiadomień.
     @Test func notificationTexts() {
         #expect(ReminderText.notificationBody(station: "TVP 1", start: time("19:30"), minutesBefore: 15, foreignZone: false)
             == "TVP 1, 19:30, rozpocznie się za 15 minut.")
@@ -130,7 +130,7 @@ struct ReminderTextTests {
             == "TVP 1, 19:30 czasu polskiego, rozpocznie się za 15 minut.")
     }
 
-    /// Ogłoszenia (sekcje 4.6, 6.6, 8 i 10.3).
+    /// Ogłoszenia.
     @Test func announcementTexts() {
         #expect(ReminderText.added("Wiadomości", timing: ReminderTiming(leadMinutes: 15)) == "Ustawiono przypomnienie: Wiadomości, 15 minut przed.")
         #expect(ReminderText.added("Wiadomości", timing: ReminderTiming(leadMinutes: 15, intervalMinutes: 5))
@@ -146,7 +146,7 @@ struct ReminderTextTests {
         #expect(ReminderText.timesChanged(3) == "Zmieniono godziny przypomnień: 3.")
     }
 
-    /// Etykiety VoiceOver (sekcje 4.3, 4.4 i 8).
+    /// Etykiety VoiceOver.
     @Test func voiceOverLabels() {
         let item = scheduleItem(features: [.audioDescription])
         #expect(VoiceOverLabels.withReminderState(VoiceOverLabels.programRow(item), hasReminder: true)
@@ -197,8 +197,7 @@ struct ReminderTextTests {
         texts += (1...1440).map(ReminderText.inDuration)
         texts += [ReminderOption.chooseTime, .remove, .change, .quickAdd(leadMinutes: 5)].map(\.name)
         for text in texts {
-            #expect(text.count <= 160, "za długi: \(text)")
-            #expect(!TranscriptText.containsEmoji(text), "emoji: \(text)")
+            expectBrailleFriendly(text)
             #expect(!text.contains(" 1 minutę"), "cyfra 1: \(text)")
             #expect(!text.contains(" 1 godzinę"), "cyfra 1: \(text)")
             #expect(!text.contains("Przypomnij 1 "), "cyfra 1: \(text)")

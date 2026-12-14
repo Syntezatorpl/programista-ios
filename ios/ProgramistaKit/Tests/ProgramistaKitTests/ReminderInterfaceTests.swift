@@ -3,11 +3,12 @@ import Testing
 
 @testable import ProgramistaKit
 
-// Krok 16b: dodatki pakietu dla interfejsu przypomnień (`ReminderInterfaceSupport.swift`).
+// Dodatki pakietu dla interfejsu przypomnień: kandydat z zapisanego przypomnienia, stan
+// sprawdzania w tle, wygody usługi.
 
 @MainActor
-@Suite("Przypomnienia: dodatki dla interfejsu (krok 16b)")
-struct ReminderInterfaceSupportTests {
+@Suite("Przypomnienia: dodatki dla interfejsu")
+struct ReminderInterfaceTests {
     private let wiadomosci = tvCandidate(reminderItem("19:30", end: "20:05"))
 
     /// Szczegóły otwierane z listy przypomnień i z powiadomienia: kandydat z zapisanego
@@ -134,14 +135,13 @@ struct ReminderInterfaceSupportTests {
         #expect(full == "Ostatnie sprawdzanie w tle: wczoraj, środa, 9 grudnia, 23:59. Sprawdzone przypomnienia: 2. "
             + "Zmienione godziny: 1. Nieudane zapytania: 2. Przerwane przez system.")
         for text in [full, ReminderText.backgroundNever, ReminderText.backgroundUnavailable, ReminderText.backgroundHeading] {
-            #expect(text.count <= 160)
-            #expect(!text.unicodeScalars.contains { $0.properties.isEmojiPresentation })
+            expectBrailleFriendly(text)
         }
     }
 }
 
 @MainActor
-@Suite("Przypomnienia: przykłady atrapy testów interfejsu (krok 16b)")
+@Suite("Przypomnienia: przykłady atrapy testów interfejsu")
 struct ReminderUITestSampleTests {
     @Test func sampleFileGivesListWithTwoDays() async throws {
         #expect(UITestReminderOptions.seedsSample(["PROGRAMISTA_UI_PRZYPOMNIENIA": "przyklad"]))

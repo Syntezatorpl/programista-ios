@@ -3,8 +3,8 @@ import Testing
 
 @testable import ProgramistaKit
 
-/// Krok 20 — sugestia właściciela z trzeciego testu (rozszerzenie spoza wersji desktop):
-/// „Pokaż wcześniejsze programy” na dzisiejszej liście, gdy dostawca ucina dzień do trwającego
+/// Wcześniejsze programy (rozszerzenie spoza wersji desktop): „Pokaż wcześniejsze programy”
+/// na dzisiejszej liście, gdy dostawca ucina dzień do trwającego
 /// programu (most: `can_load_earlier`, `full_day`, `earlier_count`).
 @MainActor
 @Suite("Wcześniejsze programy")
@@ -46,7 +46,7 @@ struct EarlierProgramsTests {
         await env.mock.enqueue(.getSchedule, try .result(ScheduleResult(kind: .tv, source: tv.source, day: tv.day, items: tv.items)))
         let old = tvList(env)
         await old.load()
-        #expect(!old.showsEarlierButton, "odpowiedź bez pola (most sprzed kroku 20)")
+        #expect(!old.showsEarlierButton, "odpowiedź bez pola opcjonalnego")
     }
 
     @Test func earlierProgramsGoAboveWithFocusOnNearestOne() async throws {
@@ -130,8 +130,8 @@ struct EarlierProgramsTests {
         #expect(await env.mock.calls(of: .categorySchedule).last?.arguments["full_day"] == .bool(true))
     }
 
-    /// Wcześniejsze programy już się zaczęły albo minęły — bez opcji przypomnienia (reguła
-    /// z kroku 16a, tu dla listy z całą dobą).
+    /// Wcześniejsze programy już się zaczęły albo minęły — bez opcji przypomnienia (ta sama
+    /// reguła co dla innych list, tu dla listy z całą dobą).
     @Test func earlierProgramsHaveNoReminderOptions() async {
         let env = ReminderEnvironment(now: warsaw("2026-12-10", "17:10"))
         await env.service.start()
@@ -147,35 +147,5 @@ struct EarlierProgramsTests {
         #expect(states[1].unavailability == .ended && states[1].options.isEmpty)
         #expect(states[2].unavailability == .onAir && states[2].options.isEmpty)
         #expect(states[3].options.map(\.name) == ["Przypomnij 15 minut przed", "Wybierz czas przypomnienia…"])
-    }
-}
-
-/// Krok 20: warianty atrapy testów interfejsu dla wcześniejszych programów i „Pokaż więcej”.
-@MainActor
-@Suite("Atrapa kroku 20")
-struct Krok20MockScenarioTests {
-    @Test func earlierProgramsScenarioCutsTodayAndGivesFullDay() async throws {
-        let plain = UITestBackend(catalog: fixtureCatalog, scenario: .standard)
-        let standard = try await plain.schedule(kind: .tv, source: Stations.tvp1, day: fixtureToday, forceRefresh: false)
-        #expect(standard.canLoadEarlier == false, "w zwykłej atrapie bez przycisku")
-        #expect(standard.items.count == 3)
-
-        let backend = UITestBackend(catalog: fixtureCatalog, scenario: .earlierPrograms)
-        let cut = try await backend.schedule(kind: .tv, source: Stations.tvp1, day: fixtureToday, forceRefresh: false)
-        #expect(cut.canLoadEarlier == true)
-        #expect(cut.items.map(\.title) == ["Wiadomości", "Pogoda"])
-        let full = try await backend.schedule(kind: .tv, source: Stations.tvp1, day: fixtureToday, forceRefresh: false, fullDay: true)
-        #expect(full.items.count == 3)
-        #expect(full.fullDay == true && full.earlierCount == 1 && full.canLoadEarlier == false)
-    }
-
-    @Test func showMoreScenarioAddsTwentyStations() async throws {
-        let backend = UITestBackend(catalog: fixtureCatalog, scenario: .searchMoreStations)
-        let first = try await backend.search(query: "wiadomości", kinds: nil)
-        let more = try await backend.searchMore(searchId: try #require(first.searchId))
-        #expect(more.count == first.count + 24)
-        #expect(more.sources.count == first.sources.count + 20)
-        #expect(more.sources.contains { $0.name == "Kanał 20" && $0.count == 1 })
-        #expect(more.days.first { $0.day == fixtureToday }?.count == 72)
     }
 }

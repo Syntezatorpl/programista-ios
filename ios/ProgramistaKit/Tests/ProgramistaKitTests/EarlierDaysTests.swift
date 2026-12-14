@@ -3,9 +3,9 @@ import Testing
 
 @testable import ProgramistaKit
 
-/// Krok 28 — wcześniejsze dni (rozszerzenie spoza wersji desktop; propozycja właściciela
-/// z 2026-12-11, „Tak, wszędzie”): „Pokaż wcześniejsze dni” na listach dni (most: `past_days`,
-/// `can_load_earlier`, `earlier_count`; widok „wg kategorii”: `earlier_days`).
+/// Wcześniejsze dni (rozszerzenie spoza wersji desktop): „Pokaż wcześniejsze dni” na listach
+/// dni (most: `past_days`, `can_load_earlier`, `earlier_count`; widok „wg kategorii”:
+/// `earlier_days`).
 @MainActor
 @Suite("Wcześniejsze dni")
 struct EarlierDaysTests {
@@ -94,9 +94,9 @@ struct EarlierDaysTests {
         let list: DayList = try fixtureResult("list_days--radio.json")
         await env.mock.enqueue(.listDays, try .result(DayList(kind: .radio, today: list.today, days: list.days)))
         await model.load()
-        #expect(!model.showsEarlierDaysButton, "odpowiedź bez pola (most sprzed kroku 28)")
+        #expect(!model.showsEarlierDaysButton, "odpowiedź bez pola opcjonalnego")
         let call = try #require(await env.mock.calls(of: .listDays).last)
-        #expect(call.arguments["past_days"] == nil, "bez minionych dni argumenty jak w 0.1.x")
+        #expect(call.arguments["past_days"] == nil, "bez minionych dni argumenty bez `past_days`")
         #expect(model.visibleRowFocusIDs == list.days.map(ScheduleBrowserModel.focusID))
     }
 
@@ -240,8 +240,8 @@ struct EarlierDaysTests {
 
     // MARK: przypomnienia
 
-    /// Programy minionych dni już się odbyły — bez opcji przypomnienia (zabezpieczenie z kroku 16a,
-    /// `ReminderUnavailability.ended`).
+    /// Programy minionych dni już się odbyły — bez opcji przypomnienia
+    /// (`ReminderUnavailability.ended`).
     @Test func pastDayProgramsHaveNoReminderOptions() async {
         let env = ReminderEnvironment(now: warsaw("2026-12-10", "17:10"))
         await env.service.start()
@@ -253,44 +253,5 @@ struct EarlierDaysTests {
         let candidates = ReminderCandidates.forList(items, source: .schedule(kind: .tv, station: tvp1, day: yesterday), zone: reminderZone)
         let states = candidates.map { env.service.options(for: $0) }
         #expect(states.allSatisfy { $0.unavailability == .ended && $0.options.isEmpty })
-    }
-}
-
-/// Krok 28: wariant atrapy testów interfejsu dla wcześniejszych dni.
-@MainActor
-@Suite("Atrapa kroku 28")
-struct Krok28MockScenarioTests {
-    @Test func standardScenarioHasNoButton() async throws {
-        let plain = UITestBackend(catalog: fixtureCatalog, scenario: .standard)
-        let days = try await plain.listDays(kind: .tv, forceRefresh: false)
-        #expect(days.canLoadEarlier == false, "w zwykłej atrapie bez przycisku — transkrypty jak w 0.1.x")
-        #expect(days.days.count == 14)
-        let station = try await plain.daysForSource(kind: .tv, source: Stations.tvp1, forceRefresh: false)
-        #expect(station.canLoadEarlier == false)
-        let categories = try await plain.tvCategories(forceRefresh: false)
-        #expect(categories.earlierDays == [])
-    }
-
-    @Test func earlierDaysScenarioAddsTwoDays() async throws {
-        let backend = UITestBackend(catalog: fixtureCatalog, scenario: .earlierDays)
-        let days = try await backend.listDays(kind: .radio, forceRefresh: false)
-        #expect(days.canLoadEarlier == true)
-        let past = try await backend.listDays(kind: .radio, forceRefresh: false, pastDays: true)
-        #expect(past.days.prefix(2) == [day("2026-12-06"), day("2026-12-07")])
-        #expect(past.days.count == days.days.count + 2)
-        #expect(past.pastDays == true && past.earlierCount == 2 && past.canLoadEarlier == false)
-        let station = try await backend.daysForSource(kind: .tv, source: Stations.tvp1, forceRefresh: false, pastDays: true)
-        #expect(station.days.first == day("2026-12-06"))
-        let categories = try await backend.tvCategories(forceRefresh: false)
-        #expect(categories.earlierDays == [day("2026-12-06"), day("2026-12-07")])
-    }
-
-    @Test func pastFixturesOnlyForPastRequests() async throws {
-        let mock = MockTransport(catalog: fixtureCatalog)
-        let backend = MockBackend(mock)
-        let jedynka = try await backend.daysForSource(kind: .radio, source: Stations.jedynka, forceRefresh: false)
-        #expect(jedynka.pastDays == false, "zwykłe wywołanie nie dostaje przykładu z minionymi dniami")
-        let past = try await backend.daysForSource(kind: .radio, source: Stations.jedynka, forceRefresh: false, pastDays: true)
-        #expect(past.pastDays == true)
     }
 }

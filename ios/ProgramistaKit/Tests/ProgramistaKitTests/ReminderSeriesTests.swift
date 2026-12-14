@@ -3,10 +3,10 @@ import Testing
 
 @testable import ProgramistaKit
 
-@Suite("Przypomnienia: skala ustawień (sekcje 5.2 i 5.3)")
+@Suite("Przypomnienia: skala ustawień")
 struct ReminderScaleTests {
-    @Test func leadScaleHasSeventeenPositions() {
-        // Decyzja właściciela 3 (2026-12-10): 13 pozycji.
+    @Test func leadScaleHasThirteenPositions() {
+        // 13 pozycji.
         #expect(ReminderScale.leadMinutes == [0, 5, 10, 15, 30, 45, 60, 90, 120, 180, 360, 720, 1440])
         #expect(ReminderScale.leadMinutes.count == 13)
         #expect(ReminderScale.maximumLeadIndex == 12)
@@ -20,7 +20,7 @@ struct ReminderScaleTests {
     }
 
     @Test func intervalsAndDefaults() {
-        // Decyzja właściciela 4 (2026-12-10): 2, 5, 10, 15, 30 minut, godzina.
+        // 2, 5, 10, 15, 30 minut, godzina.
         #expect(ReminderScale.intervalMinutes == [2, 5, 10, 15, 30, 60])
         let settings = ReminderSettings()
         #expect(settings.leadMinutes == 15)
@@ -39,14 +39,14 @@ struct ReminderScaleTests {
         #expect(ReminderScale.normalizedInterval(45) == 30)
         #expect(ReminderScale.normalizedInterval(1) == 2)
         #expect(ReminderScale.normalizedLead(5000) == 1440)
-        // Pozycje usunięte ze skali 2026-12-10 (minuta, 2, 3 i 20 minut) — najbliższa pozostała.
+        // Wartości spoza skali (minuta, 2, 3 i 20 minut) — najbliższa pozycja skali.
         #expect(ReminderScale.normalizedLead(1) == 0)
         #expect(ReminderScale.normalizedLead(3) == 5)
         #expect(ReminderScale.normalizedLead(20) == 15)
     }
 }
 
-@Suite("Przypomnienia: seria powiadomień (sekcja 5.3)")
+@Suite("Przypomnienia: seria powiadomień")
 struct ReminderSeriesTests {
     private func offsets(_ lead: Int, _ interval: Int? = nil) -> [Int] {
         ReminderSeries.offsets(ReminderTiming(leadMinutes: lead, intervalMinutes: interval))
