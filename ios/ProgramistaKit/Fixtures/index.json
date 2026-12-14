@@ -49,7 +49,7 @@
       "file": "selftest_cache.json",
       "method": "selftest_cache",
       "ok": true,
-      "description": "Test własny cache (krok 2)."
+      "description": "Test własny cache."
     },
     {
       "file": "error--selftest_failed.json",
@@ -61,7 +61,7 @@
       "file": "selftest_https.json",
       "method": "selftest_https",
       "ok": true,
-      "description": "Test własny HTTPS (krok 2)."
+      "description": "Test własny HTTPS."
     },
     {
       "file": "error--provider_pack.json",
@@ -115,7 +115,7 @@
       "file": "list_days--tv-past.json",
       "method": "list_days",
       "ok": true,
-      "description": "Dni TV z minionymi dniami Teleman.pl (krok 28)."
+      "description": "Dni TV z minionymi dniami Teleman.pl."
     },
     {
       "file": "get_schedule--tv.json",
@@ -223,13 +223,13 @@
       "file": "days_for_source--radio-past.json",
       "method": "days_for_source",
       "ok": true,
-      "description": "Dni stacji radiowej z minionymi dniami jej dostawcy (krok 28)."
+      "description": "Dni stacji radiowej z minionymi dniami jej dostawcy."
     },
     {
       "file": "sources_for_day--radio-past.json",
       "method": "sources_for_day",
       "ok": true,
-      "description": "Stacje radiowe mające miniony dzień (krok 28)."
+      "description": "Stacje radiowe mające miniony dzień."
     },
     {
       "file": "get_schedule--radio.json",
@@ -469,7 +469,7 @@
       "file": "search--sport.json",
       "method": "search",
       "ok": true,
-      "description": "Wyniki ze stacją sportową (krok 18, filtr na żywo w Szukaj)."
+      "description": "Wyniki ze stacją sportową (filtr na żywo w Szukaj)."
     },
     {
       "file": "search_schedule--sport-jutro.json",

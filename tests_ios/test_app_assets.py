@@ -1,9 +1,9 @@
-"""Ikona aplikacji i ekran startowy (krok 11) — sprawdzenie bez macOS.
+"""Ikona aplikacji i ekran startowy — sprawdzenie bez macOS.
 
-Katalog zasobów kompiluje dopiero Xcode (`actool`) w CI na macOS, a błąd w nim przerywa
-budowanie. Ten test łapie na Linuksie to, co da się sprawdzić bez Xcode: poprawny JSON,
-istniejące pliki, wymiary PNG, brak przezroczystości ikony (wymóg ikon iOS) i odwołania
-z `Info.plist` oraz `ios/project.yml`. Pliki tworzy `ios/scripts/generate_app_icon.py`.
+Katalog zasobów kompiluje dopiero Xcode (`actool`) przy budowaniu na macOS, a błąd w nim
+przerywa budowanie. Ten test łapie na Linuksie to, co da się sprawdzić bez Xcode: poprawny
+JSON, istniejące pliki, wymiary PNG, brak przezroczystości ikony (wymóg ikon iOS)
+i odwołania z `Info.plist` oraz `ios/project.yml`. Pliki tworzy `ios/scripts/generate_app_icon.py`.
 """
 
 from __future__ import annotations

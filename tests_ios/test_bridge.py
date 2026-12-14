@@ -1,4 +1,4 @@
-"""Testy mostu `programista_bridge.bridge`: kontrakt odpowiedzi, init, paczki (kroki 2–3).
+"""Testy mostu `programista_bridge.bridge`: kontrakt odpowiedzi, init, paczki.
 
 Bez sieci: zapytania HTTP rdzenia są podstawione, a „paczki dostawców”
 to małe archiwa ZIP budowane w katalogu tymczasowym, w tym samym formacie
@@ -19,9 +19,8 @@ import requests
 from programista_bridge import bridge
 from programista_bridge import errors
 from programista_bridge.registry import METHODS
-from tests_ios.conftest import call_bridge as _call
-from tests_ios.conftest import ok as _ok
 from tests_ios.fakes import BROKEN_MODULE, FakeRelease
+from tests_ios.pomocniki import call_bridge as _call, ok as _ok
 from tvguide_app.core.http import HttpClient
 from tvguide_app.core.providers.polskieradio import PR_CHANNELS
 
@@ -123,7 +122,7 @@ def test_bridge_bug_becomes_internal_error(initialized, monkeypatch):
     monkeypatch.setattr(methods, "source_to_json", boom)
     error = _call("list_sources", {"kind": "radio"})["error"]
     assert error["code"] == "internal"
-    # Krok 17: bez nazwy klasy i tekstu wyjątku na ekranie; treść techniczna w `details`.
+    # Bez nazwy klasy i tekstu wyjątku na ekranie; treść techniczna w `details`.
     assert error["message"] == errors.INTERNAL_MESSAGE
     assert error["type"] == "KeyError"
     assert "brak klucza" in error["details"]
@@ -225,7 +224,7 @@ def test_installed_packs_load_after_restart(initialized, app_dirs, tmp_path, mon
 def test_broken_pack_falls_back_to_builtin_and_reports_error(initialized, tmp_path, monkeypatch):
     FakeRelease(tmp_path / "release", radio_module=BROKEN_MODULE).install(monkeypatch)
     result = _ok("update_providers")
-    # Krok 17: na ekran komunikat dla użytkownika, surowy tekst — w stanie paczek (diagnostyka).
+    # Na ekran komunikat dla użytkownika, surowy tekst — w stanie paczek (diagnostyka).
     assert result["load_errors"]["radio"] == errors.PACK_LOAD_MESSAGE
     radio = {k["kind"]: k for k in result["status"]["kinds"]}["radio"]
     assert radio["source"] == "builtin"

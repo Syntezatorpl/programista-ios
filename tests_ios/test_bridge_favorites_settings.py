@@ -1,4 +1,4 @@
-"""Ulubione i ustawienia w moście (krok 3).
+"""Ulubione i ustawienia w moście.
 
 Format plików `favorites.json` i `settings.json` musi zostać taki jak w wersji
 desktop — most zapisuje je wyłącznie przez `FavoritesStore` i `SettingsStore` rdzenia.
@@ -7,20 +7,13 @@ desktop — most zapisuje je wyłącznie przez `FavoritesStore` i `SettingsStore
 from __future__ import annotations
 
 import json
-from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 
 from programista_bridge import bridge
-from tests_ios.conftest import error, ok
 from tests_ios.fakes import AUTHOR_FIXTURES, TELEMAN, teleman_show_html, teleman_station_html
-
-TODAY = date.today()
-
-
-def iso(offset: int) -> str:
-    return (TODAY + timedelta(days=offset)).isoformat()
+from tests_ios.pomocniki import TODAY, error, iso, ok
 
 
 @pytest.fixture

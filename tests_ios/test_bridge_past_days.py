@@ -1,5 +1,5 @@
-"""Krok 28: wcześniejsze dni (`past_days`) — rozszerzenie spoza wersji desktop
-(`src/programista_bridge/past_days.py`, reguła 10 w `docs/ios/bridge-api.md`).
+"""Wcześniejsze dni (`past_days`) — rozszerzenie spoza wersji desktop
+(`src/programista_bridge/past_days.py`; kontrakt: `docs/ios/bridge-api.md`).
 
 Dane bez sieci: wbudowany Teleman rdzenia ze stronami z `FakeWeb` (parsowanie przez
 `BeautifulSoup(html, "lxml")` — oba warianty parsera) i atrapy paczek (`FakeRelease`).
@@ -8,12 +8,11 @@ Dane bez sieci: wbudowany Teleman rdzenia ze stronami z `FakeWeb` (parsowanie pr
 from __future__ import annotations
 
 import sys
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 
 from programista_bridge import past_days
-from tests_ios.conftest import ok
 from tests_ios.fakes import (
     A11Y_MODULE,
     AUTHOR_FIXTURES,
@@ -22,13 +21,9 @@ from tests_ios.fakes import (
     FakeRelease,
     teleman_station_html,
 )
+from tests_ios.pomocniki import TODAY, iso, ok
 
-TODAY = date.today()
 TVP1 = {"provider_id": "teleman", "id": "TVP-1", "name": "TVP 1"}
-
-
-def iso(offset: int) -> str:
-    return (TODAY + timedelta(days=offset)).isoformat()
 
 
 def isos(offsets) -> list[str]:
@@ -54,7 +49,7 @@ def radio_pack(initialized, tmp_path, monkeypatch):
 
 
 def test_extension_table_matches_live_findings():
-    # Sprawdzone na żywych serwisach 2026-12-11: Teleman.pl do minus 13 (minus 14 → 301).
+    # Teleman.pl ma ramówki do minus 13 (minus 14 przekierowuje na stronę bieżącą).
     assert past_days.TV_PAST_DAYS == 13
     assert set(past_days.EXTENSIONS["tv"]) == {"teleman", "tvp-extra", "tvp-vod-live", "kanalzero"}
     assert set(past_days.EXTENSIONS["tv_accessibility"]) == {"tvp"}
@@ -86,7 +81,7 @@ def test_result_fields():
 def test_tv_days_default_unchanged_and_offer_earlier_days(initialized, web):
     route_teleman_home(web)
     result = ok("list_days", {"kind": "tv"})
-    assert result["days"] == isos(range(14)), "domyślnie jak w 0.1.x i na desktopie"
+    assert result["days"] == isos(range(14)), "domyślnie jak na desktopie"
     assert (result["can_load_earlier"], result["past_days"], result["earlier_count"]) == (True, False, 0)
 
 

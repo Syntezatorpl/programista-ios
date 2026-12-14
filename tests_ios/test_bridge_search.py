@@ -1,4 +1,4 @@
-"""Wyszukiwanie: serwer autora (atrapa `FakeHub`) i lokalny indeks (krok 4).
+"""Wyszukiwanie: serwer autora (atrapa `FakeHub`) i lokalny indeks.
 
 Wzory: `gui/search_tab.py`, `core/hub_api.py`, `core/search_index.py`. Testy nigdy
 nie łączą się z prawdziwym serwerem `tyflo.eu.org` — wszystkie zapytania obsługuje
@@ -15,8 +15,8 @@ import requests
 
 from programista_bridge import bridge
 from programista_bridge.search import GroupedResults, merge_results, next_page_state
-from tests_ios.conftest import error, ok
 from tests_ios.fakes import HUB, HUB_KEY_HEADER, FakeHub, hub_row
+from tests_ios.pomocniki import error, ok
 from tvguide_app.core.models import ProviderId, ScheduleItem, Source, SourceId
 from tvguide_app.core.search_index import SearchResult
 
@@ -332,7 +332,7 @@ def test_grouping_sorts_sources_by_name_and_labels_duplicates():
 
 
 def test_counts_per_station_day_and_station_in_day(hub):
-    """Krok 20 („Pokaż więcej” w trzecim teście): liczby wyników przy stacjach i dniach."""
+    """Liczby wyników przy stacjach i dniach, także po „Pokaż więcej”."""
     hub.rows = basic_rows()
     result = ok("search", {"query": "wiadomości"})
     counts = {s["name"]: s["count"] for s in result["sources"]}

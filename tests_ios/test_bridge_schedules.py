@@ -1,4 +1,4 @@
-"""Metody ramówek mostu i reguły z `gui/schedule_tabs.py` (krok 3).
+"""Metody ramówek mostu i reguły z `gui/schedule_tabs.py`.
 
 Dwa źródła danych, oba bez sieci:
 
@@ -12,12 +12,11 @@ Dwa źródła danych, oba bez sieci:
 from __future__ import annotations
 
 import sys
-from datetime import date, timedelta
+from datetime import timedelta
 
 import pytest
 
 from programista_bridge import bridge
-from tests_ios.conftest import call_bridge, error, ok
 from tests_ios.fakes import (
     AUTHOR_FIXTURES,
     PR_DETAILS,
@@ -32,6 +31,7 @@ from tests_ios.fakes import (
     teleman_show_html,
     teleman_station_html,
 )
+from tests_ios.pomocniki import TODAY, call_bridge, error, iso, ok
 from tvguide_app.core.providers.polskieradio import PR_CHANNELS
 from tvguide_app.core.providers.teleman import parse_teleman_stations
 
@@ -43,12 +43,6 @@ SCHEDULE_METHODS = (
     "get_schedule",
     "get_details",
 )
-
-TODAY = date.today()
-
-
-def iso(offset: int) -> str:
-    return (TODAY + timedelta(days=offset)).isoformat()
 
 
 def home_html() -> str:
@@ -467,7 +461,7 @@ def test_lists_are_recomputed_after_update_and_clear(radio_pack, invalidate, tmp
 
 
 def test_lists_stay_after_update_without_new_packs(radio_pack):
-    # Krok 11 (wersja 4): „Dostawcy są aktualni.” nie unieważnia pamięci list — rozwijanie
+    # „Dostawcy są aktualni.” nie unieważnia pamięci list — rozwijanie
     # stacji po sprawdzeniu dostawców nie pyta dostawców o dni ponownie (jak przed nim).
     ok("list_days", {"kind": "radio"})
     result = ok("update_providers", {"force_check": True})

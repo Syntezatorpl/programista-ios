@@ -1,5 +1,5 @@
-"""Krok 20: wcześniejsze programy w dzisiejszej ramówce (`full_day`) — rozszerzenie spoza
-wersji desktop (`src/programista_bridge/full_day.py`).
+"""Wcześniejsze programy w dzisiejszej ramówce (`full_day`) — rozszerzenie spoza wersji
+desktop (`src/programista_bridge/full_day.py`).
 
 Teleman.pl dla dzisiejszej daty zwraca stronę stacji od trwającego programu, a z `&hour=-1`
 całą dobę. Strony to krótki własny HTML (`teleman_station_html`), parsowany niezmienionym
@@ -11,12 +11,11 @@ from __future__ import annotations
 from datetime import date, time, timedelta
 
 from programista_bridge import bridge, full_day
-from tests_ios.conftest import error, ok
 from tests_ios.fakes import TELEMAN, teleman_station_html
+from tests_ios.pomocniki import TODAY, error, iso, ok
 from tvguide_app.core.models import ProviderId, ScheduleItem, Source, SourceId
 from tvguide_app.core.providers.teleman import parse_teleman_station_schedule
 
-TODAY = date.today()
 TVP1 = {"provider_id": "teleman", "id": "TVP-1", "name": "TVP 1"}
 
 EARLY = [
@@ -28,10 +27,6 @@ LATE = [
     ("19:30", "Wiadomości", "/tv/Wiadomosci-4", "Serwis."),
     ("20:05", "Pogoda", "/tv/Pogoda-5", "Prognoza."),
 ]
-
-
-def iso(offset: int) -> str:
-    return (TODAY + timedelta(days=offset)).isoformat()
 
 
 def regular_url(day_iso: str) -> str:
