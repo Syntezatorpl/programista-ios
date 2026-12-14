@@ -21,7 +21,7 @@ enum Paths {
 
 /// Tryb transkryptów: `nagraj` zapisuje wzorce w repozytorium (pierwszy przebieg
 /// i świadoma zmiana interfejsu), domyślnie `porownaj` — różnica z wzorcem to błąd
-/// testu. W CI: wejście `transkrypty` workflow `ios-build`
+/// testu. W przebiegu na Macu: opcja `--nagraj` skryptu `ios/ci/lokalnie.sh`
 /// (zmienna `TEST_RUNNER_PROGRAMISTA_TRANSKRYPTY`).
 enum TranscriptMode {
     static var isRecording: Bool {

@@ -646,7 +646,7 @@ Nagłówki wpisane na stałe w kodzie autora — zostawione bez zmian:
 
 ## Długie wywołania
 
-Pomiary z 2026-12-08: Windows 10, Python 3.13.18, parser jak na iOS (obejście `lxml`), łącze domowe, skrypt `ios/python/measure_bridge.py` uruchomiony dwa razy. Podane są zakresy z obu przebiegów. iPhone jest wolniejszy: w kroku 2 to samo `list_days` radia trwało na nim 3,6–3,9 s.
+Pomiary z 2026-12-08: Windows 10, Python 3.13.18, parser jak na iOS (obejście `lxml`), łącze domowe, skrypt pomiarowy uruchomiony dwa razy (dziś już go nie ma w repozytorium). Podane są zakresy z obu przebiegów. iPhone jest wolniejszy: w kroku 2 to samo `list_days` radia trwało na nim 3,6–3,9 s.
 
 ### Skąd około 4 s przy wczytywaniu dni radia (krok 2)
 
@@ -674,7 +674,7 @@ Pomiary z 2026-12-08: Windows 10, Python 3.13.18, parser jak na iOS (obejście `
 
 ### Krok 4: nowe metody (zimny cache / ciepły cache)
 
-Pomiary z 2026-12-08: Windows 10, Python 3.13.18, parser jak na iOS, łącze domowe, `measure_bridge.py --scenario krok4` uruchomiony dwa razy w świeżych katalogach (zakresy z obu przebiegów). Analiza udogodnień ma jeden udany przebieg: w pierwszym skrypt blokował cały host `tyflo.eu.org`, także pliki EPG TV Puls, i analiza zakończyła się błędem — blokada obejmuje teraz tylko API wyszukiwania.
+Pomiary z 2026-12-08: Windows 10, Python 3.13.18, parser jak na iOS, łącze domowe, skrypt pomiarowy (scenariusz nowych metod) uruchomiony dwa razy w świeżych katalogach (zakresy z obu przebiegów). Analiza udogodnień ma jeden udany przebieg: w pierwszym skrypt blokował cały host `tyflo.eu.org`, także pliki EPG TV Puls, i analiza zakończyła się błędem — blokada obejmuje teraz tylko API wyszukiwania.
 
 - `now_tv`: 0,48–0,59 s / 37–65 ms (jedna strona; cache 60 s, więc po minucie znowu „zimno”); z `force_refresh` 0,18–0,23 s.
 - `now_tv_details`: 0,13–0,15 s / 10–24 ms.
@@ -715,7 +715,7 @@ uv run --no-project --python 3.13 --with-requirements ios/python/requirements-te
 - Wyjście: odpowiedź mostu bez zmian, sformatowana z wcięciami. Ślad stosu błędu jest dodatkowo wypisywany na stderr.
 - Kod wyjścia: 0 — `ok: true`, 1 — błąd zwrócony przez most, 2 — złe użycie.
 - `pytest-shim.env` wymusza obejście `lxml`, czyli parser taki jak na iOS; z prawdziwym `lxml`: `--with-requirements ios/python/requirements-dev.txt --env-file ios/python/pytest.env`.
-- Każde wywołanie narzędzia to osobny proces, więc stan w pamięci mostu ginie po nim: zadanie analizy udogodnień kończy się razem z procesem (`a11y_index_start` warto wołać tylko do sprawdzenia odpowiedzi), a `search_more` i `search_schedule` nie znają wyszukiwań z poprzednich uruchomień. Do pomiarów analizy służy `ios/python/measure_bridge.py`.
+- Każde wywołanie narzędzia to osobny proces, więc stan w pamięci mostu ginie po nim: zadanie analizy udogodnień kończy się razem z procesem (`a11y_index_start` warto wołać tylko do sprawdzenia odpowiedzi), a `search_more` i `search_schedule` nie znają wyszukiwań z poprzednich uruchomień.
 - Wyszukiwanie z narzędzia pyta prawdziwy serwer autora — tylko pojedyncze, ręczne próby.
 
 ## Przykładowe odpowiedzi

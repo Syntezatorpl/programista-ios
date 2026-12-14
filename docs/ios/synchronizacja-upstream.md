@@ -134,7 +134,7 @@ Workflow `ios-upstream-guard` w każdym pull requeście i na `main` uruchamia `u
 
 - plik autora jest zmieniony (treść albo tryb, np. bit wykonywalności) albo usunięty;
 - plik autora z listy `port_additions` (od kroku 23: `LICENSE`) ma zmienioną albo usuniętą linię autora — wolno do niego tylko dopisywać linie, a każda linia autora zostaje w tej samej kolejności;
-- nowy plik leży poza katalogami portu (`port_paths` w `docs/ios/upstream-sync.json`: `CLAUDE.md`, `codemagic.yaml`, `docs/ios/`, `ios/`, `src/programista_bridge/`, `tests_ios/`, `.github/workflows/ios-*.yml`, `.github/README.md`; `codemagic.yaml` od kroku 15 — Codemagic czyta go wyłącznie z katalogu głównego; `.github/README.md` od kroku 23 — strona główna repozytorium, którą GitHub pokazuje przed `README.md` autora);
+- nowy plik leży poza katalogami portu (`port_paths` w `docs/ios/upstream-sync.json`: `CLAUDE.md`, `docs/ios/`, `ios/`, `src/programista_bridge/`, `tests_ios/`, `.github/workflows/ios-*.yml`, `.github/README.md`; `.github/README.md` od kroku 23 — strona główna repozytorium, którą GitHub pokazuje przed `README.md` autora);
 - punkt synchronizacji nie jest przodkiem sprawdzanej wersji (plik wskazuje commit autora, którego nie scalono);
 - wzorzec katalogu portu obejmuje pliki autora (np. ktoś dopisał `src/` do `port_paths`, żeby ominąć strażnika).
 

@@ -54,13 +54,12 @@ Wydanie w App Store przez konto deweloperskie autora wersji na komputery jest pl
 
 Opis każdego wydania podaje sumę SHA-256 pliku, znane ograniczenia i to, czego nie sprawdzono. Wymagany jest iOS 17 lub nowszy. Aplikacja jest testowana na iPhonie SE 3. generacji; na iPadzie działa w układzie iPhone'a.
 
-## Budowanie bez Maca
+## Budowanie i testy
 
-Port powstaje bez Maca. Kod Swift kompiluje się i testuje na symulatorze wyłącznie w chmurze, a wszystko, co się da, jest sprawdzane na Linuksie.
+Aplikacja powstaje i jest testowana na macOS: Xcode, symulator iPhone SE 3. generacji i skrypt `ios/ci/lokalnie.sh`, który buduje aplikację, uruchamia testy i tworzy niepodpisany plik IPA.
 
-- Kontrole na Linuksie (GitHub Actions, przy każdym pull requeście): testy rdzenia autora i mostu w dwóch wariantach parsera, testy pakietu ProgramistaKit w Swift, kontrole przed budowaniem, strażnik plików autora.
-- Budowanie i testy na macOS — workflow GitHub `ios-build`, uruchamiany ręcznie (`workflow_dispatch`); tworzy wydanie wstępne z niepodpisanym plikiem IPA. W repozytorium publicznym standardowe maszyny macOS GitHub są bezpłatne.
-- Wcześniej (kroki 15–22) wykorzystano Codemagic, uruchamiany na żądanie z Windows: [docs/ios/codemagic.md](../docs/ios/codemagic.md).
+- Budowanie i testy na Macu: [docs/ios/mac-lokalnie.md](../docs/ios/mac-lokalnie.md).
+- Kontrole na Linuksie przy każdym pull requeście: testy rdzenia autora i mostu w dwóch wariantach parsera, testy pakietu ProgramistaKit w Swift, kontrole przed budowaniem, strażnik plików autora.
 - Testy Pythona na Windows przez `uv`: [docs/ios/srodowisko-windows.md](../docs/ios/srodowisko-windows.md).
 - Wydawanie wersji, numeracja i tagi: [docs/ios/wydawanie.md](../docs/ios/wydawanie.md).
 
@@ -68,11 +67,11 @@ Port powstaje bez Maca. Kod Swift kompiluje się i testuje na symulatorze wyłą
 
 Pliki portu:
 
-- `ios/` — projekt aplikacji (XcodeGen, `ios/project.yml`), widoki SwiftUI (`ios/Programista/`), pakiet `ios/ProgramistaKit/` z modelami, logiką ekranów i tekstami VoiceOver, testy aplikacji i interfejsu, skrypty Pythona do paczki aplikacji (`ios/python/`) i CI (`ios/ci/`).
+- `ios/` — projekt aplikacji (XcodeGen, `ios/project.yml`), widoki SwiftUI (`ios/Programista/`), pakiet `ios/ProgramistaKit/` z modelami, logiką ekranów i tekstami VoiceOver, testy aplikacji i interfejsu, skrypty Pythona do paczki aplikacji (`ios/python/`) i przebiegu na Macu (`ios/ci/`).
 - `src/programista_bridge/` — most: fasada JSON nad rdzeniem wersji na komputery i obejście `lxml`, którego nie ma na iOS.
 - `tests_ios/` — testy mostu (pytest).
 - `docs/ios/` — plan portu, kontrakt mostu, opisy interfejsu i powiadomień, procedury, opisy wydań.
-- `.github/workflows/ios-*.yml` i `codemagic.yaml` — CI portu.
+- `.github/workflows/ios-*.yml` — kontrole portu na Linuksie.
 - `CLAUDE.md` — zasady pracy dla sesji Claude, które rozwijają port.
 
 Pliki wersji na komputery (`src/tvguide_app/`, `src/sygnalista_reporter/`, `tests/`, `installer/`, `scripts/` i pozostałe pliki autora) zostają bez zmian, żeby zmiany autora dało się wciągać przez `git merge`. Pilnuje tego workflow `ios-upstream-guard`; procedura: [docs/ios/synchronizacja-upstream.md](../docs/ios/synchronizacja-upstream.md). Jedyny wyjątek to druga linia praw autorskich w pliku `LICENSE`.

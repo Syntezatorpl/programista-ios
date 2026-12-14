@@ -11,7 +11,6 @@
   "providers_checked_at": "2026-12-08",
   "port_paths": [
     "CLAUDE.md",
-    "codemagic.yaml",
     "docs/ios/",
     "ios/",
     "src/programista_bridge/",

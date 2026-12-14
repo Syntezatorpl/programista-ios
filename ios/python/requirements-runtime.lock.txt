@@ -1,4 +1,4 @@
-# Pełna, przypięta lista zależności Pythona osadzanych w aplikacji iOS (krok 2).
+# Pełna, przypięta lista zależności Pythona osadzanych w aplikacji iOS.
 # Wygenerowane z requirements-runtime.txt (nie edytować ręcznie):
 #   uv pip compile ios/python/requirements-runtime.txt --generate-hashes \
 #     --python-version 3.13 --no-header --no-annotate \

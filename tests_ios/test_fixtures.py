@@ -9,16 +9,14 @@ kontrakt, podnieść jego wersję.
 
 from __future__ import annotations
 
-import importlib.util
 import json
-import sys
 from pathlib import Path
 
 import pytest
 
 from programista_bridge.errors import ERROR_CODES
 from programista_bridge.registry import METHODS
-from tests_ios.fakes import REPO_ROOT
+from tests_ios.skrypty import REPO_ROOT, load_script
 
 FIXTURES = REPO_ROOT / "ios" / "ProgramistaKit" / "Fixtures"
 REGENERATE = (
@@ -28,12 +26,7 @@ REGENERATE = (
 
 
 def _generator():
-    path = REPO_ROOT / "ios" / "python" / "generate_fixtures.py"
-    spec = importlib.util.spec_from_file_location("generate_fixtures", path)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules.setdefault(spec.name, module)
-    spec.loader.exec_module(module)
-    return sys.modules[spec.name]
+    return load_script("generate_fixtures")
 
 
 @pytest.fixture(scope="module")

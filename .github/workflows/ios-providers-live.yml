@@ -1,7 +1,6 @@
-# Cotygodniowe sprawdzenie dostawców na żywych stronach i zmian u autora (krok 14).
-# Wyłącznie Linux. Limit 8 minut, czyli najwyżej 0,048 USD. Zmierzone przebiegi: 4 min 51 s
-# (rozliczone 5 minut, 0,030 USD; przekroczenia czasu przy serwerach, które nie przyjęły połączeń
-# z maszyny GitHub) i 2 min 40 s (3 minuty, 0,018 USD).
+# Cotygodniowe sprawdzenie dostawców na żywych stronach i zmian u autora, na Linuksie.
+# Limit 8 minut. Zmierzone przebiegi trwały około 3 i 5 minut; dłużej trwają, gdy serwery
+# nie przyjmują połączeń z maszyny GitHub.
 #
 # Grzecznie wobec serwisów: raz w tygodniu; zapytania po kolei, z odstępem 1,5 s;
 # jedna mała próbka na dostawcę (stacje, dni, jedna ramówka, jedne szczegóły); każde
@@ -20,8 +19,6 @@ on:
     # Poniedziałek 05:17 UTC (6:17 albo 7:17 w Polsce), nie o pełnej godzinie.
     - cron: "17 5 * * 1"
   workflow_dispatch:
-  # Przed scaleniem kroku 14 był tu tymczasowy wyzwalacz push dla gałęzi kroku (przebiegi
-  # 47974871319 i 47976070622); usunięty, bo po scaleniu wystarcza workflow_dispatch.
 
 permissions:
   contents: read

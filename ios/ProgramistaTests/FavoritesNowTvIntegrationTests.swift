@@ -10,8 +10,8 @@ import XCTest
 ///
 /// Nazwa klasy zaczyna się od „Tv…”, a nie jak plik od „Favorites…”: XCTest wykonuje klasy
 /// w kolejności nazw, a ta ma iść po `PythonBackendIntegrationTests` (start Pythona, pobranie
-/// paczek dostawców) i `ScheduleScreensIntegrationTests`. W `tylko_testy` workflow
-/// `ios-build`: `ProgramistaTests/TvFavoritesScreensIntegrationTests`.
+/// paczek dostawców) i `ScheduleScreensIntegrationTests`. W `--tylko-testy` skryptu
+/// `ios/ci/lokalnie.sh`: `ProgramistaTests/TvFavoritesScreensIntegrationTests`.
 final class TvFavoritesScreensIntegrationTests: XCTestCase {
     override func setUp() {
         super.setUp()

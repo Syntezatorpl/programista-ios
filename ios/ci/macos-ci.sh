@@ -2,21 +2,21 @@
 # Budowanie i testy aplikacji iOS na macOS: symulator, testy (most, paczki dostawców,
 # interfejs z audytem dostępności i transkryptami), budowanie na urządzenie bez podpisu, IPA.
 #
-# Kroki odpowiadają krokom workflow GitHub `ios-build` (.github/workflows/ios-build.yml).
-# Woła je codemagic.yaml, po jednym kroku na wywołanie. Opis: docs/ios/codemagic.md.
+# Woła go ios/ci/lokalnie.sh, po jednym kroku na wywołanie. Opis: docs/ios/mac-lokalnie.md.
 #
 #   bash ios/ci/macos-ci.sh <krok> [argumenty]
 #
 # Kroki w kolejności przebiegu:
-#   wejscia               ustawienia przebiegu z ios/build/ci-stan/wejscia.txt (wejścia Codemagic)
+#   wejscia               ustawienia przebiegu ze zmiennych PROGRAMISTA_TESTY, PROGRAMISTA_TYLKO_TESTY
+#                         i PROGRAMISTA_TRANSKRYPTY (ustawia je lokalnie.sh)
 #   diagnostyka           środowisko: macOS, Xcode, środowiska i typy symulatorów, narzędzia
 #   symulator             wybór albo utworzenie „iPhone SE (3rd generation)” i jego start
 #   narzedzia             uv i XcodeGen w przypiętych wersjach, ze sprawdzeniem SHA-256
 #   python                pakiet Python-Apple-support i katalog Pythona aplikacji (cache)
 #   projekt               projekt Xcode z ios/project.yml (XcodeGen)
 #   budowanie-symulator   xcodebuild build-for-testing (limit 15 min)
-#   testy                 xcodebuild test-without-building (limit 100 min); w trybie
-#                         „sama kompilacja” (wejście testy=pomin) pominięty
+#   testy                 xcodebuild test-without-building (limit LIMIT_TESTOW); w trybie
+#                         „sama kompilacja” pominięty
 #   zawartosc-paczki      rozmiary i zawartość aplikacji na symulator
 #   logi-pythona          logi Pythona z kontenera aplikacji i raporty awarii (bez testów pominięty)
 #   budowanie-urzadzenie  xcodebuild build: Release, generic/platform=iOS, bez podpisu (limit 12 min)
@@ -27,15 +27,14 @@
 #                         i IPA; w trybie „sama kompilacja” bez testów) nie zakończył się
 #                         powodzeniem
 #
-# Tryb „sama kompilacja” (krok 21; wejście Codemagic `testy=pomin`, pomocnik `start
-# --bez-testow`): budowanie aplikacji i kodu testów na symulator, budowanie na urządzenie
-# i IPA, bez uruchamiania testów — podsumowanie i wynik mówią to wprost.
+# Tryb „sama kompilacja” (PROGRAMISTA_TESTY=pomin, lokalnie.sh --bez-testow): budowanie
+# aplikacji i kodu testów na symulator, budowanie na urządzenie i IPA, bez uruchamiania
+# testów — podsumowanie i wynik mówią to wprost.
 #
 # Każdy krok zapisuje wynik (success, failure, skipped) i czas w ios/build/ci-stan/, a cały
-# swój wydruk w ios/build/logs/kroki/<krok>.txt. Kroki sprawdzają wyniki poprzednich (jak
-# `if:` w GitHub Actions), więc w Codemagic wszystkie mają `ignore_failure: true`, a o wyniku
-# przebiegu decyduje dopiero krok `wynik`. Dzięki temu podsumowanie i artefakty powstają
-# także po błędzie kompilacji albo testów.
+# swój wydruk w ios/build/logs/kroki/<krok>.txt. Kroki sprawdzają wyniki poprzednich, więc
+# lokalnie.sh woła wszystkie bez względu na błędy, a o wyniku przebiegu decyduje dopiero krok
+# `wynik`. Dzięki temu podsumowanie i artefakty powstają także po błędzie kompilacji albo testów.
 #
 # Zmienne (opcjonalne): PROGRAMISTA_TRANSKRYPTY (porownaj|nagraj), PROGRAMISTA_TYLKO_TESTY,
 # PROGRAMISTA_TESTY (uruchom|pomin), PROGRAMISTA_IPA_NAZWA, PROGRAMISTA_LIMIT_TESTOW_SEKUNDY, PROGRAMISTA_LIMIT_TESTU_SEKUNDY, PROGRAMISTA_CACHE, PROGRAMISTA_NARZEDZIA, SIMULATOR_NAME, SIMULATOR_TYPE.
@@ -67,10 +66,10 @@ LOGS="ios/build/logs"
 STAN="ios/build/ci-stan"
 ARTEFAKTY="ios/build/artefakty"
 WYNIKI_TESTOW="ios/build/TestResults.xcresult"
-# Limit kroku testów (domyślnie 100 minut, jak w Codemagic); lokalnie ios/ci/lokalnie.sh ustawia 300.
+# Limit kroku testów, domyślnie 100 minut; lokalnie.sh ustawia 300 (opcja --limit-testow).
 LIMIT_TESTOW="${PROGRAMISTA_LIMIT_TESTOW_SEKUNDY:-6000}"
-# Limit pojedynczego testu (-maximum-test-execution-time-allowance; domyślnie 10 minut, jak
-# w Codemagic i `ios-build`); lokalnie ios/ci/lokalnie.sh ustawia 30 minut (krok 30).
+# Limit pojedynczego testu (-maximum-test-execution-time-allowance), domyślnie 10 minut;
+# lokalnie.sh ustawia 30.
 LIMIT_TESTU="${PROGRAMISTA_LIMIT_TESTU_SEKUNDY:-600}"
 CACHE="${PROGRAMISTA_CACHE:-$HOME/.cache/programista-ios}"
 NARZEDZIA="${PROGRAMISTA_NARZEDZIA:-$HOME/programista-ci}"
@@ -80,7 +79,7 @@ XCODEGEN="$NARZEDZIA/xcodegen/bin/xcodegen"
 WSZYSTKIE_KROKI="wejscia diagnostyka symulator narzedzia python projekt budowanie-symulator testy zawartosc-paczki logi-pythona budowanie-urzadzenie ipa podsumowanie"
 KROKI_KLUCZOWE="budowanie-symulator testy budowanie-urzadzenie ipa"
 KROKI_KLUCZOWE_BEZ_TESTOW="budowanie-symulator budowanie-urzadzenie ipa"
-BEZ_TESTOW_OPIS="TESTY: NIE URUCHOMIONO — tryb „sama kompilacja” (testy=pomin): kompilacja aplikacji i kodu testów na symulator, budowanie na urządzenie i IPA."
+BEZ_TESTOW_OPIS="TESTY: NIE URUCHOMIONO — tryb „sama kompilacja” (--bez-testow): kompilacja aplikacji i kodu testów na symulator, budowanie na urządzenie i IPA."
 
 # --- pomocnicze -----------------------------------------------------------------------------
 
@@ -109,8 +108,8 @@ symulator() {
     grep "^$1=" "$STAN/symulator.env" 2>/dev/null | tail -n 1 | cut -d= -f2- || true
 }
 
-# limit <sekundy> <polecenie…> — jak `timeout-minutes` kroku w GitHub Actions: po czasie
-# polecenie dostaje SIGALRM (kod 142). macOS nie ma polecenia `timeout`; perl jest zawsze.
+# limit <sekundy> <polecenie…> — po czasie polecenie dostaje SIGALRM (kod 142).
+# macOS nie ma polecenia `timeout`; perl jest zawsze.
 limit() {
     local sekundy=$1
     shift
@@ -139,10 +138,6 @@ tryb_testow() {
 
 bez_testow() {
     [ "$(tryb_testow)" = "pomin" ]
-}
-
-nazwa_przebiegu() {
-    echo "cm-${BUILD_NUMBER:-lokalny}-$(git rev-parse --short=7 HEAD 2>/dev/null || echo bez-commita)"
 }
 
 liczba_plikow() { # liczba_plikow <katalog> <wzorzec>
@@ -182,21 +177,12 @@ opis_kroku() {
 # --- kroki ----------------------------------------------------------------------------------
 
 krok_wejscia() {
-    local plik="$STAN/wejscia.txt" transkrypty tylko testy wzor='^[A-Za-z0-9_/. -]*$'
-    transkrypty="${PROGRAMISTA_TRANSKRYPTY:-porownaj}"
-    tylko="${PROGRAMISTA_TYLKO_TESTY:-}"
-    testy="${PROGRAMISTA_TESTY:-uruchom}"
-    if [ -f "$plik" ]; then
-        transkrypty=$(sed -n 's/^transkrypty=//p' "$plik" | tail -n 1)
-        tylko=$(sed -n 's/^tylko_testy=//p' "$plik" | tail -n 1)
-        testy=$(sed -n 's/^testy=//p' "$plik" | tail -n 1)
-    fi
-    transkrypty=$(echo "$transkrypty" | tr -d '[:space:]')
-    tylko=$(echo "$tylko" | tr -s ' ' | sed 's/^ //; s/ $//')
-    testy=$(echo "$testy" | tr -d '[:space:]')
+    local transkrypty tylko testy wzor='^[A-Za-z0-9_/. -]*$'
+    transkrypty=$(echo "${PROGRAMISTA_TRANSKRYPTY:-}" | tr -d '[:space:]')
+    tylko=$(echo "${PROGRAMISTA_TYLKO_TESTY:-}" | tr -s ' ' | sed 's/^ //; s/ $//')
+    testy=$(echo "${PROGRAMISTA_TESTY:-}" | tr -d '[:space:]')
     if [ -z "$transkrypty" ]; then transkrypty="porownaj"; fi
     if [ -z "$testy" ]; then testy="uruchom"; fi
-    if [ "$tylko" = "wszystkie" ]; then tylko=""; fi
     case "$transkrypty" in
         porownaj | nagraj) ;;
         *)
@@ -207,7 +193,7 @@ krok_wejscia() {
     case "$testy" in
         uruchom | pomin) ;;
         *)
-            echo "Nieznana wartość wejścia testy: „$testy” (dozwolone: uruchom, pomin)."
+            echo "Nieznany tryb testów: „$testy” (dozwolone: uruchom, pomin)."
             exit 1
             ;;
     esac
@@ -234,7 +220,6 @@ krok_diagnostyka() {
         set +e
         echo "Czas: $(date -u '+%Y-%m-%d %H:%M:%S') UTC"
         echo "Commit: $(git rev-parse HEAD 2> /dev/null) ($(git log -1 --format=%s 2> /dev/null | cut -c1-100))"
-        echo "Przebieg Codemagic: ${CM_BUILD_ID:-brak}, numer ${BUILD_NUMBER:-brak}, workflow ${CM_WORKFLOW_NAME:-brak}, gałąź ${CM_BRANCH:-brak}, start: ${CM_TRIGGER_SOURCE:-brak}"
         sw_vers
         uname -m
         echo "Procesor: $(sysctl -n machdep.cpu.brand_string), rdzenie: $(sysctl -n hw.ncpu), RAM: $(( $(sysctl -n hw.memsize) / 1073741824 )) GB"
@@ -259,9 +244,6 @@ krok_diagnostyka() {
         echo "bash: $BASH_VERSION"
         python3 --version
         git --version
-        echo "--- zmienne Codemagic (tylko nazwy) ---"
-        env | cut -d= -f1 | grep -E '^(CM_|FCI_|CI$|CONTINUOUS_INTEGRATION$|BUILD_NUMBER$|PROJECT_BUILD_NUMBER$)' | sort | tr '\n' ' '
-        echo
         echo "--- cache ($CACHE) ---"
         du -sh "$CACHE"/* 2> /dev/null || echo "brak (pierwszy przebieg albo wygasły cache)"
         true
@@ -293,7 +275,7 @@ krok_symulator() {
 krok_narzedzia() {
     local arch uv_cel uv_sha tmp
     arch=$(uname -m)
-    # Krok 30: Mac z procesorem Apple (arm64) albo Intel (x86_64), każdy z własną sumą SHA-256.
+    # Mac z procesorem Apple (arm64) albo Intel (x86_64), każdy z własną sumą SHA-256.
     case "$arch" in
         arm64)
             uv_cel="aarch64-apple-darwin"
@@ -386,9 +368,6 @@ krok_testy() {
     # Przekazywane przez xcodebuild do procesu testów (prefiks TEST_RUNNER_).
     export TEST_RUNNER_PROGRAMISTA_TRANSKRYPTY="$tryb"
     rm -rf "$WYNIKI_TESTOW"
-    # 100 minut (krok 20; wcześniej 70): po kroku 16b pełny zestaw to około 71 minut (testy
-    # przypomnień około 17 minut), a audyt może powtórzyć ekran (najwyżej 2 razy) po uwadze
-    # nieobjętej wyjątkiem. Limit przebiegu w codemagic.yaml: 120 minut.
     limit "$LIMIT_TESTOW" xcodebuild test-without-building \
         -project "$PROJECT" -scheme Programista \
         -destination "id=$udid" \
@@ -477,7 +456,7 @@ krok_budowanie_urzadzenie() {
 krok_ipa() {
     wymaga budowanie-urzadzenie
     local app="$DERIVED/Build/Products/Release-iphoneos/Programista.app" nazwa bajty
-    nazwa="${PROGRAMISTA_IPA_NAZWA:-Programista-$(nazwa_przebiegu).ipa}"
+    nazwa="${PROGRAMISTA_IPA_NAZWA:-Programista-lokalny-$(git rev-parse --short=7 HEAD 2> /dev/null || echo bez-commita).ipa}"
     case "$nazwa" in
         *.ipa) ;;
         *) nazwa="$nazwa.ipa" ;;
@@ -587,7 +566,6 @@ krok_podsumowanie() {
         set +e
         echo "=== Przebieg ==="
         echo "Commit: $(git rev-parse HEAD 2> /dev/null) ($(git log -1 --format=%s 2> /dev/null | cut -c1-100))"
-        echo "Codemagic: przebieg ${CM_BUILD_ID:-brak}, numer ${BUILD_NUMBER:-brak}, workflow ${CM_WORKFLOW_NAME:-brak}, gałąź ${CM_BRANCH:-brak}"
         echo "Xcode: $(xcodebuild -version 2> /dev/null | tr '\n' ' ')"
         echo "Symulator: $(symulator name), $(symulator runtime)"
         if bez_testow; then
@@ -614,8 +592,7 @@ krok_podsumowanie() {
         grep -hE "PROGRAMISTA-AUDYT-WYNIK" "$test_log" 2> /dev/null
         echo "--- audyt dostępności: uwagi i wyjątki ---"
         # LC_ALL=C: `cut` liczy bajty i może przeciąć polską literę, a `sort` w UTF-8 kończy
-        # się wtedy błędem „Illegal byte sequence” bez wydruku (pierwszy przebieg kroków 8–10:
-        # pusta sekcja mimo uwag).
+        # się wtedy błędem „Illegal byte sequence” bez wydruku (pusta sekcja mimo uwag).
         grep -hE "PROGRAMISTA-AUDYT(-WYJATEK)? " "$test_log" 2> /dev/null | LC_ALL=C cut -c1-900 | LC_ALL=C sort -u
         # Uwagi, które nie wróciły w każdej próbie audytu ekranu (AccessibilityAudit.swift):
         # nie oblewają testu, ale mają być widoczne.

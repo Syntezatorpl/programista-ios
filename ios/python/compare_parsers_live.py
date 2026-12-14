@@ -443,7 +443,7 @@ def problems_with_lxml(data: dict[str, Any]) -> list[str]:
         problems.append("brak próbki (brak stacji albo dni)")
     days = data.get("dni")
     if isinstance(days, list) and days and max(days) < date.today().isoformat():
-        # Np. TV Puls w kroku 3: dni tylko do 2026-02-19, więc ramówka „działa”, ale na dawny dzień.
+        # Dostawca może podawać tylko dawne dni: ramówka „działa”, ale na dzień z przeszłości.
         problems.append(f"dane nieaktualne: brak dni od dziś, ostatni dzień {max(days)}")
     return problems
 

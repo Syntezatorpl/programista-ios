@@ -2,8 +2,7 @@
 
 Stan na 2026-12-11. Od tego dnia kod, uruchamianie, testy i kompilacja aplikacji iOS idą na lokalnym Macu właściciela. Decyzja właściciela z 2026-12-11: „Okazuje się, że nawet na publicznych repo przebiegi w GH Actions są płatne i już mi naliczyły ponad 50usd. (…) Następne działania będą wykonywane na lokalnym Macu: pisanie kodu, uruchomienie, testy i kompilacja.”
 
-- Workflow GitHub `ios-build` jest wyłączony (`gh workflow disable`, 2026-12-11). Nie włączaj go i nie uruchamiaj przebiegów macOS na GitHubie bez decyzji właściciela.
-- Codemagic nie jest używany (`docs/ios/codemagic.md`).
+- Na GitHubie nie ma przebiegów macOS; nie dodawaj ich bez decyzji właściciela.
 - Na GitHubie zostają kontrole Linuksa przy pull requestach i na `main` oraz cotygodniowy `ios-providers-live`. One też zużywają minuty Actions, choć dużo tańsze niż macOS.
 
 ## Wymagania
@@ -24,7 +23,7 @@ Stan na 2026-12-11. Od tego dnia kod, uruchamianie, testy i kompilacja aplikacji
 
 ## Przebiegi
 
-Skrypt `ios/ci/lokalnie.sh` wykonuje po kolei kroki `ios/ci/macos-ci.sh` — te same, które robił workflow `ios-build`: ustawienia, diagnostyka, symulator, narzędzia, Python, projekt Xcode (XcodeGen), budowanie na symulator, testy, zawartość paczki, logi Pythona, budowanie na urządzenie bez podpisu, IPA, podsumowanie.
+Skrypt `ios/ci/lokalnie.sh` wykonuje po kolei kroki `ios/ci/macos-ci.sh`: ustawienia, diagnostyka, symulator, narzędzia, Python, projekt Xcode (XcodeGen), budowanie na symulator, testy, zawartość paczki, logi Pythona, budowanie na urządzenie bez podpisu, IPA, podsumowanie.
 
 - `bash ios/ci/lokalnie.sh` — pełny zestaw testów z porównaniem transkryptów, potem IPA.
 - `bash ios/ci/lokalnie.sh --bez-testow` — sama kompilacja i IPA (poprawka, którą właściciel sprawdza na telefonie; decyzja z 2026-12-10).
@@ -34,6 +33,13 @@ Skrypt `ios/ci/lokalnie.sh` wykonuje po kolei kroki `ios/ci/macos-ci.sh` — te 
 - `bash ios/ci/lokalnie.sh --help` — opis opcji.
 
 Przebieg zawsze zaczyna od czystego stanu (`ios/build/ci-stan`, `ios/build/logs`, `ios/build/artefakty`). Katalog `ios/build/` jest w `.gitignore`.
+
+## Skrypty w `ios/ci`
+
+- `ios/ci/lokalnie.sh` — przebieg: opcje, kolejne kroki, wynik.
+- `ios/ci/macos-ci.sh` — logika kroków; `lokalnie.sh` woła go po jednym kroku na wywołanie, a ustawienia przebiegu przekazuje w zmiennych środowiska (`PROGRAMISTA_TESTY`, `PROGRAMISTA_TYLKO_TESTY`, `PROGRAMISTA_TRANSKRYPTY`, limity czasu). Każdy krok sprawdza wyniki poprzednich i zapisuje swój wynik w `ios/build/ci-stan/`; o wyniku przebiegu decyduje dopiero krok `wynik`, więc podsumowanie powstaje także po błędzie kompilacji albo testów.
+- `ios/ci/xcresult_summary.py` — liczby testów i lista niezaliczonych z pakietu `.xcresult`; działa na systemowym `python3` macOS (3.9).
+- `ios/ci/test_ci.py`, `ios/ci/test-macos-ci.sh` — kontrole skryptów bez Xcode (niżej).
 
 ## Wyniki
 
@@ -49,8 +55,21 @@ Przebieg zawsze zaczyna od czystego stanu (`ios/build/ci-stan`, `ios/build/logs`
 - Pakiet Swift: `swift test` w katalogu `ios/ProgramistaKit` — na Macu działa natywnie, bez Linuksa.
 - Python (rdzeń i most, oba warianty parsera): polecenia jak w `docs/ios/srodowisko-windows.md`, z `uv`. Każda zmiana parsowania musi przechodzić z `lxml` i z obejściem `programista_bridge.lxml_shim`.
 
+## Sprawdzanie zmian w `ios/ci` bez Xcode
+
+- Przy pull requeście ze zmianą w `ios/ci/` kontrola `ios-ci-scripts` na Linuksie (około 1 minuty): shellcheck, testy `ios/ci`, zgodność `xcresult_summary.py` z Pythonem 3.9 i sucha próba kroków `macos-ci.sh`.
+- Lokalnie na Macu:
+
+```bash
+python3 -m unittest discover -s ios/ci -p "test_*.py"
+bash ios/ci/test-macos-ci.sh
+shellcheck ios/ci/*.sh
+```
+
+- Sucha próba działa na kopii skryptów w katalogu tymczasowym, więc niczego nie zmienia w repozytorium. `shellcheck` nie jest częścią macOS (np. `brew install shellcheck`).
+
 ## Kompilacja do testu na telefonie i wydanie
 
 - Plik do testu: IPA z przebiegu na Macu, z wersją i numerem kompilacji ustawionymi w `ios/project.yml` (`docs/ios/wydawanie.md`, „Numeracja”).
-- Przed wydaniem: wydanie wstępne z tym plikiem, żeby właściciel testował dokładnie ten plik, który potem trafi do wydania, np. `gh release create ios-mac-<numer kompilacji> ios/build/<plik>.ipa -R Syntezatorpl/programista-ios --prerelease --target <pełny commit> --title "Programista iOS — kompilacja testowa (ios-mac-<numer>)" --notes "…"`. Opis zawiera commit, z którego zbudowano plik, i wynik testów na symulatorze. Tag `ios-mac-*` nie uruchamia żadnego workflow. Tagów `ios-build-*` nie twórz, bo uruchamiają wyłączony `ios-build` po ponownym włączeniu.
+- Przed wydaniem: wydanie wstępne z tym plikiem, żeby właściciel testował dokładnie ten plik, który potem trafi do wydania, np. `gh release create ios-mac-<numer kompilacji> ios/build/<plik>.ipa -R Syntezatorpl/programista-ios --prerelease --target <pełny commit> --title "Programista iOS — kompilacja testowa (ios-mac-<numer>)" --notes "…"`. Opis zawiera commit, z którego zbudowano plik, i wynik testów na symulatorze. Tag `ios-mac-*` nie uruchamia żadnego workflow.
 - Wydanie `ios-v<wersja>`: procedura `docs/ios/wydawanie.md`, z `ZRODLO` równym tagowi wydania wstępnego `ios-mac-<numer>`.

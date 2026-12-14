@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Przebieg na lokalnym Macu (od 2026-12-11): wszystkie kroki ios/ci/macos-ci.sh po kolei,
-# tak jak robił to workflow GitHub `ios-build` — symulator, testy z audytem dostępności
-# i transkryptami, budowanie na urządzenie bez podpisu, plik IPA. Opis: docs/ios/mac-lokalnie.md.
+# Przebieg na Macu: wszystkie kroki ios/ci/macos-ci.sh po kolei — symulator, testy z audytem
+# dostępności i transkryptami, budowanie na urządzenie bez podpisu, plik IPA.
+# Opis: docs/ios/mac-lokalnie.md.
 #
 #   bash ios/ci/lokalnie.sh [opcje]
 #
@@ -67,7 +67,7 @@ case "$limit_min" in
         ;;
 esac
 
-# Stan poprzedniego przebiegu (wyniki kroków, plik wejść, logi) nie może wpłynąć na nowy.
+# Stan poprzedniego przebiegu (wyniki kroków, logi, artefakty) nie może wpłynąć na nowy.
 rm -rf ios/build/ci-stan ios/build/logs ios/build/artefakty
 
 export PROGRAMISTA_TESTY="$testy"
@@ -75,8 +75,6 @@ export PROGRAMISTA_TYLKO_TESTY="$tylko"
 export PROGRAMISTA_TRANSKRYPTY="$transkrypty"
 export PROGRAMISTA_LIMIT_TESTOW_SEKUNDY=$((limit_min * 60))
 export PROGRAMISTA_LIMIT_TESTU_SEKUNDY=1800
-PROGRAMISTA_IPA_NAZWA="${PROGRAMISTA_IPA_NAZWA:-Programista-lokalny-$(git rev-parse --short=7 HEAD).ipa}"
-export PROGRAMISTA_IPA_NAZWA
 
 start=$(date +%s)
 for krok in wejscia diagnostyka symulator narzedzia python projekt budowanie-symulator testy \

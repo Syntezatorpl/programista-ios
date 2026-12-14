@@ -1,4 +1,4 @@
-"""Synchronizacja portu z repozytorium autora wersji desktop (krok 14).
+"""Synchronizacja portu z repozytorium autora wersji desktop.
 
 Podpolecenia:
 
@@ -7,7 +7,7 @@ Podpolecenia:
   klasy, funkcji albo metody rdzenia używanej przez most (`src/programista_bridge/`);
 - `guard` — strażnik zasady „nie edytujemy plików autora”: każdy plik z drzewa
   punktu synchronizacji musi być w sprawdzanym commicie identyczny z wersją autora,
-  a nowe pliki mogą leżeć tylko w katalogach portu. Wyjątek (krok 23): pliki autora
+  a nowe pliki mogą leżeć tylko w katalogach portu. Wyjątek: pliki autora
   z listy `port_additions` (np. `LICENSE`), do których port tylko dopisuje linie —
   każda linia autora zostaje na miejscu i w tej samej kolejności;
 - `bridge-usage` — lista klas, funkcji i metod rdzenia, z których korzysta most
