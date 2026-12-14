@@ -104,7 +104,8 @@ for required in ("python/lib/python3.13/os.py", "app/programista_bridge/bridge.p
                  "app_packages/certifi/cacert.pem"):
     if not (bundle / required).is_file():
         errors.append(f"brak {required}")
-for forbidden in ("app/tvguide_app/gui", "app/programista_bridge/pytest_plugin.py"):
+for forbidden in ("app/tvguide_app/gui", "app/programista_bridge/pytest_plugin.py",
+                  "app/programista_bridge/__main__.py"):
     if (bundle / forbidden).exists():
         errors.append(f"niepotrzebny {forbidden}")
 leftovers = [str(p.relative_to(bundle)) for p in bundle.rglob("*.so")]
@@ -114,7 +115,7 @@ names = [f.stem for f in frameworks]
 for module in ("_ssl", "_sqlite3", "zlib", "pyexpat", "_hashlib"):
     if module not in names:
         errors.append(f"brak frameworka {module}")
-# Odchudzenie (krok 6): bez testów CPythona i modułów testowych.
+# Odchudzenie: bez testów CPythona i modułów testowych.
 stdlib = bundle / "python" / "lib" / "python3.13"
 if (stdlib / "test").exists():
     errors.append("w paczce zostały testy CPythona (python/lib/python3.13/test)")
@@ -171,7 +172,7 @@ run_c() {
   mkdir -p "$CHECKS/work-c"
   find -L "$RES/app" "$RES/app_packages" -name __pycache__ -prune -exec rm -rf {} +
   "$CHECKS/glue-driver" "$RES" "$CHECKS/work-c"
-  # Kod bajtowy trafił do katalogu cache, a nie obok źródeł aplikacji (krok 6).
+  # Kod bajtowy trafił do katalogu cache, a nie obok źródeł aplikacji.
   local pyc in_resources
   pyc=$(find "$CHECKS/work-c/pycache" -name '*.pyc' | wc -l)
   in_resources=$(find -L "$RES/app" "$RES/app_packages" -name '*.pyc' | wc -l)

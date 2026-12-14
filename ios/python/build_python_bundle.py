@@ -9,7 +9,7 @@ Polecenia (uruchamiać z katalogu głównego repozytorium):
   potrzebuje krok budowania `ios/scripts/install-python-in-app.sh`.
 - `assemble` — buduje `ios/build/python-app/`:
   - `app/` — rdzeń `tvguide_app` (tylko `__init__.py` i `core/`, bez zmian)
-    i most `programista_bridge` (bez wtyczki pytest),
+    i most `programista_bridge` (bez wtyczki pytest i narzędzia wiersza poleceń),
   - `app_packages/` — zależności z `requirements-runtime.lock.txt`, wyłącznie
     koła czysto pythonowe, z weryfikacją sum,
   - `manifest.json` — wersje i rozmiary.
@@ -57,7 +57,9 @@ SKIP_DIR_NAMES = {"__pycache__"}
 SKIP_SUFFIXES = (".pyc", ".pyo")
 
 # Kod aplikacji kopiowany z src/: (katalog źródłowy, czy rekurencyjnie, wykluczenia).
-BRIDGE_EXCLUDES = {"pytest_plugin.py"}
+# Bez wtyczki pytest i narzędzia wiersza poleceń (`python -m programista_bridge`): aplikacja
+# woła tylko `bridge.call`.
+BRIDGE_EXCLUDES = {"pytest_plugin.py", "__main__.py"}
 
 
 @dataclass(frozen=True)

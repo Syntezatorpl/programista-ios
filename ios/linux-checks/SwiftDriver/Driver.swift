@@ -1,4 +1,4 @@
-// Kontrola na Linuksie przed przebiegiem macOS (krok 6): ten sam kod mostu aplikacji
+// Kontrola na Linuksie przed przebiegiem macOS: ten sam kod mostu aplikacji
 // (ios/Programista/Bridge/*.swift) skompilowany w trybie Swift 6 razem z ProgramistaKit
 // i warstwą C (ProgramistaPython.c), uruchomiony:
 // - na atrapie silnika (FakeEngine): błąd startu, mapowanie błędów warstwy C, brak

@@ -3,7 +3,7 @@
 Uruchamia most tak, jak zrobi to aplikacja iOS: interpreter izolowany
 (bez site-packages systemu), na ścieżce tylko biblioteka standardowa,
 `app/`, a `app_packages/` dodane przez `site.addsitedir`. Dzięki temu wykrywa
-brakujące zależności w paczce aplikacji, zanim zapłacimy za przebieg macOS.
+brakujące zależności w paczce aplikacji przed budowaniem aplikacji na macOS.
 
 Wywołuje tę samą sekwencję co test na symulatorze, z prawdziwą siecią:
 ping, init, selftest_cache, selftest_https, list_sources/list_days dla radia,
