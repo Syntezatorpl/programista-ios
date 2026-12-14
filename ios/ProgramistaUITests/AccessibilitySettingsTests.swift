@@ -34,17 +34,17 @@ final class AccessibilitySettingsTests: XCTestCase {
         session.screenshot("tv-wg-kanalow-\(suffix)")
         session.audit("tv-wg-kanalow-\(suffix)")
 
-        session.scrollAndTap("stacja:teleman/TVP-1", "stacja TVP 1")
-        session.wait(session.element("dzien:2026-12-08"), "dzień dzisiejszy")
+        session.scrollAndTap(Row.tvp1, "stacja TVP 1")
+        session.wait(session.element(Row.today), "dzień dzisiejszy")
         session.screenshot("tv-stacja-dni-\(suffix)")
         session.audit("tv-stacja-dni-\(suffix)")
 
-        session.tap("dzien:2026-12-08", "dzień dzisiejszy")
-        session.wait(session.element("program:06:00|Kawa czy herbata?|0"), "pierwszy program")
+        session.tap(Row.today, "dzień dzisiejszy")
+        session.wait(session.element(Row.kawa), "pierwszy program")
         session.screenshot("tv-programy-\(suffix)")
         session.audit("tv-programy-\(suffix)")
 
-        session.scrollAndTap("program:06:00|Kawa czy herbata?|0", "pierwszy program")
+        session.scrollAndTap(Row.kawa, "pierwszy program")
         session.wait(session.element("detailsHeader"), "nagłówek szczegółów")
         session.screenshot("tv-szczegoly-\(suffix)")
         let text = session.scrollTo("detailsText", "opis programu")
@@ -52,7 +52,7 @@ final class AccessibilitySettingsTests: XCTestCase {
         session.screenshot("tv-szczegoly-opis-\(suffix)")
         session.audit("tv-szczegoly-\(suffix)")
 
-        // Krok 9: zakładka udogodnień — filtry, wybór widoku i lista stacji.
+        // Zakładka udogodnień — filtry, wybór widoku i lista stacji.
         session.selectTab("Programy TV z udogodnieniami", index: 1)
         session.scrollTo("stacja:tvp/tvp1", "stacja TVP 1 z udogodnieniami")
         session.screenshot("udogodnienia-wg-kanalow-\(suffix)")

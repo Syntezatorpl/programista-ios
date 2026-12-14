@@ -1,6 +1,6 @@
 import XCTest
 
-/// Zakładka „Programy TV z udogodnieniami” na atrapie (krok 9): filtry, oba widoki,
+/// Zakładka „Programy TV z udogodnieniami” na atrapie: filtry, oba widoki,
 /// wszystkie poziomy nawigacji, analiza udogodnień z postępem i przerwaniem, odświeżenie
 /// (nowa analiza). Dla każdego ekranu: transkrypt dostępności i audyt. Ekran główny przy
 /// największym Dynamic Type i w trybie ciemnym sprawdza `AccessibilitySettingsTests`,
@@ -26,17 +26,17 @@ final class AccessibilityTabScreensTests: XCTestCase {
         session.checkScreen("udogodnienia-wg-kanalow")
 
         session.tap("stacja:tvp/tvp1", "stacja TVP 1")
-        session.wait(session.element("dzien:2026-12-08"), "dzień dzisiejszy TVP 1")
+        session.wait(session.element(Row.today), "dzień dzisiejszy TVP 1")
         session.checkScreen("udogodnienia-stacja-dni")
 
-        session.tap("dzien:2026-12-08", "dzień dzisiejszy")
-        let program = session.element("program:19:30|Wiadomości|0")
+        session.tap(Row.today, "dzień dzisiejszy")
+        let program = session.element(Row.wiadomosci)
         session.wait(program, "program z udogodnieniami")
         // Udogodnienia pełnymi słowami w etykiecie wiersza.
         session.waitForLabel(program, "label == %@", "19:30, Wiadomości, program, napisy, język migowy")
         session.checkScreen("udogodnienia-programy")
 
-        session.tap("program:19:30|Wiadomości|0", "program z udogodnieniami")
+        session.tap(Row.wiadomosci, "program z udogodnieniami")
         let text = session.element("detailsText")
         session.wait(text, "opis programu")
         session.waitForLabel(text, "label CONTAINS %@", "Magazyn poranny")
@@ -53,13 +53,13 @@ final class AccessibilityTabScreensTests: XCTestCase {
         session.scrollTo("dzien:2026-12-11", "ostatni dzień z udogodnieniami")
         session.checkScreen("udogodnienia-wg-dni")
 
-        session.tap("dzien:2026-12-08", "dzień dzisiejszy")
+        session.tap(Row.today, "dzień dzisiejszy")
         session.wait(session.element("stacja:tvp/tvp2"), "TVP 2 w dniu")
         // Bez pola „Filtr stacji” — desktop nie ma go w tej zakładce.
         XCTAssertFalse(session.app.searchFields.firstMatch.exists, "pole filtru stacji w zakładce udogodnień")
         session.checkScreen("udogodnienia-dzien-stacje")
         session.tap("stacja:tvp/tvp1", "TVP 1 w dniu")
-        session.wait(session.element("program:19:30|Wiadomości|0"), "programy TVP 1 z widoku wg dni")
+        session.wait(session.element(Row.wiadomosci), "programy TVP 1 z widoku wg dni")
     }
 
     @MainActor
@@ -78,11 +78,7 @@ final class AccessibilityTabScreensTests: XCTestCase {
         session.checkTranscript("udogodnienia-po-analizie")
 
         for command in ["Odśwież", "Wymuś odświeżenie"] {
-            session.tap("moreMenu", "menu Więcej")
-            let item = session.button(command)
-            if session.wait(item, "polecenie „\(command)”") {
-                item.tap()
-            }
+            session.openFromMenu(command)
             session.wait(tvp1, "stacje po poleceniu „\(command)”")
         }
     }

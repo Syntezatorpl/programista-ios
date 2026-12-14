@@ -1,28 +1,26 @@
 import XCTest
 
-/// Krok 16b: przypomnienia o emisji (`docs/ios/powiadomienia.md`, 11.2) na atrapie: centrum
-/// powiadomień w pamięci (`PROGRAMISTA_UI_POWIADOMIENIA`), „teraz” 2026-12-08 19:00 — „Kawa
-/// czy herbata?” (06:00–19:30) jest emitowana, „Wiadomości” (19:30) i „Pogoda” (20:05) są
-/// przed emisją. Każda opcja ma test, że działa wybraną drogą (krok 21, wariant
-/// `menu-i-akcja-przy-voiceover`: przy VoiceOver menu kontekstowe i akcje nazwane, bez VoiceOver
-/// przesunięcie i menu kontekstowe), oraz akcje na elemencie wiersza (`akcje-wiersza`, jak
-/// `RowActionsAndViewMenuTests`; przy VoiceOver — dokładnie akcje nazwane w kolejności menu,
-/// bo samo menu kontekstowe nie daje na iPhonie pozycji na pokrętle). Jeden test z prawdziwym
-/// oknem zgody systemu.
+/// Przypomnienia o emisji (`docs/ios/powiadomienia.md`) na atrapie: centrum powiadomień
+/// w pamięci (`PROGRAMISTA_UI_POWIADOMIENIA`), „teraz” 2026-12-08 19:00 (`Row`). Każda opcja ma
+/// test, że działa swoją drogą (`RowActionWays`: przy VoiceOver menu kontekstowe i akcje nazwane,
+/// bez VoiceOver przesunięcie i menu kontekstowe), oraz akcje na elemencie wiersza
+/// (`assertRowActions`; przy VoiceOver — dokładnie akcje nazwane w kolejności menu, bo samo menu
+/// kontekstowe nie daje na iPhonie pozycji na pokrętle). Jeden test z prawdziwym oknem zgody
+/// systemu.
 final class RemindersScreensTests: XCTestCase {
     override func setUp() {
         super.setUp()
         continueAfterFailure = true
     }
 
-    private let wiadomosci = AppSession.wiadomosciRow
+    private let wiadomosci = Row.wiadomosci
     private let wiadomosciLabel = "19:30, Wiadomości, magazyn informacyjny"
     private let withReminder = ", z przypomnieniem"
 
     // MARK: - Opcje na wierszu
 
-    /// Jak przy VoiceOver (krok 21): obie opcje jako akcje nazwane, każda dokładnie raz na
-    /// elemencie wiersza, w kolejności menu; „Przypomnij 15 minut przed” akcją nazwaną (pokrętło
+    /// Jak przy VoiceOver: obie opcje jako akcje nazwane, każda dokładnie raz na elemencie
+    /// wiersza, w kolejności menu; „Przypomnij 15 minut przed” akcją nazwaną (pokrętło
     /// „Czynności”) prosi o zgodę (pierwsze przypomnienie), ustawia przypomnienie, zmienia
     /// etykietę i plan; „Usuń przypomnienie” z menu kontekstowego — odwrotnie.
     @MainActor
@@ -32,14 +30,9 @@ final class RemindersScreensTests: XCTestCase {
         session.openTvPrograms()
         let row = session.element(wiadomosci)
 
-        let quick = session.assertRowActions("telewizja jak z VoiceOver", row: wiadomosci,
-                                             expected: ["Przypomnij 15 minut przed", "Wybierz czas przypomnienia…"])
-        let choose = session.printRowActions("telewizja jak z VoiceOver", row: wiadomosci, action: "Wybierz czas przypomnienia…")
-        let onAir = session.printRowActions("program trwa", row: AppSession.kawaRow, action: "Przypomnij 15 minut przed")
-        XCTAssertEqual(quick?.runtime, 1, "„Przypomnij 15 minut przed” na elemencie wiersza")
-        XCTAssertEqual(choose?.runtime, 1, "„Wybierz czas przypomnienia…” na elemencie wiersza")
-        XCTAssertEqual(onAir?.runtime, 0, "program, który trwa — bez opcji")
-        XCTAssertEqual(onAir?.allOnElement, 0, "program, który trwa — bez żadnej akcji")
+        session.assertRowActions("telewizja jak z VoiceOver", row: wiadomosci,
+                                 expected: ["Przypomnij 15 minut przed", "Wybierz czas przypomnienia…"])
+        session.assertRowActions("program trwa", row: Row.kawa, expected: [])
 
         XCTAssertTrue(session.performCustomAction("Przypomnij 15 minut przed", on: "19:30, Wiadomości"))
         session.waitForLabel(row, "label == %@", wiadomosciLabel + withReminder)
@@ -50,11 +43,8 @@ final class RemindersScreensTests: XCTestCase {
                       "plan: \(plan.notifications)")
         session.checkScreen("przypomnienia-tv-programy")
 
-        let remove = session.assertRowActions("z przypomnieniem", row: wiadomosci,
-                                              expected: ["Usuń przypomnienie", "Edytuj przypomnienie…"])
-        let edit = session.printRowActions("z przypomnieniem", row: wiadomosci, action: "Edytuj przypomnienie…")
-        XCTAssertEqual(remove?.runtime, 1)
-        XCTAssertEqual(edit?.runtime, 1)
+        session.assertRowActions("z przypomnieniem", row: wiadomosci,
+                                 expected: ["Usuń przypomnienie", "Edytuj przypomnienie…"])
         // Menu kontekstowe nadal działa obok akcji nazwanych.
         XCTAssertTrue(session.performContextMenuAction("Usuń przypomnienie", on: wiadomosci, "Wiadomości (menu kontekstowe)"))
         session.waitForLabel(row, "label == %@", wiadomosciLabel)
@@ -70,17 +60,15 @@ final class RemindersScreensTests: XCTestCase {
         session.openTvPrograms()
         let row = session.element(wiadomosci)
 
-        let quick = session.printRowActions("telewizja bez VoiceOver", row: wiadomosci, action: "Przypomnij 15 minut przed")
-        let choose = session.printRowActions("telewizja bez VoiceOver", row: wiadomosci, action: "Wybierz czas przypomnienia…")
-        print("PROGRAMISTA-AKCJE-WYNIK przypomnienia bez VoiceOver: szybka \(quick?.runtime ?? -1) (oczekiwane 1, z przesunięcia), arkusz \(choose?.runtime ?? -1) (oczekiwane 0, menu kontekstowe)")
-        XCTAssertEqual(quick?.runtime, 1, "przesunięcie daje jedną akcję na elemencie wiersza")
-        XCTAssertEqual(choose?.runtime, 0, "menu kontekstowe w symulatorze nie daje akcji")
+        // Bez VoiceOver jedyna akcja elementu wiersza pochodzi z przycisku przesunięcia;
+        // menu kontekstowe w symulatorze akcji nie daje.
+        session.assertRowActions("telewizja bez VoiceOver", row: wiadomosci, expected: ["Przypomnij 15 minut przed"])
 
         XCTAssertTrue(session.performSwipeAction("Przypomnij 15 minut przed", on: wiadomosci, "Wiadomości (przesunięcie)"))
         session.waitForLabel(row, "label == %@", wiadomosciLabel + withReminder)
 
         // Menu kontekstowe z przypomnieniem: „Usuń przypomnienie” i „Edytuj przypomnienie…”.
-        row.press(forDuration: 1.2)
+        session.openContextMenu(on: row)
         let removeItem = session.button("Usuń przypomnienie")
         if session.wait(removeItem, "menu kontekstowe: Usuń przypomnienie", timeout: 8) {
             XCTAssertTrue(session.button("Edytuj przypomnienie…").exists, "menu kontekstowe: Edytuj przypomnienie…")
@@ -89,7 +77,7 @@ final class RemindersScreensTests: XCTestCase {
         session.waitForLabel(row, "label == %@", wiadomosciLabel)
 
         // Menu kontekstowe bez przypomnienia: obie opcje; arkusz i „Anuluj”.
-        row.press(forDuration: 1.2)
+        session.openContextMenu(on: row)
         let chooseItem = session.button("Wybierz czas przypomnienia…")
         if session.wait(chooseItem, "menu kontekstowe: Wybierz czas przypomnienia…", timeout: 8) {
             XCTAssertTrue(session.button("Przypomnij 15 minut przed").exists, "menu kontekstowe: Przypomnij 15 minut przed")
@@ -103,7 +91,7 @@ final class RemindersScreensTests: XCTestCase {
         XCTAssertEqual(session.reminderPlan("po anulowaniu").notifications.count, 0)
 
         // Program, który trwa: bez menu kontekstowego.
-        session.element(AppSession.kawaRow).press(forDuration: 1.2)
+        session.openContextMenu(on: session.element(Row.kawa))
         XCTAssertFalse(session.button("Przypomnij 15 minut przed").waitForExistence(timeout: 3), "program trwa — bez opcji w menu")
     }
 
@@ -188,7 +176,7 @@ final class RemindersScreensTests: XCTestCase {
         session.waitForLabel(state, "label == %@", "Bez przypomnienia.")
 
         session.goBack()
-        session.tap(AppSession.kawaRow, "program Kawa czy herbata?")
+        session.tap(Row.kawa, "program Kawa czy herbata?")
         session.wait(state, "sekcja „Przypomnienie” programu, który trwa")
         session.waitForLabel(state, "label == %@", "Przypomnienie niedostępne: program jest emitowany teraz.")
         XCTAssertFalse(session.element("reminderOption-quickAdd").exists, "program trwa — bez przycisków")
@@ -201,7 +189,7 @@ final class RemindersScreensTests: XCTestCase {
     func test05_nowTvUpcomingOnlyAndCategoryView() {
         let session = AppSession.reminders(notifications: "zgoda", likeVoiceOver: true)
         session.launch()
-        session.wait(session.element("stacja:teleman/TVP-1"), "stacja TVP 1")
+        session.wait(session.element(Row.tvp1), "stacja TVP 1")
         session.tap("nowTvLink", "Teraz w TV")
         session.wait(session.element("teraz:naglowek-teraz"), "nagłówek Teraz")
         let film = session.element(withIdentifierPrefix: "teraz:", labelContaining: "Film na dobranoc")
@@ -209,19 +197,18 @@ final class RemindersScreensTests: XCTestCase {
         session.wait(film, "Film na dobranoc w sekcji Za chwilę")
         session.assertRowActions("teraz w tv — za chwilę", row: film.identifier,
                                  expected: ["Przypomnij 15 minut przed", "Wybierz czas przypomnienia…"])
-        let currentCount = session.printRowActions("teraz w tv — teraz", row: current.identifier, action: "Przypomnij 15 minut przed")
-        XCTAssertEqual(currentCount?.allOnElement, 0, "„Teraz” — bez opcji")
+        session.assertRowActions("teraz w tv — teraz", row: current.identifier, expected: [])
         XCTAssertTrue(session.performCustomAction("Przypomnij 15 minut przed", on: "od 20:05 do 21:40, TVP 2, Film na dobranoc"))
         session.waitForLabel(film, "label == %@", "od 20:05 do 21:40, TVP 2, Film na dobranoc" + withReminder)
         session.checkScreen("przypomnienia-teraz-w-tv")
         session.goBack()
 
         // Widok „wg kategorii”: Popularne → TVP 1 → dziś → „Wiadomości”.
-        session.wait(session.element("stacja:teleman/TVP-1"), "powrót do Telewizji")
+        session.wait(session.element(Row.tvp1), "powrót do Telewizji")
         session.chooseViewMode("wg kategorii")
         session.tap("kategoria:popularne", "kategoria Popularne")
-        session.tap("stacja:teleman/TVP-1", "TVP 1 w kategorii")
-        session.tap("dzien:2026-12-08", "dzień dzisiejszy w kategorii")
+        session.tap(Row.tvp1, "TVP 1 w kategorii")
+        session.tap(Row.today, "dzień dzisiejszy w kategorii")
         let row = session.element(wiadomosci)
         session.wait(row, "Wiadomości w kategorii")
         session.assertRowActions("kategoria Popularne", row: wiadomosci,
@@ -237,7 +224,7 @@ final class RemindersScreensTests: XCTestCase {
         session.launch()
         session.searchFor("wiadomości")
         session.scrollAndTap("wynik:tv/teleman/TVP-1", "TVP 1 (Telewizja)")
-        session.tap("dzien:2026-12-08", "dzień z wynikami")
+        session.tap(Row.today, "dzień z wynikami")
         let row = session.element(wiadomosci)
         session.wait(row, "wynik Wiadomości")
         session.assertRowActions("wyniki wyszukiwania", row: wiadomosci,
@@ -255,7 +242,7 @@ final class RemindersScreensTests: XCTestCase {
     func test07_remindersListRoutesAndRemoval() {
         let session = AppSession.reminders(notifications: "zgoda", likeVoiceOver: true, sample: true)
         session.launch()
-        session.wait(session.element("stacja:teleman/TVP-1"), "stacja TVP 1")
+        session.wait(session.element(Row.tvp1), "stacja TVP 1")
         session.openReminders()
         let wiadomosciRow = session.element("przypomnienie:19:30 Wiadomości")
         let pogodaRow = session.element("przypomnienie:20:05 Pogoda")
@@ -305,7 +292,7 @@ final class RemindersScreensTests: XCTestCase {
         // Zgoda: stan, suwak (jeden ruch — jedna pozycja), odstępy, podsumowanie, wartość wiersza.
         let session = AppSession.reminders(notifications: "zgoda")
         session.launch()
-        session.wait(session.element("stacja:teleman/TVP-1"), "stacja TVP 1")
+        session.wait(session.element(Row.tvp1), "stacja TVP 1")
         session.openReminders()
         session.tap("notificationSettingsRow", "Ustawienia powiadomień")
         let status = session.element("notificationStatus")
@@ -317,8 +304,7 @@ final class RemindersScreensTests: XCTestCase {
         session.checkScreen("przypomnienia-ustawienia")
 
         session.adjustLikeVoiceOver("leadSlider", up: true)
-        // Przebieg 26: wartość była już „30 minut…”, ale migawka XCUITest tego ekranu trwała
-        // ponad 10 s (długa lista) — dłuższe czekanie.
+        // Migawka XCUITest tego ekranu (długa lista) trwa ponad 10 s — dłuższe czekanie.
         session.waitForValue(slider, "30 minut przed emisją", timeout: 25)
         let summary = session.scrollTo("timingSummary", "podsumowanie")
         session.waitForLabel(summary, "label == %@", "Jedno przypomnienie 30 minut przed emisją.")
@@ -331,7 +317,7 @@ final class RemindersScreensTests: XCTestCase {
         // Odmowa: stan i „Otwórz Ustawienia”.
         let denied = AppSession.reminders(notifications: "odmowa")
         denied.launch()
-        denied.wait(denied.element("stacja:teleman/TVP-1"), "stacja TVP 1 (odmowa)")
+        denied.wait(denied.element(Row.tvp1), "stacja TVP 1 (odmowa)")
         denied.openReminders()
         denied.waitForLabel(denied.element("notificationSettingsRow"), "value == %@", "powiadomienia wyłączone")
         denied.tap("notificationSettingsRow", "Ustawienia powiadomień (odmowa)")
@@ -344,7 +330,7 @@ final class RemindersScreensTests: XCTestCase {
         // Brak decyzji: „Zezwól na powiadomienia” → włączone.
         let undecided = AppSession.reminders(notifications: "brak-decyzji")
         undecided.launch()
-        undecided.wait(undecided.element("stacja:teleman/TVP-1"), "stacja TVP 1 (brak decyzji)")
+        undecided.wait(undecided.element(Row.tvp1), "stacja TVP 1 (brak decyzji)")
         undecided.openReminders()
         undecided.tap("notificationSettingsRow", "Ustawienia powiadomień (brak decyzji)")
         let undecidedStatus = undecided.element("notificationStatus")
@@ -367,8 +353,8 @@ final class RemindersScreensTests: XCTestCase {
             alert.buttons["Nie teraz"].tap()
         }
         session.waitForLabel(session.element(wiadomosci), "label == %@", wiadomosciLabel + withReminder)
-        XCTAssertTrue(session.performContextMenuAction("Przypomnij 15 minut przed", on: AppSession.pogodaRow, "Pogoda (menu kontekstowe)"))
-        session.waitForLabel(session.element(AppSession.pogodaRow), "label == %@", "20:05, Pogoda, magazyn informacyjny" + withReminder)
+        XCTAssertTrue(session.performContextMenuAction("Przypomnij 15 minut przed", on: Row.pogoda, "Pogoda (menu kontekstowe)"))
+        session.waitForLabel(session.element(Row.pogoda), "label == %@", "20:05, Pogoda, magazyn informacyjny" + withReminder)
         XCTAssertFalse(session.app.alerts.firstMatch.waitForExistence(timeout: 2), "okno tylko za pierwszym razem")
         let lines = session.transcriptLines("przypomnienia-odmowa-ogloszenia", containing: ["Powiadomienia są wyłączone w Ustawieniach."])
         XCTAssertFalse(lines.isEmpty, "ogłoszenie przy drugim przypomnieniu")
@@ -423,7 +409,7 @@ final class RemindersScreensTests: XCTestCase {
     /// Prawdziwe centrum powiadomień (`system`): pierwsze przypomnienie wywołuje okno systemu
     /// (SpringBoard); po „Pozwól” stan „Powiadomienia: włączone”. Wymaga stanu „nie zapytano”
     /// (`XCUIProtectedResource` nie ma pozycji dla powiadomień): `macos-ci.sh` przed testami
-    /// usuwa aplikację z symulatora, co kasuje jej zgodę — ten sam symulator służy wszystkim
+    /// usuwa aplikację z symulatorów, co kasuje jej zgodę — te same symulatory służą wszystkim
     /// przebiegom. Chwile powiadomień atrapy (2026-12-08) są w przeszłości względem zegara
     /// symulatora — liczba oczekujących żądań trafia tylko do logu (prawdziwe żądania sprawdza
     /// `RemindersSystemTests`).
@@ -438,8 +424,8 @@ final class RemindersScreensTests: XCTestCase {
         let plan = session.reminderPlan("system po zgodzie")
         XCTAssertEqual(plan.authorization, "authorized")
 
-        // Próba limitu i adaptera na prawdziwym centrum (6.2): 70 żądań — zostaje najwyżej 64
-        // najwcześniejszych; żądanie z planu pakietu przez adapter z odczytem skrótu.
+        // Próba limitu i adaptera na prawdziwym centrum: 70 żądań — zostaje najwyżej 64;
+        // żądanie z planu pakietu przez adapter z odczytem skrótu.
         let probe = session.send(["rodzaj": "proba-powiadomien"]) ?? "brak odpowiedzi"
         print("PROGRAMISTA-POWIADOMIENIA próba w aplikacji: \(probe)")
         let fields = Dictionary(uniqueKeysWithValues: probe.split(separator: " ").compactMap { part -> (String, String)? in
@@ -450,10 +436,9 @@ final class RemindersScreensTests: XCTestCase {
         XCTAssertEqual(fields["nieudane"], "0", "dodanie 70 żądań")
         XCTAssertGreaterThan(pendingCount, 0, "oczekujące po zgodzie")
         XCTAssertLessThanOrEqual(pendingCount, 64, "system zachowuje najwyżej 64 oczekujące")
-        // Przebieg 26 (iOS 26.5): zostało 64 — numery 7–70, czyli system odrzucił 6 dodanych
-        // jako pierwsze (i najwcześniej przypadających), odwrotnie niż opis `UILocalNotification`.
-        // Plan pakietu nie przekracza 61 (60 + strażnik), więc nadmiar nie powstaje; kolejność
-        // tylko w logu.
+        // Na iOS 26.5 zostają numery 7–70: system odrzuca dodane jako pierwsze (i najwcześniej
+        // przypadające), odwrotnie niż opis `UILocalNotification`. Plan pakietu nie przekracza
+        // 61 (60 + strażnik), więc nadmiar nie powstaje; kolejność tylko w logu.
         print("PROGRAMISTA-POWIADOMIENIA limit: zostały numery \(fields["pierwszy"] ?? "?")–\(fields["ostatni"] ?? "?") z 70")
         XCTAssertEqual(fields["adapter"], "proba", "adapter: żądanie z planu i jego skrót w oczekujących")
         session.goBack()
@@ -461,5 +446,69 @@ final class RemindersScreensTests: XCTestCase {
         session.openReminders()
         session.tap("notificationSettingsRow", "Ustawienia powiadomień (system)")
         session.waitForLabel(session.element("notificationStatus"), "label == %@", "Powiadomienia: włączone")
+    }
+
+    // MARK: - Menu kontekstowe, arkusz i „Odstęp”
+
+    /// Jak przy VoiceOver: menu kontekstowe w kolejności opcji, arkusz edycji otwarty z menu
+    /// kontekstowego zamyka „Zapisz” i wiersz zostaje (fokus po zamknięciu arkusza sprawdzają
+    /// testy pakietu — w symulatorze bez VoiceOver go nie widać); „Odstęp” w arkuszu jako
+    /// `ChoiceMenu` — linia transkryptu „…, przycisk z menu” (jak „Widok”), wybór z menu.
+    @MainActor
+    func test12_contextMenuSheetAndIntervalMenu() {
+        let session = AppSession.reminders(notifications: "zgoda", likeVoiceOver: true)
+        session.launch()
+        session.openTvPrograms()
+        let row = session.element(wiadomosci)
+        session.assertRowActions("przypomnienia jak z VoiceOver", row: wiadomosci,
+                                 expected: ["Przypomnij 15 minut przed", "Wybierz czas przypomnienia…"])
+
+        // Kolejność pozycji menu jak kolejność akcji nazwanych.
+        session.openContextMenu(on: row)
+        let quick = session.button("Przypomnij 15 minut przed")
+        let choose = session.button("Wybierz czas przypomnienia…")
+        if session.wait(quick, "menu kontekstowe: Przypomnij 15 minut przed", timeout: 8) {
+            XCTAssertTrue(choose.exists, "menu kontekstowe: Wybierz czas przypomnienia…")
+            XCTAssertLessThan(quick.frame.minY, choose.frame.minY, "„Przypomnij 15 minut przed” przed „Wybierz czas przypomnienia…”")
+            quick.tap()
+        }
+        session.waitForLabel(row, "label == %@", wiadomosciLabel + withReminder)
+        session.assertRowActions("przypomnienie ustawione jak z VoiceOver", row: wiadomosci,
+                                 expected: ["Usuń przypomnienie", "Edytuj przypomnienie…"])
+
+        // Menu z przypomnieniem: „Usuń przypomnienie”, „Edytuj przypomnienie…” → arkusz.
+        session.openContextMenu(on: row)
+        let remove = session.button("Usuń przypomnienie")
+        let edit = session.button("Edytuj przypomnienie…")
+        if session.wait(edit, "menu kontekstowe: Edytuj przypomnienie…", timeout: 8) {
+            XCTAssertTrue(remove.exists)
+            XCTAssertLessThan(remove.frame.minY, edit.frame.minY, "„Usuń przypomnienie” przed „Edytuj przypomnienie…”")
+            edit.tap()
+        }
+        let header = session.element("reminderSheetHeader")
+        guard session.wait(header, "arkusz edycji z menu kontekstowego") else { return }
+
+        session.toggleSwitch("repeatToggle", "Przypominaj w odstępach co")
+        let interval = session.element("intervalPicker")
+        guard session.wait(interval, "„Odstęp”") else { return }
+        let line = session.transcriptLines("arkusz-odstep", containing: ["Odstęp"])
+        print("PROGRAMISTA-ODSTEP arkusz: \(line)")
+        XCTAssertTrue(line.contains { $0.contains("Odstęp, 5 minut — przycisk z menu") }, "„Odstęp” jak „Widok”: \(line)")
+        interval.tap()
+        let tenMinutes = session.button("10 minut")
+        if session.wait(tenMinutes, "pozycja „10 minut”") {
+            tenMinutes.tap()
+        }
+        session.waitForLabel(interval, "label == %@", "Odstęp, 10 minut")
+        session.waitForLabel(session.element("reminderSummary"), "label BEGINSWITH %@", "Przypomnienia o 19:15")
+        session.scrollAndTap("reminderConfirm", "Zapisz")
+        session.waitUntilGone(header, "arkusz po „Zapisz”")
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "wiersz programu po zamknięciu arkusza")
+        let announcement = session.transcriptLines("arkusz-po-zapisie", containing: ["Edytowano przypomnienie"])
+        XCTAssertFalse(announcement.isEmpty, "ogłoszenie po „Zapisz”")
+
+        XCTAssertTrue(session.performContextMenuAction("Usuń przypomnienie", on: wiadomosci, "Wiadomości (menu kontekstowe)"))
+        session.waitForLabel(row, "label == %@", wiadomosciLabel)
+        XCTAssertEqual(session.reminderPlan("arkusz po usunięciu").notifications.count, 0)
     }
 }

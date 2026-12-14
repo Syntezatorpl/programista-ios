@@ -1,47 +1,22 @@
 import XCTest
 
-/// Pomocnicze kroki testów interfejsu przypomnień (krok 16b).
+/// Przypomnienia o emisji: sesja z centrum powiadomień atrapy, plan powiadomień, reakcje
+/// na powiadomienia i okno zgody systemu.
 extension AppSession {
-    /// Wiersze programów TVP 1 z dnia przykładów (2026-12-08); w atrapie „teraz” to 19:00.
-    nonisolated static let kawaRow = "program:06:00|Kawa czy herbata?|0"
-    nonisolated static let wiadomosciRow = "program:19:30|Wiadomości|0"
-    nonisolated static let pogodaRow = "program:20:05|Pogoda|0"
-
     /// Sesja przypomnień: centrum powiadomień atrapy w danym stanie zgody
     /// (`PROGRAMISTA_UI_POWIADOMIENIA`: `zgoda`, `odmowa`, `brak-decyzji`, `brak-decyzji-odmowa`,
-    /// `system`), opcjonalnie zachowanie jak przy VoiceOver (krok 21: menu kontekstowe i opcje
-    /// jako akcje nazwane, bez przesunięcia)
-    /// i przykładowe przypomnienia (`PROGRAMISTA_UI_PRZYPOMNIENIA=przyklad`).
+    /// `system`), opcjonalnie zachowanie jak przy VoiceOver i przykładowe przypomnienia
+    /// (`PROGRAMISTA_UI_PRZYPOMNIENIA=przyklad`).
     static func reminders(
         tab: String = "telewizja", notifications: String = "zgoda", likeVoiceOver: Bool = false,
         sample: Bool = false, dark: Bool = false, largestText: Bool = false
     ) -> AppSession {
-        let session = AppSession(tab: tab, dark: dark, largestText: largestText)
+        let session = AppSession(tab: tab, dark: dark, largestText: largestText, likeVoiceOver: likeVoiceOver)
         session.app.launchEnvironment["PROGRAMISTA_UI_POWIADOMIENIA"] = notifications
-        if likeVoiceOver {
-            session.app.launchEnvironment["PROGRAMISTA_UI_JAK_VOICEOVER"] = "1"
-        }
         if sample {
             session.app.launchEnvironment["PROGRAMISTA_UI_PRZYPOMNIENIA"] = "przyklad"
         }
         return session
-    }
-
-    /// Telewizja → TVP 1 → dziś: lista programów.
-    func openTvPrograms(file: StaticString = #filePath, line: UInt = #line) {
-        tap("stacja:teleman/TVP-1", "stacja TVP 1", file: file, line: line)
-        tap("dzien:2026-12-08", "dzień dzisiejszy TVP 1", file: file, line: line)
-        wait(element(Self.wiadomosciRow), "program Wiadomości", file: file, line: line)
-    }
-
-    /// Menu „Więcej” → „Przypomnienia”.
-    func openReminders(file: StaticString = #filePath, line: UInt = #line) {
-        tap("moreMenu", "menu Więcej", file: file, line: line)
-        let item = button("Przypomnienia")
-        if wait(item, "pozycja „Przypomnienia” w menu Więcej", file: file, line: line) {
-            item.tap()
-        }
-        wait(element("notificationSettingsRow"), "wiersz „Ustawienia powiadomień”", file: file, line: line)
     }
 
     /// Plan powiadomień z aplikacji (zlecenie `plan-powiadomien`): linie powiadomień, stan zgody.
@@ -75,27 +50,6 @@ extension AppSession {
             return false
         }
         return true
-    }
-
-    /// Ruch jednym palcem w górę (`up`) albo w dół na elemencie, jak VoiceOver (zlecenie
-    /// `dostosuj` — `accessibilityIncrement` w aplikacji; XCUITest na iOS nie ma `increment()`).
-    func adjustLikeVoiceOver(_ identifier: String, up: Bool, file: StaticString = #filePath, line: UInt = #line) {
-        guard let result = send(["rodzaj": "dostosuj", "element": identifier, "akcja": up ? "plus" : "minus"]) else {
-            XCTFail("Brak odpowiedzi aplikacji na dostosowanie „\(identifier)”", file: file, line: line)
-            return
-        }
-        print("PROGRAMISTA-DOSTOSUJ \(result)")
-        if !result.hasPrefix("WYKONANO") {
-            XCTFail(result, file: file, line: line)
-        }
-    }
-
-    /// Element o identyfikatorze zaczynającym się od `prefix` i etykiecie zawierającej `text`
-    /// (wiersze „Teraz w TV” mają w identyfikatorze stację z pakietu).
-    func element(withIdentifierPrefix prefix: String, labelContaining text: String) -> XCUIElement {
-        app.descendants(matching: .any)
-            .matching(NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", prefix, text))
-            .firstMatch
     }
 
     /// Okno systemu (SpringBoard) z prośbą o zgodę na powiadomienia: „Pozwól” — po nazwie

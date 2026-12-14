@@ -2,8 +2,12 @@ import XCTest
 
 /// Wyjątek od automatycznego audytu dostępności. Każdy musi mieć uzasadnienie
 /// (CLAUDE.md, „Weryfikacja bez Maca”); wypisywany jest w logu przebiegu
-/// (`PROGRAMISTA-AUDYT-WYJATEK`) i opisany w `docs/ios/interfejs.md`.
+/// (`PROGRAMISTA-AUDYT-WYJATEK id=[…]`) i opisany w `docs/ios/interfejs.md`. Podsumowanie
+/// przebiegu liczy użycia każdego identyfikatora — wyjątek, który nie działa w kolejnych
+/// pełnych przebiegach, można usunąć.
 struct AuditException {
+    /// Identyfikator w logu: grupa i etykieta albo krótki opis.
+    let id: String
     /// Gdzie leży element, którego dotyczy uwaga.
     enum Region {
         /// Dowolne miejsce.
@@ -11,9 +15,8 @@ struct AuditException {
         /// Systemowy pasek nawigacji (tytuł, przyciski, pole wyszukiwania).
         case navigationBar
         /// Element zachodzi na pływający pasek zakładek (iOS 26) albo leży do 40 pt nad nim
-        /// (dolna strefa systemowego wygaszania treści; do wspólnej weryfikacji kroków 8–10:
-        /// 24 pt — zrzut `udogodnienia-analiza-ciemny` pokazuje wygaszanie już około 40 pt
-        /// nad paskiem).
+        /// (dolna strefa systemowego wygaszania treści; zrzut `udogodnienia-analiza-ciemny`
+        /// pokazuje wygaszanie około 40 pt nad paskiem).
         case overTabBar
         /// Element pod paskiem nawigacji (przewinięty pod niego) albo do 24 pt poniżej
         /// jego dolnej krawędzi (górna strefa wygaszania treści).
@@ -68,44 +71,50 @@ struct AuditBars {
     let topEdge: CGFloat?
 }
 
-/// Lista wyjątków od audytu. Kroki 8–10 dopisują swoje wyjątki w osobnych plikach
+/// Lista wyjątków od audytu. Wyjątki ekranów jednej funkcji są w osobnych plikach
 /// (`AuditExceptions+<Funkcja>.swift`, `extension AuditExceptions { static let … }`)
-/// i dołączają je do `all` — patrz docs/ios/interfejs.md.
+/// i dołączone do `all` — patrz docs/ios/interfejs.md.
 enum AuditExceptions {
     static let shell: [AuditException] = [
         AuditException(
+            id: "pasek-zakladek: kontrast",
             type: .contrast, region: .overTabBar,
             reason: "Wiersz przykryty pływającym paskiem zakładek iOS 26 albo leżący tuż nad nim, w dolnej strefie systemowego wygaszania treści (scroll edge effect): audyt mierzy kontrast tekstu na tle rozmycia. Ten sam wiersz wyżej na ekranie nie jest zgłaszany; VoiceOver przewija listę tak, żeby czytany wiersz był widoczny."
         ),
         AuditException(
+            id: "pasek-zakladek: kontrast bez elementu",
             type: .contrast, region: .noElement,
             reason: "Uwaga o kontraście bez wskazanego elementu: pojawia się tylko na ekranach, których lista sięga pod pływający pasek zakładek (długie listy Telewizji, AX5), i dotyczy tekstu przykrytego rozmyciem paska, którego audyt nie umie przypisać do elementu. Uwagi o kontraście elementów aplikacji zawsze mają wskazany element i nie są tym wyjątkiem objęte."
         ),
         AuditException(
+            id: "pod-paskiem-nawigacji: kontrast",
             type: .contrast, region: .belowNavigationBar,
             reason: "Element przewinięty pod pasek nawigacji albo leżący tuż pod nim, w górnej strefie systemowego wygaszania treści iOS 26 (scroll edge effect): audyt mierzy kontrast na tle przejścia. Ten sam nagłówek w środku ekranu (np. „Stacje” na ekranie Telewizji) audyt przechodzi bez uwag."
         ),
         AuditException(
+            id: "pasek-nawigacji: kontrast",
             type: .contrast, region: .navigationBar,
             reason: "Przyciski i tytuł systemowego paska nawigacji (Liquid Glass): kolor tekstu dobiera iOS do treści przewijanej pod paskiem; aplikacja nie ustawia ich koloru."
         ),
         AuditException(
+            id: "pasek-nawigacji: Dynamic Type",
             type: .dynamicType, region: .navigationBar,
             reason: "Systemowy pasek nawigacji (tytuł, przyciski „Odśwież” i „Więcej”) nie powiększa tekstu z Dynamic Type; przy dużym tekście iOS pokazuje element w powiększeniu (Large Content Viewer) po przytrzymaniu palca. VoiceOver czyta pełne nazwy. Te same polecenia są w menu „Więcej” i w treści ekranu (pociągnięcie w dół)."
         ),
         AuditException(
+            id: "pasek-nawigacji: obcięty tytuł",
             type: .textClipped, region: .navigationBar,
             reason: "Tytuł w systemowym pasku nawigacji iOS skraca przy dużym tekście; VoiceOver czyta tytuł w całości, a przytrzymanie palca pokazuje go w powiększeniu (Large Content Viewer)."
         ),
         AuditException(
-            type: .dynamicType, region: .anywhere, screens: ["tv-blad-listy"], elementLabel: "Spróbuj ponownie",
-            reason: "Ten sam przycisk (`RetryButton`, tekst z czcionką systemową) na ekranie błędu listy programów, wyżej na ekranie, przechodzi audyt Dynamic Type bez uwag (przebiegi 3 i 4). Tutaj leży nisko, więc przy powiększaniu tekstu przez audyt wchodzi pod pływający pasek zakładek i nie da się go zmierzyć w całości. Przy największym tekście lista przewija się normalnie."
-        ),
-        AuditException(
+            id: "pasek-nawigacji: Wymaż tekst",
             type: .hitRegion, region: .navigationBar, elementLabel: "Wymaż tekst",
             reason: "Systemowy przycisk czyszczenia pola wyszukiwania (UISearchTextField); jego rozmiar ustala iOS. Filtr można też wyczyścić przyciskiem zamknięcia wyszukiwania albo klawiszem usuwania."
         ),
-    ]
+    ] + nearTabBar(
+        "tv-blad-listy", "Spróbuj ponownie", screens: ["tv-blad-listy"], types: [.dynamicType],
+        reason: "Ten sam przycisk (`RetryButton`, tekst z czcionką systemową) na ekranie błędu listy programów, wyżej na ekranie, przechodzi audyt Dynamic Type bez uwag. Tutaj leży nisko, więc przy powiększaniu tekstu przez audyt wchodzi pod pływający pasek zakładek i nie da się go zmierzyć w całości. Przy największym tekście lista przewija się normalnie."
+    )
 
     static var all: [AuditException] {
         shell
@@ -125,10 +134,13 @@ enum AuditExceptions {
 /// w każdej próbie. Pozostałe są wypisywane jako `PROGRAMISTA-AUDYT-NIEPOWTARZALNA`
 /// i liczone w `PROGRAMISTA-AUDYT-WYNIK` (`niepowtarzalne=`), żeby było je widać.
 ///
-/// Powód (wspólna weryfikacja kroków 8–10, decyzja koordynatora): na maszynach Codemagic
-/// uwagi Dynamic Type „partially unsupported” pojawiały się losowo, w każdym przebiegu na
-/// innych elementach, które w innych audytach tego samego przebiegu przechodziły (krok 15).
+/// Powód: uwagi Dynamic Type „partially unsupported” pojawiają się losowo, w każdym przebiegu
+/// na innych elementach, które w innych audytach tego samego przebiegu przechodzą.
 /// Nie ma wyjątków zbiorczych dla ekranów `-ax5`/`-ciemny` ani dla całego rodzaju uwag.
+///
+/// Rodzaje uwag zależą od wariantu ekranu (`types`): wariant ciemny różni się od jasnego tylko
+/// kolorami, więc sprawdza tylko kontrast; wariant z największym tekstem — wszystko poza
+/// kontrastem (kolory te same co w zwykłym rozmiarze). Zwykły wariant sprawdza wszystko.
 @MainActor
 enum AccessibilityAudit {
     /// Najwięcej powtórzeń audytu ekranu (razem najwyżej 3 próby).
@@ -136,7 +148,16 @@ enum AccessibilityAudit {
     /// Najdłuższe czekanie na ustabilizowanie ekranu przed powtórzeniem audytu.
     static let settleTimeout: TimeInterval = 8
 
-    static func run(app: XCUIApplication, screen: String, file: StaticString, line: UInt) {
+    /// Rodzaje uwag audytu dla wariantu ekranu.
+    static func types(dark: Bool, largestText: Bool) -> XCUIAccessibilityAuditType {
+        if dark { return .contrast }
+        if largestText { return XCUIAccessibilityAuditType.all.subtracting(.contrast) }
+        return .all
+    }
+
+    static func run(
+        app: XCUIApplication, screen: String, types: XCUIAccessibilityAuditType, file: StaticString, line: UInt
+    ) {
         var findings: [String: AuditFinding] = [:]
         var order: [String] = []
         var repeating: Set<String>?
@@ -146,7 +167,9 @@ enum AccessibilityAudit {
             if attempt > 1 {
                 waitForStableScreen(app, screen: screen)
             }
-            guard let result = perform(app: app, screen: screen, logExceptions: attempt == 1, file: file, line: line) else {
+            guard let result = perform(
+                app: app, screen: screen, types: types, logExceptions: attempt == 1, file: file, line: line
+            ) else {
                 break
             }
             attempts = attempt
@@ -184,16 +207,16 @@ enum AccessibilityAudit {
     /// Jedna próba audytu. Wszystkie uwagi są obsłużone tutaj (procedura zwraca `true`),
     /// a o błędzie testu decyduje `run` po porównaniu prób. `nil` — audyt się nie wykonał.
     private static func perform(
-        app: XCUIApplication, screen: String, logExceptions: Bool, file: StaticString, line: UInt
+        app: XCUIApplication, screen: String, types: XCUIAccessibilityAuditType, logExceptions: Bool,
+        file: StaticString, line: UInt
     ) -> AuditAttempt? {
         let bars = currentBars(app)
         let collector = AuditCollector()
         do {
-            try app.performAccessibilityAudit { issue in
-                // Krok 11: element uwagi odczytany raz, jedną migawką. Wcześniej każda
-                // właściwość (`label`, `frame`, `elementType`) szukała elementu od nowa,
-                // a element, którego nie ma w drzewie XCUITest, za każdym razem z dwiema
-                // powtórkami (około 2 s) — razem kilka minut pełnego przebiegu.
+            try app.performAccessibilityAudit(for: types) { issue in
+                // Element uwagi odczytany raz, jedną migawką: każda właściwość (`label`,
+                // `frame`, `elementType`) osobno szuka elementu od nowa, a element, którego nie
+                // ma w drzewie XCUITest, za każdym razem z dwiema powtórkami (około 2 s).
                 let snapshot = issue.element.flatMap { try? $0.snapshot() }
                 let label = snapshot?.label
                 let frame = snapshot?.frame
@@ -208,7 +231,7 @@ enum AccessibilityAudit {
                 }) {
                     collector.excused += 1
                     if logExceptions {
-                        print("PROGRAMISTA-AUDYT-WYJATEK \(summary) | uzasadnienie: \(exception.reason)")
+                        print("PROGRAMISTA-AUDYT-WYJATEK id=[\(exception.id)] \(summary) | uzasadnienie: \(exception.reason)")
                     }
                     return true
                 }
@@ -224,9 +247,9 @@ enum AccessibilityAudit {
         return AuditAttempt(keys: collector.keys, summaries: collector.summaries, excused: collector.excused)
     }
 
-    /// Krok 11, diagnostyka uwag Dynamic Type i obciętego tekstu: odstęp dolnej krawędzi
-    /// elementu od pływającego paska zakładek (ujemny — element pod paskiem). Dane do
-    /// sprawdzenia, czy uwagi zależą od położenia elementu (`docs/ios/interfejs.md`).
+    /// Dla uwag Dynamic Type i obciętego tekstu: odstęp dolnej krawędzi elementu od pływającego
+    /// paska zakładek (ujemny — element pod paskiem). Uwagi zależą od położenia elementu
+    /// (`AuditExceptions.systemTextStyleReason`).
     nonisolated private static func position(of frame: CGRect?, type: XCUIAccessibilityAuditType, bars: AuditBars) -> String {
         guard type == .dynamicType || type == .textClipped, let frame, !bars.tabBar.isNull else { return "" }
         return " do-paska-zakladek=\(Int(bars.tabBar.minY - frame.maxY))"
@@ -268,8 +291,7 @@ enum AccessibilityAudit {
     }
 
     /// Drzewo elementów z ramami i etykietami, bez adresów obiektów (`0x…`): te są nowe
-    /// w każdym zrzucie drzewa, więc bez ich usunięcia ekran nigdy nie był „stabilny”
-    /// (przebiegi 1–3 wspólnej weryfikacji: każda powtórka czekała pełne 8 s).
+    /// w każdym zrzucie drzewa, więc bez ich usunięcia ekran nigdy nie byłby „stabilny”.
     private static func layoutSnapshot(_ app: XCUIApplication) -> String {
         app.debugDescription.replacingOccurrences(of: "0x[0-9a-fA-F]+", with: "", options: .regularExpression)
     }

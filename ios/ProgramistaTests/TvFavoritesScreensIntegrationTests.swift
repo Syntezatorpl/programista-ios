@@ -3,23 +3,19 @@ import ProgramistaKit
 import XCTest
 @testable import Programista
 
-/// Krok 8: Ulubione, „Teraz w TV” i widok „wg kategorii” na prawdziwym moście — te same
-/// modele, które rysuje interfejs (`FavoritesModel`, `FavoriteDayStationsModel`,
-/// `NowTvModel`, `CategoryScreensModel`). Błędy serwisów nie wywracają testu (`Live`),
-/// błędy aplikacji — tak.
-///
-/// Nazwa klasy zaczyna się od „Tv…”, a nie jak plik od „Favorites…”: XCTest wykonuje klasy
-/// w kolejności nazw, a ta ma iść po `PythonBackendIntegrationTests` (start Pythona, pobranie
-/// paczek dostawców) i `ScheduleScreensIntegrationTests`. W `--tylko-testy` skryptu
-/// `ios/ci/lokalnie.sh`: `ProgramistaTests/TvFavoritesScreensIntegrationTests`.
+/// Ulubione, „Teraz w TV” i widok „wg kategorii” na prawdziwym moście — te same modele, które
+/// rysuje interfejs (`FavoritesModel`, `FavoriteDayStationsModel`, `NowTvModel`,
+/// `CategoryScreensModel`). Błędy serwisów nie wywracają testu (`Live`), błędy aplikacji — tak.
 final class TvFavoritesScreensIntegrationTests: XCTestCase {
-    override func setUp() {
-        super.setUp()
+    override func setUp() async throws {
+        try await super.setUp()
         continueAfterFailure = true
+        try await TestBackend.prepare()
     }
 
-    /// Zakładka Ulubione: dodanie stacji w Telewizji, stacja z prefiksem „TV: ” w sekcji (wiersz od kroku 17 bez prefiksu)
-    /// Telewizja, dni i programy ulubionej, widok „wg dni”, usunięcie z ogłoszeniem.
+    /// Zakładka Ulubione: dodanie stacji w Telewizji, stacja z prefiksem „TV: ” w sekcji
+    /// Telewizja (wiersz bez prefiksu), dni i programy ulubionej, widok „wg dni”, usunięcie
+    /// z ogłoszeniem.
     @MainActor
     func test40_favoritesTabAddBrowseRemove() async throws {
         let announcer = RecordingAnnouncer()
@@ -55,7 +51,7 @@ final class TvFavoritesScreensIntegrationTests: XCTestCase {
         let favorite = try XCTUnwrap(favorites.displayedStations.first { $0.name == name }, "„\(name)” na liście ulubionych")
         let section = try XCTUnwrap(favorites.sections.first { $0.rows.contains { $0.station.id == favorite.id } })
         XCTAssertEqual(section.title, "Telewizja")
-        XCTAssertEqual(section.rows.first { $0.station.id == favorite.id }?.name, station.name, "wiersz bez prefiksu rodzaju (krok 17)")
+        XCTAssertEqual(section.rows.first { $0.station.id == favorite.id }?.name, station.name, "wiersz bez prefiksu rodzaju")
         XCTAssertEqual(FavoriteRows.focusID(favorite), "ulubiona:tv/\(station.providerId)/\(station.sourceId)")
         TestLog.note("EKRAN", "ulubione: \(favorites.sections.map { "\($0.title): \($0.rows.map(\.accessibilityLabel))" })")
 
@@ -94,11 +90,9 @@ final class TvFavoritesScreensIntegrationTests: XCTestCase {
         announcer.removeAll()
         await favorites.remove(favorite)
         XCTAssertFalse(favorites.displayedStations.contains { $0.id == favorite.id }, "usunięta z listy")
-        // Krok 20 (decyzja właściciela): ogłoszenie w zakładce Ulubione bez prefiksu rodzaju —
-        // „Usunięto z ulubionych: TVP 1”, nie „…: TV: TVP 1” (`FavoriteRows.displayName`,
-        // komentarz przy `remove` w ScheduleBrowserModel.swift). Krok 26: oczekiwanie dopasowane
-        // po pierwszym pełnym przebiegu na GitHubie (przebieg 48690973501).
-        XCTAssertEqual(announcer.texts.first, "Usunięto z ulubionych: \(station.name)", "ogłoszenie bez prefiksu „TV: ” (krok 20)")
+        // Ogłoszenie w zakładce Ulubione bez prefiksu rodzaju — „Usunięto z ulubionych: TVP 1”,
+        // nie „…: TV: TVP 1” (`FavoriteRows.displayName`).
+        XCTAssertEqual(announcer.texts.first, "Usunięto z ulubionych: \(station.name)", "ogłoszenie bez prefiksu „TV: ”")
         let list = try await TestBackend.shared.favoritesList()
         XCTAssertFalse(list.favorites.contains { $0.kind == .tv && $0.stationID == station.id }, "usunięta w moście")
     }

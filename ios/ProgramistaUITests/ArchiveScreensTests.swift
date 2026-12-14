@@ -1,9 +1,8 @@
 import XCTest
 
-/// Programy archiwalne na atrapie (krok 10): lata → miesiące → dni → stacje → programy →
-/// szczegóły, otwierane z menu „Więcej”. Dla każdego ekranu transkrypt dostępności
-/// i audyt; ekrany kluczowe także przy największym Dynamic Type i w trybie ciemnym
-/// (zrzuty w artefakcie `zrzuty/`). Dane z przykładowych odpowiedzi: lata 1996 i 1995,
+/// Programy archiwalne na atrapie: lata → miesiące → dni → stacje → programy → szczegóły,
+/// otwierane z menu „Więcej”. Dla każdego ekranu transkrypt dostępności i audyt; ekrany
+/// kluczowe także przy największym Dynamic Type i w trybie ciemnym (zrzuty w `logs/zrzuty/`). Dane z przykładowych odpowiedzi: lata 1996 i 1995,
 /// marzec 1995, 1 marca 1995, TVP 1.
 final class ArchiveScreensTests: XCTestCase {
     override func setUp() {
@@ -15,7 +14,7 @@ final class ArchiveScreensTests: XCTestCase {
     func test01_yearsDownToDetails() {
         let session = AppSession(tab: "telewizja")
         session.launch()
-        openArchive(session)
+        session.openArchive()
         session.checkScreen("archiwum-lata")
 
         session.tap("rok:1995", "rok 1995")
@@ -65,7 +64,7 @@ final class ArchiveScreensTests: XCTestCase {
     @MainActor
     private func walkKeyScreens(_ session: AppSession, suffix: String) {
         session.launch()
-        openArchive(session)
+        session.openArchive()
         session.screenshot("archiwum-lata-\(suffix)")
         session.audit("archiwum-lata-\(suffix)")
 
@@ -76,19 +75,5 @@ final class ArchiveScreensTests: XCTestCase {
         session.scrollTo("program:16:00|Teleranek|0", "pierwszy program archiwalny")
         session.screenshot("archiwum-programy-\(suffix)")
         session.audit("archiwum-programy-\(suffix)")
-    }
-
-    /// Telewizja → menu „Więcej” → „Programy archiwalne” → lata.
-    @MainActor
-    private func openArchive(_ session: AppSession) {
-        // Przy największym tekście wiersz TVP 1 leży za ekranem (lista leniwa).
-        session.scrollTo("stacja:teleman/TVP-1", "stacja TVP 1")
-        session.tap("moreMenu", "menu Więcej")
-        let item = session.button("Programy archiwalne")
-        if session.wait(item, "pozycja Programy archiwalne") {
-            item.tap()
-        }
-        session.wait(session.element("archiveHint"), "podpowiedź archiwum")
-        session.scrollTo("rok:1996", "rok 1996")
     }
 }

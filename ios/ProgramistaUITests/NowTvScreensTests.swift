@@ -1,6 +1,6 @@
 import XCTest
 
-/// „Teraz w TV” na atrapie (krok 8): sekcje „Teraz” i „Za chwilę” z nagłówkami z liczbą
+/// „Teraz w TV” na atrapie: sekcje „Teraz” i „Za chwilę” z nagłówkami z liczbą
 /// programów, licznik z mostu, wejście w szczegóły, odświeżanie przyciskiem i pociągnięciem.
 /// Dla każdego ekranu transkrypt i audyt; ekran listy także przy największym Dynamic Type
 /// i w trybie ciemnym.
@@ -8,7 +8,7 @@ import XCTest
 /// Nie ma tu stanu błędu i pustej listy: atrapa ma warianty tylko dla list stacji i dni
 /// (`UITestScenario`, plik wspólny). Teksty i logikę tych stanów sprawdzają testy pakietu
 /// (`TelevisionInterfaceTests`), a widok używa tych samych elementów co błąd listy
-/// programów z kroku 7 (`errorText`, `retryButton`).
+/// programów (`errorText`, `retryButton`).
 final class NowTvScreensTests: XCTestCase {
     static let wiadomosci = "teraz:teleman/TVP-1|19:30|Wiadomości|0"
 
@@ -21,7 +21,7 @@ final class NowTvScreensTests: XCTestCase {
     func test01_sectionsAndDetails() {
         let session = AppSession(tab: "telewizja")
         session.launch()
-        session.wait(session.element("stacja:teleman/TVP-1"), "stacja TVP 1")
+        session.wait(session.element(Row.tvp1), "stacja TVP 1")
         session.tap("nowTvLink", "Teraz w TV")
         session.wait(session.element("teraz:naglowek-teraz"), "nagłówek Teraz")
         session.wait(session.element(Self.wiadomosci), "Wiadomości w TVP 1")
