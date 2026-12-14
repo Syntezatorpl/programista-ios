@@ -1,7 +1,7 @@
 import XCTest
 
-/// Przełącznik „Pokaż tylko programy na żywo” przy kanałach sportowych (nazwa ze słowem
-/// „sport” albo stacja z kategorii Sport) — na ekranie dni kanału i na liście programów,
+/// Przełącznik „Pokaż tylko programy na żywo” przy kanałach sportowych (stacje z kategorii
+/// Sport, reguła w `LiveSportChannels`) — na ekranie dni kanału i na liście programów,
 /// z głównej listy Telewizji, z listy zawężonej „Filtrem stacji” i z wyników wyszukiwania.
 /// Atrapa: lista transmisji `live_sport.json` (TVP Sport: 2026-12-08 18:00 i 2026-12-09 20:45,
 /// Polsat Sport: 2026-12-08 17:30), wyniki „mistrzów” — `search--sport.json` (TVP Sport: dziś
@@ -19,7 +19,7 @@ final class SportChannelScreensTests: XCTestCase {
         session.launch()
         session.wait(session.element(Row.tvp1), "stacja TVP 1")
 
-        // Kanał bez „sport” w nazwie: bez przełącznika.
+        // Kanał spoza kategorii Sport: bez przełącznika.
         session.tap(Row.tvp1, "TVP 1")
         session.wait(session.element(Row.today), "dni TVP 1")
         session.expectNoLiveToggle("dni TVP 1")
@@ -94,7 +94,7 @@ final class SportChannelScreensTests: XCTestCase {
         session.launch()
         session.searchFor("mistrzów")
 
-        // Stacja bez „sport” w nazwie: bez przełącznika.
+        // Stacja spoza kategorii Sport: bez przełącznika.
         session.scrollAndTap("wynik:tv/teleman/Polsat", "Polsat w wynikach")
         session.wait(session.element("dzien:2026-12-09"), "dzień z wynikami Polsatu")
         session.expectNoLiveToggle("dni wyników Polsatu")

@@ -3,8 +3,8 @@ import SwiftUI
 
 /// „wg kanałów”, drugi poziom: dni stacji (`days_for_source`).
 ///
-/// Przy kanale sportowym (Telewizja i telewizyjne stacje Ulubionych ze słowem
-/// „sport” w nazwie) nad dniami przełącznik „Pokaż tylko programy na żywo” — gdy działa,
+/// Przy kanale sportowym (stacja Telewizji albo telewizyjna stacja Ulubionych z kategorii
+/// Sport, reguła w `LiveSportChannels`) nad dniami przełącznik „Pokaż tylko programy na żywo” — gdy działa,
 /// lista to dni z transmisjami na żywo kanału, a bez nich komunikat zamiast pustej listy.
 struct StationDaysScreen: View {
     @State private var model: StationDaysModel

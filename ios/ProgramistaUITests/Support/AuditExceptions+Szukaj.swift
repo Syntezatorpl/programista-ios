@@ -17,7 +17,7 @@ extension AuditExceptions {
         )
         + choiceMenuValue(
             "szukaj", ["wg kanałów", "wg dni"], screens: searchScreens,
-            note: "Wybrany widok wyników „Widok” (zrzuty widok-menu-ax5 i szukaj-wyniki-ax5)."
+            note: "Wybrany widok wyników „Widok” (zrzuty tv-wg-kanalow-ax5 i szukaj-wyniki-ax5)."
         )
         + systemTextStyle(
             "szukaj-bez-sieci", ["TVP 1 (Telewizja)", "TVP 1 (TV z udogodnieniami)", "1 wynik"],

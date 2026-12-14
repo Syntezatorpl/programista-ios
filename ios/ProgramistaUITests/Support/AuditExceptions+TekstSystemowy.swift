@@ -39,13 +39,13 @@ extension AuditExceptions {
 
     /// Druga etykieta wyboru z menu (`ChoiceMenu`: „Widok”, „Odstęp”, „Kategoria”) — wybrana
     /// pozycja obok nazwy wyboru. Oba napisy mają kolor etykiety i nie mają limitu linii; zrzut
-    /// widok-menu-ax5 pokazuje ten składnik w pełnym powiększeniu, zawinięty bez obcięcia.
+    /// tv-wg-kanalow-ax5 pokazuje ten składnik w pełnym powiększeniu, zawinięty bez obcięcia.
     static func choiceMenuValue(
         _ group: String, _ labels: [String], screens: [String], note: String
     ) -> [AuditException] {
         systemTextStyle(
             group, labels, screens: screens,
-            note: "Druga etykieta wyboru z menu (`ChoiceMenu`), czyli wybrana pozycja obok nazwy wyboru; ten sam składnik w Telewizji i Ulubionych przechodzi, a zrzut widok-menu-ax5 pokazuje go w pełnym powiększeniu. " + note
+            note: "Druga etykieta wyboru z menu (`ChoiceMenu`), czyli wybrana pozycja obok nazwy wyboru; ten sam składnik w Telewizji i Ulubionych przechodzi, a zrzut tv-wg-kanalow-ax5 pokazuje go w pełnym powiększeniu. " + note
         )
     }
 

@@ -10,7 +10,7 @@ import Testing
 /// (`AnnouncementScheduler.holdForOverlay`, `releaseOverlay`).
 @MainActor
 @Suite("Fokus i ogłoszenia po nakładkach")
-struct OverlayFocusTests {
+struct FocusOverlayTests {
     static let program = "program:19:30|Wiadomości|0"
     static let next = "program:20:05|Pogoda|0"
     static let previous = "program:06:00|Kawa czy herbata?|0"
