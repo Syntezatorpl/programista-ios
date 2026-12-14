@@ -12,19 +12,25 @@ udogodnień (`a11y.py`, wzór: `TvAccessibilityTab`).
 - `RadioTab._on_loaded_sources_days` — radio pokazuje dni od dziś, a gdy nie ma
   żadnego, sam dzień dzisiejszy;
 - `BaseScheduleTab._build_days_by_provider_id` — dni dostępne per dostawca, gdy
-  dostawca ma `list_days_for_provider` (tu sprawdzane tak samo, przez `getattr`);
+  dostawca ma `list_days_for_provider` (tu sprawdzane tak samo, przez `getattr`:
+  `allowed_days`);
 - `TvAccessibilityTab` — listy stacji i dni z indeksu udogodnień i filtrów AD/JM/N,
   ramówka bez pozycji niespełniających filtrów (`a11y_index`).
 """
 
 from __future__ import annotations
 
+import logging
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
+from tvguide_app.core.providers.base import ScheduleProvider
+
 from programista_bridge.codec import str_arg
 from programista_bridge.errors import BAD_ARGS, UNSUPPORTED, BridgeError
+
+_LOG = logging.getLogger("programista.bridge")
 
 
 @dataclass(frozen=True)
@@ -105,3 +111,19 @@ def resolve_kind(args: dict[str, Any], name: str = "kind") -> KindSpec:
     if not spec.supported:
         raise BridgeError(UNSUPPORTED, spec.unsupported_reason)
     return spec
+
+
+def allowed_days(provider: ScheduleProvider, provider_id: str) -> set[date] | None:
+    """Dni dostawcy albo None („wszystkie dni”) — jak `_build_days_by_provider_id`.
+
+    Desktop pyta zawsze z `force_refresh=False`: po `list_days(force_refresh=True)`
+    złożony dostawca ma już świeże dni każdego dostawcy w pamięci.
+    """
+    days_for_provider = getattr(provider, "list_days_for_provider", None)
+    if not callable(days_for_provider):
+        return None
+    try:
+        return set(days_for_provider(provider_id, force_refresh=False))
+    except Exception as e:  # noqa: BLE001 - jak na desktopie: dostawca bez listy dni = wszystkie dni
+        _LOG.warning("list_days_for_provider(%s): %s: %s", provider_id, type(e).__name__, e)
+        return None

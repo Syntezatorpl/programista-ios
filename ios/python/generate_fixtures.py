@@ -2,18 +2,18 @@
 
 Każdy plik to jedno wywołanie mostu: `{"method", "args", "response"}`, gdzie
 `response` jest dokładnie tym, co zwraca `programista_bridge.bridge.call`
-(z poprawkami opisanymi niżej). `MockBackend` w ProgramistaKit (krok 5) podaje je
-zamiast Pythona, a modele Swift dekodują je w testach.
+(z poprawkami opisanymi niżej). `MockBackend` w ProgramistaKit podaje je zamiast
+Pythona, a modele Swift dekodują je w testach.
 
 Odpowiedzi są generowane deterministycznie, bez sieci:
 
 - strony serwisów, paczki dostawców i serwer wyszukiwania są podstawione
-  (atrapy z `tests_ios/fakes.py`), a data „dziś” jest stała: `FIXED_TODAY`;
+  (atrapy z pakietu `tests_ios/fakes`), a data „dziś” jest stała: `FIXED_TODAY`;
 - ścieżki są zamienione na fikcyjny kontener aplikacji iOS (`APP_CONTAINER`);
 - pola zależne od maszyny (wersja systemu, czasy w milisekundach, rozmiary
   plików, ślady stosu, znaczniki czasu w nazwach plików) mają stałe wartości
   przykładowe; dane systemu w `ping` i `diagnostics` są przykładem z iPhone'a SE
-  z kroku 2 (`EXAMPLE_ENV`), nie z komputera, na którym działa generator;
+  (`EXAMPLE_ENV`), nie z komputera, na którym działa generator;
 - identyfikator instalacji i klucz serwera wyszukiwania są fikcyjne.
 
 Uruchomienie (z katalogu głównego repozytorium):
@@ -59,7 +59,7 @@ APP_VERSION = "0.1.0"
 TRACEBACK_PLACEHOLDER = "Traceback (most recent call last):\n  …\n"
 FIXTURE_PACKAGES = ("fixturepack_tv", "fixturepack_radio", "fixturepack_archive", "fixturepack_a11y")
 
-# Środowisko z iPhone'a SE 3. generacji (krok 2).
+# Przykładowe środowisko: iPhone SE 3. generacji.
 EXAMPLE_ENV = {
     "python_version": "3.13.18",
     "python": "3.13.18 (main, …) [Clang …]",
@@ -381,7 +381,7 @@ def _scenario(rec: Recorder, work: Path, mp: pytest.MonkeyPatch) -> None:  # noq
     rec.call("init", dirs, variant="reused", description="Ponowne init z tymi samymi argumentami.")
     rec.call("nie_ma_takiej_metody", expect_ok=False, description="Nieznana metoda.")
     rec.call("list_days", {"kind": "telegazeta"}, expect_ok=False, description="Nieznany rodzaj ramówki.")
-    rec.call("selftest_cache", description="Test własny cache (krok 2).")
+    rec.call("selftest_cache", description="Test własny cache.")
     with mp.context() as m:
         m.setattr(bridge._runtime.cache, "get_json", lambda key: None)  # noqa: SLF001
         rec.call("selftest_cache", expect_ok=False, description="Test własny wykrył niezgodność.")
@@ -391,7 +391,7 @@ def _scenario(rec: Recorder, work: Path, mp: pytest.MonkeyPatch) -> None:  # noq
         import urllib.request
 
         m.setattr(urllib.request, "urlopen", lambda *_a, **_k: _FakeUrlopenResponse(b'{"schema": 1}'))
-        rec.call("selftest_https", description="Test własny HTTPS (krok 2).")
+        rec.call("selftest_https", description="Test własny HTTPS.")
 
     # --- paczki dostawców ----------------------------------------------------------
     broken = FakeRelease(work / "release-broken", version="0.1.46")
@@ -440,9 +440,9 @@ def _scenario(rec: Recorder, work: Path, mp: pytest.MonkeyPatch) -> None:  # noq
     rec.call("days_for_source", {"kind": "tv", "source": tvp1}, variant="tv", description="Dni stacji TV.")
     rec.call("sources_for_day", {"kind": "tv", "day": today.isoformat()}, variant="tv",
              description="Stacje TV w danym dniu.")
-    # Krok 28: wcześniejsze dni (`past_days`, wersja 6).
+    # Wcześniejsze dni (`past_days`).
     rec.call("list_days", {"kind": "tv", "past_days": True}, variant="tv-past",
-             description="Dni TV z minionymi dniami Teleman.pl (krok 28).")
+             description="Dni TV z minionymi dniami Teleman.pl.")
     schedule = rec.call("get_schedule", {"kind": "tv", "source": tvp1, "day": today.isoformat()}, variant="tv",
                         description="Ramówka stacji TV.")
     rec.call("get_details", {"kind": "tv", "item": schedule["items"][0]}, variant="tv",
@@ -483,10 +483,10 @@ def _scenario(rec: Recorder, work: Path, mp: pytest.MonkeyPatch) -> None:  # noq
     rec.call("sources_for_day", {"kind": "radio", "day": date.fromordinal(today.toordinal() + 2).isoformat()},
              variant="radio", description="Stacje radiowe mające dany dzień.")
     rec.call("days_for_source", {"kind": "radio", "source": jedynka, "past_days": True}, variant="radio-past",
-             description="Dni stacji radiowej z minionymi dniami jej dostawcy (krok 28).")
+             description="Dni stacji radiowej z minionymi dniami jej dostawcy.")
     rec.call("sources_for_day",
              {"kind": "radio", "day": date.fromordinal(today.toordinal() - 1).isoformat(), "past_days": True},
-             variant="radio-past", description="Stacje radiowe mające miniony dzień (krok 28).")
+             variant="radio-past", description="Stacje radiowe mające miniony dzień.")
     radio_schedule = rec.call("get_schedule", {"kind": "radio", "source": jedynka, "day": today.isoformat()},
                               variant="radio", description="Ramówka stacji radiowej.")
     rec.call("get_details", {"kind": "radio", "item": radio_schedule["items"][0]}, variant="radio",
@@ -584,7 +584,7 @@ def _scenario(rec: Recorder, work: Path, mp: pytest.MonkeyPatch) -> None:  # noq
         m.setattr(bridge._runtime.search_index, "search", locked)  # noqa: SLF001
         rec.call("search", {"query": "wiadomości"}, expect_ok=False, description="Błąd lokalnej bazy indeksu.")
     rec.call("search_more", {"search_id": "search-99"}, expect_ok=False, description="Wyszukiwanie wygasło.")
-    # Krok 18: wyniki ze stacją sportową (przełącznik „Pokaż tylko programy na żywo” w Szukaj).
+    # Wyniki ze stacją sportową (przełącznik „Pokaż tylko programy na żywo” w Szukaj).
     # Jutro 20:45 w TVP Sport to transmisja z `live_sport`; pozostałe pozycje nie są na tej liście.
     hub.search_error = None
     hub.rows = [
@@ -598,7 +598,7 @@ def _scenario(rec: Recorder, work: Path, mp: pytest.MonkeyPatch) -> None:  # noq
                 "Liga Mistrzów: studio", subtitle="magazyn sportowy"),
     ]
     sport = rec.call("search", {"query": "mistrzów"}, variant="sport",
-                     description="Wyniki ze stacją sportową (krok 18, filtr na żywo w Szukaj).")
+                     description="Wyniki ze stacją sportową (filtr na żywo w Szukaj).")
     sport_source = next(s for s in sport["sources"] if s["id"] == "TVP-Sport")
     rec.call("search_schedule", {"search_id": sport["search_id"], "source": sport_source,
                                  "day": tomorrow.isoformat()}, variant="sport-jutro",

@@ -1,8 +1,10 @@
-"""Wspólne przyrządy testów mostu (`tests_ios/`). Bez sieci: zob. `fakes.py`."""
+"""Wspólne przyrządy testów mostu (`tests_ios/`). Bez sieci: zob. pakiet `fakes`.
+
+Pomocniki do importu (`ok`, `error`, `call_bridge`, `iso`) są w `pomocniki.py`.
+"""
 
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
@@ -10,24 +12,7 @@ import pytest
 
 from programista_bridge import bridge
 from tests_ios.fakes import FAKE_PACKAGES, FakeWeb
-
-
-def call_bridge(method: str, args: dict | None = None) -> dict:
-    output = bridge.call(method, json.dumps(args) if args is not None else None)
-    assert isinstance(output, str)
-    return json.loads(output)
-
-
-def ok(method: str, args: dict | None = None) -> dict:
-    response = call_bridge(method, args)
-    assert response["ok"] is True, response
-    return response["result"]
-
-
-def error(method: str, args: dict | None = None) -> dict:
-    response = call_bridge(method, args)
-    assert response["ok"] is False, response
-    return response["error"]
+from tests_ios.pomocniki import ok
 
 
 @pytest.fixture

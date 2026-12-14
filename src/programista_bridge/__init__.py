@@ -8,6 +8,8 @@ Kontrakt: `docs/ios/bridge-api.md`.
 - `a11y` — filtry i indeks udogodnień (zakładka „Programy TV z udogodnieniami”),
 - `search` — wyszukiwanie online z zapasem w lokalnym indeksie,
 - `archive` — programy archiwalne,
+- `full_day` — wcześniejsze programy dzisiejszej ramówki Teleman.pl (rozszerzenie spoza desktopu),
+- `past_days` — minione dni na listach dni (rozszerzenie spoza desktopu),
 - `feedback` — diagnostyka i przygotowanie zgłoszenia (bez wysyłki),
 - `jobs` — długie operacje jako zadania w tle (postęp, anulowanie),
 - `clock` — bieżąca data (do podmiany w testach),
@@ -19,7 +21,8 @@ Kontrakt: `docs/ios/bridge-api.md`.
 - `registry` — rejestr metod,
 - `runtime` — korzeń kompozycji rdzenia (odpowiednik `gui/main_frame.py`) i logi,
 - `lxml_shim` — obejście braku `lxml` na iOS,
-- `__main__` — narzędzie wiersza poleceń (`python -m programista_bridge call …`).
+- `__main__` — narzędzie wiersza poleceń (`python -m programista_bridge call …`), poza
+  paczką aplikacji.
 
 Pakiet celowo niczego nie importuje przy starcie, żeby jego załadowanie
 nie miało skutków ubocznych (np. w testach repozytorium dostawców).

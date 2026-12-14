@@ -12,8 +12,8 @@ Zasady:
 - `list_sources` i `list_days` zawsze pytają dostawców (jak `refresh_all`) i odświeżają pamięć;
 - wpis jest ważny `TTL_SECONDS` i tylko dla tej samej daty „dziś”;
 - `force_refresh: true` zawsze pomija pamięć;
-- `update_providers` (od kroku 11 tylko po zainstalowaniu nowych paczek), `clear_cache`
-  i zmiana ulubionych unieważniają pamięć;
+- `update_providers` (tylko po zainstalowaniu nowych paczek), `clear_cache` i zmiana
+  ulubionych unieważniają pamięć;
 - licznik generacji nie pozwala zapisać wyniku policzonego przed unieważnieniem.
 """
 

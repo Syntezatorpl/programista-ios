@@ -1,4 +1,4 @@
-"""Narzędzie wiersza poleceń `python -m programista_bridge` (krok 3)."""
+"""Narzędzie wiersza poleceń `python -m programista_bridge`."""
 
 from __future__ import annotations
 

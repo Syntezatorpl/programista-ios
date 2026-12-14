@@ -1,11 +1,10 @@
-"""Krok 28: wcześniejsze dni — rozszerzenie spoza wersji desktop (wersja 0.2.0).
+"""Wcześniejsze dni — rozszerzenie spoza wersji desktop.
 
-Propozycja właściciela (2026-12-11, „Tak, wszędzie”): na listach dni w całej aplikacji
-możliwość wczytania minionych dni, na wzór „Pokaż wcześniejsze programy” z kroku 20.
-Domyślnie listy dni są takie jak w 0.1.x (i jak na desktopie); minione dni dochodzą
-dopiero na prośbę (argument `past_days` metod list, `docs/ios/bridge-api.md`).
+Na listach dni w całej aplikacji można wczytać minione dni, na wzór „Pokaż wcześniejsze
+programy” (`full_day.py`). Domyślnie listy dni są takie jak na desktopie; minione dni
+dochodzą dopiero na prośbę (argument `past_days` metod list, `docs/ios/bridge-api.md`).
 
-Skąd minione dni (sprawdzone na żywych serwisach 2026-12-11, paczki 0.1.46):
+Skąd minione dni (paczki dostawców 0.1.46):
 
 - **Radio** — dni, które dostawca sam podaje w `list_days`, a które ukrywa reguła radia „od
   dziś” (`KindSpec.filter_days`, jak `RadioTab` desktopu): Polskie Radio, PR Dzieciom, PR
@@ -18,10 +17,11 @@ Skąd minione dni (sprawdzone na żywych serwisach 2026-12-11, paczki 0.1.46):
   - Teleman.pl ma ramówki do dziś minus 13; dzień minus 14 przekierowuje (301) na stronę
     bieżącą, więc paczka pokazałaby pod dawną datą dzisiejsze programy;
   - TVP (`tvp-extra`, `tvp-vod-live`; w udogodnieniach `tvp`) i Kanał Zero podają minione
-    dni z innymi programami niż dziś (sprawdzone dla minus 1, 7 i 13);
+    dni z innymi programami niż dziś;
   - Polo TV, wPolsce24, Polsat, Fokus TV i TV Puls dla minionych dni nie podają nic — bez
     rozszerzenia.
-  Okno 13 dni jest wspólne, żeby wszystkie stacje telewizyjne miały ten sam zakres.
+  Okno 13 dni (`TV_PAST_DAYS`) jest wspólne, żeby wszystkie stacje telewizyjne miały ten
+  sam zakres.
 - **Ulubione** — dla każdej ulubionej stacji minione dni jej dostawcy w jej rodzaju (TV albo
   radio). Rdzeń (`FavoritesProvider.list_days`, plik autora) liczy dni radia od dziś, więc most
   liczy minione dni sam, z dostawców `tv` i `radio`, bez zmian w rdzeniu.
@@ -37,17 +37,18 @@ from collections.abc import Iterable
 from datetime import date, timedelta
 from typing import Any
 
+# Minione dni stacji telewizyjnych: zakres Teleman.pl, wspólny dla wszystkich dostawców TV.
+TV_PAST_DAYS = 13
 # Rodzaj → dostawca → liczba minionych dni dokładanych przez most.
-TELEMAN_PAST_DAYS = 13
 EXTENSIONS: dict[str, dict[str, int]] = {
     "tv": {
-        "teleman": TELEMAN_PAST_DAYS,
-        "tvp-extra": TELEMAN_PAST_DAYS,
-        "tvp-vod-live": TELEMAN_PAST_DAYS,
-        "kanalzero": TELEMAN_PAST_DAYS,
+        "teleman": TV_PAST_DAYS,
+        "tvp-extra": TV_PAST_DAYS,
+        "tvp-vod-live": TV_PAST_DAYS,
+        "kanalzero": TV_PAST_DAYS,
     },
     "tv_accessibility": {
-        "tvp": TELEMAN_PAST_DAYS,
+        "tvp": TV_PAST_DAYS,
     },
 }
 
@@ -61,11 +62,6 @@ def extension_days(kind: str, provider_id: str, today: date) -> list[date]:
     """Minione dni, które most dokłada dostawcy rodzaju (pusta lista — brak rozszerzenia)."""
     count = EXTENSIONS.get(kind, {}).get(provider_id, 0)
     return window(count, today)
-
-
-def teleman_earlier_days(today: date) -> list[date]:
-    """Minione dni widoku „wg kategorii” (dni Teleman.pl)."""
-    return window(TELEMAN_PAST_DAYS, today)
 
 
 def provider_past_days(
@@ -86,7 +82,7 @@ def merge(default: list[date], past: Iterable[date]) -> list[date]:
 
 
 def result_fields(*, requested: bool, default: list[date], merged: list[date]) -> dict[str, Any]:
-    """Pola wyniku list dni (wersja 6 kontraktu).
+    """Pola wyniku list dni.
 
     - `can_load_earlier` — bez `past_days`: czy prośba o minione dni dołoży choć jeden dzień
       (przycisk „Pokaż wcześniejsze dni”);

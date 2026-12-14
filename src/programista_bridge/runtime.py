@@ -44,7 +44,6 @@ from tvguide_app.core.provider_packs.wrappers import (
     CompositeScheduleProvider,
     EmptyScheduleProvider,
 )
-from tvguide_app.core.providers.base import ScheduleProvider
 from tvguide_app.core.providers.favorites import FavoritesProvider
 from tvguide_app.core.providers.fandom_archive import FandomArchiveProvider
 from tvguide_app.core.providers.polskieradio import PolskieRadioProvider
@@ -63,8 +62,6 @@ PROVIDERS_BASE_URL = (
     "https://github.com/michaldziwisz/programista-providers/releases/latest/download/"
 )
 
-# Rodzaje ramówek dostawców (reguły metod mostu: `programista_bridge.kinds`).
-SCHEDULE_KINDS = ("tv", "tv_accessibility", "radio", "favorites")
 PACK_KINDS = ("tv", "tv_accessibility", "radio", "archive")
 
 # Czasy ważności cache ramówek — jak w `MainFrame.__init__`.
@@ -278,8 +275,10 @@ class Runtime:
         self.cache = SqliteCache(paths.cache_db)
         self.pruned_cache_entries = self.cache.prune_expired()
 
-        # Port przedstawia się własnym nagłówkiem (PLAN.md, 6.4). Nagłówki wpisane na stałe
-        # w kodzie autora (aktualizator paczek, moduły rmf24/rmffm) opisuje bridge-api.md.
+        # Port przedstawia się własnym nagłówkiem User-Agent: serwer wyszukiwania to prywatna
+        # infrastruktura autora, więc ruch portu ma się odróżniać od wersji desktop. Nagłówki
+        # wpisane na stałe w kodzie autora (aktualizator paczek, moduły rmf24/rmffm) opisuje
+        # bridge-api.md.
         self.http = HttpClient(self.cache, user_agent=self.user_agent)
         self.search_index = SearchIndex(paths.search_db)
         self.pruned_search_items = self.search_index.prune()
@@ -330,15 +329,6 @@ class Runtime:
         self.jobs = JobRegistry()
         self.a11y = A11yState()
         self.search_sessions = SearchSessions()
-
-    def schedule_provider(self, kind: str) -> ScheduleProvider:
-        providers: dict[str, ScheduleProvider] = {
-            "tv": self.tv_provider,
-            "tv_accessibility": self.tv_accessibility_provider,
-            "radio": self.radio_provider,
-            "favorites": self.favorites_provider,
-        }
-        return providers[kind]
 
     def _reloadables(self) -> dict[str, object]:
         return {

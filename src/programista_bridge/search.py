@@ -33,7 +33,7 @@ from tvguide_app.core.models import ACCESSIBILITY_FEATURE_LABELS, ProviderId, Sc
 from tvguide_app.core.search_index import SearchResult
 from tvguide_app.core.settings import SearchKindFilters
 
-from programista_bridge.codec import date_arg, item_from_json, item_to_json, source_from_json, str_arg
+from programista_bridge.codec import NO_DETAILS, date_arg, item_from_json, item_to_json, source_from_json, str_arg
 from programista_bridge.errors import (
     BAD_ARGS,
     PROVIDER,
@@ -62,7 +62,6 @@ KEEP_SESSIONS = 8
 # Teksty paska stanu i zakładki (`gui/search_tab.py`).
 EMPTY_QUERY = "Wpisz frazę i naciśnij Szukaj."
 ONLINE_ERROR = "Błąd wyszukiwania online."
-NO_DETAILS = "Brak szczegółów."
 
 
 def selected_kinds(filters: SearchKindFilters) -> frozenset[str]:
@@ -77,6 +76,11 @@ def page_size_for(kinds: frozenset[str]) -> int:
 
 
 def _parse_hhmm(value: str) -> time | None:
+    """Kopia `_parse_hhmm` z `gui/search_tab.py` (moduł GUI importuje wx).
+
+    Nie zastępuje jej `parse_time_hhmm` rdzenia, która czyta tylko `GG:MM`; ta funkcja
+    czyta też `GG:MM:SS` i dłuższe zapisy ISO, jak desktop.
+    """
     value = (value or "").strip()
     if not value:
         return None
@@ -211,12 +215,12 @@ class GroupedResults:
         return {"kind": kind, "kind_label": SEARCH_KIND_LABELS.get(kind or "", str(kind or ""))}
 
     def count_for_source(self, source: Source) -> int:
-        """Krok 20: liczba wyników stacji (wszystkie dni) — do etykiety wiersza."""
+        """Liczba wyników stacji (wszystkie dni) — do etykiety wiersza."""
         key = (str(source.provider_id), str(source.id))
         return sum(len(self.items_by_pair.get((*key, d), [])) for d in self.days_by_source.get(key, []))
 
     def count_for_day(self, day: date, source: Source | None = None) -> int:
-        """Krok 20: liczba wyników dnia (albo stacji w tym dniu)."""
+        """Liczba wyników dnia (albo stacji w tym dniu)."""
         if source is not None:
             return len(self.items_by_pair.get((str(source.provider_id), str(source.id), day), []))
         return sum(
@@ -290,10 +294,9 @@ class SearchSession:
             "warning": self.warning,
             "status_text": self.status_text(),
             "results_label": f"Wyniki: {len(self.results)}",
-            # Krok 20 (trzeci test na telefonie, „Pokaż więcej”): liczba wyników stacji, dnia
-            # i stacji w dniu (`count`) — po kolejnej stronie zmienia się przy wierszach, także
-            # gdy nie doszła żadna nowa stacja ani dzień. Nie w `source_json` (używa go też
-            # `search_schedule`).
+            # Liczba wyników stacji, dnia i stacji w dniu (`count`): po „Pokaż więcej” zmienia
+            # się przy wierszach, także gdy nie doszła żadna nowa stacja ani dzień. Nie
+            # w `source_json` (używa go też `search_schedule`).
             "sources": [
                 {
                     **g.source_json(s),
@@ -370,9 +373,9 @@ def _fetch_page(rt: Any, session: SearchSession, *, reset: bool) -> None:
         if not reset:
             raise ProviderFailure(e) from e
         _LOG.warning("Wyszukiwanie online: %s: %s", type(e).__name__, e)
-        # Krok 17: komunikat dla użytkownika zamiast surowego tekstu wyjątku (desktop:
-        # `str(e)`); polskie teksty `HubClient` („Nie udało się połączyć z serwerem
-        # wyszukiwania.”) zostają, błąd HTTP ma kod i wyjaśnienie.
+        # Komunikat dla użytkownika zamiast surowego tekstu wyjątku (desktop: `str(e)`);
+        # polskie teksty `HubClient` („Nie udało się połączyć z serwerem wyszukiwania.”)
+        # zostają, błąd HTTP ma kod i wyjaśnienie.
         code, warning = classify(ProviderFailure(e))
         if code == PROVIDER and warning == PROVIDER_MESSAGE:
             warning = ONLINE_ERROR

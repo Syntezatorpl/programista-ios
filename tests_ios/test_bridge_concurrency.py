@@ -1,4 +1,4 @@
-"""Bezpieczeństwo wątkowe mostu: wiele wątków Swifta naraz, także w trakcie `init` (krok 3)."""
+"""Bezpieczeństwo wątkowe mostu: wiele wątków Swifta naraz, także w trakcie `init`."""
 
 from __future__ import annotations
 
@@ -11,8 +11,8 @@ from datetime import date, timedelta
 
 from programista_bridge import bridge
 from programista_bridge.concurrency import RuntimeGate
-from tests_ios.conftest import ok
 from tests_ios.fakes import AUTHOR_FIXTURES, PR_MULTISCHEDULE, TELEMAN, pr_multischedule_html, teleman_station_html
+from tests_ios.pomocniki import ok
 
 TODAY = date.today()
 

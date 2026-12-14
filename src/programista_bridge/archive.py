@@ -19,11 +19,17 @@ from typing import Any
 from tvguide_app.core.models import ScheduleItem
 from tvguide_app.core.util import POLISH_MONTHS_NOMINATIVE
 
-from programista_bridge.codec import bool_arg, date_arg, item_to_json, source_from_json, source_to_json
-from programista_bridge.errors import BAD_ARGS, BridgeError
+from programista_bridge import methods
+from programista_bridge.codec import (
+    NO_DETAILS,
+    bool_arg,
+    date_arg,
+    item_to_json,
+    source_from_json,
+    source_to_json,
+)
+from programista_bridge.errors import BAD_ARGS, BridgeError, provider_call
 from programista_bridge.registry import method
-
-NO_DETAILS = "Brak szczegółów."
 
 
 def archive_title(item: ScheduleItem) -> str:
@@ -48,12 +54,6 @@ def format_archive_item_details(item: ScheduleItem) -> str:
     return "\n".join([p for p in parts if p]).strip() or NO_DETAILS
 
 
-def _methods():
-    from programista_bridge import methods  # cykl importów: methods importuje bridge
-
-    return methods
-
-
 def _int_arg(args: dict[str, Any], name: str, low: int, high: int) -> int:
     value = args.get(name)
     if isinstance(value, bool) or not isinstance(value, int):
@@ -66,7 +66,7 @@ def _int_arg(args: dict[str, Any], name: str, low: int, high: int) -> int:
 @method("archive_years", summary="Lata archiwum (od najnowszego) i nazwy miesięcy.")
 def archive_years(rt: Any, args: dict[str, Any]) -> dict[str, Any]:  # noqa: ARG001
     provider = rt.archive_provider
-    years = _methods().provider_call(provider.list_years)
+    years = provider_call(provider.list_years)
     ordered = list(reversed(list(years)))
     return {
         "count": len(ordered),
@@ -81,9 +81,7 @@ def archive_days_in_month(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
     month = _int_arg(args, "month", 1, 12)
     force = bool_arg(args, "force_refresh", False)
     provider = rt.archive_provider
-    days = _methods().provider_call(
-        lambda: provider.list_days_in_month(year, month, force_refresh=force)
-    )
+    days = provider_call(lambda: provider.list_days_in_month(year, month, force_refresh=force))
     return {
         "year": year,
         "month": month,
@@ -98,7 +96,7 @@ def archive_sources_for_day(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
     day = date_arg(args, "day")
     force = bool_arg(args, "force_refresh", False)
     provider = rt.archive_provider
-    sources = _methods().provider_call(lambda: provider.list_sources_for_day(day, force_refresh=force))
+    sources = provider_call(lambda: provider.list_sources_for_day(day, force_refresh=force))
     return {
         "day": day.isoformat(),
         "count": len(sources),
@@ -111,9 +109,8 @@ def archive_schedule(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
     source = source_from_json(args.get("source"))
     day = date_arg(args, "day")
     force = bool_arg(args, "force_refresh", False)
-    methods = _methods()
     provider = rt.archive_provider
-    items = methods.provider_call(lambda: provider.get_schedule(source, day, force_refresh=force))
+    items = provider_call(lambda: provider.get_schedule(source, day, force_refresh=force))
     # `ArchiveTab._load_schedule`: ramówka archiwalna trafia do lokalnego indeksu.
     methods.add_to_search_index(rt, "archive", items)
     return {

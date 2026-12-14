@@ -35,14 +35,17 @@ from tvguide_app.core.providers.base import ScheduleProvider
 from tvguide_app.core.settings import TvAccessibilityFilters
 
 from programista_bridge import clock, past_days
-from programista_bridge.codec import bool_arg, source_to_json, str_arg
+from programista_bridge.codec import bool_arg, str_arg
 from programista_bridge.errors import A11Y_INDEX_NOT_READY, BAD_ARGS, BridgeError
 from programista_bridge.jobs import MAX_WAIT_MS, RUNNING, Job
+from programista_bridge.kinds import KINDS, allowed_days
 from programista_bridge.registry import method
 
 _LOG = logging.getLogger("programista.bridge")
 
 ALL_FEATURES: tuple[AccessibilityFeature, ...] = ("AD", "JM", "N")
+# Pola `TvAccessibilityFilters` (ustawienia `tv_accessibility_filters`), w tej samej kolejności.
+FILTER_KEYS = ("ad", "jm", "n")
 WARM_UP_WORKERS = 4  # jak `ThreadPoolExecutor(max_workers=4)` na desktopie
 JOB_KIND = "a11y_index"
 
@@ -56,10 +59,22 @@ MESSAGES = {
 NO_MATCHING_ITEMS = "Brak programów spełniających wybrane udogodnienia."
 
 PairKey = tuple[str, str, date]
+PairFeatures = frozenset[AccessibilityFeature] | None
 
 
 def pair_key(source: Source, day: date) -> PairKey:
     return (str(source.provider_id), str(source.id), day)
+
+
+def _methods():
+    """Moduł `methods` (listy stacji i dni, dostawca rodzaju).
+
+    `methods` importuje ten moduł (indeks udogodnień w listach rodzaju), więc import w drugą
+    stronę jest leniwy.
+    """
+    from programista_bridge import methods
+
+    return methods
 
 
 # --- filtry ---------------------------------------------------------------------
@@ -105,9 +120,9 @@ class A11yIndex:
     sources: list[Source]
     days: list[date]
     # None = nieznane (błąd dostawcy); para nieobecna w słowniku też jest nieznana.
-    pairs: dict[PairKey, frozenset[AccessibilityFeature] | None]
+    pairs: dict[PairKey, PairFeatures]
     elapsed_ms: int = 0
-    # Krok 28: ten sam indeks z minionymi dniami (`past_index`), liczony raz, na prośbę.
+    # Ten sam indeks z minionymi dniami (`past_index`), liczony raz, na prośbę.
     past: A11yIndex | None = field(default=None, repr=False)
 
     def matches(self, source: Source, day: date, selected: frozenset[AccessibilityFeature]) -> bool:
@@ -148,7 +163,7 @@ class A11yState:
     lock: threading.Lock = field(default_factory=threading.Lock)
     job: Job | None = None
     index: A11yIndex | None = None
-    # Krok 28: liczenie minionych dni indeksu — jedno naraz (`past_index`).
+    # Liczenie minionych dni indeksu — jedno naraz (`past_index`).
     past_lock: threading.Lock = field(default_factory=threading.Lock)
 
     def invalidate(self) -> None:
@@ -159,6 +174,79 @@ class A11yState:
             job.request_cancel()
 
 
+def _by_provider(sources: list[Source]) -> dict[str, list[Source]]:
+    out: dict[str, list[Source]] = {}
+    for src in sources:
+        out.setdefault(str(src.provider_id), []).append(src)
+    return out
+
+
+def _warm_up(
+    provider: ScheduleProvider,
+    tasks: list[tuple[Source, date]],
+    *,
+    workers: int,
+    thread_name_prefix: str,
+    job: Job | None = None,
+) -> None:
+    """Rozgrzanie cache: jedna stacja każdego dostawcy na każdy jego dzień (zwykle jedno
+    zapytanie zwraca cały dzień dostawcy, więc kolejne stacje czytają już z cache)."""
+
+    def warm_up(sample_source: Source, day: date) -> None:
+        if job is not None and job.cancelled():
+            return
+        try:
+            provider.get_schedule(sample_source, day, force_refresh=False)
+        except Exception:  # noqa: BLE001 - jak na desktopie: rozgrzewanie nie zgłasza błędów
+            pass
+        finally:
+            if job is not None:
+                job.advance()
+
+    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix=thread_name_prefix) as ex:
+        futures = [ex.submit(warm_up, src, d) for src, d in tasks]
+        for f in futures:
+            f.result()
+
+
+def _pair_features(
+    provider: ScheduleProvider, source: Source, day: date, allowed: set[date] | None
+) -> PairFeatures:
+    if allowed is not None and day not in allowed:
+        return frozenset()
+    try:
+        items = provider.get_schedule(source, day, force_refresh=False)
+    except Exception:  # noqa: BLE001 - błąd dostawcy = para nieznana (pokazywana)
+        return None
+    features: set[AccessibilityFeature] = set()
+    for it in items:
+        if it.accessibility:
+            features.update(it.accessibility)
+    return frozenset(features)
+
+
+def _read_pairs(
+    provider: ScheduleProvider,
+    sources: list[Source],
+    days: list[date],
+    allowed_by_provider: dict[str, set[date] | None],
+    *,
+    job: Job | None = None,
+) -> dict[PairKey, PairFeatures]:
+    """Udogodnienia każdej pary stacja×dzień: dzień spoza dni dostawcy (`allowed_by_provider`;
+    None — wszystkie dni) daje pusty zbiór, błąd dostawcy — parę nieznaną (pokazywaną)."""
+    out: dict[PairKey, PairFeatures] = {}
+    for src in sources:
+        allowed = allowed_by_provider.get(str(src.provider_id))
+        for d in days:
+            if job is not None:
+                job.check_cancelled()
+            out[pair_key(src, d)] = _pair_features(provider, src, d, allowed)
+            if job is not None:
+                job.advance()
+    return out
+
+
 def compute_pair_features(
     provider: ScheduleProvider,
     sources: list[Source],
@@ -166,82 +254,29 @@ def compute_pair_features(
     job: Job,
     *,
     workers: int = WARM_UP_WORKERS,
-) -> dict[PairKey, frozenset[AccessibilityFeature] | None]:
+) -> dict[PairKey, PairFeatures]:
     """`TvAccessibilityTab._compute_a11y_pair_features` z postępem i anulowaniem."""
-    sources_by_provider: dict[str, list[Source]] = {}
-    for src in sources:
-        sources_by_provider.setdefault(str(src.provider_id), []).append(src)
-
-    list_days_for_provider = getattr(provider, "list_days_for_provider", None)
-    allowed_days_by_provider: dict[str, set[date] | None] = {}
+    sources_by_provider = _by_provider(sources)
+    allowed_by_provider: dict[str, set[date] | None] = {}
     for pid in sources_by_provider:
         job.check_cancelled()
-        if callable(list_days_for_provider):
-            try:
-                allowed_days_by_provider[pid] = set(list_days_for_provider(pid, force_refresh=False))
-            except Exception as e:  # noqa: BLE001 - jak na desktopie: brak listy = wszystkie dni
-                _LOG.warning("list_days_for_provider(%s): %s: %s", pid, type(e).__name__, e)
-                allowed_days_by_provider[pid] = None
-        else:
-            allowed_days_by_provider[pid] = None
+        allowed_by_provider[pid] = allowed_days(provider, pid)
 
-    # Rozgrzanie cache: jedna stacja każdego dostawcy na każdy jego dzień (zwykle jedno
-    # zapytanie zwraca cały dzień dostawcy, więc kolejne stacje czytają już z cache).
     warm_tasks: list[tuple[Source, date]] = []
     for pid, srcs in sources_by_provider.items():
-        if not srcs:
-            continue
-        sample = srcs[0]
-        allowed = allowed_days_by_provider.get(pid)
+        allowed = allowed_by_provider.get(pid)
         warm_days = sorted(allowed) if allowed else list(days)
-        warm_tasks.extend((sample, d) for d in warm_days)
+        warm_tasks.extend((srcs[0], d) for d in warm_days)
 
     job.set_phase("warm_up", total=len(warm_tasks) + len(sources) * len(days))
-
-    def warm_up(sample_source: Source, day: date) -> None:
-        if job.cancelled():
-            return
-        try:
-            provider.get_schedule(sample_source, day, force_refresh=False)
-        except Exception:  # noqa: BLE001 - jak na desktopie: rozgrzewanie nie zgłasza błędów
-            pass
-        finally:
-            job.advance()
-
-    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="programista-rozgrzewanie") as ex:
-        futures = [ex.submit(warm_up, src, d) for src, d in warm_tasks]
-        for f in futures:
-            f.result()
+    _warm_up(provider, warm_tasks, workers=workers, thread_name_prefix="programista-rozgrzewanie", job=job)
     job.check_cancelled()
 
     job.set_phase("pairs")
-    out: dict[PairKey, frozenset[AccessibilityFeature] | None] = {}
-    for src in sources:
-        pid = str(src.provider_id)
-        allowed = allowed_days_by_provider.get(pid)
-        for d in days:
-            job.check_cancelled()
-            key = pair_key(src, d)
-            if allowed is not None and d not in allowed:
-                out[key] = frozenset()
-                job.advance()
-                continue
-            try:
-                items = provider.get_schedule(src, d, force_refresh=False)
-            except Exception:  # noqa: BLE001 - błąd dostawcy = para nieznana (pokazywana)
-                out[key] = None
-                job.advance()
-                continue
-            features: set[AccessibilityFeature] = set()
-            for it in items:
-                if it.accessibility:
-                    features.update(it.accessibility)
-            out[key] = frozenset(features)
-            job.advance()
-    return out
+    return _read_pairs(provider, sources, days, allowed_by_provider, job=job)
 
 
-# --- minione dni (krok 28) -------------------------------------------------------
+# --- minione dni -----------------------------------------------------------------
 
 
 def _past_days_by_provider(index: A11yIndex) -> dict[str, list[date]]:
@@ -276,63 +311,35 @@ def compute_past_pairs(
     index: A11yIndex,
     *,
     workers: int = WARM_UP_WORKERS,
-) -> tuple[list[date], dict[PairKey, frozenset[AccessibilityFeature] | None]]:
-    """Pary stacja×dzień dla minionych dni — jak `compute_pair_features`: rozgrzanie cache
-    w 4 wątkach (pierwsza stacja dostawcy na każdy dzień), potem odczyt par. Stacje
-    dostawców bez minionych dni dostają w tych dniach pusty zbiór."""
+) -> tuple[list[date], dict[PairKey, PairFeatures]]:
+    """Pary stacja×dzień dla minionych dni — jak `compute_pair_features`, ale bez postępu
+    i anulowania (liczone w wywołaniu listy, nie w zadaniu w tle). Stacje dostawców bez
+    minionych dni dostają w tych dniach pusty zbiór."""
     by_provider = _past_days_by_provider(index)
     new_days = sorted({d for days in by_provider.values() for d in days})
-    sources_by_provider: dict[str, list[Source]] = {}
-    for src in index.sources:
-        sources_by_provider.setdefault(str(src.provider_id), []).append(src)
+    sources_by_provider = _by_provider(index.sources)
 
     warm_tasks = [
         (sources_by_provider[pid][0], d) for pid, days in by_provider.items() if sources_by_provider.get(pid) for d in days
     ]
+    _warm_up(provider, warm_tasks, workers=workers, thread_name_prefix="programista-minione-dni")
 
-    def warm_up(sample: Source, day: date) -> None:
-        try:
-            provider.get_schedule(sample, day, force_refresh=False)
-        except Exception:  # noqa: BLE001 - jak w analizie: rozgrzewanie nie zgłasza błędów
-            pass
-
-    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="programista-minione-dni") as ex:
-        for f in [ex.submit(warm_up, src, d) for src, d in warm_tasks]:
-            f.result()
-
-    pairs: dict[PairKey, frozenset[AccessibilityFeature] | None] = {}
-    for src in index.sources:
-        own = set(by_provider.get(str(src.provider_id), []))
-        for d in new_days:
-            key = pair_key(src, d)
-            if d not in own:
-                pairs[key] = frozenset()
-                continue
-            try:
-                items = provider.get_schedule(src, d, force_refresh=False)
-            except Exception:  # noqa: BLE001 - błąd dostawcy = para nieznana (pokazywana)
-                pairs[key] = None
-                continue
-            features: set[AccessibilityFeature] = set()
-            for it in items:
-                if it.accessibility:
-                    features.update(it.accessibility)
-            pairs[key] = frozenset(features)
-    return new_days, pairs
+    allowed_by_provider: dict[str, set[date] | None] = {
+        pid: set(by_provider.get(pid, [])) for pid in sources_by_provider
+    }
+    return new_days, _read_pairs(provider, index.sources, new_days, allowed_by_provider)
 
 
 def past_index(rt: Any, index: A11yIndex) -> A11yIndex:
-    """Indeks z minionymi dniami (krok 28), liczony przy pierwszej prośbie i zapamiętany przy
-    indeksie — nowa analiza (nowy indeks) liczy je od nowa. Trwa kilka sekund (most pobiera
-    po jednej stronie TVP na dzień), więc aplikacja ogłasza start i wynik (zasada 5)."""
-    from programista_bridge import methods  # cykl importów: methods importuje ten moduł
-
+    """Indeks z minionymi dniami, liczony przy pierwszej prośbie i zapamiętany przy indeksie —
+    nowa analiza (nowy indeks) liczy je od nowa. Trwa kilka sekund (most pobiera po jednej
+    stronie TVP na dzień), więc aplikacja ogłasza start i wynik (reguła dostępności 5)."""
     state: A11yState = rt.a11y
     with state.past_lock:
         if index.past is not None:
             return index.past
         started = time.monotonic()
-        provider = methods.kind_provider(rt, methods.KINDS["tv_accessibility"])
+        provider = _methods().kind_provider(rt, KINDS["tv_accessibility"])
         new_days, pairs = compute_past_pairs(provider, index)
         elapsed = round((time.monotonic() - started) * 1000)
         index.past = A11yIndex(
@@ -382,13 +389,11 @@ def _status(rt: Any, job: Job) -> dict[str, Any]:
     summary="Rozpoczyna analizę udogodnień (zadanie w tle); zwraca identyfikator zadania.",
 )
 def a11y_index_start(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
-    from programista_bridge import methods  # cykl importów: methods importuje ten moduł
-
     force = bool_arg(args, "force_refresh", False)
     rebuild = bool_arg(args, "rebuild", False)
     today = clock.today()
     state: A11yState = rt.a11y
-    spec = methods.KINDS["tv_accessibility"]
+    spec = KINDS["tv_accessibility"]
 
     with state.lock:
         job = state.job
@@ -397,7 +402,7 @@ def a11y_index_start(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
         )
         if not reusable:
             old_job = job
-            new_job = _start_job(rt, state, force=force, today=today, spec=spec, methods=methods)
+            new_job = _start_job(rt, state, force=force, today=today, spec=spec, methods=_methods())
     if reusable:
         assert job is not None
         return _status(rt, job)
@@ -496,6 +501,3 @@ def index_json(index: A11yIndex) -> dict[str, Any]:
     """Opis indeksu dołączany do list rodzaju `tv_accessibility`."""
     return {"job_id": index.job_id, "today": index.today.isoformat(), **index.summary()}
 
-
-def source_list_json(sources: list[Source]) -> list[dict[str, Any]]:
-    return [source_to_json(s) for s in sources]

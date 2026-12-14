@@ -53,12 +53,13 @@ def test_core_and_bridge_are_included():
         assert required in dest
 
 
-def test_gui_desktop_entry_points_and_pytest_plugin_are_excluded():
+def test_gui_desktop_entry_points_and_developer_tools_are_excluded():
     dest = _destinations()
     assert not any(d.startswith("tvguide_app/gui/") for d in dest)
     assert "tvguide_app/app.py" not in dest
     assert "tvguide_app/__main__.py" not in dest
     assert "programista_bridge/pytest_plugin.py" not in dest
+    assert "programista_bridge/__main__.py" not in dest
     assert not any("__pycache__" in d or d.endswith(".pyc") for d in dest)
 
 

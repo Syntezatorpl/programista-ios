@@ -24,7 +24,7 @@ from typing import Any
 
 from tvguide_app.core.models import NowTvItem, ProviderId, ScheduleItem, Source
 
-from programista_bridge import clock, full_day, past_days
+from programista_bridge import clock, full_day, methods, past_days
 from programista_bridge.codec import (
     bool_arg,
     date_arg,
@@ -39,7 +39,8 @@ from programista_bridge.codec import (
     time_from_json,
     time_to_json,
 )
-from programista_bridge.errors import BAD_ARGS, BridgeError
+from programista_bridge.errors import BAD_ARGS, BridgeError, provider_call
+from programista_bridge.kinds import KINDS
 from programista_bridge.registry import method
 
 SPORT_CATEGORY_ID = "sport"
@@ -54,15 +55,8 @@ LIVE_SPORT_EMPTY = "Teleman.pl nie zwrócił transmisji na żywo."
 LIVE_SPORT_PAIR_EMPTY = "Brak transmisji na żywo dla wybranego kanału i dnia."
 
 
-def _methods():
-    from programista_bridge import methods  # cykl importów: methods importuje bridge
-
-    return methods
-
-
 def _tv_source_json(rt: Any, source: Source) -> dict[str, Any]:
-    methods = _methods()
-    return methods._source_json(rt, methods.KINDS["tv"], source)  # noqa: SLF001
+    return methods.source_json(rt, KINDS["tv"], source)
 
 
 # --- Teraz w TV -----------------------------------------------------------------
@@ -130,7 +124,7 @@ def now_item_from_json(value: Any) -> NowTvItem:
 def now_tv(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
     force = bool_arg(args, "force_refresh", False)
     provider = rt.teleman_provider
-    items = _methods().provider_call(
+    items = provider_call(
         lambda: provider.get_now_schedule(force_refresh=force),
         friendly_empty=NOW_TV_UNKNOWN_ERROR,
     )
@@ -155,7 +149,7 @@ def now_tv_details(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
         # Bez odnośnika desktop nie pyta sieci i pokazuje sam skrót.
         return {"summary": summary, "details": None, "text": summary, "fetched": False}
     provider = rt.teleman_provider
-    text = _methods().provider_call(
+    text = provider_call(
         lambda: provider.get_now_item_details(item, force_refresh=force),
         friendly_empty=NOW_TV_UNKNOWN_ERROR,
     )
@@ -175,10 +169,9 @@ def now_tv_details(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
 def tv_categories(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
     force = bool_arg(args, "force_refresh", False)
     provider = rt.teleman_provider
-    methods = _methods()
     # `_start_category_metadata_load`: kategorie i dni z tego samego dostawcy.
-    categories = methods.provider_call(lambda: provider.list_tv_categories(force_refresh=force))
-    days = methods.provider_call(lambda: provider.list_days(force_refresh=force))
+    categories = provider_call(lambda: provider.list_tv_categories(force_refresh=force))
+    days = provider_call(lambda: provider.list_days(force_refresh=force))
     today = clock.today()
     return {
         "today": today.isoformat(),
@@ -186,8 +179,12 @@ def tv_categories(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
         "empty_message": CATEGORIES_EMPTY if not categories else None,
         # Dni wszystkich stacji kategorii (poza „sport” z filtrem na żywo).
         "days": [d.isoformat() for d in days],
-        # Krok 28: minione dni Teleman.pl (przycisk „Pokaż wcześniejsze dni”, `past_days.py`).
-        "earlier_days": [d.isoformat() for d in past_days.teleman_earlier_days(today) if d not in days],
+        # Minione dni Teleman.pl (przycisk „Pokaż wcześniejsze dni”, `past_days.py`).
+        "earlier_days": [
+            d.isoformat()
+            for d in past_days.extension_days("tv", full_day.TELEMAN_PROVIDER_ID, today)
+            if d not in days
+        ],
         "categories": [
             {
                 "id": category.id,
@@ -228,7 +225,7 @@ def _fetch_live_sport(rt: Any, *, force: bool) -> list[ScheduleItem]:
     today = clock.today()
     generation = rt.listings.generation()
     provider = rt.teleman_provider
-    items = _methods().provider_call(lambda: provider.get_live_sport_schedule(force_refresh=force))
+    items = provider_call(lambda: provider.get_live_sport_schedule(force_refresh=force))
     rt.listings.put(LIVE_SPORT_MEMO, "tv", today, items, generation=generation)
     return items
 
@@ -266,13 +263,7 @@ def category_schedule(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
     live_only = bool_arg(args, "live_only", False)
     force = bool_arg(args, "force_refresh", False)
     wants_full_day = bool_arg(args, "full_day", False)
-    methods = _methods()
     live = live_only and category_id == SPORT_CATEGORY_ID
-    earlier: list[Any] = []
-    # Krok 20: wcześniejsze programy dzisiejszej ramówki (jak `get_schedule`); nie przy wycinku
-    # transmisji na żywo — ten pochodzi z listy transmisji, nie ze strony stacji.
-    station = None if live else full_day.teleman_station("category", source)
-    earlier_possible = station is not None and day == clock.today()
     if live:
         # `TvTab._load_schedule` z filtrem na żywo: wycinek listy transmisji.
         items = [
@@ -284,11 +275,12 @@ def category_schedule(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
         ]
     else:
         provider = rt.teleman_provider
-        items = methods.provider_call(lambda: provider.get_schedule(source, day, force_refresh=force))
-        if wants_full_day and station is not None and earlier_possible:
-            parsed = methods.provider_call(lambda: full_day.fetch_full_day(rt, station, day, force=force))
-            earlier = full_day.earlier_items(items, parsed, source=source, day=day)
-            items = earlier + items
+        items = provider_call(lambda: provider.get_schedule(source, day, force_refresh=force))
+    # Wcześniejsze programy dzisiejszej ramówki (jak `get_schedule`). Wycinek transmisji na
+    # żywo (rodzaj `live_sport`) ich nie ma: pochodzi z listy transmisji, nie ze strony stacji.
+    items, earlier_fields = full_day.with_earlier(
+        rt, LIVE_SPORT_MEMO if live else "category", source, day, items, requested=wants_full_day, force=force
+    )
     methods.add_to_search_index(rt, "tv", items)
     return {
         "category_id": category_id,
@@ -298,9 +290,7 @@ def category_schedule(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
         "count": len(items),
         "empty_message": LIVE_SPORT_PAIR_EMPTY if live and not items else None,
         "items": [item_to_json(item) for item in items],
-        "can_load_earlier": earlier_possible and not wants_full_day,
-        "full_day": wants_full_day and earlier_possible,
-        "earlier_count": len(earlier),
+        **earlier_fields,
     }
 
 
@@ -309,6 +299,6 @@ def category_details(rt: Any, args: dict[str, Any]) -> dict[str, Any]:
     item = item_from_json(object_arg(args, "item"))
     force = bool_arg(args, "force_refresh", False)
     provider = rt.teleman_provider
-    text = _methods().provider_call(lambda: provider.get_item_details(item, force_refresh=force))
+    text = provider_call(lambda: provider.get_item_details(item, force_refresh=force))
     return {"text": text or ""}
 

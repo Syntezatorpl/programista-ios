@@ -1,9 +1,9 @@
-"""Komunikaty błędów dla użytkownika (krok 17, punkty 7 i 72 testu na telefonie).
+"""Komunikaty błędów dla użytkownika.
 
-Właściciel usłyszał na telefonie „Błąd: Błąd sieci: HTTPSConnectionPool(host=…): Max
-retries exceeded… (Caused by NameResolutionError(…))”. Most ma podawać krótkie polskie
-zdanie dobrane do przyczyny, bez adresów, nazw klas i tekstu wyjątku; treść techniczna
-zostaje w `details`. Polskie komunikaty napisane celowo przez rdzeń i dostawców zostają.
+Surowy tekst wyjątku, np. „HTTPSConnectionPool(host=…): Max retries exceeded… (Caused by
+NameResolutionError(…))”, nie trafia na ekran. Most podaje krótkie polskie zdanie dobrane
+do przyczyny, bez adresów, nazw klas i tekstu wyjątku; treść techniczna zostaje
+w `details`. Polskie komunikaty napisane celowo przez rdzeń i dostawców zostają.
 """
 
 from __future__ import annotations
@@ -21,8 +21,8 @@ from programista_bridge import errors
 from programista_bridge.errors import ProviderFailure, classify, error_from_exception
 from tvguide_app.core.provider_packs.schema import PackFormatError
 
-# Tekst z telefonu właściciela (punkt 7 listy kontrolnej), skrócony o nazwę stacji.
-OWNER_TEXT = (
+# Tekst wyjątku `requests`, gdy nazwa serwisu się nie rozwiązuje (np. bez internetu).
+DNS_FAILURE_TEXT = (
     "HTTPSConnectionPool(host='www.teleman.pl', port=443): Max retries exceeded with url: "
     "/program-tv/stacje/Animal-Planet-HD?date=2026-12-13 (Caused by NameResolutionError("
     "\"HTTPSConnection(host='www.teleman.pl', port=443): Failed to resolve 'www.teleman.pl' "
@@ -60,7 +60,7 @@ def assert_no_technical_text(message: str) -> None:
 @pytest.mark.parametrize(
     ("exc", "expected"),
     [
-        (requests.ConnectionError(OWNER_TEXT), errors.NETWORK_CONNECTION_MESSAGE),
+        (requests.ConnectionError(DNS_FAILURE_TEXT), errors.NETWORK_CONNECTION_MESSAGE),
         (requests.ConnectionError("brak połączenia"), errors.NETWORK_CONNECTION_MESSAGE),
         (requests.Timeout("Read timed out. (read timeout=15)"), errors.NETWORK_TIMEOUT_MESSAGE),
         # `ConnectTimeout` jest też `ConnectionError` — liczy się przekroczony czas.
@@ -94,7 +94,7 @@ def test_network_errors_have_message_for_cause(exc, expected):
 
 
 def test_owner_message_from_phone_becomes_connection_message():
-    error = error_from_exception(ProviderFailure(raised(requests.ConnectionError(OWNER_TEXT))))
+    error = error_from_exception(ProviderFailure(raised(requests.ConnectionError(DNS_FAILURE_TEXT))))
     assert error["code"] == "network"
     assert error["message"] == "Nie udało się połączyć z serwisem. Sprawdź połączenie z internetem."
     assert error["type"] == "ConnectionError"
@@ -106,7 +106,7 @@ def test_network_error_wrapped_without_text_by_provider_uses_cause():
     # Dostawca opakował błąd sieci bez własnego komunikatu (albo po angielsku).
     inner = raised(ValueError("Failed to fetch schedule"), cause=requests.Timeout("timed out"))
     assert classify(ProviderFailure(inner)) == (errors.NETWORK, errors.NETWORK_TIMEOUT_MESSAGE)
-    inner = raised(RuntimeError(OWNER_TEXT), cause=requests.ConnectionError(OWNER_TEXT))
+    inner = raised(RuntimeError(DNS_FAILURE_TEXT), cause=requests.ConnectionError(DNS_FAILURE_TEXT))
     assert classify(ProviderFailure(inner)) == (errors.NETWORK, errors.NETWORK_CONNECTION_MESSAGE)
 
 
@@ -120,7 +120,7 @@ def test_network_error_wrapped_without_text_by_provider_uses_cause():
     ],
 )
 def test_polish_network_message_from_core_is_kept(text):
-    inner = raised(RuntimeError(text), cause=requests.ConnectionError(OWNER_TEXT))
+    inner = raised(RuntimeError(text), cause=requests.ConnectionError(DNS_FAILURE_TEXT))
     assert classify(ProviderFailure(inner)) == (errors.NETWORK, text)
 
 
@@ -165,7 +165,7 @@ def test_friendly_empty_text_is_kept_for_now_tv():
     friendly = "Nieznany błąd. Sprawdź połączenie z internetem i spróbuj ponownie."
     assert classify(ProviderFailure(RuntimeError("  "), friendly_empty=friendly)) == (errors.PROVIDER, friendly)
     # Z opisem technicznym — komunikat według przyczyny, nie surowy tekst.
-    code, message = classify(ProviderFailure(requests.ConnectionError(OWNER_TEXT), friendly_empty=friendly))
+    code, message = classify(ProviderFailure(requests.ConnectionError(DNS_FAILURE_TEXT), friendly_empty=friendly))
     assert (code, message) == (errors.NETWORK, errors.NETWORK_CONNECTION_MESSAGE)
 
 
@@ -235,7 +235,7 @@ def test_details_keep_technical_text():
         ("   ", False),
         ("timed out", False),
         ("Invalid JSON response (expected object).", False),
-        (OWNER_TEXT, False),
+        (DNS_FAILURE_TEXT, False),
         ("Nie udało się pobrać https://www.teleman.pl/", False),
         ("Błąd: [Errno 13] Permission denied", False),
         ("Nie udało się: <html><body>", False),
