@@ -2,8 +2,7 @@ import ProgramistaKit
 import SwiftUI
 
 /// Pasek narzędzi każdego ekranu: przycisk „Odśwież” (wymuszone odświeżenie — odpowiednik
-/// pociągnięcia w dół, PLAN.md, 6.1, punkt 7) i menu „Więcej”. Plik wspólny — kroki 8–10
-/// go nie zmieniają.
+/// pociągnięcia w dół, reguła dostępności 7) i menu „Więcej”.
 struct ScreenToolbarModifier: ViewModifier {
     let refresh: RefreshAction?
     @Environment(\.moreMenuNavigator) private var navigator
@@ -21,7 +20,7 @@ struct ScreenToolbarModifier: ViewModifier {
                 MoreMenu(actions: MoreMenuActions(refresh: refresh, open: navigator.open))
             }
         }
-        // Krok 17: każdy ekran ma ten pasek, więc tu ogłoszenia dowiadują się o zmianie
+        // Każdy ekran ma ten pasek, więc tu ogłoszenia dowiadują się o zmianie
         // ekranu — wynik wczytania z pamięci (0 ms) czeka, aż VoiceOver przeniesie fokus.
         .onAppear {
             services?.announcer.screenChanged()

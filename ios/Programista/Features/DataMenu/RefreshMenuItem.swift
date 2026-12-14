@@ -1,20 +1,21 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Pozycja „Odśwież” menu Dane (F5 desktopu): ponowne wczytanie bieżącego ekranu
-/// z cache. Działa od kroku 7 (skrót klawiatury z kroku 10 usunięty w kroku 19 — decyzja
-/// właściciela, PLAN.md, sekcja 5).
+/// Pozycje menu Dane „Odśwież” (F5 desktopu: ponowne wczytanie bieżącego ekranu z cache)
+/// i „Wymuś odświeżenie” (Ctrl+R desktopu: z pominięciem cache).
 struct RefreshMenuItem: View {
     let actions: MoreMenuActions
+    /// „Wymuś odświeżenie”: z pominięciem cache.
+    let force: Bool
     @Environment(AppServices.self) private var services: AppServices?
 
     var body: some View {
-        Button(ShellText.refresh) {
+        Button(force ? UIText.forceRefresh : UIText.refresh) {
             guard let refresh = actions.refresh else { return }
-            // Krok 20: menu się zamyka, a VoiceOver wraca na „Więcej” — ogłoszenie wyniku
-            // („Wczytano N stacji.”) czeka, żeby tego nie przerwało.
+            // Menu się zamyka, a VoiceOver wraca na „Więcej” — ogłoszenie wyniku („Wczytano
+            // N stacji.”) czeka, żeby tego nie przerwało.
             services?.menuItemChosen()
-            Task { await refresh(false) }
+            Task { await refresh(force) }
         }
         .disabled(actions.refresh == nil)
     }

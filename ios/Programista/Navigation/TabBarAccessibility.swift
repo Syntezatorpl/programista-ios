@@ -3,13 +3,11 @@ import SwiftUI
 import UIKit
 
 /// Etykiety VoiceOver i Sterowania głosem przycisków paska zakładek. Na pasku widnieje
-/// „Udogodnienia”, a VoiceOver ma czytać pełną nazwę „Programy TV z udogodnieniami”
-/// (PLAN.md, sekcja 5). SwiftUI nie przenosi modyfikatorów dostępności z `tabItem`
-/// na przyciski paska, a w iOS 26 przyciski nie biorą też etykiety z `UITabBarItem`
-/// (przebieg 1 kroku 7), więc etykieta jest ustawiana także bezpośrednio na elementach
-/// dostępności wewnątrz systemowego paska zakładek — tych, których etykieta to skrócony
-/// napis zakładki. Ponawiane po każdej zmianie zakładki i z opóźnieniem, bo system może
-/// odtworzyć przyciski paska.
+/// „Udogodnienia”, a VoiceOver ma czytać pełną nazwę „Programy TV z udogodnieniami”.
+/// SwiftUI nie zawsze przenosi etykiety na przyciski systemowego paska, więc etykieta jest
+/// ustawiana także bezpośrednio na elementach dostępności wewnątrz paska — tych, których
+/// etykieta to skrócony napis zakładki. Ponawiane po każdej zmianie zakładki i z opóźnieniem,
+/// bo system może odtworzyć przyciski paska.
 struct TabBarAccessibility: UIViewRepresentable {
     let selectedTab: AppTab
 
@@ -23,23 +21,34 @@ struct TabBarAccessibility: UIViewRepresentable {
 
     /// Pusty widok bez elementów dostępności; służy tylko do znalezienia okna.
     final class ProbeView: UIView {
+        /// Paski zakładek z ostatniego przeszukania drzewa widoków okna.
+        private let found = NSHashTable<UITabBar>.weakObjects()
+
         override func didMoveToWindow() {
             super.didMoveToWindow()
             applySoon()
         }
 
+        /// Drzewo widoków okna jest przeszukiwane raz na zmianę zakładki; ponowienia
+        /// z opóźnieniem biorą znalezione paski, chyba że któregoś nie ma już w oknie.
         func applySoon() {
-            apply()
+            apply(search: true)
             for delay in [0.0, 0.3, 1.0, 2.5] {
                 DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
-                    self?.apply()
+                    self?.apply(search: false)
                 }
             }
         }
 
-        func apply() {
+        private func apply(search: Bool) {
             guard let window else { return }
-            for tabBar in TabBarAccessibility.tabBars(in: window) {
+            var tabBars = found.allObjects
+            if search || tabBars.isEmpty || tabBars.contains(where: { $0.window !== window }) {
+                tabBars = TabBarAccessibility.tabBars(in: window)
+                found.removeAllObjects()
+                tabBars.forEach { found.add($0) }
+            }
+            for tabBar in tabBars {
                 TabBarAccessibility.configure(tabBar)
             }
         }
@@ -51,8 +60,9 @@ struct TabBarAccessibility: UIViewRepresentable {
         while let current = stack.popLast() {
             if let tabBar = current as? UITabBar {
                 result.append(tabBar)
+            } else {
+                stack.append(contentsOf: current.subviews)
             }
-            stack.append(contentsOf: current.subviews)
         }
         return result
     }

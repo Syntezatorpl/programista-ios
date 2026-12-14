@@ -68,7 +68,7 @@ public final class NowTvModel {
         state = state.startingLoad()
         statusText = UIText.nowTvLoadingStatus
         let backend = context.backend
-        let outcome = await context.run(requests, request, startAnnouncement: AnnouncementTexts.loadingNowTv) {
+        let outcome = await context.run(requests, request, startAnnouncement: UIText.nowTvLoadingStatus) {
             try await backend.nowTv(forceRefresh: forceRefresh)
         }
         switch outcome {

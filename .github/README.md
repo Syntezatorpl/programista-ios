@@ -52,7 +52,7 @@ Wydanie w App Store przez konto deweloperskie autora wersji na komputery jest pl
 4. W Ustawieniach, w „VPN i zarządzanie urządzeniem”, zaufaj swojemu Apple ID.
 5. Przy darmowym Apple ID aplikacja działa 7 dni od podpisania. Potem podpisz ten sam plik ponownie.
 
-Opis każdego wydania podaje sumę SHA-256 pliku, znane ograniczenia i to, czego nie sprawdzono. Wymagany jest iOS 17 lub nowszy. Aplikacja jest testowana na iPhonie SE 3. generacji; na iPadzie działa w układzie iPhone'a.
+Opis każdego wydania podaje sumę SHA-256 pliku, znane ograniczenia i to, czego nie sprawdzono. Wymagany jest iOS 18 lub nowszy. Aplikacja jest testowana na iPhonie SE 3. generacji; na iPadzie działa w układzie iPhone'a.
 
 ## Budowanie i testy
 

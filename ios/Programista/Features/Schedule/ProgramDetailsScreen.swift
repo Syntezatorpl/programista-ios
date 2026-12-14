@@ -1,19 +1,19 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Szczegóły programu (PLAN.md, sekcja 5): od razu skrót, potem pełny opis z sieci.
+/// Szczegóły programu: od razu skrót, potem pełny opis z sieci.
 /// Nagłówek (tytuł, stacja, dzień, czas, rodzaj, udogodnienia) to jeden element
 /// z cechą nagłówka; po wejściu na ekran fokus trafia na niego. Tytuł paska
 /// „Szczegóły” (desktop: „Szczegóły:”) nie jest powtarzany nagłówkiem sekcji.
 ///
-/// Krok 16b: pod opisem sekcja „Przypomnienie” (`ReminderDetailsSection`) — stan i te same
+/// Pod opisem sekcja „Przypomnienie” (`ReminderDetailsSection`) — stan i te same
 /// opcje co na wierszu programu; bez kandydata (archiwum) — bez sekcji.
 ///
-/// Krok 20 (punkty 121–122 trzeciego testu): po zamknięciu arkusza otwartego przyciskiem
-/// sekcji („Wybierz czas przypomnienia…”, „Edytuj przypomnienie…”) albo okna po odmowie zgody
-/// fokus wraca na ten przycisk (`listFocus` z `FocusPlanner`, bez przenoszenia fokusu przy
-/// wejściu — to robi jak dotąd nagłówek). Przyciski mają identyfikatory fokusu według miejsca,
-/// więc po „Przypomnij 15 minut przed” fokus zostaje w tym samym miejscu na „Usuń przypomnienie”.
+/// Po zamknięciu arkusza otwartego przyciskiem sekcji („Wybierz czas przypomnienia…”,
+/// „Edytuj przypomnienie…”) albo okna po odmowie zgody fokus wraca na ten przycisk
+/// (`listFocus` z `FocusPlanner`, bez przenoszenia fokusu przy wejściu — to robi nagłówek).
+/// Przyciski mają identyfikatory fokusu według miejsca, więc po „Przypomnij 15 minut przed”
+/// fokus zostaje w tym samym miejscu na „Usuń przypomnienie”.
 struct ProgramDetailsScreen: View {
     @State private var model: ProgramDetailsModel
     @State private var planner = FocusPlanner(focusOnAppear: false)
@@ -104,7 +104,7 @@ struct ProgramDetailsScreen: View {
         .accessibilityFocused($focused, equals: Self.headerFocusID)
     }
 
-    /// Nagłówek i przyciski sekcji „Przypomnienie” (krok 20).
+    /// Nagłówek i przyciski sekcji „Przypomnienie”.
     private var focusIDs: [String] {
         let count = reminder.flatMap { services?.reminders.detailsState(for: $0)?.options.count } ?? 0
         return [Self.headerFocusID] + (0..<count).map(ReminderDetailsSection.focusID)

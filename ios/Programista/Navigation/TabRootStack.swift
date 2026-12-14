@@ -1,12 +1,12 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Stos nawigacji jednej zakładki. Plik wspólny — kroki 8–10 go nie zmieniają.
+/// Stos nawigacji jednej zakładki.
 ///
 /// Każda zakładka owija swój ekran główny w `TabRootStack { … }`: daje to stos nawigacji
 /// (nawigacja w głąb z cofaniem gestem „szorowania”), obsługę pozycji menu „Więcej”,
 /// które otwierają ekran (`MoreDestination`), i nawigatora w środowisku dla
-/// `screenToolbar(refresh:)`. Własne ekrany kroki dokładają przez
+/// `screenToolbar(refresh:)`. Własne ekrany zakładki dokładają przez
 /// `NavigationLink(value:)` z `.navigationDestination(for:)` na swoim ekranie albo
 /// `NavigationLink { … }`.
 struct TabRootStack<Content: View>: View {
@@ -25,7 +25,7 @@ struct TabRootStack<Content: View>: View {
                 .navigationDestination(for: MoreDestination.self) { destination in
                     MoreDestinationView(destination: destination)
                 }
-                // Krok 16b: szczegóły programu przypomnienia (z powiadomienia i z ekranu
+                // Szczegóły programu przypomnienia (z powiadomienia i z ekranu
                 // „Przypomnienia”) — cel zarejestrowany przy korzeniu stosu, bo ekran
                 // „Przypomnienia” jest otwierany z menu „Więcej” w dowolnej zakładce.
                 .navigationDestination(for: ReminderDetailsRoute.self) { route in
@@ -40,8 +40,8 @@ struct TabRootStack<Content: View>: View {
         }
     }
 
-    /// Krok 16b: stuknięcie powiadomienia — szczegóły programu albo ekran „Przypomnienia”
-    /// na wierzchu stosu wybranej zakładki (`docs/ios/powiadomienia.md`, 6.8). Szczegóły same
+    /// Stuknięcie powiadomienia — szczegóły programu albo ekran „Przypomnienia”
+    /// na wierzchu stosu wybranej zakładki (`docs/ios/powiadomienia.md`). Szczegóły same
     /// ustawiają fokus na nagłówku; ogłoszenie (np. „To przypomnienie zostało już usunięte.”)
     /// czeka, aż VoiceOver przeniesie fokus na nowy ekran.
     private func open(_ route: PendingReminderRoute?) {

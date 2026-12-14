@@ -1,8 +1,8 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Poziomy nawigacji w głąb Programów archiwalnych (PLAN.md, sekcja 5: „Rok → miesiąc →
-/// dzień → stacja → programy, z doładowywaniem → 1:1 (nawigacja w głąb)”).
+/// Poziomy nawigacji w głąb Programów archiwalnych: rok → miesiąc → dzień → stacja →
+/// programy, z doładowywaniem, jak drzewo desktopu.
 ///
 /// Archiwum ma własne typy tras, także dla programów i szczegółów: menu „Więcej” otwiera
 /// archiwum na dowolnym ekranie, np. nad listą programów Telewizji, która rejestruje cel

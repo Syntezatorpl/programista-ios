@@ -1,7 +1,7 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Krok 18: przełącznik „Pokaż tylko programy na żywo” przy kanale sportowym (dni kanału,
+/// Przełącznik „Pokaż tylko programy na żywo” przy kanale sportowym (dni kanału,
 /// lista programów, dni i wyniki stacji w Szukaj). Natywny `Toggle` z tym samym tekstem co
 /// w kategorii Sport (desktop: pole wyboru w `TvTab`), cel dotyku co najmniej 44 pt; pod nim
 /// w czasie pobierania listy transmisji wiersz „Pobieranie transmisji sportowych na żywo…”.

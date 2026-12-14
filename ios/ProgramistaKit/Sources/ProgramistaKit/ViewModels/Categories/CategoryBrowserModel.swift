@@ -62,7 +62,7 @@ public final class CategoryBrowserModel {
         let backend = context.backend
         let force = context.consumeForceRefresh(forceRefresh)
         guard let result = await context.load(
-            \.state, of: self, requests: requests, startAnnouncement: AnnouncementTexts.loadingCategories, {
+            \.state, of: self, requests: requests, startAnnouncement: UIText.loadingCategories, {
                 try await backend.tvCategories(forceRefresh: force)
             }
         ) else {

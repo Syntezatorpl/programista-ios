@@ -13,17 +13,17 @@ struct TelevisionInterfaceTests {
     // MARK: teksty
 
     @Test func textsAreLiteralShortAndReadable() {
-        #expect(NowTvText.title == "Teraz w TV")
+        #expect(UIText.nowTvTitle == "Teraz w TV")
         #expect(NowTvText.entryHint == "Pokaż programy emitowane teraz i rozpoczynające się za chwilę")
-        #expect(NowTvText.description == "Programy emitowane teraz oraz rozpoczynające się w ciągu najbliższych dwóch godzin.")
-        #expect(CategoryText.liveOnlyToggle == "Pokaż tylko programy na żywo")
-        #expect(CategoryText.liveOnlyHint == "Ogranicz kategorię Sport do transmisji oznaczonych jako na żywo w Teleman.pl")
+        #expect(UIText.nowTvDescription == "Programy emitowane teraz oraz rozpoczynające się w ciągu najbliższych dwóch godzin.")
+        #expect(UIText.liveOnlyToggle == "Pokaż tylko programy na żywo")
+        #expect(UIText.liveOnlyHint == "Ogranicz kategorię Sport do transmisji oznaczonych jako na żywo w Teleman.pl")
         #expect(CategoryText.stationCount(1) == "1 stacja")
         #expect(CategoryText.stationCount(3) == "3 stacje")
         #expect(CategoryText.stationCount(0) == "0 stacji")
         let texts = [
-            NowTvText.title, NowTvText.entryHint, NowTvText.description, CategoryText.categoriesHeader,
-            CategoryText.liveOnlyToggle, CategoryText.liveOnlyHint, CategoryText.noLiveBroadcasts,
+            UIText.nowTvTitle, NowTvText.entryHint, UIText.nowTvDescription, CategoryText.categoriesHeader,
+            UIText.liveOnlyToggle, UIText.liveOnlyHint, CategoryText.noLiveBroadcasts,
         ]
         for text in texts {
             expectBrailleFriendly(text)

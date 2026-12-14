@@ -31,7 +31,7 @@ struct ArchiveProgramListScreen: View {
                         .accessibilityFocused($focusedRow, equals: row.id)
                     }
                 } header: {
-                    SectionHeader(ArchiveText.programsHeader)
+                    SectionHeader(ShellText.programsHeader)
                 }
             }
         }

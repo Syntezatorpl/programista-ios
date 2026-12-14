@@ -1,16 +1,15 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Krok 28 — wcześniejsze dni (rozszerzenie spoza wersji desktop; propozycja właściciela
-/// z 2026-12-11, „Tak, wszędzie”). Natywny przycisk „Pokaż wcześniejsze dni” na początku listy
-/// dni, gdy most ma minione dni. Po użyciu minione dni są nad dotychczasowymi, ogłoszenie
-/// podaje ich liczbę, fokus trafia na najbliższy miniony dzień, a przycisk znika (reguły:
-/// `EarlierDays` w pakiecie). Bez pociągnięcia i bez gestów — jak „Pokaż wcześniejsze programy”
-/// (`EarlierProgramsSection`, krok 20).
+/// Wcześniejsze dni (rozszerzenie spoza wersji desktop): natywny przycisk „Pokaż wcześniejsze
+/// dni” na początku listy dni, gdy most ma minione dni. Po użyciu minione dni są nad
+/// dotychczasowymi, ogłoszenie podaje ich liczbę, fokus trafia na najbliższy miniony dzień,
+/// a przycisk znika (reguły: `EarlierDays` w pakiecie). Bez pociągnięcia i bez gestów — jak
+/// „Pokaż wcześniejsze programy” (`EarlierProgramsSection`).
 ///
 /// Wspólny dla list dni: widok „wg dni” Telewizji, Radia, Ulubionych i udogodnień
-/// (`ScheduleBrowserScreen`, `FavoritesScreen`, `AccessibilityScreen`), dni stacji
-/// (`StationDaysScreen`) i dni stacji kategorii (`CategoryDaysScreen`).
+/// (`DayListSections`), dni stacji (`StationDaysScreen`) i dni stacji kategorii
+/// (`CategoryDaysScreen`).
 struct EarlierDaysSection: View {
     let isShown: Bool
     let isLoading: Bool

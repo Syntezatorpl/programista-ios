@@ -2,23 +2,23 @@ import ProgramistaKit
 import SwiftUI
 import UIKit
 
-/// Fokus VoiceOver na liście według `FocusPlanner` z ProgramistaKit (PLAN.md, 6.1,
-/// punkt 6): po wejściu na ekran — wiersz wskazany przez model, po powrocie — wiersz,
+/// Fokus VoiceOver na liście według `FocusPlanner` z ProgramistaKit (reguła dostępności 6):
+/// po wejściu na ekran — wiersz wskazany przez model, po powrocie — wiersz,
 /// który był otwierany (także na ekranie zakładki), po przeładowaniu — fokus nie ginie.
 /// Wiersze listy muszą mieć `.accessibilityFocused(focus, equals: id)`.
 ///
-/// Krok 17: przy działającym VoiceOver kilka prób (`FocusPlanner.focusAttempts`): system
+/// Przy działającym VoiceOver kilka prób (`FocusPlanner.focusAttempts`): system
 /// po zakończeniu przejścia sam przenosi fokus (na „Wróć” albo górę ekranu), czasem już po
 /// ustawieniu go tutaj — kolejna próba przywraca wiersz, chyba że użytkownik wybrał inny.
 /// Przed każdą próbą ogłoszenia czekają (`VoiceOverAnnouncer.focusWillMove`), żeby
-/// zmiana fokusu ich nie przerwała. Bez VoiceOver — jedna próba, jak do kroku 11.
+/// zmiana fokusu ich nie przerwała. Bez VoiceOver — jedna próba.
 ///
-/// Krok 20 (punkty 121–122 trzeciego testu): po zamknięciu nakładki — arkusza
-/// „Przypomnienie”, okna albo menu kontekstowego wiersza (`AppServices.overlayClosings`) —
-/// fokus wraca na wiersz, z którego ją otwarto (`FocusPlanner.overlayDismissed`), tymi samymi
-/// próbami. Ekran może też poprosić o przeniesienie fokusu (`request`, np. po usunięciu wiersza
-/// czynnością). Próby nie stawiają fokusu, gdy aplikacja nie jest aktywna (okno zgody systemu
-/// na powiadomienia, Centrum sterowania).
+/// Po zamknięciu nakładki — arkusza „Przypomnienie”, okna albo menu kontekstowego wiersza
+/// (`AppServices.overlayClosings`) — fokus wraca na wiersz, z którego ją otwarto
+/// (`FocusPlanner.overlayDismissed`), tymi samymi próbami. Ekran może też poprosić
+/// o przeniesienie fokusu (`request`, np. po usunięciu wiersza czynnością). Próby nie stawiają
+/// fokusu, gdy aplikacja nie jest aktywna (okno zgody systemu na powiadomienia, Centrum
+/// sterowania).
 struct ListFocusModifier: ViewModifier {
     let planner: FocusPlanner
     let focus: AccessibilityFocusState<String?>.Binding
@@ -28,7 +28,7 @@ struct ListFocusModifier: ViewModifier {
     let settleToken: String
     let preferredRow: String?
     let rows: [String]
-    /// Prośba ekranu o przeniesienie fokusu (krok 20).
+    /// Prośba ekranu o przeniesienie fokusu.
     let request: FocusRequest?
     @Environment(AppServices.self) private var services: AppServices?
     @Environment(\.appTab) private var appTab
@@ -88,7 +88,7 @@ struct ListFocusModifier: ViewModifier {
     }
 }
 
-/// Krok 20: prośba ekranu o przeniesienie fokusu VoiceOver na wiersz (np. na następny wiersz
+/// Prośba ekranu o przeniesienie fokusu VoiceOver na wiersz (np. na następny wiersz
 /// po usunięciu przypomnienia) — tymi samymi próbami co po przejściu. Każda prośba jest nowa
 /// (`id`), także na ten sam wiersz.
 struct FocusRequest: Equatable {
@@ -96,7 +96,7 @@ struct FocusRequest: Equatable {
     let id = UUID()
 }
 
-/// Próby przeniesienia fokusu według `FocusPlanner` (kroki 17 i 20) — wspólne dla list
+/// Próby przeniesienia fokusu według `FocusPlanner` — wspólne dla list
 /// i pojedynczych kontrolek (`ChoiceMenu`).
 @MainActor
 enum FocusMoves {

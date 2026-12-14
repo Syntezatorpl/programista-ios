@@ -24,7 +24,13 @@ final class AccessibilitySettingsTests: XCTestCase {
     @MainActor
     private func walkKeyScreens(_ session: AppSession, suffix: String) {
         session.launch()
-        session.wait(session.element("viewModePicker"), "wybór widoku")
+        let picker = session.element("viewModePicker")
+        session.wait(picker, "wybór widoku")
+        // „Widok” mieści się na szerokości ekranu i ma cel dotyku co najmniej 44 pt.
+        let screen = session.app.frame
+        XCTAssertGreaterThanOrEqual(picker.frame.height, 44, "cel dotyku „Widok” niższy niż 44 pt (\(suffix))")
+        XCTAssertGreaterThanOrEqual(picker.frame.minX, 0, "„Widok” wychodzi poza ekran z lewej (\(suffix))")
+        XCTAssertLessThanOrEqual(picker.frame.maxX, screen.maxX + 0.5, "„Widok” wychodzi poza szerokość ekranu (\(suffix))")
         session.screenshot("tv-wg-kanalow-\(suffix)")
         session.audit("tv-wg-kanalow-\(suffix)")
 

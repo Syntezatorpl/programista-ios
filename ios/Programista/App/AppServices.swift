@@ -3,17 +3,17 @@ import Observation
 import ProgramistaKit
 import UIKit
 
-/// Zależności aplikacji (krok 7): jedno zaplecze, jeden `ModelContext`, modele zakładek
-/// Telewizja i Radio oraz utrzymanie. Kroki 8–10 tworzą modele swoich ekranów same,
-/// z `context` (i `maintenance`). Krok 11: model zakładki udogodnień też jest tutaj, bo
-/// analiza udogodnień rusza przy starcie aplikacji, a nie przy pierwszym wejściu do zakładki.
+/// Zależności aplikacji: jedno zaplecze, jeden `ModelContext`, modele zakładek
+/// Telewizja i Radio oraz utrzymanie. Pozostałe ekrany tworzą modele same, z `context`
+/// (i `maintenance`). Model zakładki udogodnień też jest tutaj, bo analiza udogodnień
+/// rusza przy starcie aplikacji, a nie przy pierwszym wejściu do zakładki.
 ///
 /// Start jak w wersji desktop (`MainFrame.__init__`): zakładki od razu wczytują to, co
 /// jest w cache i w zainstalowanych paczkach, a w tle trwa sprawdzenie aktualizacji
 /// dostawców (`_auto_update_providers`). Po nim `context.dataRevision` rośnie i otwarte
 /// listy wczytują się ponownie po cichu, bez utraty miejsca i fokusu (wiersze mają stałe
 /// identyfikatory, a dane w czasie ładowania zostają na ekranie) — tylko po zainstalowaniu
-/// nowych paczek (krok 11). Potem, jak desktop przy budowie zakładki udogodnień
+/// nowych paczek. Potem, jak desktop przy budowie zakładki udogodnień
 /// (`TvAccessibilityTab`), rusza analiza udogodnień: gotowy indeks albo analiza w tle,
 /// bez ogłoszeń, dopóki zakładka nie jest wybrana.
 @MainActor
@@ -26,24 +26,24 @@ final class AppServices {
     let television: ScheduleBrowserModel
     let radio: ScheduleBrowserModel
     let maintenance: MaintenanceModel
-    /// Zakładka „Programy TV z udogodnieniami” (krok 11: wspólny model, analiza od startu).
+    /// Zakładka „Programy TV z udogodnieniami” (wspólny model, analiza od startu).
     let accessibility: AccessibilityTabModel
     /// Wybrana zakładka. Ogłoszenia analizy udogodnień przełącza `RootTabView` przy każdej
     /// zmianie (`accessibility.announcesWork`).
     var selectedTab: AppTab
-    /// Krok 16b: przypomnienia o emisji (`docs/ios/powiadomienia.md`) — usługa z pakietu,
+    /// Przypomnienia o emisji (`docs/ios/powiadomienia.md`) — usługa z pakietu,
     /// centrum powiadomień systemu (albo atrapa w testach interfejsu) i zadanie w tle.
     let reminders: RemindersService
     /// Arkusz „Przypomnienie” (jeden na aplikację, pokazuje go `RootTabView`).
     var reminderSheet: ReminderSheetItem?
-    /// Okno „Powiadomienia są wyłączone” — raz, po pierwszej odmowie zgody (sekcja 6.1).
+    /// Okno „Powiadomienia są wyłączone” — raz, po pierwszej odmowie zgody.
     var showsNotificationsDeniedAlert = false
     /// Trasa ze stuknięcia powiadomienia; otwiera ją stos wybranej zakładki (`TabRootStack`).
     var pendingReminderRoute: PendingReminderRoute?
-    /// Krok 20: ile razy zamknęła się nakładka nad ekranem (arkusz „Przypomnienie”, okno
+    /// Ile razy zamknęła się nakładka nad ekranem (arkusz „Przypomnienie”, okno
     /// „Powiadomienia są wyłączone”, menu kontekstowe wiersza). Widoczny ekran przywraca wtedy
     /// fokus VoiceOver na element, z którego nakładkę otwarto (`ListFocusModifier`,
-    /// `FocusPlanner.overlayDismissed`) — system stawiał go na górze ekranu („Wróć”).
+    /// `FocusPlanner.overlayDismissed`) — sam system stawia go na górze ekranu („Wróć”).
     private(set) var overlayClosings = 0
 
     /// Nakładka nad wszystkimi zakładkami jest otwarta (arkusz albo okno).
@@ -105,7 +105,7 @@ final class AppServices {
             dayClock: SystemDayClock(),
             startup: { _ = try await python.startup.run() },
             makeReminders: { context in
-                // Plik `przypomnienia.json` obok ulubionych i ustawień mostu (sekcja 7).
+                // Plik `przypomnienia.json` obok ulubionych i ustawień mostu.
                 RemindersService(
                     context: context,
                     store: ReminderStore(directory: environment.dataDirectory),
@@ -118,10 +118,10 @@ final class AppServices {
 
     /// Wołane raz, przy pierwszym pojawieniu się okna. Listy zakładek wczytują się same
     /// (`PythonBackend` czeka na start środowiska przed każdą metodą); tu startuje
-    /// pobranie stacji kategorii Sport (krok 19) i sprawdzenie dostawców w tle, a po nim
-    /// analiza udogodnień (także po nieudanym
-    /// sprawdzeniu — desktop liczy indeks przy starcie zawsze). Błąd startu Pythona pokazują
-    /// listy zakładek w treści ekranu, z przyciskiem „Spróbuj ponownie”.
+    /// pobranie stacji kategorii Sport i sprawdzenie dostawców w tle, a po nim analiza
+    /// udogodnień (także po nieudanym sprawdzeniu — desktop liczy indeks przy starcie
+    /// zawsze). Błąd startu Pythona pokazują listy zakładek w treści ekranu, z przyciskiem
+    /// „Spróbuj ponownie”.
     func startIfNeeded() {
         guard !started else { return }
         started = true
@@ -146,7 +146,7 @@ final class AppServices {
                     return
                 }
             }
-            // Krok 19: lista stacji kategorii Sport (przy których kanałach jest przełącznik
+            // Lista stacji kategorii Sport (przy których kanałach jest przełącznik
             // „Pokaż tylko programy na żywo”) — po cichu, obok sprawdzenia dostawców, żeby przy
             // otwarciu kanału była zwykle już znana.
             Task { await liveSportFilter.loadSportStationsIfNeeded() }
@@ -156,7 +156,7 @@ final class AppServices {
         }
     }
 
-    // MARK: przypomnienia (krok 16b)
+    // MARK: przypomnienia
 
     /// Usługa przypomnień wczytana (plik, sprzątanie, stan zgody, uzgodnienie z systemem).
     /// Raz na proces — przy starcie okna, przy uruchomieniu w tle i przed obsługą powiadomienia.
@@ -169,7 +169,7 @@ final class AppServices {
     }
 
     /// `scenePhase == .active`: sprzątanie, stan zgody, uzgodnienie, sprawdzenie ramówek
-    /// najwyżej raz na godzinę (sekcja 6.6).
+    /// najwyżej raz na godzinę.
     func appBecameActive() {
         Task {
             await remindersReady()
@@ -191,7 +191,7 @@ final class AppServices {
         await reminders.syncNotifications()
     }
 
-    /// Stuknięcie powiadomienia albo „Nie przypominaj więcej” (`didReceive`, sekcje 6.8 i 6.9).
+    /// Stuknięcie powiadomienia albo „Nie przypominaj więcej” (`didReceive`).
     func handleNotificationResponse(identifier: String, action: NotificationResponseAction) async {
         await remindersReady()
         let route = await reminders.handleNotification(identifier: identifier, action: action)
@@ -248,7 +248,7 @@ final class AppServices {
         }
     }
 
-    // MARK: nakładki i fokus (krok 20)
+    // MARK: nakładki i fokus
 
     /// Nakładka (arkusz, okno, menu kontekstowe) się zamknęła: koniec wstrzymania ogłoszeń
     /// i cisza do pierwszej próby przywrócenia fokusu, a widoczny ekran przywraca fokus na element,
@@ -262,7 +262,7 @@ final class AppServices {
 
     /// Czynność z menu kontekstowego wiersza (z VoiceOver — po stuknięciu dwukrotnym
     /// z przytrzymaniem; akcja nazwana z pokrętła „Czynności” tego nie woła, bo menu się wtedy
-    /// nie otwiera — krok 21): menu się zamyka, a VoiceOver przenosi fokus — ogłoszenie wyniku
+    /// nie otwiera): menu się zamyka, a VoiceOver przenosi fokus — ogłoszenie wyniku
     /// czeka, aż fokus wróci na wiersz. Wołać po wykonaniu czynności (wtedy wiadomo, czy otworzyła
     /// arkusz).
     func rowMenuActionPerformed() {
@@ -289,7 +289,7 @@ final class AppServices {
         }
     }
 
-    /// Aplikacja jako gospodarz testów jednostkowych (krok 6): testy same sterują
+    /// Aplikacja jako gospodarz testów jednostkowych: testy same sterują
     /// zapleczem, więc okno niczego nie wczytuje i nie uruchamia Pythona.
     static var isHostingUnitTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil

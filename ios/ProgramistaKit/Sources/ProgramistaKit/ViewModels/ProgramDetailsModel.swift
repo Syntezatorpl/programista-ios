@@ -103,7 +103,7 @@ public final class ProgramDetailsModel {
         state = state.startingLoad()
         let backend = context.backend
         let source = self.source
-        let outcome = await context.run(requests, request, startAnnouncement: AnnouncementTexts.loadingDetails) {
+        let outcome = await context.run(requests, request, startAnnouncement: UIText.loadingDetails) {
             try await Self.fetch(source, backend: backend, forceRefresh: forceRefresh)
         }
         switch outcome {

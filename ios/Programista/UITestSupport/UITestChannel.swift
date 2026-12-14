@@ -7,14 +7,14 @@ import UserNotifications
 extension AppServices {
     /// Aplikacja na atrapie dla testów interfejsu: przykładowe odpowiedzi mostu skopiowane
     /// do paczki w konfiguracji Debug (`ios/scripts/copy-ui-test-fixtures.sh`), „dziś”
-    /// z przykładów (2026-12-08), żeby etykiety dni i transkrypty były powtarzalne.
+    /// z przykładów (`catalog.today`), żeby etykiety dni i transkrypty były powtarzalne.
     static func makeUITestServices(launch: UITestLaunchOptions) -> AppServices? {
         guard let directory = Bundle.main.url(forResource: "UITestFixtures", withExtension: nil),
               let catalog = try? FixtureCatalog(directory: directory)
         else {
             return nil
         }
-        // Krok 16b: przypomnienia na atrapie — stała chwila „teraz” (domyślnie 19:00 dnia
+        // Przypomnienia na atrapie — stała chwila „teraz” (domyślnie 19:00 dnia
         // przykładów), centrum powiadomień w pamięci ze stanem zgody ze zmiennej
         // `PROGRAMISTA_UI_POWIADOMIENIA` (albo prawdziwe centrum systemu), plik w katalogu
         // wymiany testu (nowy przy każdym uruchomieniu sesji testu), telefon w Polsce.
@@ -111,11 +111,6 @@ final class UITestChannel {
                 named: request.action ?? "",
                 onElementLabeled: request.element ?? ""
             )
-        case .diagnostics:
-            return AccessibilityTreeReader.diagnostics()
-        case .controls:
-            let identifiers = (request.element ?? "").split(separator: ",").map { String($0) }
-            return AccessibilityTreeReader.controlDiagnostics(identifiers)
         case .activate:
             return AccessibilityTreeReader.activate(identifier: request.element ?? "")
         case .rowActions:
@@ -134,7 +129,7 @@ final class UITestChannel {
         }
     }
 
-    /// Krok 16b: oczekujące powiadomienia przypomnień, po jednym w linii:
+    /// Oczekujące powiadomienia przypomnień, po jednym w linii:
     /// `<identyfikator> | <dzień i godzina czasu polskiego> | <tytuł> | <treść> | <kategoria>`,
     /// na końcu `zgoda: <stan>` i `liczba: <n>`.
     private func notificationPlan() async -> String {
@@ -160,7 +155,7 @@ final class UITestChannel {
         return lines.joined(separator: "\n")
     }
 
-    /// Krok 16b: reakcja na powiadomienie, jak `didReceive` delegata — `element`: `pierwsze`,
+    /// Reakcja na powiadomienie, jak `didReceive` delegata — `element`: `pierwsze`,
     /// `usuniete`, `straznik` albo identyfikator; `akcja`: `otworz` albo `stop`.
     private func notificationResponse(element: String, action: String) async -> String {
         guard let services else { return "\(UITestRequest.failed) brak usług aplikacji" }
@@ -185,7 +180,7 @@ final class UITestChannel {
     }
 }
 
-/// Krok 16b: próba limitu oczekujących powiadomień (`docs/ios/powiadomienia.md`, 6.2) i adaptera
+/// Próba limitu oczekujących powiadomień (`docs/ios/powiadomienia.md`) i adaptera
 /// na prawdziwym centrum powiadomień — w procesie aplikacji, po zgodzie z okna systemu
 /// (`RemindersScreensTests.test11`). 70 żądań z przyszłymi chwilami (prefiks spoza przypomnień),
 /// odczyt oczekujących, sprzątanie; potem żądanie z planu pakietu przez adapter i odczyt jego

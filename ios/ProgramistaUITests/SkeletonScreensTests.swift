@@ -16,9 +16,6 @@ final class SkeletonScreensTests: XCTestCase {
         let labels = session.app.tabBars.buttons.allElementsBoundByIndex.map(\.label)
         print("PROGRAMISTA-UI-ZAKLADKI \(labels.joined(separator: " | "))")
         XCTAssertEqual(labels, ["Telewizja", "Programy TV z udogodnieniami", "Radio", "Ulubione", "Szukaj"])
-        if labels.count > 1, labels[1] != "Programy TV z udogodnieniami" {
-            session.printDiagnostics("pasek zakładek")
-        }
 
         // Kroki 8 i 9: zakładki udogodnień, Ulubione i Szukaj nie są już zastępcze
         // (AccessibilityTabScreensTests, FavoritesScreensTests, SearchScreensTests).

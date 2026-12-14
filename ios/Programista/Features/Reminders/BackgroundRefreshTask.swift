@@ -2,10 +2,9 @@ import BackgroundTasks
 import Foundation
 import ProgramistaKit
 
-/// Krok 16b: sprawdzanie ramówki przypomnień w tle (decyzja właściciela 13, 2026-12-10:
-/// „Tak”; `docs/ios/powiadomienia.md`, 6.6). Co sprawdzić, ile i kiedy następnym razem —
-/// pakiet (`BackgroundRefreshPlanner`, `RemindersService.performBackgroundRefresh`); tu tylko
-/// system:
+/// Sprawdzanie ramówki przypomnień w tle (`docs/ios/powiadomienia.md`). Co sprawdzić, ile
+/// i kiedy następnym razem — pakiet (`BackgroundRefreshPlanner`,
+/// `RemindersService.performBackgroundRefresh`); tu tylko system:
 /// - `BackgroundRefreshTaskScheduler` — zgłaszanie i anulowanie żądania `BGAppRefreshTaskRequest`
 ///   z identyfikatorem z `Info.plist` (`BGTaskSchedulerPermittedIdentifiers`, tryb tła `fetch`);
 /// - `BackgroundRefreshTask.register` — obsługa zadania, rejestrowana przed końcem uruchamiania
@@ -16,9 +15,9 @@ import ProgramistaKit
 /// wyłączają). Dlatego sprawdzanie przy otwartej aplikacji i powiadomienie „strażnik” zostają.
 /// Na symulatorze `submit` kończy się błędem „niedostępne” — usługa go pomija.
 struct BackgroundRefreshTaskScheduler: BackgroundRefreshScheduling {
-    /// `submit(_:)` — według strony Apple (2026-12-10) oznaczone jako przestarzałe na rzecz
+    /// `submit(_:)` — według dokumentacji Apple oznaczone jako przestarzałe na rzecz
     /// `submitTaskRequest(_:completionHandler:)`, ale dostępne od iOS 13 i działające; nowa
-    /// metoda wymagałaby sprawdzania wersji systemu (aplikacja wspiera iOS 17).
+    /// metoda wymagałaby sprawdzania wersji systemu.
     func submit(_ request: BackgroundRefreshRequest) async throws {
         let task = BGAppRefreshTaskRequest(identifier: request.identifier)
         task.earliestBeginDate = request.earliestBeginDate

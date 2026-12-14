@@ -1,15 +1,14 @@
 import ProgramistaKit
 import SwiftUI
 
-/// „O programie” (krok 10) — zamiennik „Sprawdź aktualizacje programu…” desktopu
-/// (PLAN.md, sekcja 5: iOS nie pozwala aplikacji instalować własnych aktualizacji):
-/// - nazwa i informacja o porcie (od 0.1.1 bez „nieoficjalny” — zgoda autora, PLAN.md 6.4);
+/// „O programie” — zamiennik „Sprawdź aktualizacje programu…” desktopu
+/// (iOS nie pozwala aplikacji instalować własnych aktualizacji):
+/// - nazwa i informacja o porcie (bez „nieoficjalny” — port powstał za zgodą autora);
 /// - wersje: aplikacja (Info.plist), rdzeń z wersji desktop i Python (`diagnostics`),
 ///   paczki dostawców (`services.maintenance`, ten sam stan co „Aktualizuj dostawców”);
-/// - autor oryginału, autor aplikacji na iOS z informacją o Claude (0.1.1) i podziękowania;
+/// - autor oryginału, autor aplikacji na iOS z informacją o Claude i podziękowania;
 /// - licencje: pełny tekst MIT oryginału (plik `LICENSE`), Python, BeeWare, biblioteki;
-/// - plik logu: podgląd i udostępnianie (PLAN.md, sekcja 5: „Logi w pliku → 1:1, plus
-///   podgląd i udostępnianie”);
+/// - plik logu (jak na desktopie), z podglądem i udostępnianiem;
 /// - polityka prywatności dostosowana do iOS.
 struct AboutScreen: View {
     @Environment(AppServices.self) private var services
@@ -77,7 +76,7 @@ struct AboutContentScreen: View {
                 packRows
                 ParagraphRow(text: AboutText.packsNote)
             } header: {
-                SectionHeader(AboutText.packsHeader)
+                SectionHeader(DataMenuText.packsHeader)
             }
             Section {
                 ParagraphRow(text: AboutText.updatesNote)
@@ -116,7 +115,7 @@ struct AboutContentScreen: View {
                 .accessibilityIdentifier("privacyRow")
             }
         }
-        .navigationTitle(AboutText.title)
+        .navigationTitle(ShellText.about)
         .navigationBarTitleDisplayMode(.inline)
         .refreshable {
             await reload()

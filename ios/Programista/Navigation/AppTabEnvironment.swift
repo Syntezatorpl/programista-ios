@@ -2,9 +2,7 @@ import ProgramistaKit
 import SwiftUI
 
 /// Zakładka, w której leży ekran (ustawia `RootTabView`); `nil` poza zakładkami. Korzystają
-/// z niej fokus po powrocie (`ListFocusModifier`) i drogi akcji ulubionych
-/// (`FavoriteActionsModifier`). Do kroku 19 była w pliku warstwy skrótów klawiatury, usuniętej
-/// z decyzji właściciela (2026-12-10).
+/// z niej stos zakładki (`TabRootStack`) i fokus po powrocie (`ListFocusModifier`).
 private struct AppTabKey: EnvironmentKey {
     static let defaultValue: AppTab? = nil
 }

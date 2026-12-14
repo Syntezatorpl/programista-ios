@@ -4,7 +4,7 @@ import SwiftUI
 /// Ekran główny zakładek Telewizja i Radio — wspólna przeglądarka ramówek na
 /// `ScheduleBrowserModel` (odpowiednik `BaseScheduleTab` desktopu):
 /// - wybór widoku natywną kontrolką („Widok”: wg kanałów, wg dni, w Telewizji także
-///   wg kategorii — treść tego trybu daje zakładka, krok 8);
+///   wg kategorii — treść tego trybu daje zakładka);
 /// - „wg kanałów”: stacje → dni → programy → szczegóły; „wg dni”: dni → stacje →
 ///   programy → szczegóły;
 /// - filtr stacji w systemowym polu wyszukiwania (zawsze widocznym);
@@ -12,7 +12,7 @@ import SwiftUI
 ///   „Odśwież” i „Wymuś odświeżenie” w menu „Więcej”;
 /// - stany ładowania, pustej listy i błędu w treści ekranu z „Spróbuj ponownie”.
 ///
-/// `extras` — wiersze pod wyborem widoku (Telewizja: „Teraz w TV”, krok 8).
+/// `extras` — wiersze pod wyborem widoku (Telewizja: „Teraz w TV”).
 struct ScheduleBrowserScreen<Extras: View, CategoryContent: View>: View {
     @Environment(AppServices.self) private var services
     let model: ScheduleBrowserModel
@@ -143,27 +143,9 @@ struct ScheduleBrowserScreen<Extras: View, CategoryContent: View>: View {
 
     // MARK: - wg dni
 
-    @ViewBuilder
     private var daysContent: some View {
-        // Krok 28: „Pokaż wcześniejsze dni” na początku listy dni.
-        EarlierDaysSection(
-            isShown: model.showsEarlierDaysButton, isLoading: model.isLoadingEarlierDays, focus: $focusedRow
-        ) {
-            Task { await model.loadEarlierDays() }
-        }
-        LoadStateSection(state: model.days, loadingText: AnnouncementTexts.loadingDays) {
+        DayListSections(browser: model, focus: $focusedRow) {
             Task { await model.load() }
-        }
-        let rows = model.dayRows
-        if !rows.isEmpty {
-            Section {
-                ForEach(rows) { row in
-                    DayRowView(row: row, route: DayRoute(day: row.day))
-                        .accessibilityFocused($focusedRow, equals: ScheduleBrowserModel.focusID(row.day))
-                }
-            } header: {
-                SectionHeader(ShellText.daysHeader)
-            }
         }
     }
 

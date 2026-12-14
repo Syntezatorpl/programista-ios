@@ -1,7 +1,7 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Programy archiwalne (krok 10; `ArchiveTab` desktopu), otwierane z menu „Więcej”
+/// Programy archiwalne (`ArchiveTab` desktopu), otwierane z menu „Więcej”
 /// w stosie bieżącej zakładki. Drzewo desktopu „Rok → Miesiąc → Dzień →
 /// Stacja” jest nawigacją w głąb: lata → miesiące → dni → stacje → programy → szczegóły.
 /// Kolejne poziomy wczytują się przy wejściu (doładowywanie jak rozwijanie gałęzi drzewa),
@@ -32,7 +32,7 @@ struct ArchiveYearsScreen: View {
                 ParagraphRow(text: ArchiveText.hint)
                     .accessibilityIdentifier("archiveHint")
             }
-            LoadStateSection(state: model.years, loadingText: ArchiveText.loadingYears) {
+            LoadStateSection(state: model.years, loadingText: UIText.loading) {
                 Task { await model.loadYears() }
             }
             let rows = model.yearRows
@@ -51,7 +51,7 @@ struct ArchiveYearsScreen: View {
                 }
             }
         }
-        .navigationTitle(ShellText.archive)
+        .navigationTitle(UIText.archiveTabTitle)
         .navigationBarTitleDisplayMode(.inline)
         .refreshable {
             await model.loadYears()

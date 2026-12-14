@@ -3,13 +3,11 @@ import Foundation
 /// Teksty ekranu „O programie”. Ekran zastępuje „Sprawdź aktualizacje programu…” desktopu
 /// (iOS nie pozwala aplikacji instalować własnych aktualizacji), więc wszystkie teksty są nowe.
 public enum AboutText {
-    public static let title = ShellText.about
     public static let appName = "Programista na iOS"
     /// Bez „Nieoficjalny … nie wydaje ani nie wspiera”: autor wersji na komputery zgodził się
     /// na port i jego udostępnienie.
     public static let portNote = "Port aplikacji Programista na iPhone'a i iPada."
     public static let versionsHeader = "Wersje"
-    public static let packsHeader = DataMenuText.packsHeader
     /// Zamiennik „Sprawdź aktualizacje programu…”.
     public static let updatesNote =
         "Aplikacja na iOS nie może sama się aktualizować. Nową wersję instaluje się tak samo jak pierwszą: przez Sideloadly albo TestFlight."

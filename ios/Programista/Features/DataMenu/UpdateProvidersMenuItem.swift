@@ -8,7 +8,7 @@ struct UpdateProvidersMenuItem: View {
     let actions: MoreMenuActions
 
     var body: some View {
-        Button(ShellText.updateProviders) {
+        Button(UIText.updateProviders) {
             actions.open(.updateProviders)
         }
     }

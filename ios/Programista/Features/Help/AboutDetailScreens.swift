@@ -21,8 +21,8 @@ struct LicenseTextScreen: View {
 }
 
 /// Polityka prywatności dla iOS (`PrivacyPolicy` w pakiecie, ten sam tekst
-/// w `docs/ios/polityka-prywatnosci.md`; od 0.1.1 z adresem kontaktowym administratora). Sekcje z nagłówkami
-/// (pokrętło VoiceOver „Nagłówki”), każde zdanie osobnym elementem.
+/// w `docs/ios/polityka-prywatnosci.md`; z adresem kontaktowym administratora). Sekcje
+/// z nagłówkami (pokrętło VoiceOver „Nagłówki”), każde zdanie osobnym elementem.
 struct PrivacyPolicyScreen: View {
     var body: some View {
         List {

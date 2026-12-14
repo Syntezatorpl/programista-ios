@@ -1,7 +1,7 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Ekran zakładki Szukaj (PLAN.md, sekcja 5: „Wyszukiwanie”), w kolejności desktopu:
+/// Ekran zakładki Szukaj (desktop: „Wyszukiwanie”), w kolejności desktopu:
 /// - pole frazy „Szukaj” i przycisk „Szukaj” (klawisz Szukaj na klawiaturze robi to samo);
 /// - „Typy”: Telewizja, Radio, TV z udogodnieniami, Archiwum — przełączniki zapisywane
 ///   w ustawieniach przy każdej zmianie — i podpowiedź desktopu o wyszukiwaniu online;
@@ -27,7 +27,7 @@ struct SearchScreen: View {
         List {
             Section {
                 // Nazwa pola jak na desktopie („Szukaj:”), pokazana też jako podpowiedź w pustym
-                // polu; VoiceOver czyta „Szukaj, pole tekstowe” (krok 11).
+                // polu; VoiceOver czyta „Szukaj, pole tekstowe”.
                 TextField(SearchTabText.queryField, text: queryBinding)
                     .accessibilityInputLabels([SearchTabText.queryField, SearchTabText.queryVoiceAlias])
                     .focused($queryFocused)
@@ -36,7 +36,7 @@ struct SearchScreen: View {
                     .autocorrectionDisabled()
                     .frame(minHeight: 44)
                     .accessibilityIdentifier("searchField")
-                CommandRowButton(title: SearchTabText.searchButton, systemImage: "magnifyingglass", identifier: "searchButton") {
+                CommandRowButton(title: UIText.searchButton, systemImage: "magnifyingglass", identifier: "searchButton") {
                     startSearch()
                 }
             }
@@ -46,11 +46,11 @@ struct SearchScreen: View {
                         .frame(minHeight: 44)
                         .accessibilityIdentifier(SearchTabText.kindIdentifier(kind))
                 }
-                Text(SearchTabText.hint)
+                Text(UIText.searchHint)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityIdentifier("searchHint")
             } header: {
-                SectionHeader(SearchTabText.kindsHeader)
+                SectionHeader(UIText.kindsGroup)
             }
             resultsSection
             if model.showsResults {
@@ -117,7 +117,7 @@ struct SearchScreen: View {
                 // Jeden przycisk w tym samym miejscu: po błędzie „Pokaż więcej” zmienia nazwę
                 // na „Spróbuj ponownie” i fokus VoiceOver na nim zostaje.
                 CommandRowButton(
-                    title: model.offersMoreRetry ? UIText.retry : SearchTabText.showMore,
+                    title: model.offersMoreRetry ? UIText.retry : UIText.showMore,
                     systemImage: model.offersMoreRetry ? "arrow.clockwise" : "arrow.down.circle",
                     identifier: "showMoreButton"
                 ) {
@@ -126,7 +126,7 @@ struct SearchScreen: View {
                 .accessibilityFocused($moreFocused)
             }
             if model.isLoadingMore {
-                LoadingRow(text: SearchTabText.loadingMore)
+                LoadingRow(text: AnnouncementTexts.loadingMoreResults)
             }
             if model.showsResults {
                 groupingPicker
@@ -151,7 +151,7 @@ struct SearchScreen: View {
                 .accessibilityFocused($focusedRow, equals: SearchModel.focusID(row.id))
             }
         } header: {
-            SectionHeader(SearchTabText.stationsHeader)
+            SectionHeader(ShellText.stationsHeader)
         }
     }
 
@@ -162,7 +162,7 @@ struct SearchScreen: View {
                     .accessibilityFocused($focusedRow, equals: SearchModel.focusID(row.day))
             }
         } header: {
-            SectionHeader(SearchTabText.daysHeader)
+            SectionHeader(ShellText.daysHeader)
         }
     }
 
@@ -211,7 +211,7 @@ struct SearchScreen: View {
     }
 }
 
-/// Krok 20: wiersz stacji z wynikami — nazwa i liczba wyników („12 wyników”) pod nią; dla
+/// Wiersz stacji z wynikami — nazwa i liczba wyników („12 wyników”) pod nią; dla
 /// VoiceOver jedna etykieta z pakietu („TVP 1, 12 wyników”, `SearchSourceRow`).
 struct SearchSourceRowLabel: View {
     let row: SearchSourceRow

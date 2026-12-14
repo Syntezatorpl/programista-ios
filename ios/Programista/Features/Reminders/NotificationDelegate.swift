@@ -4,10 +4,10 @@ import SwiftUI
 import UIKit
 import UserNotifications
 
-/// Krok 16b: delegat centrum powiadomień (`docs/ios/powiadomienia.md`, 6.7–6.9), przypisany
+/// Delegat centrum powiadomień (`docs/ios/powiadomienia.md`), przypisany
 /// przed końcem uruchamiania aplikacji (`ProgramistaAppDelegate`, wymóg Apple).
 /// - `willPresent` — powiadomienie przy otwartej aplikacji wygląda jak przy zamkniętej:
-///   baner, lista, dźwięk (decyzja 11); potem uzgodnienie planu.
+///   baner, lista, dźwięk; potem uzgodnienie planu.
 /// - `didReceive` — stuknięcie otwiera szczegóły programu (albo ekran „Przypomnienia”: strażnik,
 ///   przypomnienie już usunięte), „Nie przypominaj więcej” usuwa przypomnienie w tle.
 /// Metody są wołane poza głównym wątkiem; praca idzie do `AppServices` na głównym wątku.

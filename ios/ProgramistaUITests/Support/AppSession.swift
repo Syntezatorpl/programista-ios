@@ -189,12 +189,6 @@ final class AppSession {
         }
     }
 
-    /// Diagnostyka pasków (klasy i etykiety elementów) do logu przebiegu.
-    func printDiagnostics(_ title: String) {
-        let text = send(["rodzaj": "diagnostyka"]) ?? "brak odpowiedzi"
-        print("PROGRAMISTA-DIAGNOSTYKA \(title)\n\(text.prefix(6_000))")
-    }
-
     /// Wstecz: pierwszy przycisk paska nawigacji (gest „szorowania” robi to samo w VoiceOver).
     func goBack() {
         let back = app.navigationBars.firstMatch.buttons.firstMatch

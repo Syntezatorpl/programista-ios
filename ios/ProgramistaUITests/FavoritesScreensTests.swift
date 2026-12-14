@@ -16,9 +16,7 @@ import XCTest
 /// Krok 17: bez przycisku „Usuń z ulubionych: …” nad listą i bez klawisza Delete
 /// (punkt 52 testu na telefonie; PLAN.md, sekcja 5).
 ///
-/// Krok 19: w kompilacji do odsłuchu wiersze Ulubionych mają samo menu kontekstowe, bez
-/// przesunięcia w bok (`FavoriteActionsVariant.applied(for: .favorites)`), więc testy usuwają
-/// menu kontekstowym i w trybie edycji.
+/// Testy usuwają menu kontekstowym, akcją nazwaną (jak przy VoiceOver) i w trybie edycji.
 final class FavoritesScreensTests: XCTestCase {
     static let radio = "ulubiona:radio/polskieradio/jedynka"
     static let tv = "ulubiona:tv/teleman/TVP-1"
@@ -148,6 +146,20 @@ final class FavoritesScreensTests: XCTestCase {
         )
         session.waitUntilGone(tv, "TVP 1 po aktywacji w trybie edycji")
         session.wait(session.element("emptyText"), "pusta lista po trybie edycji")
+    }
+
+    /// Jak przy VoiceOver poza trybem edycji: akcja nazwana „Usuń z ulubionych” (pokrętło
+    /// „Czynności”) usuwa stację z listy.
+    @MainActor
+    func test08_removeByNamedActionLikeVoiceOver() {
+        let session = AppSession(tab: "ulubione")
+        session.app.launchEnvironment["PROGRAMISTA_UI_JAK_VOICEOVER"] = "1"
+        session.launch()
+        let tv = session.element(Self.tv)
+        guard session.wait(tv, "TVP 1") else { return }
+        XCTAssertTrue(session.performCustomAction("Usuń z ulubionych", on: "TVP 1"), "akcja nazwana „Usuń z ulubionych”")
+        session.waitUntilGone(tv, "TVP 1 po akcji nazwanej")
+        session.wait(session.element(Self.radio), "Polskie Radio Jedynka zostaje na liście")
     }
 
     @MainActor

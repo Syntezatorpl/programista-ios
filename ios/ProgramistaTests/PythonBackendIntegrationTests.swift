@@ -126,7 +126,7 @@ final class PythonBackendIntegrationTests: XCTestCase {
     // MARK: - Listy, ramówki, szczegóły
 
     func test07_listsOfStationsAndDays() async throws {
-        let radioDays = try await TestLog.timed("list_days_radio_s") { try await backend.listDays(kind: .radio, forceRefresh: false) }
+        let radioDays = try await TestLog.timed("list_days_radio_s") { try await backend.listDays(kind: .radio, forceRefresh: false, pastDays: false) }
         XCTAssertEqual(radioDays.days.first, radioDays.today, "dni radia od dziś")
         let label = DayLabels.label(for: radioDays.today, today: radioDays.today)
         TestLog.note("ETYKIETA-DNIA", label)
@@ -136,16 +136,16 @@ final class PythonBackendIntegrationTests: XCTestCase {
         XCTAssertGreaterThan(radio.count, 0)
         let station = try XCTUnwrap(radio.sources.first)
         let stationDays = try await TestLog.timed("days_for_source_s") {
-            try await backend.daysForSource(kind: .radio, source: station, forceRefresh: false)
+            try await backend.daysForSource(kind: .radio, source: station, forceRefresh: false, pastDays: false)
         }
         XCTAssertEqual(stationDays.source.sourceId, station.sourceId)
         let dayStations = try await TestLog.timed("sources_for_day_s") {
-            try await backend.sourcesForDay(kind: .radio, day: radioDays.today, forceRefresh: false)
+            try await backend.sourcesForDay(kind: .radio, day: radioDays.today, forceRefresh: false, pastDays: false)
         }
         XCTAssertGreaterThan(dayStations.count, 0)
 
         do {
-            let tvDays = try await TestLog.timed("list_days_tv_s") { try await backend.listDays(kind: .tv, forceRefresh: false) }
+            let tvDays = try await TestLog.timed("list_days_tv_s") { try await backend.listDays(kind: .tv, forceRefresh: false, pastDays: false) }
             XCTAssertGreaterThan(tvDays.count, 0)
             let tv = try await TestLog.timed("list_sources_tv_s") { try await backend.listSources(kind: .tv, forceRefresh: false) }
             TestLog.metric("stacje_tv", Double(tv.count))
@@ -268,7 +268,7 @@ final class PythonBackendIntegrationTests: XCTestCase {
         let backend = self.backend
         // Długie wywołanie: dni radia z pominięciem cache (kilka stron stacji przez sieć).
         let longStarted = TestLog.now()
-        let long = Task { try await backend.listDays(kind: .radio, forceRefresh: true) }
+        let long = Task { try await backend.listDays(kind: .radio, forceRefresh: true, pastDays: false) }
         try await Task.sleep(nanoseconds: 50_000_000)
 
         let shortStarted = TestLog.now()
@@ -320,7 +320,7 @@ final class PythonBackendIntegrationTests: XCTestCase {
     @MainActor
     func test15_mainThreadIsNotBlockedDuringCalls() async throws {
         let backend = self.backend
-        let long = Task.detached { try await backend.listDays(kind: .radio, forceRefresh: true) }
+        let long = Task.detached { try await backend.listDays(kind: .radio, forceRefresh: true, pastDays: false) }
         let started = TestLog.now()
         var last = started
         var maxGap = 0.0
@@ -347,7 +347,7 @@ final class PythonBackendIntegrationTests: XCTestCase {
     func test16_cancellationReleasesWaitingCaller() async throws {
         let backend = self.backend
         let discardedBefore = TestBackend.interpreter.metrics.discardedResults
-        let task = Task { try await backend.listDays(kind: .radio, forceRefresh: true) }
+        let task = Task { try await backend.listDays(kind: .radio, forceRefresh: true, pastDays: false) }
         try await Task.sleep(nanoseconds: 100_000_000)
         let cancelled = TestLog.now()
         task.cancel()

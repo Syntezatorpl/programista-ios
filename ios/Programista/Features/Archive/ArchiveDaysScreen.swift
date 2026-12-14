@@ -30,7 +30,7 @@ struct ArchiveDaysScreen: View {
                             .accessibilityFocused($focusedRow, equals: ArchiveModel.focusID(day: row.day))
                     }
                 } header: {
-                    SectionHeader(ArchiveText.daysHeader)
+                    SectionHeader(ShellText.daysHeader)
                 }
             }
         }

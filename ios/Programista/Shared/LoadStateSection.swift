@@ -1,15 +1,15 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Stan listy w treści ekranu (PLAN.md, sekcja 5: „Komunikaty paska stanu”): wskaźnik
+/// Stan listy w treści ekranu (zamiast komunikatów paska stanu desktopu): wskaźnik
 /// postępu z etykietą, błąd z przyciskiem „Spróbuj ponownie” albo komunikat pustej listy.
 /// Bez okien modalnych, jak w wersji desktop. Dane z poprzedniego wczytania zostają
 /// pod spodem (`LoadState.value`).
 ///
-/// Krok 17: w czasie ponownego wczytywania po błędzie (`LoadState.retrying`) błąd
-/// i „Spróbuj ponownie” zostają na miejscu, a wskaźnik postępu jest pod nimi. Wcześniej
-/// przycisk znikał na czas wczytywania: VoiceOver tracił element z fokusem, przenosił
-/// fokus i przerywał ogłoszenie „Błąd: …” (punkt 7 testu na telefonie).
+/// W czasie ponownego wczytywania po błędzie (`LoadState.retrying`) błąd i „Spróbuj
+/// ponownie” zostają na miejscu, a wskaźnik postępu jest pod nimi. Gdyby przycisk znikał
+/// na czas wczytywania, VoiceOver straciłby element z fokusem, przeniósłby fokus i przerwał
+/// ogłoszenie „Błąd: …”.
 struct LoadStateSection<Value: Sendable>: View {
     let state: LoadState<Value>
     let loadingText: String
@@ -40,7 +40,7 @@ struct LoadStateSection<Value: Sendable>: View {
 }
 
 /// Wiersz „trwa wczytywanie”: kółko postępu i tekst, dla VoiceOver jeden element z samym
-/// tekstem (bez wartości nieokreślonego wskaźnika, którą VoiceOver czytał jako „1”).
+/// tekstem (bez wartości nieokreślonego wskaźnika, którą VoiceOver czyta jako „1”).
 struct LoadingRow: View {
     let text: String
 

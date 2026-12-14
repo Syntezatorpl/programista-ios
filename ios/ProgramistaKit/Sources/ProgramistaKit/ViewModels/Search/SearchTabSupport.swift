@@ -43,12 +43,12 @@ extension SearchModel {
         case .idle:
             return SearchStatusRow(text: statusText, accessibilityLabel: statusText)
         case .loading:
-            return SearchStatusRow(text: SearchTabText.searching, accessibilityLabel: SearchTabText.searching, isLoading: true)
+            return SearchStatusRow(text: UIText.searching, accessibilityLabel: UIText.searching, isLoading: true)
         case .retrying:
             // „Spróbuj ponownie” zostaje na czas wyszukiwania po błędzie — fokus
             // VoiceOver na nim nie ginie, a wynik jest ogłaszany bez przerwania.
             return SearchStatusRow(
-                text: SearchTabText.searching, accessibilityLabel: SearchTabText.searching,
+                text: UIText.searching, accessibilityLabel: UIText.searching,
                 isLoading: true, offersRetry: true
             )
         case .failed:

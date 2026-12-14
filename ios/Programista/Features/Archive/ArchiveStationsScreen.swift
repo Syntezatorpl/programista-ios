@@ -33,7 +33,7 @@ struct ArchiveStationsScreen: View {
                         .accessibilityFocused($focusedRow, equals: ArchiveModel.focusID(station: row.id))
                     }
                 } header: {
-                    SectionHeader(ArchiveText.stationsHeader)
+                    SectionHeader(ShellText.stationsHeader)
                 }
             }
         }

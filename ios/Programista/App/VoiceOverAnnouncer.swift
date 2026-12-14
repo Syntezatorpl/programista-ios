@@ -1,23 +1,22 @@
 import ProgramistaKit
 import UIKit
 
-/// Publikuje ogłoszenia z ProgramistaKit przez VoiceOver (PLAN.md, 6.1, punkt 5):
-/// w kolejce (nie przerywa bieżącej mowy) i bez przenoszenia fokusu, z priorytetem
+/// Publikuje ogłoszenia z ProgramistaKit przez VoiceOver (reguła dostępności 5): w kolejce
+/// (nie przerywa bieżącej mowy) i bez przenoszenia fokusu, z priorytetem
 /// z `Announcement.priority` (start i postęp — niski, błąd — wysoki).
 ///
-/// Krok 17: kiedy VoiceOver działa, chwilę publikacji wybiera `AnnouncementScheduler`
-/// z pakietu — ogłoszenie czeka na koniec okresu ciszy po starcie aplikacji, po
-/// pojawieniu się ekranu (`screenChanged`, woła je `screenToolbar`) i przed przeniesieniem
-/// fokusu przez aplikację (`focusWillMove`, `ListFocusModifier` i formularz zgłoszenia),
-/// a ogłoszenie przerwane zmianą fokusu (`announcementDidFinishNotification`
-/// z `wasSuccessful == false`) wraca raz do kolejki. Bez VoiceOver ogłoszenia idą od razu,
-/// jak przed krokiem 17 (testy interfejsu na symulatorze).
+/// Kiedy VoiceOver działa, chwilę publikacji wybiera `AnnouncementScheduler` z pakietu —
+/// ogłoszenie czeka na koniec okresu ciszy po starcie aplikacji, po pojawieniu się ekranu
+/// (`screenChanged`, woła je `screenToolbar`) i przed przeniesieniem fokusu przez aplikację
+/// (`focusWillMove`, `ListFocusModifier` i formularz zgłoszenia), a ogłoszenie przerwane zmianą
+/// fokusu (`announcementDidFinishNotification` z `wasSuccessful == false`) wraca raz do
+/// kolejki. Bez VoiceOver ogłoszenia idą od razu (także w testach interfejsu na symulatorze).
 @MainActor
 final class VoiceOverAnnouncer: Announcer {
-    /// Ostatnie ogłoszenia (diagnostyka).
-    private(set) var recent: [Announcement] = []
+    #if DEBUG
     /// Ogłoszenia do transkryptu testu interfejsu (od poprzedniego zapisu).
     private var transcriptLog: [Announcement] = []
+    #endif
     private let scheduler = AnnouncementScheduler()
     private var flushTask: Task<Void, Never>?
     private var finishObserver: NSObjectProtocol?
@@ -37,15 +36,13 @@ final class VoiceOverAnnouncer: Announcer {
     }
 
     func announce(_ announcement: Announcement) {
-        recent.append(announcement)
-        if recent.count > 20 {
-            recent.removeFirst(recent.count - 20)
-        }
+        #if DEBUG
         // Transkrypt zapisuje ogłoszenie od razu, niezależnie od chwili publikacji.
         transcriptLog.append(announcement)
         if transcriptLog.count > 50 {
             transcriptLog.removeFirst(transcriptLog.count - 50)
         }
+        #endif
         guard UIAccessibility.isVoiceOverRunning else {
             post(announcement)
             return
@@ -66,19 +63,20 @@ final class VoiceOverAnnouncer: Announcer {
         rescheduleFlush()
     }
 
-    /// Krok 20: nakładka (arkusz, okno potwierdzenia) zamknie się po czynności, której wynik
+    /// Nakładka (arkusz, okno potwierdzenia) zamknie się po czynności, której wynik
     /// zaraz będzie ogłoszony — ogłoszenia czekają do `releaseOverlay` (najdłużej 3 s).
     func holdForOverlay() {
         scheduler.holdForOverlay()
         rescheduleFlush()
     }
 
-    /// Krok 20: nakładka się zamknęła; ekran przywróci fokus za `delay`.
+    /// Nakładka się zamknęła; ekran przywróci fokus za `delay`.
     func releaseOverlay(focusAfter delay: Duration) {
         scheduler.releaseOverlay(focusAfter: delay)
         rescheduleFlush()
     }
 
+    #if DEBUG
     /// Ogłoszenia zakończenia, błędu i informacji od poprzedniego wywołania. Ogłoszenia
     /// startu i postępu zależą od czasu odpowiedzi, więc transkrypt ich nie zawiera.
     func takeTranscriptAnnouncements() -> [String] {
@@ -87,6 +85,7 @@ final class VoiceOverAnnouncer: Announcer {
         transcriptLog = []
         return texts
     }
+    #endif
 
     // MARK: - Publikacja
 

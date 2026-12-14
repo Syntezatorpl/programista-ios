@@ -3,10 +3,10 @@ import SwiftUI
 
 // Widok „wg kategorii” od drugiego poziomu. Cały przepływ (kategoria → stacje → dni →
 // programy → szczegóły) używa łączy z celem w postaci widoku (`NavigationLink { … }`):
-// pierwszy krok musi być takim łączem, bo lista kategorii leży w liście wspólnego ekranu
-// Telewizji, a mieszania obu rodzajów łączy krok 7 nie sprawdził. Dlatego zamiast
-// wspólnych `StationRowView`, `DayRowView` i `ProgramListScreen` (łącza z wartością) są tu
-// ich odpowiedniki z łączem do widoku.
+// pierwszy poziom musi być takim łączem, bo lista kategorii leży w liście wspólnego ekranu
+// Telewizji, a mieszanie obu rodzajów łączy w jednym przepływie nie jest sprawdzone.
+// Dlatego zamiast wspólnych `StationRowView`, `DayRowView` i `ProgramListScreen` (łącza
+// z wartością) są tu ich odpowiedniki z łączem do widoku.
 
 /// Widok „wg kategorii”, drugi poziom: stacje kategorii (tytuł — nazwa kategorii).
 /// - W kategorii Sport (i tylko w niej) natywny przełącznik „Pokaż tylko programy na żywo”
@@ -34,9 +34,9 @@ struct CategoryStationsScreen: View {
         List {
             if model.showsLiveToggle {
                 Section {
-                    Toggle(CategoryText.liveOnlyToggle, isOn: liveBinding)
+                    Toggle(UIText.liveOnlyToggle, isOn: liveBinding)
                         .frame(minHeight: 44)
-                        .accessibilityHint(CategoryText.liveOnlyHint)
+                        .accessibilityHint(UIText.liveOnlyHint)
                         .accessibilityIdentifier("liveOnlyToggle")
                         .accessibilityFocused($focused, equals: CategoryScreensModel.liveToggleFocusID)
                     if model.isLoadingLive {
@@ -112,9 +112,7 @@ struct CategoryStationsScreen: View {
     }
 }
 
-/// Wiersz stacji kategorii — jak `StationRowView` (jeden element z etykietą z pakietu,
-/// „ulubiona” także napisem, ulubione drogami z `FavoriteActionsModifier`), ale
-/// z łączem do widoku.
+/// Wiersz stacji kategorii — jak `StationRowView`, ale z łączem do widoku.
 private struct CategoryStationRow<Destination: View>: View {
     let row: StationRow
     let toggleFavorite: (() -> Void)?
@@ -130,18 +128,9 @@ private struct CategoryStationRow<Destination: View>: View {
         NavigationLink {
             destination
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(row.station.name)
-                if row.favoriteActionName != nil, row.station.isFavorite == true {
-                    Text(UIText.favoriteState)
-                        .font(.subheadline)
-                }
-            }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            StationRowLabel(row: row)
         }
-        .accessibilityLabel(row.accessibilityLabel)
-        .accessibilityIdentifier(ScheduleBrowserModel.focusID(row.id))
-        .modifier(FavoriteActionsModifier(actionName: row.favoriteActionName, action: toggleFavorite))
+        .stationRowAccessibility(row, toggleFavorite: toggleFavorite)
     }
 }
 
@@ -160,7 +149,7 @@ struct CategoryDaysScreen: View {
     var body: some View {
         let rows = model.dayRows
         List {
-            // Krok 28: „Pokaż wcześniejsze dni” na początku listy dni (dni Teleman.pl z listą kategorii).
+            // „Pokaż wcześniejsze dni” na początku listy dni (dni Teleman.pl z listą kategorii).
             EarlierDaysSection(isShown: model.showsEarlierDaysButton, isLoading: false, focus: $focused) {
                 model.loadEarlierDays()
             }
@@ -208,13 +197,13 @@ struct CategoryDaysScreen: View {
 }
 
 /// Widok „wg kategorii”, czwarty poziom: programy stacji w dniu (`category_schedule`;
-/// w Sporcie z filtrem — tylko na żywo). Jak wspólny `ProgramListScreen` (te same wiersze,
-/// stany i fokus), ale ze szczegółami przez łącze do widoku (`category_details`).
-///
-/// Krok 16b: opcje przypomnienia jak na wspólnej liście programów (`ProgramListScreen`).
+/// w Sporcie z filtrem — tylko na żywo). Jak wspólny `ProgramListScreen` (te same wiersze
+/// z opcjami przypomnień, stany i fokus), ale ze szczegółami przez łącze do widoku
+/// (`category_details`).
 struct CategoryProgramsScreen: View {
     @State private var model: ProgramListModel
     @State private var planner = FocusPlanner()
+    @State private var reminderRows = ReminderRowsCache()
     @AccessibilityFocusState private var focusedRow: String?
     @Environment(AppServices.self) private var services
 
@@ -227,29 +216,17 @@ struct CategoryProgramsScreen: View {
             LoadStateSection(state: model.state, loadingText: AnnouncementTexts.loadingPrograms) {
                 Task { await model.load() }
             }
-            // Krok 20: „Pokaż wcześniejsze programy” (bez filtra na żywo).
+            // „Pokaż wcześniejsze programy” — bez filtra na żywo.
             EarlierProgramsSection(model: model, focus: $focusedRow)
-            let rows = model.rows
-            if !rows.isEmpty {
-                Section {
-                    ForEach(services.reminders.reminderRows(rows, source: model.source, showsLiveOnly: model.showsLiveOnly)) { entry in
-                        let row = entry.row
-                        let options = services.reminders.options(for: entry.candidate)
-                        NavigationLink {
-                            ProgramDetailsScreen(model: model.makeDetails(for: row), reminder: entry.candidate)
-                                .onAppear { model.selectedRowID = row.id }
-                        } label: {
-                            ProgramRowView(row: row, reminderState: options.stateText)
-                        }
-                        .accessibilityLabel(services.reminders.rowLabel(row.accessibilityLabel, for: entry.candidate))
-                        .accessibilityIdentifier("program:\(row.id)")
-                        .accessibilityFocused($focusedRow, equals: row.id)
-                        .modifier(ReminderActionsModifier(options: options.options) { option in
-                            services.perform(option, for: entry.candidate)
-                        })
-                    }
-                } header: {
-                    SectionHeader(ShellText.programsHeader)
+            ReminderProgramsSection(
+                entries: reminderRows.entries(for: model, reminders: services.reminders),
+                focus: $focusedRow
+            ) { entry, label in
+                NavigationLink {
+                    ProgramDetailsScreen(model: model.makeDetails(for: entry.row), reminder: entry.candidate)
+                        .onAppear { model.selectedRowID = entry.row.id }
+                } label: {
+                    label
                 }
             }
         }

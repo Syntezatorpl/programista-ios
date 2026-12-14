@@ -1,9 +1,8 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Zakładka Telewizja (krok 7). Wiersz „Teraz w TV” i treść trybu „wg kategorii” są
-/// w plikach kroku 8 (`Features/NowTv/`, `Features/Categories/`) — krok 8 podmienia
-/// je bez zmieniania tego pliku.
+/// Zakładka Telewizja. Wiersz „Teraz w TV” i treść trybu „wg kategorii” są w osobnych
+/// plikach (`Features/NowTv/`, `Features/Categories/`).
 struct TelevisionTab: View {
     @Environment(AppServices.self) private var services
 

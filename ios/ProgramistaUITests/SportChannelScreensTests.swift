@@ -7,10 +7,8 @@ import XCTest
 /// 2026-12-08 17:30), wyniki „mistrzów” — `search--sport.json` (TVP Sport: dziś 10:00, jutro
 /// 20:45 — transmisja — i 23:00). Dla każdego nowego stanu transkrypt i audyt.
 ///
-/// Część B: punkt 11 testu na telefonie („przycisk, przycisk” na „Widok” i „Więcej”) —
-/// surowe dane dostępności obu kontrolek w konfiguracji aplikacji, otwarcie menu stuknięciem
-/// i wybór pozycji, aktywacja jak VoiceOver. Warianty (`MenuControlVariant`) można włączyć
-/// zmiennymi środowiska `PROGRAMISTA_UI_WARIANT_WIDOK` i `PROGRAMISTA_UI_WARIANT_WIECEJ`.
+/// Część B: kontrolki z menu („Widok” i „Więcej”) — linie transkryptu, otwarcie menu
+/// stuknięciem i wybór pozycji, aktywacja jak VoiceOver.
 final class SportChannelScreensTests: XCTestCase {
     override func setUp() {
         super.setUp()
@@ -160,28 +158,15 @@ final class SportChannelScreensTests: XCTestCase {
 
     // MARK: - Część B: „przycisk, przycisk”
 
-    /// Kontrolki z menu w konfiguracji aplikacji (`MenuControlKind.applied`: „Więcej” bez
-    /// publicznej cechy przycisku, „Widok” bez zmian). Warianty porównał przebieg 17
-    /// (dziennik, „Krok 18”): „bez-cechy-przycisku” przeszedł, „polaczony” odpadł.
+    /// „Widok” i „Więcej” bez publicznej cechy przycisku: linie transkryptu, otwarcie menu
+    /// stuknięciem i wybór pozycji, a dla informacji — aktywacja jak VoiceOver (stuknięcie
+    /// dwukrotne).
     @MainActor
     func test10_menuControls() {
-        checkMenuControls(variant: nil)
-    }
-
-    /// Wariant na obu kontrolkach (`nil` — konfiguracja aplikacji): diagnostyka, linie
-    /// transkryptu, otwarcie menu stuknięciem i wybór pozycji (warunek wariantu), a dla
-    /// informacji — aktywacja jak VoiceOver (stuknięcie dwukrotne).
-    @MainActor
-    private func checkMenuControls(variant name: String?) {
         let session = AppSession(tab: "telewizja")
-        if let name {
-            session.app.launchEnvironment["PROGRAMISTA_UI_WARIANT_WIDOK"] = name
-            session.app.launchEnvironment["PROGRAMISTA_UI_WARIANT_WIECEJ"] = name
-        }
-        let variant = name ?? "aplikacji"
+        let variant = "aplikacji"
         session.launch()
         session.wait(session.element("stacja:teleman/TVP-1"), "stacja TVP 1")
-        session.printControlDiagnostics("wariant \(variant)", ["viewModePicker", "moreMenu", "refreshButton"])
         let transcript = session.readTranscript("kontrolki-\(variant)") ?? ""
         let lines = transcript.split(separator: "\n").filter { $0.contains("Widok") || $0.contains("Więcej") || $0.contains("Odśwież") }
         print("PROGRAMISTA-WARIANT \(variant) transkrypt:\n" + lines.joined(separator: "\n"))

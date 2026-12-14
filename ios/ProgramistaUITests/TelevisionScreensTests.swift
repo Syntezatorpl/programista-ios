@@ -68,6 +68,10 @@ final class TelevisionScreensTests: XCTestCase {
         session.launch()
         let tvp1 = session.element("stacja:teleman/TVP-1")
         session.wait(tvp1, "stacja TVP 1")
+        // Bez VoiceOver jedna akcja „Dodaj do ulubionych” na elemencie wiersza — z przesunięcia
+        // w bok (dziedziczona z komórki listy); menu kontekstowe akcji nie dokłada.
+        let counts = session.printRowActions("telewizja bez VoiceOver", row: "stacja:teleman/TVP-1", action: "Dodaj do ulubionych")
+        XCTAssertEqual(counts?.runtime, 1, "bez VoiceOver: liczba akcji „Dodaj do ulubionych” na elemencie wiersza")
 
         // Przycisk przesunięcia — VoiceOver na urządzeniu wystawia go na pokrętle „Akcje”
         // (krok 17: bez drugiej, jawnej akcji o tej samej nazwie).

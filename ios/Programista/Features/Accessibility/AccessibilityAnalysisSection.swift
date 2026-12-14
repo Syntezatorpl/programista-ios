@@ -34,7 +34,7 @@ struct AccessibilityAnalysisSection: View {
 }
 
 /// Postęp analizy: dla VoiceOver jeden element z etykietą stanu i wartością postępu
-/// (jak wiersz ładowania z kroku 7, ale z wartością, którą VoiceOver czyta po zmianie).
+/// (jak wiersz ładowania listy, ale z wartością, którą VoiceOver czyta po zmianie).
 struct AnalysisProgressRow: View {
     let section: AnalysisSection
 

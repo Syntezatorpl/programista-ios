@@ -6,7 +6,7 @@ struct FeedbackMenuItem: View {
     let actions: MoreMenuActions
 
     var body: some View {
-        Button(ShellText.feedback) {
+        Button(UIText.feedbackTitle) {
             actions.open(.feedback)
         }
     }

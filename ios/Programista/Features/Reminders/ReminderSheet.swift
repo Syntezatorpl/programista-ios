@@ -1,7 +1,7 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Krok 16b: arkusz „Przypomnienie” (`docs/ios/powiadomienia.md`, 4.3) — nowe przypomnienie
+/// Arkusz „Przypomnienie” (`docs/ios/powiadomienia.md`) — nowe przypomnienie
 /// z wybranym czasem („Wybierz czas przypomnienia…”) albo edycja („Edytuj przypomnienie…”).
 /// - Własny stos nawigacji z tytułem „Przypomnienie” i „Anuluj” w pasku; zamykany też gestem
 ///   „szorowania” i przesunięciem w dół.
@@ -9,13 +9,12 @@ import SwiftUI
 /// - Te same kontrolki co „Ustawienia powiadomień”, podsumowanie z godzinami liczone na bieżąco.
 /// - „Ustaw przypomnienie” albo „Zapisz” (przy edycji także „Usuń przypomnienie”) zamyka arkusz;
 ///   ogłoszenie wyniku daje usługa.
-/// - Krok 20 (punkty 121–122 trzeciego testu): system po zamknięciu arkusza nie przywracał fokusu
-///   na wiersz, tylko stawiał go na górze ekranu („Wróć”), i przerywał ogłoszenie. Teraz
-///   „Ustaw przypomnienie”, „Zapisz” i „Usuń przypomnienie” wstrzymują ogłoszenia
-///   (`holdForOverlay`) do zamknięcia arkusza; po zamknięciu (każdą drogą: przyciski, „Anuluj”,
-///   „szorowanie”, przesunięcie w dół) ekran pod arkuszem przywraca fokus na element, z którego
-///   arkusz otwarto (`RootTabView` → `AppServices.overlayClosed` → `ListFocusModifier`), a dopiero
-///   potem pada ogłoszenie.
+/// - System po zamknięciu arkusza nie przywraca fokusu na wiersz, tylko stawia go na górze
+///   ekranu („Wróć”), i przerywa ogłoszenie. Dlatego „Ustaw przypomnienie”, „Zapisz” i „Usuń
+///   przypomnienie” wstrzymują ogłoszenia (`holdForOverlay`) do zamknięcia arkusza; po
+///   zamknięciu (każdą drogą: przyciski, „Anuluj”, „szorowanie”, przesunięcie w dół) ekran pod
+///   arkuszem przywraca fokus na element, z którego arkusz otwarto (`RootTabView` →
+///   `AppServices.overlayClosed` → `ListFocusModifier`), a dopiero potem pada ogłoszenie.
 struct ReminderSheet: View {
     @State private var model: ReminderSheetModel
     @State private var isWorking = false
@@ -90,7 +89,7 @@ struct ReminderSheet: View {
                 }
             }
         }
-        // Gest „szorowania” (dwa palce, „Z”) zamyka arkusz jak „Anuluj” (zasada 7).
+        // Gest „szorowania” (dwa palce, „Z”) zamyka arkusz jak „Anuluj” (reguła dostępności 7).
         .accessibilityAction(.escape) {
             dismiss()
         }
@@ -140,15 +139,15 @@ struct ReminderSheet: View {
     }
 }
 
-/// Suwak „Przypomnij przed emisją” (`docs/ios/powiadomienia.md`, 5.2): 13 pozycji skali
+/// Suwak „Przypomnij przed emisją” (`docs/ios/powiadomienia.md`): 13 pozycji skali
 /// nieliniowej, jeden ruch palcem w górę lub w dół to jedna pozycja (akcja dostosowania),
 /// wartość czytana jako czas („15 minut przed emisją”), a nie procent. Na ekranie etykieta nad
 /// suwakiem i wartość pod nim; bez etykiet minimum i maksimum, teksty łamane bez obcinania przy
 /// największym Dynamic Type na 375 pt.
 ///
 /// Dla VoiceOver całość jest jednym elementem regulowanym (etykieta, wartość, akcja dostosowania):
-/// w przebiegu 25 `accessibilityIncrement` na samym `Slider` SwiftUI nie wołał akcji dostosowania
-/// i nie zmieniał wartości — z elementem złożonym ruch palcem zawsze trafia do tej akcji (jedna
+/// `accessibilityIncrement` na samym `Slider` SwiftUI nie woła akcji dostosowania
+/// i nie zmienia wartości — z elementem złożonym ruch palcem zawsze trafia do tej akcji (jedna
 /// pozycja skali). Natywny `Slider` zostaje do przeciągania palcem bez VoiceOver.
 struct ReminderLeadSlider: View {
     let label: String
@@ -184,10 +183,10 @@ struct ReminderLeadSlider: View {
     }
 }
 
-/// „Przypominaj w odstępach co” i „Odstęp” (`docs/ios/powiadomienia.md`, 5.3): natywny
-/// przełącznik i wybór z menu (`ChoiceMenu`, krok 20), widoczny po włączeniu przełącznika; przy czasie „w chwili
-/// rozpoczęcia” przełącznik wyłączony z podpowiedzią w treści (nie tylko w podpowiedzi
-/// VoiceOver — właściciel ma je wyłączone).
+/// „Przypominaj w odstępach co” i „Odstęp” (`docs/ios/powiadomienia.md`): natywny
+/// przełącznik i wybór z menu (`ChoiceMenu`), widoczny po włączeniu przełącznika; przy czasie
+/// „w chwili rozpoczęcia” przełącznik wyłączony z podpowiedzią w treści (nie tylko
+/// w podpowiedzi VoiceOver — podpowiedzi można wyłączyć).
 struct ReminderRepeatControls: View {
     let toggleTitle: String
     @Binding var repeats: Bool
@@ -209,9 +208,9 @@ struct ReminderRepeatControls: View {
                 .accessibilityIdentifier("repeatDisabledHint")
         }
         if showsInterval {
-            // Krok 20 (punkt 121 trzeciego testu): „Odstęp” jako `Picker` w stylu `.menu` brzmiał
-            // „przycisk przycisk”, jak „Widok” przed krokiem 19 — teraz ten sam składnik co „Widok”
-            // („Odstęp, 5 minut, przycisk”); po wyborze fokus zostaje na „Odstęp”.
+            // „Odstęp” jako `Picker` w stylu `.menu` brzmiałby „przycisk przycisk” — dlatego ten
+            // sam składnik co „Widok” („Odstęp, 5 minut, przycisk”); po wyborze fokus zostaje
+            // na „Odstęp”.
             ChoiceMenu(
                 title: intervalTitle,
                 values: choices.map(\.minutes),

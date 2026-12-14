@@ -1,7 +1,7 @@
 // Uruchamianie osadzonego CPythona i wywołania mostu z obsługą GIL.
 //
 // Konfiguracja interpretera według dokumentacji CPython 3.13
-// („Using Python on iOS”, „Adding Python to an iOS project”, krok 10):
+// („Using Python on iOS”, krok 10 przewodnika „Adding Python to an iOS project”):
 // tryb UTF-8 włączony, stdio bez buforowania, bez zapisu kodu bajtowego (.pyc)
 // do podpisanej paczki aplikacji, obsługa sygnałów włączona, PYTHONHOME
 // = <zasoby>/python, ścieżka modułów: biblioteka standardowa, lib-dynload, app;
@@ -188,8 +188,8 @@ static char *initialize_interpreter(const char *resource_path, const char *pycac
         PyConfig_Clear(&config);
         goto cleanup;
     }
-    // Kod bajtowy tylko w katalogu cache (krok 6): paczka aplikacji jest podpisana
-    // i tylko do odczytu, a import bez .pyc kosztuje przy każdym starcie (krok 3: 0,63 s).
+    // Kod bajtowy tylko w katalogu cache: paczka aplikacji jest podpisana i tylko
+    // do odczytu, a import bez .pyc kosztuje przy każdym starcie (ok. 0,63 s).
     if (pycache_prefix != NULL && pycache_prefix[0] != '\0') {
         status = PyConfig_SetBytesString(&config, &config.pycache_prefix, pycache_prefix);
         if (PyStatus_Exception(status)) {

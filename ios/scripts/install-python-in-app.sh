@@ -10,14 +10,17 @@
 #      przygotowane przez ios/python/build_python_bundle.py,
 #   3. każdy moduł binarny .so przeniesiony do Frameworks/<moduł>.framework,
 #      a w jego miejscu plik .fwork ze ścieżką (tak ładuje je CPython na iOS),
-#   4. w wariancie PROGRAMISTA_PROVIDER_PACKS=bundled (PLAN.md, 6.3) paczki
+#   4. w wariancie PROGRAMISTA_PROVIDER_PACKS=bundled paczki
 #      dostawców z ios/build/provider-packs (ios/python/fetch_provider_packs.py)
 #      do provider_packs/; w wariancie domyślnym (live) paczek w aplikacji nie ma.
 #
-# Odchudzenie (krok 6): bez testów CPythona (lib/python3.13/test, 35 MB) i bez
-# modułów binarnych służących wyłącznie testom CPythona (_test*, xxlimited*,
-# _xxtestfuzz, _ctypes_test, xxsubtype) — mniej miejsca i mniej frameworków
-# do podpisania. Aplikacja ani rdzeń ich nie importują.
+# Odchudzenie: bez testów CPythona (lib/python3.13/test, 35 MB) i bez modułów
+# binarnych służących wyłącznie testom CPythona (_test*, xxlimited*, _xxtestfuzz,
+# _ctypes_test, xxsubtype) — mniej miejsca i mniej frameworków do podpisania. Bez
+# modułów biblioteki standardowej, których aplikacja nie może albo nie musi użyć:
+# Tk i IDLE (iOS nie ma Tk), żółw, instalator pip z kołem pip, środowiska wirtualne
+# i teksty pomocy pydoc (około 2,5 MB mniej w pliku IPA). Aplikacja ani rdzeń ich
+# nie importują. unittest zostaje: używa go kontrola na Linuksie.
 #
 # Różnica względem utils.sh: przy budowaniu bez podpisu (CODE_SIGNING_ALLOWED=NO,
 # plik IPA dla Sideloadly) frameworki modułów nie są podpisywane — utils.sh
@@ -98,11 +101,15 @@ echo "Python $PYTHON_VER: plaster $SLICE, architektura $ARCHS, szablon $(basenam
 #    reguł wykluczeń: macOS od wersji 15 ma openrsync, który obsługuje je inaczej
 #    niż rsync z Linuksa). Także pozostałości z wcześniejszego budowania.
 TEST_MODULES=('_test*' 'xxlimited*' '_xxtestfuzz*' '_ctypes_test*' 'xxsubtype*')
+UNUSED_STDLIB=(idlelib tkinter turtledemo turtle.py ensurepip venv pydoc_data)
 STDLIB="$BUNDLE/python/lib/python$PYTHON_VER"
 mkdir -p "$BUNDLE/python/lib"
 rsync -au --delete "$XCFRAMEWORK/lib/" "$BUNDLE/python/lib/" --exclude 'libpython*.dylib'
 rsync -au "$ARCH_LIB/" "$BUNDLE/python/lib/" --exclude 'libpython*.dylib'
 rm -rf "$STDLIB/test"
+for name in "${UNUSED_STDLIB[@]}"; do
+  rm -rf "${STDLIB:?}/$name"
+done
 for pattern in "${TEST_MODULES[@]}"; do
   # shellcheck disable=SC2086 # wzorzec celowo rozwijany przez powłokę
   rm -rf "$STDLIB"/lib-dynload/$pattern "$BUNDLE"/Frameworks/$pattern.framework

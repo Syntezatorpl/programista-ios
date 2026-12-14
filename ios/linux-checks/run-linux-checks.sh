@@ -124,6 +124,10 @@ leftover_tests = [f.name for f in frameworks if f.stem.startswith(test_like)]
 leftover_tests += [p.name for p in (stdlib / "lib-dynload").glob("*") if p.name.startswith(test_like)]
 if leftover_tests:
     errors.append(f"moduły testowe w paczce: {leftover_tests}")
+unused = ("idlelib", "tkinter", "turtledemo", "turtle.py", "ensurepip", "venv", "pydoc_data")
+leftover_unused = [name for name in unused if (stdlib / name).exists()]
+if leftover_unused:
+    errors.append(f"nieużywane moduły biblioteki standardowej w paczce: {leftover_unused}")
 for needed in ("unittest/__init__.py", "json/__init__.py", "sqlite3/__init__.py", "importlib/__init__.py"):
     if not (stdlib / needed).is_file():
         errors.append(f"brak {needed} (odchudzanie usunęło za dużo)")

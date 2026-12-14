@@ -56,20 +56,8 @@ public protocol Backend: Sendable {
     func selftestHTTPS(url: String?) async throws -> HttpsSelftest
 }
 
-/// Wywołania bez minionych dni (`past_days`) i bez wcześniejszych programów (`full_day`).
+/// Wywołania bez wcześniejszych programów (`full_day`).
 extension Backend {
-    public func listDays(kind: ScheduleKind, forceRefresh: Bool) async throws -> DayList {
-        try await listDays(kind: kind, forceRefresh: forceRefresh, pastDays: false)
-    }
-
-    public func daysForSource(kind: ScheduleKind, source: Station, forceRefresh: Bool) async throws -> StationDays {
-        try await daysForSource(kind: kind, source: source, forceRefresh: forceRefresh, pastDays: false)
-    }
-
-    public func sourcesForDay(kind: ScheduleKind, day: CalendarDay, forceRefresh: Bool) async throws -> DayStations {
-        try await sourcesForDay(kind: kind, day: day, forceRefresh: forceRefresh, pastDays: false)
-    }
-
     public func schedule(kind: ScheduleKind, source: Station, day: CalendarDay, forceRefresh: Bool) async throws -> ScheduleResult {
         try await schedule(kind: kind, source: source, day: day, forceRefresh: forceRefresh, fullDay: false)
     }

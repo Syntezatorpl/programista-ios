@@ -2,8 +2,7 @@ import ProgramistaKit
 import SwiftUI
 import UIKit
 
-/// Krok 16b: ekran „Ustawienia powiadomień” (`docs/ios/powiadomienia.md`, 5.2, 5.3, 6.1, 8) —
-/// z ekranu „Przypomnienia”.
+/// Ekran „Ustawienia powiadomień” (`docs/ios/powiadomienia.md`) — z ekranu „Przypomnienia”.
 /// - „Zgoda”: wiersz stanu („Powiadomienia: włączone”, „…: brak zgody” z „Zezwól na
 ///   powiadomienia”, „…: wyłączone w Ustawieniach…” z „Otwórz Ustawienia”), czytany przy
 ///   każdym wejściu i powrocie aplikacji na pierwszy plan.
@@ -11,8 +10,8 @@ import UIKit
 ///   zapis i przeliczenie przypomnień z czasem domyślnym od razu po puszczeniu suwaka albo
 ///   po każdym ruchu palcem VoiceOver, bez ogłoszeń.
 /// - „Powtórzenia”: „Przypominaj w odstępach co”, „Odstęp”, podsumowanie słowne.
-/// - „Sprawdzanie w tle” (decyzja 13): kiedy ramówka była ostatnio sprawdzana w tle i czy
-///   system w ogóle na to pozwala — żeby na telefonie było widać, czy zadanie w tle biegło.
+/// - „Sprawdzanie w tle”: kiedy ramówka była ostatnio sprawdzana w tle i czy system w ogóle
+///   na to pozwala — żeby było widać, czy zadanie w tle biegło.
 struct NotificationSettingsScreen: View {
     @Environment(AppServices.self) private var services
 

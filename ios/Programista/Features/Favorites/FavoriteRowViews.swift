@@ -1,20 +1,16 @@
 import ProgramistaKit
 import SwiftUI
 
-/// Wiersz ulubionej stacji: jeden element dostępności z samą nazwą stacji (krok 17: bez
-/// prefiksu „TV: ” / „Radio: ”, rodzaj podaje nagłówek sekcji), przejście dalej (dni stacji
-/// albo programy dnia) i usuwanie drogami z `FavoriteActionsModifier` — z nazwą „Usuń
-/// z ulubionych”, jak przycisk desktopu: bez VoiceOver przesunięcie w bok i menu kontekstowe,
-/// przy VoiceOver menu kontekstowe i akcja nazwana (jedna pozycja na pokrętle „Czynności”).
+/// Wiersz ulubionej stacji: jeden element dostępności z samą nazwą stacji (bez prefiksu
+/// „TV: ” / „Radio: ”, rodzaj podaje nagłówek sekcji), przejście dalej (dni stacji albo
+/// programy dnia) i usuwanie drogami z `FavoriteActionsModifier` — z nazwą „Usuń
+/// z ulubionych”, jak przycisk desktopu.
 ///
-/// Tryb edycji (przycisk „Edytuj”): system łączy swój przycisk usuwania z wierszem w jeden
-/// element („Usuń, TVP 1”), więc stuknięcie dwukrotne wiersza usuwa stację zamiast otwierać
-/// ramówkę (krok 17, punkt 54 testu na telefonie). Ogłoszenie „Usunięto z ulubionych: …”
-/// i fokus na sąsiednim wierszu — jak przy pozostałych drogach usuwania.
-///
-/// Krok 27: przy VoiceOver tryb edycji nie ma systemowego przycisku usuwania (jego czynność
-/// „Usuń” dublowała „Usuń z ulubionych”; `FavoriteActionsVariant.systemDeleteInFavoritesEditMode`),
-/// więc etykietę „Usuń, TVP 1” podaje wiersz (`FavoritesText.editModeRowLabel`).
+/// Tryb edycji (przycisk „Edytuj”): stuknięcie dwukrotne wiersza usuwa stację zamiast otwierać
+/// ramówkę. Bez VoiceOver system łączy swój przycisk usuwania z wierszem w jeden element
+/// („Usuń, TVP 1”). Przy VoiceOver systemowego usuwania nie ma (`RowActionWays`), więc etykietę
+/// „Usuń, TVP 1” podaje wiersz (`FavoritesText.editModeRowLabel`). Ogłoszenie „Usunięto
+/// z ulubionych: …” i fokus na sąsiednim wierszu — jak przy pozostałych drogach usuwania.
 struct FavoriteStationRow<Route: Hashable>: View {
     let row: StationRow
     let route: Route
@@ -26,13 +22,13 @@ struct FavoriteStationRow<Route: Hashable>: View {
         content
             .accessibilityLabel(label)
             .accessibilityIdentifier(FavoriteRows.focusID(row.station))
-            .modifier(FavoriteActionsModifier(actionName: FavoritesText.remove, action: remove))
+            .modifier(FavoriteActionsModifier(actionName: UIText.removeFavorite, action: remove))
     }
 
     private var isEditing: Bool { editMode?.wrappedValue.isEditing == true }
 
     private var label: String {
-        guard isEditing, !FavoriteActionsVariant.systemDeleteInFavoritesEditMode(voiceOverEnabled: voiceOverEnabled) else {
+        guard isEditing, !RowActionWays(voiceOverEnabled: voiceOverEnabled).systemDeleteInEditMode else {
             return row.accessibilityLabel
         }
         return FavoritesText.editModeRowLabel(row.accessibilityLabel)
@@ -64,7 +60,7 @@ struct FavoritesEmptySection: View {
 
     var body: some View {
         Section {
-            Text(FavoritesText.empty)
+            Text(UIText.noFavorites)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityIdentifier("emptyText")
                 .accessibilityFocused(focus, equals: FavoriteRows.emptyFocusID)

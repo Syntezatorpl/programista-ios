@@ -3,7 +3,7 @@ import SwiftUI
 
 /// „wg kanałów”, drugi poziom: dni stacji (`days_for_source`).
 ///
-/// Krok 18: przy kanale sportowym (Telewizja i telewizyjne stacje Ulubionych ze słowem
+/// Przy kanale sportowym (Telewizja i telewizyjne stacje Ulubionych ze słowem
 /// „sport” w nazwie) nad dniami przełącznik „Pokaż tylko programy na żywo” — gdy działa,
 /// lista to dni z transmisjami na żywo kanału, a bez nich komunikat zamiast pustej listy.
 struct StationDaysScreen: View {
@@ -26,7 +26,7 @@ struct StationDaysScreen: View {
                     Task { await model.setLiveOnly(enabled) }
                 }
             }
-            // Krok 28: „Pokaż wcześniejsze dni” na początku listy dni (bez filtra na żywo).
+            // „Pokaż wcześniejsze dni” na początku listy dni (bez filtra na żywo).
             EarlierDaysSection(
                 isShown: model.showsEarlierDaysButton, isLoading: model.isLoadingEarlierDays, focus: $focusedRow
             ) {

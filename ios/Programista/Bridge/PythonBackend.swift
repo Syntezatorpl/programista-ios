@@ -50,7 +50,6 @@ struct StartedTransport: BridgeTransport {
 actor BackendStartup {
     struct Report: Sendable {
         var initResult: InitResult
-        var interpreterStartSeconds: Double
         var initSeconds: Double
         var bundledPacks: BundledProviderPacks.Report?
     }
@@ -114,14 +113,13 @@ actor BackendStartup {
         if environment.providerPacks == .bundled, let source = environment.bundledPacksDirectory {
             bundled = try BundledProviderPacks.install(from: source, to: environment.providersDirectory)
         }
-        let startSeconds = try await transport.interpreter.start(environment.interpreterConfiguration)
+        try await transport.interpreter.start(environment.interpreterConfiguration)
         let backend = BridgeBackend(transport: transport)
         let started = DispatchTime.now().uptimeNanoseconds
         let initResult = try await backend.initialize(environment.initArguments)
         let initSeconds = Double(DispatchTime.now().uptimeNanoseconds - started) / 1_000_000_000
         return Report(
             initResult: initResult,
-            interpreterStartSeconds: startSeconds,
             initSeconds: initSeconds,
             bundledPacks: bundled
         )
