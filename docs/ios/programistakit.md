@@ -1,359 +1,264 @@
-# ProgramistaKit — logika aplikacji iOS bez interfejsu
+# ProgramistaKit — logika aplikacji bez interfejsu
 
-Stan na: 2026-12-08 (krok 7: dodatki dla interfejsu — część „Dodatki kroku 7”). Kontrakt mostu: wersja 3 (`docs/ios/bridge-api.md`).
+ProgramistaKit (`ios/ProgramistaKit/`) to pakiet Swift z logiką aplikacji niezależną od interfejsu: typy odpowiedzi mostu Pythona, protokół zaplecza, atrapa, modele widoków wszystkich ekranów, fokus i ogłoszenia VoiceOver, teksty interfejsu i przypomnienia. Widoki SwiftUI w `ios/Programista/` tylko rysują modele.
 
-ProgramistaKit to pakiet Swift w `ios/ProgramistaKit/` z całą logiką aplikacji, która nie zależy od interfejsu: typy odpowiedzi mostu, protokół zaplecza, atrapa zaplecza na przykładowych odpowiedziach, modele widoków wszystkich ekranów z sekcji 5 planu oraz teksty dla VoiceOver. Kroki 7–10 mają tylko „narysować” widoki SwiftUI na tych modelach.
+Powiązane dokumenty: `docs/ios/README.md` (architektura i powody), `docs/ios/bridge-api.md` (kontrakt mostu), `docs/ios/interfejs.md` (widoki, czynności na wierszach, testy interfejsu), `docs/ios/powiadomienia.md` (przypomnienia), `docs/ios/budowanie-i-testy.md` (polecenia).
 
 ## Zasady
 
-- Tylko `Foundation` i `Observation`. Żadnego `SwiftUI` ani `UIKit`, żeby pakiet kompilował się i testował na Linuksie.
-- Toolchain: Swift 6.3.3 — ta sama wersja, którą ma Xcode 26.6 na runnerze macOS z kroku 2. Na Linuksie przypięty obrazem `swift:6.3.3-noble` (także skrótem SHA-256) w `.github/workflows/ios-kit-tests.yml`. Domyślny Swift w `ubuntu-latest` to już 6.4.3, dlatego obraz, a nie toolchain z runnera.
-- Tryb języka Swift 6 (pełne sprawdzanie współbieżności). Minimalne platformy: iOS 18, macOS 14.
-- Daty i godziny jako własne proste typy, bez `Date` zależnego od strefy. Nazwy dni i miesięcy z własnych tabel, nie z formatterów, więc teksty są identyczne na Linuksie i na iOS.
-- `Observation` (makro `@Observable`) sprawdzone w CI na Linuksie: kompiluje się w 6.3.3, a `withObservationTracking` zgłasza zmiany (test `modelsAreObservable`). Modele widoków są więc obserwowalne bezpośrednio przez SwiftUI na iOS 17 — bez dodatkowej warstwy w aplikacji.
-- Każda kompilacja to przebieg CI (lokalnie nie ma Swifta). Workflow `ios-kit-tests` działa tylko na Linuksie: jeden przebieg to około 1,5 minuty (32 s pobranie obrazu, 43 s kompilacja, 3 s testy).
+- Tylko `Foundation` i `Observation`, bez `SwiftUI` i `UIKit` — pakiet kompiluje się i testuje na Linuksie.
+- Platformy iOS 18 i macOS 14 (najniższa z `Observation`, potrzebna do `swift test` na Macu). Tryb języka Swift 6 (`swift-tools-version: 6.0`). Cel aplikacji jest w trybie Swift 5, ale pakiet i kod mostu aplikacji (`ios/Programista/Bridge/`) kontrola na Linuksie kompiluje w trybie Swift 6.
+- Modele widoków to klasy `@MainActor @Observable`; SwiftUI obserwuje je wprost.
+- Daty i godziny to własne typy, bez `Date` zależnego od strefy; nazwy dni i miesięcy z własnych tabel, nie z formatterów — teksty są identyczne na Linuksie i na iOS.
+- Teksty, etykiety VoiceOver i ogłoszenia powstają wyłącznie w pakiecie; widoki ich nie składają, więc testy na Linuksie pilnują każdego tekstu.
+- Kod testowy jest w `#if DEBUG`, poza wydaniem: `Mock/`, prawie cały `Testing/`, `RecordingAnnouncer`, planiści `InMemory*`. `UITestLaunchOptions` jest w obu konfiguracjach, ale zmienne środowiska czyta tylko w Debug. `swift test` buduje w konfiguracji debug, więc testy ten kod widzą.
+
+Narzędzia:
+
+- Mac: Xcode 26.5 (Swift 6.3.2) — wersja sprawdzona pełnym przebiegiem testów.
+- Linux: obraz `swift:6.3.3-noble` w `.github/workflows/ios-kit-tests.yml` i w zadaniu `swift` pliku `.github/workflows/ios-prebuild-checks.yml`, przypięty także skrótem SHA-256, żeby kompilator nie zmienił się bez wiedzy repozytorium (Swift maszyny `ubuntu-latest` zmienia się z jej obrazem). Obraz zostaje, dopóki kompiluje ten sam kod co Xcode na Macu; zadania sprawdzają na starcie wersję 6.3.3.
 
 ## Układ pakietu
 
-- `Package.swift` — biblioteki `ProgramistaKit` (statyczna, kontrola na Linuksie) i `ProgramistaKitDynamic` (framework aplikacji) z całą logiką oraz cel `ProgramistaFixtures` (przykładowe odpowiedzi jako zasoby, tylko dla testów pakietu). Cel `ProgramistaFixtures` ma ścieżkę „.” z jawną listą źródeł, bo SwiftPM przyjmuje zasoby tylko z katalogu celu, a `Fixtures/` leży obok `Sources/` i jest generowany po stronie Pythona.
-- `Fixtures/` — przykładowe odpowiedzi mostu (krok 4; generowane, nie edytuje się ich ręcznie).
-- `Sources/ProgramistaKit/Core/` — `JSONValue`, `CalendarDay`, `ClockTime`, `DayClock`, `BridgeError`.
-- `Sources/ProgramistaKit/Model/` — typy kontraktu.
-- `Sources/ProgramistaKit/Backend/` — `BridgeMethod`, `BridgeTransport`, `BridgeCoding`, `BridgeArguments`, `Backend`, `TransportBackend`, `BridgeBackend`.
-- `Sources/ProgramistaKit/Mock/` — `FixtureCatalog`, `MockTransport`, `MockGate`, `MockResponse`, `MockBackend`, `UITestTransport` (tylko konfiguracja Debug).
-- `Sources/ProgramistaKit/Testing/` — `UITestLaunchOptions`; tylko w Debug: transkrypty, zlecenia testów interfejsu, `RecordingAnnouncer`, planiści w pamięci, ustawienia przypomnień testów.
-- `Sources/ProgramistaKit/VoiceOver/` — `PolishPlural`, `CountedNoun`, `PolishNames`, `DayLabels`, `VoiceOverLabels`, `Announcement`, `AnnouncementPolicy`, `AnnouncementTexts`, `Announcer`, `AnnouncementScheduler`, `RowActionRefresh`.
-- `Sources/ProgramistaKit/Texts/` — `UIText` i teksty ekranów, jeden plik na typ (`ShellText`, `ReminderText`…).
-- `Sources/ProgramistaKit/ViewModels/` — `ModelContext`, `LoadState`, `RequestSequence`, wiersze list i modele widoków (podkatalogi `Categories/`, `Accessibility/`, `Search/`, `Archive/`).
+- `Package.swift` — produkty `ProgramistaKit` (biblioteka statyczna dla kontroli na Linuksie) i `ProgramistaKitDynamic` (framework aplikacji, powód w części o `PythonBackend`); cel `ProgramistaFixtures` bez produktu, z przykładami jako zasobami testów pakietu. Ma ścieżkę „.” z jawną listą źródeł, bo SwiftPM przyjmuje zasoby tylko z katalogu celu, a `Fixtures/` leży obok `Sources/`. Aplikacja kopiuje przykłady skryptem `ios/scripts/copy-ui-test-fixtures.sh`, tylko w Debug.
+- `Fixtures/` — przykładowe odpowiedzi mostu ze spisem `index.json` (wersja kontraktu, „dziś” 2026-12-08), generowane przez `ios/python/generate_fixtures.py`.
+- `Sources/ProgramistaKit/`:
+  - `Core/` — `JSONValue`, `CalendarDay`, `ClockTime`, `DayClock`, `BridgeError`;
+  - `Model/` — typy kontraktu (`Codes.swift`, `Schedule.swift`, `Television.swift`, `SearchArchive.swift`, `Maintenance.swift`, `Diagnostics.swift`);
+  - `Backend/` — `BridgeMethod`, `BridgeTransport`, `BridgeCoding`, `BridgeArguments`, `Backend`, `TransportBackend`, `BridgeBackend`;
+  - `Mock/` (Debug) — `FixtureCatalog`, `MockTransport`, `MockBackend`, `UITestTransport`;
+  - `Testing/` — `UITestLaunchOptions`; w Debug: zlecenia testów interfejsu, transkrypty, `RecordingAnnouncer`, planiści w pamięci, ustawienia przypomnień testów;
+  - `VoiceOver/` — odmiana i nazwy (`Polish.swift`), `VoiceOverLabels`, ogłoszenia, `AnnouncementScheduler`, `RowActionRefresh`;
+  - `Texts/` — stałe teksty, jeden plik na typ (`UIText`, `ShellText`, `FavoritesText`, `NowTvText`, `CategoryText`, `AccessibilityTabText`, `SearchTabText`, `ArchiveText`, `DataMenuText`, `FeedbackText`, `AboutText`, `ReminderText`); każdy tekst ma jedną nazwę;
+  - `Content/` — `LicenseCatalog`, `PrivacyPolicy`;
+  - `ViewModels/` — wspólne (`ModelContext`, `FocusPlanner`, `Rows`, `AppTab`, `FavoriteActions`, `EarlierDays`, `LiveSportFilter`), modele ekranów i podkatalogi `Categories/`, `Accessibility/`, `Search/`, `Archive/`;
+  - `Reminders/` — przypomnienia o emisji.
 - `Sources/ProgramistaFixtures/` — `ProgramistaFixtures.directoryURL`.
-- `Tests/ProgramistaKitTests/` — testy (Swift Testing).
+- `Tests/ProgramistaKitTests/` — testy w Swift Testing.
 
-## Typy kontraktu
+## Typy kontraktu i błędy
 
-Wynik każdej metody mostu ma swój typ. Pola JSON mają jawne `CodingKeys` (bez automatycznej zamiany nazw, bo ta psułaby klucze słowników, np. `load_errors`). Nieznane pola są pomijane. Metody i ich wyniki:
+Wynik każdej metody mostu ma typ w `Model/`, np. `list_sources` → `SourceList`, `get_schedule` → `ScheduleResult`, `now_tv` → `NowTvResult`, `a11y_index_*` → `A11yJobStatus`, `search` i `search_more` → `SearchResults`, `favorite_add` → `FavoriteChange`, `update_providers` → `UpdateProvidersResult`; argumenty złożone mają własne typy (`InitArguments`, `SettingsUpdate`, `FeedbackRequest`). Pola JSON mają jawne `CodingKeys`, bez automatycznej zamiany nazw (psułaby klucze słowników, np. `load_errors`); nieznane pola są pomijane.
 
-- `ping` → `PingInfo`; `init` (argumenty `InitArguments`) → `InitResult` z `InitPaths`, `PruneCounts`, `ScheduleKindInfo`, `ProvidersStatus`.
-- `list_sources` → `SourceList`; `list_days` → `DayList`; `days_for_source` → `StationDays`; `sources_for_day` → `DayStations`; `get_schedule` → `ScheduleResult`; `get_details` → `ScheduleDetails`.
-- `now_tv` → `NowTvResult` z pozycjami `NowTvItem`; `now_tv_details` → `NowTvDetails`; `tv_categories` → `TvCategories` z `TvCategory`; `live_sport` → `LiveSport`; `category_schedule` → `CategorySchedule`; `category_details` → `DetailsText`.
-- `a11y_index_start`, `a11y_index_status`, `a11y_index_cancel` → `A11yJobStatus` (z `A11yIndexSummary` i `AccessibilityFilters`).
-- `search`, `search_more` → `SearchResults` z `SearchSource` i `SearchDayGroup`; `search_schedule` → `SearchSchedule`; `search_details` → `SearchDetails`.
-- `archive_years` → `ArchiveYears` z `ArchiveMonth`; `archive_days_in_month` → `ArchiveMonthDays`; `archive_sources_for_day` → `ArchiveDayStations`; `archive_schedule` → `ArchiveSchedule`.
-- `favorites_list` → `FavoritesList` z `FavoritesListEntry`; `favorite_add`, `favorite_remove` → `FavoriteChange` z `FavoriteEntry`.
-- `get_settings`, `set_settings` (argumenty `SettingsUpdate`) → `Settings` z `AccessibilityFilters` i `SearchKindFilters`.
-- `update_providers` → `UpdateProvidersResult`; `providers_status` → `ProvidersStatus` z `ProviderKindStatus`; `clear_cache` → `MessageResult`; `log_path` → `LogFiles`.
-- `diagnostics` → `Diagnostics`; `feedback_prepare` (argumenty `FeedbackRequest`) → `PreparedFeedback`.
-- `selftest_cache` → `CacheSelftest`; `selftest_https` → `HttpsSelftest`.
+- `Station` — pole `id` z JSON to `sourceId`, a `id` (`Identifiable`) to `StationID`: para dostawca i stacja, bo identyfikatory stacji powtarzają się u dostawców. Opcjonalne `isFavorite`, `favorite` i `days` wracają do mostu tylko wtedy, gdy przyszły. `markedFavorite(_:)` daje kopię ze zmienionym znacznikiem ulubionej.
+- `ScheduleItem` (także wyniki wyszukiwania i archiwum) i `NowTvItem` kodują puste pola jako `null` — wracają do metod szczegółów dokładnie w postaci z kontraktu.
+- Wartości z otwartą listą (`ScheduleKind`, `ContentKind`, `AccessibilityFeature`, `FavoriteKind`, `A11yJobState` i inne w `Codes.swift`) to struktury ze stałymi, np. `ScheduleKind.tvAccessibility`: nieznana wartość z nowszego mostu nie psuje dekodowania. Wartość `none` nazywa się `A11yJobState.notStarted` i `SearchDetailsSource.noDetails`, żeby nie myliła się z `Optional.none`.
+- `ScheduleKind.favoriteKind` — ulubione i filtr stacji są tylko w Telewizji i Radiu, jak w wersji desktop. Przedrostki nazw rodzaju `favorites` („TV: ”, „Radio: ”) są w jednym miejscu: `FavoriteKind.namePrefix`.
+- `CalendarDay` (`RRRR-MM-DD`, arytmetyka kalendarza gregoriańskiego), `ClockTime` (`GG:MM`), `DayClock` (`SystemDayClock` albo `FixedDayClock`). Modele biorą „dziś” z pola `today` odpowiedzi, a zegar tylko tam, gdzie odpowiedź go nie ma.
+- Pola opcjonalne w kontrakcie (`canLoadEarlier`, `fullDay`, `earlierCount`, `pastDays`, `TvCategories.earlierDays`, liczby wyników wyszukiwania) są opcjonalne w typach. `pastDays` i `earlierCount` list dni należą do kontraktu, ale modele ich nie czytają — liczą dołożone dni same (`EarlierDays.addedCount`).
+- `BridgeError` — kod, polski komunikat do pokazania, `type` i `details` (ślad stosu tylko do logów). `BridgeErrorCode`: 15 kodów mostu, `badResponse` (nieczytelna odpowiedź) i `transport` (wywołanie nie doszło do mostu) od strony Swifta oraz `unknown(String)` — nieznany kod zachowuje komunikat. `BridgeError.wrapping(_:)` zamienia dowolny błąd na `transport`.
 
-Typy wspólne:
+## Transport, zaplecze i atrapa
 
-- `Station` — stacja. Pole `id` z JSON to w Swifcie `sourceId`, a `id` (dla `Identifiable`) to `StationID`: para dostawca i stacja, bo identyfikatory stacji powtarzają się u różnych dostawców. Opcjonalne `isFavorite`, `favorite` (zakładka Ulubione) i `days` (sport na żywo) wracają do mostu tylko wtedy, gdy przyszły.
-- `ScheduleItem` — pozycja ramówki, także wyniku wyszukiwania (`kind`, `kindLabel`) i archiwum (`displayTitle`, `detailsText`). Koduje puste pola jako `null`, więc wraca do metod szczegółów dokładnie w postaci z kontraktu. `NowTvItem` tak samo.
-- Wartości tekstowe z otwartą listą (`ScheduleKind`, `ContentKind`, `AccessibilityFeature`, `FavoriteKind`, `A11yJobState`, `A11yJobPhase`, `SearchMode`, `SearchDetailsSource`, `FeedbackKind`, `PackSource`) to struktury ze stałymi, np. `ScheduleKind.tvAccessibility`. Nieznana wartość z nowszego mostu nie psuje dekodowania całej odpowiedzi. Wartość kontraktu `none` ma w Swifcie nazwy `A11yJobState.notStarted` i `SearchDetailsSource.noDetails` (uniknięcie pomyłki z `Optional.none`).
-- `CalendarDay` — dzień `RRRR-MM-DD` (dzień tygodnia, dodawanie dni, różnica dni liczone arytmetyką kalendarza gregoriańskiego). `ClockTime` — godzina `GG:MM`. `DayClock` — źródło „dziś”: `SystemDayClock` (zegar i kalendarz wstrzykiwane) albo `FixedDayClock` (testy). Modele widoków biorą „dziś” z pola `today` odpowiedzi mostu, a zegar tylko tam, gdzie odpowiedź go nie ma.
-- `BridgeError` — kod (`BridgeErrorCode`), polski komunikat do pokazania, `type` i `details` (ślad stosu tylko do logów). `BridgeErrorCode` ma 15 kodów mostu, 2 kody Swifta (`badResponse` — nieczytelna odpowiedź, `transport` — wywołanie nie doszło do mostu) i `unknown(String)` dla kodów nieznanych tej wersji aplikacji.
+- `BridgeTransport.call(method:arguments:)` — jedno wywołanie, JSON w obie strony, poza wątkiem głównym. Odpowiedź z błędem mostu jest zwykłą odpowiedzią; rzucać wolno tylko, gdy wywołanie nie doszło do skutku.
+- `Backend` — typowana metoda na każdą metodę mostu (`BridgeMethod`, wersja kontraktu `BridgeMethod.contractVersion`). Modele znają tylko ten protokół. Metody list dni zawsze dostają `pastDays`; `schedule` i `categorySchedule` mają też wygodne wywołania bez `fullDay`.
+- `TransportBackend` — jedna implementacja wszystkich metod nad transportem: atrapa i prawdziwe zaplecze przechodzą przez ten sam kod kodowania i dekodowania. `BridgeCoding.decodeResult` parsuje kopertę `{"ok": …}` raz; nieczytelna odpowiedź daje `badResponse` z nazwą metody i ścieżką pola, np. „Nie udało się odczytać odpowiedzi metody „list_sources”: brak pola „count” w (korzeń).”.
+- `BridgeArguments` — argumenty jako obiekt JSON (koder `BridgeCoding` sortuje klucze), `nil` pomijane (most stosuje wartość domyślną). `setFlag(_:_:)` dodaje `past_days` i `full_day` tylko, gdy są prawdą: most przyjmuje brak jako `false`, a zwykłe wywołanie ma te same argumenty co przykłady atrapy.
+- `BridgeBackend(transport:)` — zaplecze nad dowolnym transportem (kontrola na Linuksie). Aplikacja używa `PythonBackend`.
 
-## Transport i zaplecze
+Atrapa (Debug):
 
-- `BridgeTransport` — jedno wywołanie: `call(method:arguments:) async throws -> Data`, argumenty i wynik to JSON. Odpowiedź z błędem mostu jest zwykłą odpowiedzią; rzucać wolno tylko wtedy, gdy wywołanie nie doszło do skutku.
-- `Backend` — typowany protokół z metodą na każdą z 38 metod mostu (`listSources(kind:forceRefresh:)`, `schedule(kind:source:day:forceRefresh:)` i tak dalej). Modele widoków znają tylko ten protokół.
-- `TransportBackend` — rozszerzenie z implementacją wszystkich metod `Backend` nad transportem: kodowanie argumentów (`BridgeArguments`, klucze posortowane, `nil` pomijane), wywołanie transportu, odczyt koperty `{"ok": …}` (`BridgeCoding.decodeResult`) i zamiana błędu na `BridgeError`. Odpowiedź nieczytelna daje `badResponse` z nazwą metody i ścieżką pola, np. „Nie udało się odczytać odpowiedzi metody „list_sources”: brak pola „count” w (korzeń).”.
-- `BridgeBackend(transport:)` — zaplecze nad dowolnym transportem. Produkcja (krok 6): `PythonBackend` w aplikacji — opis w części „Podłączenie w aplikacji”.
-- `MockTransport` (aktor) — atrapa transportu na przykładowych odpowiedziach. Kolejność wyboru odpowiedzi: kolejka metody (`enqueue`), odpowiedź domyślna metody (`setDefault`), najlepiej pasujący przykład (`FixtureCatalog.bestMatch`). Do tego opóźnienia (`setDelay`, `setDefaultDelay`, opóźnienie pozycji kolejki; uśpienie wstrzykiwane), błędy (`MockResponse.error`, `.transportFailure`, `.raw`), bramki (`holdNext` zwraca `MockGate`, która wstrzymuje następne wywołanie metody, dopóki test jej nie otworzy) i zapis wywołań z argumentami (`calls`, `calls(of:)`, `callCount(of:)`).
-- `MockBackend` — `TransportBackend` nad `MockTransport`, czyli ten sam kod kodowania i dekodowania co w produkcji. Dla testów i podglądów.
-- Dopasowanie przykładu (`bestMatch`): rodzaj (`kind`) musi się zgadzać, jeśli występuje w obu (chyba że dla rodzaju nie ma przykładu); wygrywa przykład z największą liczbą argumentów zgodnych z wywołaniem, potem z najmniejszą liczbą niezgodnych, potem odpowiedź bez błędu, potem kolejność w `index.json`. Przykład: `get_schedule` dla TVP 2 daje nagrany błąd sieci, a dla pozostałych stacji TV — ramówkę TVP 1. Zadania w tle (`a11y_index_*`) warto w testach zasilać kolejką, bo przykłady mają różne identyfikatory zadań.
+- `MockTransport` (aktor) wybiera odpowiedź: kolejka metody (`enqueue`), odpowiedź domyślna (`setDefault`), najlepiej pasujący przykład (`FixtureCatalog.bestMatch`), a bez niego `unknown_method`. Do tego odpowiedzi `MockResponse` (przykład, wynik z typu Swift, błąd mostu, surowe bajty, błąd transportu), opóźnienia (uśpienie wstrzykiwane; rozpoczętego wywołania nie da się przerwać, jak w moście), bramki `MockGate` (`holdNext`, `waitForArrival`, `open` — deterministyczna kolejność odpowiedzi) i zapis wywołań z argumentami. `MockBackend` to `TransportBackend` nad nim.
+- `bestMatch`: przykład z `past_days: true` tylko dla wywołania z tą flagą; rodzaj (`kind`) musi się zgadzać, jeśli występuje w obu (chyba że dla rodzaju nie ma przykładu); wygrywa najwięcej argumentów zgodnych (wartość z przykładu „zawiera się” w wywołaniu), potem najmniej niezgodnych, potem odpowiedź bez błędu, potem kolejność w `index.json`. Dlatego `get_schedule` dla TVP 2 daje nagrany błąd sieci, a dla innych stacji TV — ramówkę TVP 1. Zadania w tle (`a11y_index_*`) lepiej zasilać kolejką, bo przykłady mają różne identyfikatory zadań.
+- `UITestBackend(catalog:scenario:)` nad `UITestTransport` — atrapa aplikacji w testach interfejsu (`PROGRAMISTA_UI_ATRAPA=1`). Trzyma ulubione w pamięci (`is_favorite` w listach, komunikat z nazwą, `favorites_list` — jak w moście; na starcie pusto) i poprawia wyniki ramówek i list dni tak, że poza wariantami wcześniejszych programów i dni przycisków „Pokaż wcześniejsze…” nie ma — transkrypty nie zależą od pory dnia. We wszystkich wariantach `update_providers` odpowiada „Dostawcy są aktualni.” (powtarzalny start), indeks udogodnień jest gotowy, a `now_tv` ma zwykłą odpowiedź (z `force_refresh` trafiałby w przykład błędu).
+- Warianty `UITestScenario` (`PROGRAMISTA_UI_SCENARIUSZ`): „standardowy”; „blad-listy” (pierwsze `list_sources` i sprawdzenie dostawców kończą się błędem sieci); „wolny” (listy stacji i dni bez końca w ładowaniu); „analiza-udogodnien” (analiza stoi na 22 procentach, przerwanie zostaje prośbą); „szukaj-bez-sieci” (wyniki lokalne z ostrzeżeniem); „szukaj-bledy” (błąd bazy, potem błąd „Pokaż więcej”); „kategoria-sport” (w Sporcie także Polsat, bez „sport” w nazwie); „wczesniejsze-programy”; „szukaj-nowe-stacje” (20 nowych stacji po „Pokaż więcej”); „wczesniejsze-dni” (dokłada przedwczoraj i wczoraj).
+- Pozostałe zmienne `PROGRAMISTA_UI_*`, kanał wymiany z testem i transkrypty opisuje `docs/ios/interfejs.md`. W pakiecie są ich typy, sprawdzane na Linuksie: `UITestLaunchOptions`, `UITestRequest`, `UITestReminderOptions` (centrum powiadomień atrapy, „teraz” domyślnie 19:00 dnia przykładów, przykładowe przypomnienia), `AccessibilityTranscript` (cechy z polskimi nazwami, uwagi: brak etykiety, emoji, etykieta ponad 160 znaków) i `TranscriptText.difference`, którego kopię ma cel testów interfejsu.
 
 ## Modele widoków
 
-Wszystkie są klasami `@MainActor @Observable`, przyjmują `ModelContext` i mają metody `async`, które kończą się razem z operacją (interfejs woła je z `.task` albo `Task {}`, testy po prostu czekają na wynik).
+### Zasady wspólne
 
-Wspólne zasady:
+- `ModelContext` — jeden na aplikację: zaplecze, zegar „dziś”, odbiorca ogłoszeń, reguła opóźnienia ogłoszeń, wstrzykiwane uśpienie (testy sprawdzają regułę bez czekania) i wspólny `liveSportFilter`. Liczniki zmian: `favoritesRevision` (ulubione), `dataRevision` (nowe paczki dostawców, wyczyszczenie cache — listy od nowa, jak `_refresh_all_tabs` desktopu), `accessibilityFiltersRevision` (filtry udogodnień). Po wyczyszczeniu cache następne wczytanie idzie z `force_refresh` (`consumeForceRefresh`), jak w wersji desktop.
+- `LoadState<Value>` — `idle`, `loading(previous:)`, `retrying(error, previous:)`, `loaded`, `empty(message:)`, `failed(error, previous:)`. Przy ładowaniu i błędzie zostają poprzednie dane (`value`), więc lista nie znika w czasie odświeżania. `retrying` to ponowienie po błędzie: faza `loading`, ale `displayedError` nadal zwraca błąd — element „Spróbuj ponownie” z fokusem VoiceOver nie znika, więc VoiceOver nie przerywa ogłoszenia wyniku. Anulowanie przywraca poprzedni stan.
+- `RequestSequence` — numeracja żądań jednego rodzaju (`_request_token` desktopu): spóźniona odpowiedź starszego żądania jest odrzucana.
+- `ModelContext.run` — operacja zaplecza: start ogłaszany po 1 s, tylko gdy operacja trwa i jest aktualna; odpowiedź nieaktualna albo anulowana jako `OperationOutcome.superseded` (anulowanie zadania Swift model traktuje jak spóźnioną odpowiedź); błędy jako `BridgeError`; `onStartAnnounced` pozwala żądaniu zastępującemu przejąć ogłoszenie. `ModelContext.load` to wspólny wzorzec wczytania stanu ekranu na `run`, z ogłoszeniem „Błąd: …”.
+- Wybrana pozycja (`selectedStationID`, `selectedDay`, `selectedRowID`…) zostaje po przeładowaniu, jeśli nadal jest na liście.
+- `loadIfNeeded()` wczytuje przy pierwszym pojawieniu się ekranu; powrót nie wczytuje ponownie, chyba że zmieniły się dane, ulubione, filtry udogodnień albo filtr na żywo. Po błędzie listy nie wczytują się same — służy do tego „Spróbuj ponownie”.
+- Fokus: model podaje `preferredFocusRowID` (wybrany wiersz, bez niego pierwszy, `nil` — tytuł ekranu), identyfikatory wierszy (`rowFocusIDs` i odpowiedniki) i `focusSettleToken`, który zmienia się przy każdej zmianie listy wymagającej sprawdzenia fokusu. Reguły stosuje `FocusPlanner`.
+- Widok trzyma model w `@State`, czyta właściwości wprost i woła operacje z `.task` i przycisków; pociągnięcie w dół i „Odśwież” wczytują z wymuszeniem. `LoadState` daje listę, wskaźnik postępu, błąd z `UIText.retry` i tekst pustej listy; błędy są w treści ekranu, nie w oknach modalnych (jak w wersji desktop).
 
-- `LoadState<Value>` — jawne stany: `idle`, `loading(previous:)`, `loaded`, `empty(message:)`, `failed(error, previous:)`. Przy ładowaniu i błędzie zostają poprzednie dane (`value`), więc lista nie znika w czasie odświeżania, a błąd można pokazać nad starą listą z przyciskiem „Spróbuj ponownie”.
-- `RequestSequence` — numeracja żądań jednego rodzaju (odpowiednik `_request_token` desktopu). Odpowiedź starszego żądania jest odrzucana. Anulowanie zadania (np. ekran zniknął) przywraca poprzedni stan zamiast zostawiać „ładowanie”.
-- `ModelContext.run` — uruchamia operację zaplecza, ogłasza start z opóźnieniem (reguła niżej), odrzuca spóźnione odpowiedzi i zamienia błędy na `BridgeError`.
-- Wybrana pozycja (`selectedStationID`, `selectedDay`, `selectedRowID` i podobne) zostaje po przeładowaniu, jeśli nadal istnieje na liście; inaczej jest czyszczona. `preferredFocusRowID` i `preferredFocusDay` mówią, gdzie postawić fokus VoiceOver po wejściu na ekran i po przeładowaniu: wybrany wiersz, a bez niego pierwszy; brak — tytuł ekranu.
-- `ModelContext` ma liczniki zmian: `favoritesRevision` (ulubione), `dataRevision` (aktualizacja dostawców, wyczyszczenie cache), `accessibilityFiltersRevision` (filtry udogodnień). Modele sprawdzają je w `refreshIfNeeded()` i `reloadIfFiltersChanged()` — wywołać przy pojawieniu się ekranu. Po wyczyszczeniu cache następne wczytanie idzie z `force_refresh` (jak desktop).
+### Rodziny ekranów
 
-Modele dla ekranów z sekcji 5 planu:
+- `ScheduleBrowserModel(kind:)` — Telewizja, udogodnienia, Radio i Ulubione (`BaseScheduleTab` desktopu): widoki „wg kanałów”, „wg dni” i tylko w Telewizji „wg kategorii” (wtedy przeglądarka nie ogłasza swoich list), filtr stacji w Telewizji i Radiu (białe znaki zwinięte, bez wielkości liter), ulubione przez `FavoriteActions`. `load` wczytuje stacje i dni naraz i ogłasza listę bieżącego widoku; wspólny rdzeń obu list sprawia, że żądanie zastępujące (np. ciche wczytanie po sprawdzeniu dostawców przy starcie) przejmuje ogłoszenie — wynik pada raz, start najwyżej raz. `refreshIfNeeded()` wczytuje listy po zmianie danych, a po zmianie ulubionych tylko uzgadnia znaczniki (`favorites_list`). Dalsze poziomy: `StationDaysModel` (`days_for_source`), `DayStationsModel` (`sources_for_day`), `ProgramListModel`.
+- Ulubione: `FavoritesModel`, `FavoriteDayStationsModel` i wspólne `FavoriteRows` — sekcje Radio i Telewizja w kolejności mostu, wiersze bez przedrostka rodzaju (stacja zachowuje pełną nazwę dla tytułów dalszych ekranów), identyfikatory („ulubiona:tv/teleman/TVP-1”, „ulubione:pusta-lista”). Usuwa się wiersz z fokusem (przycisk nad listą mógłby usunąć nie tę stację); fokus przechodzi na następny wiersz, przy ostatnim na poprzedni, przy pustej liście na komunikat — cel ustawiany przed zmianą listy. Po usunięciu dni zakładki wczytują się ponownie, bo są sumą dni stacji.
+- `ProgramListModel(source:)` — lista wspólna dla ramówek, kategorii, wyników wyszukiwania i archiwum. Wiersze `ProgramRow` mają kolumny desktopu, etykietę VoiceOver i identyfikator stały po przeładowaniu (godzina, tytuł, numer powtórzenia). Pusta lista bierze komunikat mostu (np. „Brak programów spełniających wybrane udogodnienia.”). `ProgramDetailsModel` pokazuje najpierw skrót albo „Ładowanie szczegółów…”, potem pełny opis; pusty opis zostawia skrót albo tytuł; nagłówek ekranu to jeden element. Pozycja z wycinka listy transmisji ma szczegóły przez `category_details`.
+- Wcześniejsze programy (`ProgramListModel+Earlier.swift`): przycisk na dzisiejszej ramówce, którą dostawca ucina (`can_load_earlier`), poza filtrem na żywo. `loadEarlier()` prosi o całą dobę (`full_day`), programy trafiają nad dotychczasowe, fokus na najbliższy wcześniejszy, przycisk znika, a każde kolejne wczytanie do opuszczenia ekranu prosi o całą dobę.
+- Wcześniejsze dni (`EarlierDays`) — wspólne reguły list dni (dni kanału, „wg dni”, Ulubione, udogodnienia, dni stacji kategorii): minione dni domyślnie ukryte, przycisk na początku listy, gdy most je ma; wczytanie wszystkich naraz z ogłoszeniem liczby albo „Brak wcześniejszych dni.”; dni nad dotychczasowymi, rosnąco, fokus na najbliższy miniony dzień (przesuwanie w lewo cofa w czasie); stan zostaje po „Odśwież” do opuszczenia ekranu, a listy zakładek — do ponownego uruchomienia. `CategoryDaysModel` dokłada dni z `earlier_days` listy kategorii bez zapytania.
+- `CategoryBrowserModel` i `CategoryScreensModel` — widok „wg kategorii”: kategorie, stacje dla filtru podanego przez ekran (kategorie bez pasujących stacji ukryte), ulubione zgodne z innymi zakładkami, przełącznik na żywo w kategorii Sport (przy błędzie wraca, jak w wersji desktop). `CategoryScreensRegistry` trzyma jeden model na przeglądarkę Telewizji, żeby kategorie i stan przełącznika przetrwały zmianę widoku. `CategoryDaysModel` niczego nie wczytuje — dni przychodzą z listą kategorii.
+- `NowTvModel` — sekcje „Teraz” i „Za chwilę” z licznikami; pierwsze otwarcie bez wymuszenia, „Odśwież” z wymuszeniem (jak `NowTvDialog`). Fokus po wejściu na nagłówku pierwszej sekcji, po powrocie na odwiedzonym programie.
+- `TvAccessibilityModel` i `AccessibilityTabModel` — filtry AD/JM/N z zapisem (przy błędzie pole wraca), analiza jako zadanie w tle z odpytywaniem (`wait_ms` 800), postępem i przerwaniem. Analiza rusza po starcie aplikacji także w innej zakładce — wtedy bez ogłoszeń (`announcesWork`). Po zmianie danych zakładka liczy indeks od nowa (most go unieważnia); po zmianie filtra ogłasza, ile stacji albo dni zostało — przy szybkich zmianach tylko wynik ostatniej.
+- `SearchModel` — fraza, typy z zapisem przy każdej zmianie, wyniki online albo lokalne, „Pokaż więcej” (błąd zostawia wyniki), grupowanie wg stacji i dni. `SearchTabSupport.swift` daje wiersz stanu (tekst desktopu na ekranie, zdanie dla VoiceOver) i ukrywa wyniki po błędzie wyszukiwania (stare wyniki innej frazy byłyby mylące). Identyfikator stacji ma typ („wynik:tv/teleman/TVP-1”), bo stacja może wystąpić w kilku typach. `SearchSourceDaysModel` — dni z wynikami stacji.
+- `ArchiveModel` — rok → miesiąc → dzień → stacja z pamięcią wczytanych poziomów (bez `forceRefresh` nie pyta drugi raz; po błędzie poziom próbuje ponownie przy pojawieniu się ekranu).
+- `MaintenanceModel` — „Aktualizuj dostawców” pojedynczo: ręczne polecenie w czasie sprawdzania przy starcie dołącza do trwającego i dostaje jego ogłoszony wynik. Nowe paczki podnoszą `dataRevision`; „Dostawcy są aktualni.” niczego nie przeładowuje (druga analiza udogodnień po każdym starcie ogłaszałaby to samo). `clearCache()` wymusza następne wczytania.
+- `AboutModel`, `LogViewerModel` (końcówka logu do 300 niepustych wierszy, każdy osobnym elementem), `FeedbackFormModel` (walidacja jak w wersji desktop: najpierw tytuł, potem opis, po obcięciu białych znaków; `invalidField` wskazuje pole do fokusu; `prepare()` daje treść dla systemowego arkusza udostępniania), `LicenseCatalog` (dosłowny `LICENSE`, każda linia „Copyright” osobnym akapitem), `PrivacyPolicy` (zdania do 160 znaków; część „Kontakt” to jedyne miejsce z adresem kontaktowym), `AppTab` (zakładki; archiwum i menu Dane i Pomoc są w „Więcej”).
 
-- `ScheduleBrowserModel(kind:)` — zakładki Telewizja, Programy TV z udogodnieniami, Radio i Ulubione: listy stacji i dni (`load(forceRefresh:)` — zwykłe i wymuszone odświeżenie), widok `viewMode` „wg kanałów” albo „wg dni”, filtr `stationFilter` (Telewizja i Radio, jak desktop: białe znaki zwinięte, bez wielkości liter), wiersze `stationRows` i `dayRows`, ulubione (`toggleFavorite`, w zakładce Ulubione `removeFavorite` i sekcje `favoriteSections`), `needsAccessibilityAnalysis`. Kolejne poziomy: `makeStationDays(for:)` → `StationDaysModel`, `makeDayStations(for:)` → `DayStationsModel`, `makeProgramList(station:day:)`.
-- `StationDaysModel` — dni stacji (`days_for_source`). `DayStationsModel` — stacje dnia (`sources_for_day`), z filtrem i ulubionymi.
-- `ProgramListModel(source:)` — lista programów, wspólna dla ramówek zakładek, widoku kategorii, wyników wyszukiwania i archiwum (`Source.schedule`, `.category`, `.search`, `.archive`). Wiersze `ProgramRow` z kolumnami desktopu i etykietą VoiceOver, tytuł ekranu „TVP 1, Dziś, wtorek, 8 grudnia”, komunikat pustej listy (np. „Brak programów spełniających wybrane udogodnienia.”). `makeDetails(for:)` → `ProgramDetailsModel`.
-- `ProgramDetailsModel` — szczegóły: najpierw skrót albo „Ładowanie szczegółów…”, potem pełny opis (`get_details`, `category_details`, `search_details`, `now_tv_details`; archiwum ma opis od razu). Pusty opis zostawia skrót albo tytuł. Nagłówek ekranu jako jeden element (`headerAccessibilityLabel`).
-- `CategoryBrowserModel` — widok „wg kategorii”: kategorie, dni kategorii (wiersze i stacje po filtrze daje `CategoryScreensModel`), przełącznik `setLiveOnly(_:)` „Pokaż tylko programy na żywo” widoczny tylko w kategorii z `liveFilter` (Sport). Przy błędzie przełącznik wraca do poprzedniego stanu, jak desktop.
-- `NowTvModel` — „Teraz w TV”: sekcje `currentRows` i `upcomingRows` z nagłówkami „Teraz, 2 programy”, „Za chwilę, 1 program”, `statusText` i `placeholderText` z tekstami desktopu, `load(forceRefresh:)` (pierwsze otwarcie bez wymuszenia, przycisk „Odśwież” z wymuszeniem).
-- `TvAccessibilityModel` — zakładka udogodnień: `browser` (rodzaj `tv_accessibility`), filtry AD/JM/N (`setFilter` zapisuje w ustawieniach; przy błędzie zapisu pole wraca i pada „Nie udało się zapisać filtrów.”), analiza w tle (`load` — gotowy indeks albo nowa analiza; `startAnalysis(forceRefresh:rebuild:)` — „Wymuś odświeżenie” to `forceRefresh: true`; odpytywanie `a11y_index_status` z `wait_ms` 800; `cancelAnalysis`), postęp `progressFraction` i `progressValueText`.
-- `SearchModel` — fraza `query`, filtry typów (`loadSettings`, `setKind` z zapisem przy każdej zmianie), `search()`, „Pokaż więcej” (`loadMore`, `canLoadMore`), grupowanie `grouping` wg stacji i wg dni (`sourceRows`, `dayRows`, `dayRows(for:)`, `sourceRows(for:)`), `statusText` i `resultsLabel` z mostu, `makeProgramList(source:day:)`. Błąd „Pokaż więcej” zostawia wyniki (`moreError`).
-- `ArchiveModel` — rok → miesiąc → dzień → stacja: `loadYears`, `monthRows(in:)`, `loadDays(in:)`, `loadStations(on:)` z pamięcią już wczytanych poziomów (bez `forceRefresh` nie pyta drugi raz), `makeProgramList(station:day:)`.
-- `MaintenanceModel` — menu Dane i ekran „O programie”: `updateProviders(automatic:)` (pojedynczo; sprawdzenie przy starcie ogłasza tylko faktyczną zmianę), `providerRows`, `clearCache`.
-- `FeedbackFormModel` — formularz zgłoszenia: kategoria (`kinds`: „Błąd”, „Sugestia”), tytuł, opis, e-mail, „Dołącz log”; walidacja jak na desktopie (najpierw „Tytuł jest wymagany.”, potem „Opis jest wymagany.”, po obcięciu białych znaków; `invalidField` mówi, gdzie przenieść fokus); `prepare()` zwraca `PreparedFeedback` do arkusza udostępniania.
+### Filtr „na żywo” przy kanałach sportowych
+
+Rozszerzenie względem desktopu, który ma pole wyboru tylko w kategorii Sport. Most się nie zmienia: dane to lista transmisji Teleman.pl z `live_sport`.
+
+- Reguła „kanał sportowy” jest tylko w `LiveSportChannels`: kanał z kategorii Sport Teleman.pl (`SportCategoryStations` z `tv_categories`; ten sam dostawca i identyfikator, a bez tego ta sama nazwa). Słowo „sport” w nazwie to cichy zapas, gdy lista kategorii nie jest znana.
+- Przełącznik jest przy stacjach Telewizji, telewizyjnych wpisach Ulubionych i wynikach typu „Telewizja”; nie ma go w Radiu, udogodnieniach i archiwum.
+- `LiveSportFilter` — jeden na aplikację, jak jedno pole wyboru desktopu, niezapamiętywany między uruchomieniami. Włączenie pobiera listę transmisji (błąd — przełącznik wraca, pada „Błąd: …”), wyłączenie ogłasza „Wyłączono filtr programów sportowych na żywo.”. Listę stacji kategorii pobiera po cichu przy starcie aplikacji, ponawia w tle przy wejściu na ekran kanału i przyjmuje z widoku „wg kategorii”.
+- Ekrany kanału (`StationDaysModel`, `ProgramListModel`, `SearchSourceDaysModel`): przy działającym filtrze dni i programy to wycinki listy transmisji, bez wywołania mostu; w wyszukiwaniu — znalezione pozycje, które są transmisją (ten sam dzień i godzina rozpoczęcia; tytuły bywają różne). Ekran ogłasza „Pobrano transmisje na żywo: N.” z liczbą na ekranie albo komunikat pustej listy. Przełącznik pojawia się, gdy lista kategorii dotrze po wejściu, i potem nie znika (`LiveChannelLatch`) — zniknięcie zabrałoby fokus. Jest pierwszym identyfikatorem fokusu ekranu; przy pustej liście fokus idzie na niego.
+
+## Fokus i ogłoszenia
+
+### Ogłoszenia
+
+Reguła dostępności 5.
+
+- `Announcement` — tekst, rodzaj i priorytet: start i postęp niski (mogą przepaść), zakończenie i informacja zwykły, błąd wysoki. Aplikacja publikuje je w kolejce mowy bez przenoszenia fokusu; testy zapisują je w `RecordingAnnouncer`.
+- Start ogłaszany dopiero po 1 s (`AnnouncementPolicy.startDelay`): odczyty z cache trwają milisekundy, zimne listy i analiza — sekundy. Postęp analizy: co 25 procent, najwyżej trzy razy; dokładny postęp jest wartością paska.
+- Sprawdzenie dostawców przy starcie ogłasza tylko faktyczną zmianę paczek, bez błędu (komunikat jest na ekranie aktualizacji) — start aplikacji nie zagaduje.
+- `AnnouncementScheduler` wybiera chwilę publikacji, żeby ogłoszenie nie zginęło: zmiana fokusu przerywa ogłoszenie z kolejki mowy, a fokus zmienia się po starcie aplikacji, po wejściu na ekran i po zniknięciu elementu z fokusem. Aplikacja stosuje go w `VoiceOverAnnouncer`, gdy VoiceOver działa:
+  - każde ogłoszenie czeka co najmniej 150 ms — widok zdąży zgłosić przeniesienie fokusu;
+  - cisza po starcie aplikacji (1,5 s), po pojawieniu się ekranu (`screenChanged`, 1 s) i przed przeniesieniem fokusu przez aplikację (`focusWillMove(after:)`, opóźnienie plus 400 ms); potem ogłoszenia trafiają do kolejki mowy za elementem z fokusem;
+  - start albo postęp, po którym czeka inne ogłoszenie, przepada; ten sam tekst dwa razy w kolejce — raz;
+  - zakończenie, błąd albo informacja przerwane zmianą fokusu w ciągu 4 s wracają raz do kolejki; powtórzony błąd też jest ogłaszany;
+  - nakładka zamykana czynnością, której wynik jest ogłaszany (np. arkusz po „Ustaw przypomnienie”), wstrzymuje ogłoszenia (`holdForOverlay`) do `releaseOverlay(focusAfter:)`, najdłużej 3 s — czas zamknięcia nie jest znany z góry, a VoiceOver po zamknięciu przenosi fokus na górę ekranu.
+
+### Fokus
+
+`FocusPlanner` — fokus VoiceOver na listach (reguła dostępności 6). Widok przekazuje zdarzenia i ustawia `@AccessibilityFocusState` na zwrócony identyfikator; `nil` — nie ruszać fokusu. Jedno zachowanie na wszystkich ekranach list:
+
+- Po wejściu z gotową listą fokus idzie na wiersz z modelu: otwierany wcześniej, a bez niego pierwszy (`ListFocusChoice`).
+- Ekran zakładki (`focusOnAppear: false`) nie zabiera fokusu przy przełączeniu zakładki — zostaje na pasku zakładek, jak w systemie; po powrocie z ekranu otwartego w tej zakładce (`screenDisappeared(coveredByPush: true)`) ustawia go jak każdy ekran.
+- Gdy lista się wczytuje, fokus zostaje na tytule; jeśli wczytanie skończy się w ciągu 3 s, a użytkownik nie stanął na wierszu, przechodzi na wiersz z modelu. Później nie — wynik słychać w ogłoszeniu.
+- Po przeładowaniu wiersz z fokusem, który nadal istnieje, zostaje (stałe identyfikatory); gdy zniknął — fokus idzie na wiersz z modelu.
+- VoiceOver po przejściu sam przenosi fokus (na „Wróć” albo górę ekranu), czasem już po aplikacji, więc widok próbuje kilka razy (`beginMove`, `attempt`; 450, 1100 i 1800 ms) i przestaje, gdy użytkownik stanął na innym wierszu albo ekran zniknął.
+- Nakładki (arkusz, okno, menu kontekstowe): po zamknięciu VoiceOver stawia fokus na górze ekranu. `overlayPresented(rows:)` zatrzymuje przenoszenie i zapamiętuje wiersz z fokusem i kolejność; dopóki nakładka jest otwarta, przeładowanie listy fokusu nie rusza. `overlayDismissed(rows:preferredRow:)` przywraca fokus na ten wiersz, a gdy zniknął — na następny z zapamiętanej kolejności, przy ostatnim na poprzedni, potem na `preferredRow`. Menu kontekstowe nie ma chwili otwarcia, więc liczy się ostatni wiersz z fokusem. „Wiersz” to każdy element z identyfikatorem fokusu, także przycisk w szczegółach.
+- Przełączniki i przyciski list („Pokaż wcześniejsze…”, przełącznik na żywo) są na listach identyfikatorów: zmiana listy po ich użyciu nie gubi fokusu, a gdy przycisk znika, fokus idzie na wiersz z modelu.
+
+`RowActionRefresh` mówi, czy i kiedy po akcji nazwanej z pokrętła „Czynności” poprosić VoiceOver o ponowny fokus na wierszu, żeby pobrał nowe czynności: po zmianie nazw czynności po 450 ms, nie przy nakładce, nie później niż 30 s po akcji; aplikacja woła wtedy `focusWillMove(after:)` z tym samym opóźnieniem, więc ogłoszenie wyniku pada po wierszu. Zasada czynności na wierszach i jej powody: `docs/ios/interfejs.md`.
 
 ## Teksty dla VoiceOver
 
-Czyste funkcje w `VoiceOverLabels`, `DayLabels`, `PolishPlural`, `AnnouncementTexts` i stałe w `UIText`. Teksty z desktopu są przeniesione dosłownie; teksty nowe są oznaczone w kodzie słowem „Nowy”. Każdy ma test na dokładny tekst. Przykłady (dosłownie z testów):
+Stałe teksty są w `Texts/`, funkcje etykiet i ogłoszeń w `VoiceOver/` (`VoiceOverLabels`, `DayLabels`, `PolishPlural`, `AnnouncementTexts`). Teksty z desktopu są dosłowne; nowe mają w kodzie słowo „Nowy”, adaptacje — „Adaptacja” z powodem. Każdy tekst ma test na dokładną treść. Etykiety są zwięzłe (brajl), bez emoji, bez skrótów AD/JM/N i bez myślników w zakresach czasu (reguły dostępności 2 i 9).
 
-- Wiersz programu (godzina, tytuł, rodzaj, udogodnienia): „19:30, Wiadomości, magazyn informacyjny, audiodeskrypcja, napisy”. Udogodnienia pełnymi nazwami, w kolejności dostawcy: „19:30, Wiadomości, program, napisy, język migowy”. Bez godziny: „Zakończenie programu”; bez tytułu: „19:30, bez tytułu”.
-- Wynik wyszukiwania (z typem): „19:30, Wiadomości, magazyn informacyjny, Telewizja”; „19:30, Wiadomości, TV z udogodnieniami, napisy, język migowy”.
-- Pozycja archiwum: „16:00, Teleranek — program dla dzieci”.
-- „Teraz w TV”: „od 19:30 do 20:05, TVP 1, Wiadomości, magazyn informacyjny”; nagłówki sekcji „Teraz, 2 programy”, „Za chwilę, 1 program”.
-- Stacja: „TVP 1”, „TVP 1, ulubiona”; akcja niestandardowa „Dodaj do ulubionych” albo „Usuń z ulubionych”. Kategoria: „Sportowe, 2 stacje”. Rok: „1995”. Miesiąc: „Marzec”, tytuł ekranu „Marzec 1995”.
-- Dni: „Dziś, poniedziałek, 7 grudnia”, „Jutro, wtorek, 8 grudnia”, „Wczoraj, niedziela, 6 grudnia”, dalej „środa, 9 grudnia”, a z innym rokiem „środa, 1 marca 1995”.
-- Zakres czasu: „od 19:30 do 20:00”, „od 19:30”, „do 01:15” — słowami, bez myślników.
-- Paczki dostawców: „Telewizja: paczka 0.1.46, 1 dostawca”, „Radio: dostawca wbudowany”.
-- Postęp analizy (wartość paska postępu): „22 procent, krok 4 z 18”.
-- Odmiana liczebników: „1 program”, „2 programy”, „5 programów”, „22 programy”, „112 programów”; po czasowniku biernik: „Wczytano 1 stację.”, „Wczytano 2 stacje.”, „Wczytano 5 stacji.”.
+Przykłady:
 
-Ogłoszenia (`Announcement` z rodzajem i priorytetem: start i postęp — niski, zakończenie — zwykły, błąd — wysoki):
+- Wiersz programu: „19:30, Wiadomości, magazyn informacyjny, audiodeskrypcja, napisy” — rodzaj tylko, gdy różni się od tytułu; bez godziny od tytułu; bez tytułu „19:30, bez tytułu”; z przypomnieniem dopisek „z przypomnieniem”. Wynik wyszukiwania z typem („…, Telewizja”), archiwum „16:00, Teleranek — program dla dzieci”.
+- „Teraz w TV”: „od 19:30 do 20:05, TVP 1, Wiadomości, magazyn informacyjny”. Stacja: „TVP 1, ulubiona”; stacja z wynikami: „Radio Kielce, 82 wyniki”; kategoria: „Sportowe, 2 stacje”; paczka: „Telewizja: paczka 0.1.46, 1 dostawca”.
+- Dni: „Dziś, poniedziałek, 7 grudnia”, „Jutro, …”, „Wczoraj, …”, dalej „środa, 9 grudnia”, z innym rokiem „środa, 1 marca 1995”.
+- Odmiana: „1 program”, „2 programy”, „5 programów”, „22 programy”; po czasowniku biernik: „Wczytano 1 stację.”.
+- Ogłoszenia: start („Ładowanie listy kanałów…”, „Pobieranie programów…”, „Wyszukiwanie…”, „Ładowanie dni: marzec 1995…”), wynik z liczbą („Wczytano 3 programy.”, przy pustej liście jej komunikat; „Znaleziono 100 wyników online. Dostępna jest następna strona.”; „Dodano 4 wyniki. Razem: 104. Bez nowych stacji, wyniki doszły do stacji z listy.”; „Wczytano szczegóły.” tylko po ogłoszonym starcie), błąd („Błąd: <komunikat mostu>”, „Błąd wyszukiwania: …”), informacja („Dodano do ulubionych: TVP 1”).
 
-- Start, ogłaszany dopiero po 1 sekundzie, jeśli operacja nadal trwa i jest aktualna: „Ładowanie listy kanałów…”, „Ładowanie listy dni…”, „Pobieranie programów…”, „Ładowanie szczegółów…”, „Pobieranie danych z Teleman.pl…”, „Ładowanie kategorii kanałów z Teleman.pl…”, „Pobieranie transmisji sportowych na żywo…”, „Analizowanie udogodnień…”, „Wyszukiwanie…”, „Ładowanie dni: marzec 1995…”, „Ładowanie stacji: środa, 1 marca 1995…”, „Aktualizowanie dostawców…”.
-- Zakończenie z liczbą wyników: „Wczytano 3 programy.”, „Wczytano 14 dni.”, „Wczytano 2 lata.”, przy pustej liście jej komunikat („Brak programów.”); „Załadowano programy: 3. Emitowane teraz: 2.” (z mostu); „Znaleziono 100 wyników online. Dostępna jest następna strona.”; „Znaleziono 2 wyniki w pobranych danych. Nie udało się połączyć z serwerem wyszukiwania.”; „Dodano 4 wyniki. Razem: 104.”; „Analiza udogodnień zakończona: 3 stacje, 4 dni.”; „Pobrano transmisje na żywo: 3.”; „Wczytano szczegóły.” (tylko po ogłoszonym starcie).
-- Błędy: „Błąd: <komunikat mostu>”, „Błąd wyszukiwania: <komunikat>”, „Błąd aktualizacji dostawców: <komunikat>”, „Nie udało się zapisać filtrów.”, a przy formularzu sam komunikat walidacji.
-- Ulubione: „Dodano do ulubionych: TVP 1”, „Usunięto z ulubionych: Radio: Polskie Radio Jedynka”.
-- Postęp analizy udogodnień: kamienie milowe co 25 procent („Analizowanie udogodnień: 50 procent.”), najwyżej trzy na analizę; dokładny postęp jest wartością paska postępu.
+Odstępstwa od desktopu i powody:
 
-Krok 17: `AnnouncementScheduler` (`VoiceOver/AnnouncementScheduler.swift`) wybiera chwilę publikacji ogłoszenia w aplikacji: co najmniej 150 ms, okres ciszy po starcie (1,5 s), po pojawieniu się ekranu (1 s) i przed przeniesieniem fokusu przez aplikację; nieaktualne starty przepadają; ogłoszenie wyniku albo błędu przerwane zmianą fokusu wraca raz. Ten sam tekst ogłoszony ponownie nie jest pomijany.
+- „Ładowanie listy kanałów/dni…” to dwa teksty — ukośnik byłby czytany na głos.
+- Tytuł formularza „Zgłoś błąd lub sugestię” zamiast „Zgłoszenie do autora”, bo zgłoszenie trafia do osoby utrzymującej port; ta sama nazwa w menu „Więcej” zamiast „Zgłoś błąd / sugestię…” (ukośnik).
+- „Pobieranie: <stacja> <data>…” → „Pobieranie programów…” — stacja i dzień są w tytule ekranu.
+- „Wyniki (online): 200 • następna strona” → zdanie w ogłoszeniu i w etykiecie wiersza stanu, zawsze ze źródłem wyników — „•” VoiceOver czyta jako symbol. Na ekranie zostaje tekst mostu.
+- Dni słowami zamiast dat `RRRR-MM-DD` desktopu; zakres czasu słowami („od 19:30 do 20:05”), na ekranie kolumna „19:30–20:05”.
+- Wiersz „Teraz w TV” bez statusu — niesie go nagłówek sekcji z licznikiem.
+- Ulubione: wiersz i ogłoszenie usunięcia bez przedrostka „TV: ”/„Radio: ” (rodzaj podaje nagłówek sekcji); most podaje komunikat z przedrostkiem, jak pasek stanu desktopu. W trybie edycji przy VoiceOver wiersz ma etykietę „Usuń, TVP 1”, jak wiersz z systemowym przyciskiem usuwania (dlaczego go przy VoiceOver nie ma: `docs/ios/interfejs.md`).
+- Nagłówki bez dwukropka („Programy”, „Szczegóły”, „Udogodnienia”, „Widok”) — dwukropek nic nie wnosi w mowie; pola wymagane oznaczone słowem („Tytuł (wymagane)”).
+- Pole frazy ma nazwę desktopu „Szukaj”, jak przycisk obok (VoiceOver i brajl rozróżniają je rolą), i dodatkową nazwę „Fraza” dla Sterowania głosem, bo „Szukaj” to także zakładka.
+- „Wybierz rok, potem miesiąc, dzień i stację.” zamiast „Wybierz: Rok → Miesiąc → Dzień → Stacja” — strzałki są czytane na głos.
+- Ostrzeżenie o e-mailu bez wzmianki o GitHubie — zgłoszenie z portu tam nie trafia; „Zgłoszenie przekazano do wybranej aplikacji.” zamiast „Wysłano zgłoszenie.” — aplikacja nie wie, czy wybrana aplikacja je wysłała.
+- Ekran „O programie” zamiast „Sprawdź aktualizacje programu…” — iOS nie pozwala aplikacji instalować własnych aktualizacji.
+- Teksty przypomnień (wszystkie nowe) piszą „1” słowem („minutę”, „godzinę”), żeby syntezator nie odmieniał cyfry.
 
-Reguła opóźnienia startu: `AnnouncementPolicy.startDelay` = 1 s. Odczyty z cache trwają milisekundy (bez ogłoszenia startu), zimne listy i analiza — sekundy. Uśpienie jest wstrzykiwane do `ModelContext`, więc testy sprawdzają regułę bez czekania.
+## Przypomnienia
 
-Odstępstwa i nowe teksty (do przejrzenia na telefonie w krokach 7–11):
+Rozszerzenie spoza wersji desktop. Jak działa (skala, planowanie i limit, czas polski, uzgadnianie z ramówką, sprawdzanie w tle, plik, teksty): `docs/ios/powiadomienia.md`. Pakiet nie importuje `UserNotifications` ani `BackgroundTasks` — adaptery systemu są w aplikacji.
 
-- „Ładowanie listy kanałów/dni…” desktopu rozdzielone na dwa teksty, bo ukośnik byłby czytany na głos.
-- „Pobieranie: <stacja> <data>…” skrócone do „Pobieranie programów…”, bo stacja i dzień są w tytule ekranu.
-- „Wyniki (online): 200 • następna strona” w ogłoszeniu zamienione na zdanie (znak „•” czytany jest jako symbol); na ekranie zostaje tekst mostu.
-- Wiersz „Teraz w TV” nie powtarza statusu („Teraz”, „Za chwilę”), bo niesie go nagłówek sekcji.
-- Etykieta dnia zachowuje „Wczoraj” z kroku 2 (archiwum i daty sprzed dziś).
-- Tytuł formularza zgłoszenia „Zgłoś błąd lub sugestię” zamiast „Zgłoszenie do autora”, bo zgłoszenie trafia do osoby utrzymującej port.
-- Sprawdzenie dostawców przy starcie ogłasza tylko faktyczną zmianę paczek i nie ogłasza błędu (komunikat jest na ekranie utrzymania) — żeby start aplikacji nie zagadywał.
+Typy (`Reminders/`):
 
-## Testy
+- czas: `PolishTimeZone` (baza stref systemu albo reguła wbudowana), `BroadcastDayResolver`, `NowTvBroadcast`, `ReminderDateFormat` (`BroadcastTime.swift`);
+- ustawienia i serie: `ReminderTiming`, `ReminderScale`, `ReminderSettings`, `ReminderSeries` (`ReminderSettings.swift`);
+- dane: `Reminder` i jego klucze (`Reminder.swift`), `ReminderCandidate` i `ReminderCandidates` (`forList`, `forNowTv`, `forSearchResult`, `forReminder`), `ReminderUnavailability`;
+- powiadomienia: protokół `NotificationScheduling`, `PlannedNotification`, `NotificationIdentifiers`; `NotificationPlanner` — czysta funkcja planu i różnicy z oczekującymi. Tryb „Pilne” (`NotificationPlanOptions.timeSensitiveEnabled`) jest w kodzie, ale wyłączony: wymaga uprawnienia „Time Sensitive Notifications”, czyli płatnego konta Apple, i nic go nie włącza;
+- zapis: `ReminderStore` (`przypomnienia.json`, zapis atomowy, migracje); uzgadnianie: `ReminderReconciler`; w tle: `BackgroundRefreshPlanner`, `BackgroundRefreshState`, `BackgroundRefreshIdentifiers` (zadanie i klucze `Info.plist`), protokół `BackgroundRefreshScheduling`;
+- usługa: `RemindersService` (`@MainActor @Observable`, jedna na aplikację) z rozszerzeniami `+Notifications`, `+ScheduleCheck`, `+Background`; wyniki `ReminderActionResult`, `ReminderRoute`, `NotificationResponseAction`;
+- modele ekranów w czterech plikach: `ReminderOptions.swift` (opcje przy programie jako dane — mechanizm wybiera interfejs), `ReminderSheetModel.swift` (arkusz i protokół `ReminderTimingForm` ze wspólnymi członami suwaka i odstępów; podsumowania arkusza i ustawień różnią się celowo), `RemindersListModel.swift`, `NotificationSettingsModel.swift`;
+- teksty `ReminderText`, etykiety `VoiceOverLabels+Reminders.swift`.
 
-- Swift Testing, 148 testów w 19 zestawach (w tym 2 sparametryzowane: 69 przykładów z wynikiem i 15 przykładów błędów).
-- Kontrakt: każda przykładowa odpowiedź dekoduje się do typu swojej metody, a po zakodowaniu z powrotem zawiera wszystkie niepuste pola oryginału z tymi samymi wartościami (typy nie gubią pól); każdy przykład błędu daje `BridgeError` ze znanym kodem i polskim komunikatem; nieznany kod zachowuje komunikat; `BridgeMethod` ma dokładnie metody z `ping.methods`.
-- Kodowanie: pozycje ramówki, wyniku wyszukiwania i „Teraz w TV” wracają do metod szczegółów dokładnie jak w argumentach przykładów; stacje wracają dokładnie jak przyszły; każda metoda `Backend` wysyła argumenty zawierające argumenty nagranego przykładu.
-- Atrapa: dopasowanie przykładów, kolejka, odpowiedź domyślna, błędy, opóźnienia, bramki, zapis wywołań.
-- Daty: format, dni tygodnia, lata przestępne, przejścia między latami, zegar z wstrzykniętym kalendarzem.
-- Teksty: każda etykieta i każde ogłoszenie z dokładnym tekstem, odmiana liczebników, brak emoji i symboli w etykietach.
-- Modele widoków na `MockBackend`: stany, puste listy, błędy i ponowienie, spóźnione odpowiedzi (bramka wstrzymuje starsze żądanie, nowsze wygrywa), anulowanie, zachowanie wyboru po przeładowaniu, ulubione między zakładkami, wymuszenie po wyczyszczeniu cache, analiza udogodnień z postępem i anulowaniem, reguła opóźnienia ogłoszeń.
+API usługi:
 
-## Podłączenie w aplikacji: `PythonBackend` (krok 6)
+- `RemindersService(context:store:scheduler:…)` — `store` (`nil` — tylko w pamięci), `scheduler` (adapter `UNUserNotificationCenter` albo `InMemoryNotificationScheduler`), opcjonalnie strefa, zegar `now` (stała chwila atrapy), `planOptions`, `concurrentQueries`, `backgroundScheduler` (adapter `BGTaskScheduler`; `nil` — bez sprawdzania w tle).
+- Cykl życia: `start()` raz przy starcie, przed obsługą powiadomienia, które uruchomiło aplikację; `appDidBecomeActive()` (także automatyczne sprawdzenie ramówek, najwyżej raz na godzinę); `appDidEnterBackground()`; `syncNotifications()` po zmianie strefy albo daty i w `willPresent`; `handleNotification(identifier:action:)` z `didReceive`; `performBackgroundRefresh(deadline:)` w zadaniu `BGAppRefreshTask`.
+- Wiersze: kandydaci raz na listę (`candidates(for:source:showsLiveOnly:)`, `candidate(forNowTv:)`, `candidate(for:)`), potem `options(for:)`, `rowLabel(_:for:)`, `detailsState(for:)`. Wyszukiwanie przypomnienia programu korzysta z indeksu kluczy liczonego raz na zmianę listy, bo aplikacja pyta o każdy wiersz.
+- Czynności: `quickAdd`, `add`, `change`, `remove`, `removeAll`, `updateSettings`, `requestAuthorization`, `refreshAuthorization`; wynik `ReminderActionResult` (usługa ogłasza sama; `showsDeniedAlert` — okno „Powiadomienia są wyłączone” tylko pierwszy raz). Ramówki: `ingest(_:from:showsLiveOnly:)` po każdym wczytaniu listy (pomija wycinki na żywo, wyszukiwanie i archiwum), `checkSchedules` dla „Odśwież”.
 
-Aplikacja używa wyłącznie typów i modeli z pakietu. Jedyny kod mostu po stronie aplikacji to implementacja wąskiego transportu i start środowiska, w `ios/Programista/Bridge/` (bez SwiftUI i UIKit, więc kompiluje się i działa także w kontroli na Linuksie).
+## Aplikacja: `PythonBackend`
 
-Projekt (`ios/project.yml`):
+Aplikacja używa wyłącznie typów i modeli z pakietu. Jedyny kod mostu po stronie aplikacji to transport i start środowiska w `ios/Programista/Bridge/` — bez SwiftUI i UIKit, więc działa także w kontroli na Linuksie.
 
-- Pakiet jest zależnością lokalną (`packages: ProgramistaKit: path: ProgramistaKit`). Aplikacja i testy jednostkowe linkują produkt `ProgramistaKitDynamic` — ten sam cel `ProgramistaKit`, ale jako framework dynamiczny osadzony w aplikacji. Powód: testy jednostkowe to osobna paczka ładowana do procesu aplikacji; przy bibliotece statycznej linkowanej w obu typy pakietu byłyby w dwóch kopiach, a np. `error as? BridgeError` między kopiami by zawodziło. Produkt statyczny `ProgramistaKit` zostaje dla testów na Linuksie i przyszłych podglądów.
-- Cel aplikacji jest w trybie języka Swift 5; pakiet i kod mostu (`Bridge/`) są sprawdzane na Linuksie w trybie Swift 6 (pełne sprawdzanie współbieżności), więc tryb 5 aplikacji niczego nie ukrywa w tej części.
+- Aplikacja linkuje `ProgramistaKitDynamic`, framework osadzony w aplikacji: testy jednostkowe na symulatorze to osobna paczka ładowana do procesu aplikacji, a przy bibliotece statycznej typy pakietu byłyby w dwóch kopiach i `error as? BridgeError` między nimi by zawodziło.
 
-Warstwy (od dołu):
+### Warstwy
 
-- `PythonEngine` — dwie blokujące funkcje warstwy C (`programista_python_start_with_cache`, `programista_python_call`). Protokół, żeby kontrola na Linuksie mogła podstawić atrapę.
-- `PythonInterpreter` (jeden na proces, `PythonInterpreter.shared`) — start raz, poza wątkiem głównym; wykonawca wywołań na własnej puli długo żyjących wątków (`PythonWorkerPool`, najwyżej 8 wywołań naraz w Pythonie, stos 8 MB); anulowanie; pomiary (`metrics`: czas startu, pierwszego wywołania, liczba wywołań, wywołania na wątku głównym — zawsze 0, najwięcej naraz, wyniki odrzucone po anulowaniu).
-- `PythonTransport: BridgeTransport` — JSON w UTF-8 do i z mostu, zamiana błędów warstwy C na `BridgeError`, wariant „paczki wbudowane”.
-- `PythonBackend: TransportBackend` — typowany `Backend` z pakietu nad transportem. Przed każdą metodą poza `ping` i `init` czeka na `BackendStartup`.
-- `BackendStartup` (aktor) — start środowiska raz na proces: katalogi, paczki wbudowane (w wariancie `bundled`), interpreter, jedno `init`. Wspólny dla wszystkich wołających; po błędzie można spróbować ponownie.
-- `AppEnvironment` — katalogi, wersja aplikacji, flaga paczek i argumenty `init`.
+Od dołu:
 
-Użycie (`ios/Programista/App/AppServices.swift`):
+- `PythonEngine` — dwie blokujące funkcje warstwy C (`ios/Programista/Python/ProgramistaPython.c`): start z importem mostu i wywołanie `programista_bridge.bridge.call`. Protokół, żeby kontrola na Linuksie mogła podstawić atrapę.
+- `PythonInterpreter.shared` — start raz na proces, poza wątkiem głównym; wywołania na puli `PythonWorkerPool`; anulowanie; pomiary `metrics` (czasy startu i pierwszego wywołania, wywołania na wątku głównym — zawsze 0, najwięcej naraz, wywołania pominięte i wyniki odrzucone po anulowaniu).
+- `PythonTransport` — JSON w UTF-8, zamiana błędów warstwy C na `BridgeError` (`PythonFailure`), wariant paczek wbudowanych.
+- `PythonBackend` — `TransportBackend` nad transportem, który przed każdą metodą poza `ping` i `init` czeka na `BackendStartup`: modele nie pilnują kolejności, a błąd startu wraca jako błąd pierwszego wywołania i pokazuje się w treści ekranu.
+- `BackendStartup` (aktor) — raz na proces: katalogi, paczki wbudowane, interpreter, jedno `init`; wspólny dla wszystkich wołających, anulowanie zwalnia tylko czekającego. Po błędzie można spróbować ponownie, ale błąd startu interpretera jest trwały — CPython nie uruchamia się drugi raz w tym samym procesie.
+- `AppEnvironment` — katalogi, wersja, flaga paczek, argumenty `init`.
 
-```swift
-let backend = PythonBackend(environment: .standard())
-let context = ModelContext(backend: backend, announcer: VoiceOverAnnouncer())
-let radio = ScheduleBrowserModel(kind: .radio, context: context)
-_ = try await backend.startup.run()          // opcjonalnie: pokazać błąd startu wcześniej
-await radio.load()
-await MaintenanceModel(context: context).updateProviders(automatic: true)
-await radio.refreshIfNeeded()                 // po zmianie paczek wczytuje listy od nowa
-```
+### Użycie w aplikacji
 
-Wątki i GIL (zasady kontraktu: `bridge-api.md`, „Współbieżność”):
+`AppServices` tworzy usługi raz na proces: `PythonBackend(environment: .standard())`, `ModelContext` z `SystemDayClock` i `VoiceOverAnnouncer`, `RemindersService` z plikiem w katalogu danych. Przy pierwszym pojawieniu się okna startuje środowisko, a po nim w tle lista stacji kategorii Sport, sprawdzenie dostawców i analiza udogodnień; listy zakładek wczytują się same, bo zaplecze czeka na start. W Debug z `PROGRAMISTA_UI_ATRAPA=1` zamiast Pythona jest `UITestBackend` z `FixedDayClock` dnia przykładów.
 
-- Każde wywołanie mostu biegnie na wątku puli, nigdy na wątku głównym. Blokadę GIL bierze warstwa C (`PyGILState_Ensure`) przy każdym wywołaniu, a Python zwalnia ją na czas sieci i SQLite, więc długie wywołanie nie blokuje krótkich.
-- Pula zamiast kolejki GCD: kontrola na Linuksie pokazała, że `OperationQueue` na blokujących wywołaniach uruchamia tylko tyle wątków, ile rdzeni (3 zamiast 8). Wątki GCD mają też tylko 512 KB stosu. Wątki puli żyją do końca procesu, więc `HttpClient` rdzenia (osobna sesja `requests` na wątek) zachowuje połączenia.
-- Kilka wywołań naraz czeka na siebie tylko tam, gdzie wynika to z mostu: `init` tworzący nowe środowisko (blokada pisarza), pojedyncze `update_providers`, GIL przy parsowaniu.
+### Wątki i GIL
 
-Anulowanie:
+Zasady kontraktu: `docs/ios/bridge-api.md`.
 
-- Anulowanie zadania Swift od razu zwalnia czekającego (`CancellationError`); modele widoków traktują to jak spóźnioną odpowiedź (`OperationOutcome.superseded`).
-- Wywołanie, które jeszcze czeka w kolejce puli, w ogóle nie trafia do Pythona.
-- Wywołania, które już trwa w Pythonie, nie da się przerwać (Python nie ma bezpiecznego przerywania wątku z zewnątrz). Kończy się w tle, a jego wynik jest odrzucany (`metrics.discardedResults`). Zapytanie HTTP rdzenia ma limit 15–20 s, więc taki wątek jest zajęty najwyżej tyle, ile jedno wywołanie (dni radia: do 6 zapytań po kolei). Długie operacje z prawdziwym przerywaniem to zadania w tle mostu (analiza udogodnień: `a11y_index_cancel`).
+- Wywołania biegną na wątkach puli, nigdy na wątku głównym. GIL bierze warstwa C przy każdym wywołaniu (`PyGILState_Ensure`), a Python zwalnia go na czas sieci i SQLite — długie wywołanie nie blokuje krótkich.
+- `PythonWorkerPool`: najwyżej 8 wywołań naraz w Pythonie (most zaleca najwyżej 4 sieciowe; reszta miejsca na krótkie: ulubione, ustawienia, odpytywanie postępu), pozostałe czekają w kolejce bez zajmowania wątków. Własna pula zamiast GCD, bo pula GCD na blokujących wywołaniach daje tyle wątków, ile rdzeni (w kontroli na Linuksie 3 zamiast 8), a wątki GCD mają 512 KB stosu — za mało na rekurencję parsera HTML (wątki puli mają 8 MB). Wątki żyją do końca procesu, więc `HttpClient` rdzenia (sesja `requests` na wątek) zachowuje połączenia.
+- Wywołania czekają na siebie tylko tam, gdzie wynika to z mostu: `init` tworzący nowe środowisko, pojedyncze `update_providers`, GIL przy parsowaniu.
 
-Ścieżki i dane (`AppEnvironment.standard()`):
+### Anulowanie
 
-- Dane trwałe: `Library/Application Support/Programista` (`favorites.json`, `settings.json`, `providers/`). Katalog `providers/` (kod paczek dostawców pobrany z sieci) jest wyłączony z kopii zapasowej (`isExcludedFromBackup`).
-- Cache, indeks wyszukiwania, logi i kod bajtowy: `Library/Caches/Programista` (`cache.sqlite3`, `search.sqlite3`, `logs/`, `pycache/`).
-- Do paczki aplikacji nic nie jest zapisywane. Kod bajtowy (`.pyc`) trafia wyłącznie do `Caches/Programista/pycache` (`PyConfig.pycache_prefix` w warstwie C), więc kolejne uruchomienia nie kompilują modułów od nowa, a podpisana paczka zostaje nietknięta. Zamiast prekompilacji przy budowaniu (większy plik IPA, osobny przebieg do sprawdzenia).
-- `init` mostu jest wywoływane raz, z `data_dir`, `cache_dir`, `log_dir`, `app_version` (wersja z Info.plist, w nagłówku User-Agent) i `reinit: false`. Kontrakt w wersji 3 nie ma innych flag `init`; wariant paczek obsługuje strona Swift (niżej), więc kontraktu nie trzeba było zmieniać.
+- Anulowanie zadania Swift od razu zwalnia czekającego (`CancellationError`); model traktuje to jak spóźnioną odpowiedź. Wywołanie czekające w kolejce puli w ogóle nie trafia do Pythona.
+- Wywołania trwającego w Pythonie nie da się przerwać (Python nie ma bezpiecznego przerywania wątku z zewnątrz): kończy się w tle, a wynik jest odrzucany. Zapytanie HTTP rdzenia ma limit 15–20 s, więc wątek jest zajęty najwyżej tyle, ile jedno wywołanie. Prawdziwe przerywanie mają zadania w tle mostu (`a11y_index_cancel`).
 
-Błędy (wszystkie jako `BridgeError` z polskim komunikatem do pokazania; szczegóły techniczne tylko w `details`):
+### Ścieżki i dane
 
-- błąd mostu (`ok: false` z kodem kontraktu) — bez zmian, z komunikatem mostu;
-- błąd dekodowania odpowiedzi — `bad_response`, np. „Nie udało się odczytać odpowiedzi metody „list_sources”: brak pola „count” w (korzeń).”;
-- błąd startu interpretera (warstwa C: `python_not_started` albo błąd `Py_InitializeFromConfig`) — `transport`: „Nie udało się uruchomić modułu Pythona, z którego korzysta aplikacja. Zamknij aplikację i otwórz ją ponownie. Jeśli błąd się powtórzy, zgłoś go.”;
-- brak mostu w paczce (`bridge_unavailable`) — `transport`: „Nie udało się wczytać kodu aplikacji w Pythonie. Zainstaluj aplikację ponownie. Jeśli błąd się powtórzy, zgłoś go.”;
-- wyjątek Pythona poza mostem (`python_exception`) — `internal`: „Nieoczekiwany błąd w kodzie Pythona. Spróbuj ponownie, a jeśli błąd się powtórzy, zgłoś go.” (nieprzewidziany wyjątek w metodzie mostu ma kod `internal` z komunikatem mostu „Nieoczekiwany błąd: …”);
-- nieczytelna odpowiedź warstwy C (`bad_response`) — „Moduł Pythona zwrócił odpowiedź, której nie da się odczytać. Spróbuj ponownie.”;
-- brak pamięci — `transport`: „Zabrakło pamięci na wywołanie modułu Pythona. Zamknij inne aplikacje i spróbuj ponownie.”.
+Ustala je `AppEnvironment.standard()`.
 
-Flaga „aktualizacje paczek w locie” / „paczki wbudowane” (PLAN.md, 6.3):
+- Dane trwałe w `Library/Application Support/Programista`: `favorites.json`, `settings.json`, `przypomnienia.json`, `providers/`. Kod paczek dostawców (`providers/`) jest wyłączony z kopii zapasowej: można go pobrać ponownie, a kopia iCloud nie powinna przechowywać kodu z sieci.
+- Cache w `Library/Caches/Programista` (system może go usunąć): `cache.sqlite3`, `search.sqlite3`, `logs/`, `pycache/`.
+- Do podpisanej paczki aplikacji nic nie jest zapisywane; kod bajtowy trafia do `Caches/Programista/pycache` (`PyConfig.pycache_prefix`), więc kolejne uruchomienia nie kompilują modułów od nowa.
+- Jedno `init` mostu z `data_dir`, `cache_dir`, `log_dir`, `app_version` (z `Info.plist`, w User-Agent `programista-ios/<wersja> (+ios)`) i `reinit: false`.
 
-- Ustawienie budowania `PROGRAMISTA_PROVIDER_PACKS` w `ios/project.yml`: `live` (domyślnie) albo `bundled`; trafia do Info.plist jako `ProgramistaProviderPacks` (`ProviderPacksMode`).
-- `bundled`: przed budowaniem `python ios/python/fetch_provider_packs.py` pobiera paczki aktualizatorem rdzenia (te same sumy SHA-256) do `ios/build/provider-packs/` (poza repozytorium) i sprawdza, że ładują się w rdzeniu. Krok budowania kopiuje je do `Programista.app/provider_packs/`. Przy pierwszym uruchomieniu danej wersji aplikacji `BundledProviderPacks` kopiuje je do `<data_dir>/providers` w układzie rdzenia i ustawia jako aktywne; most ładuje je jak paczki pobrane wcześniej. `update_providers` nie trafia do Pythona: `PythonTransport` odpowiada stanem paczek i komunikatem „Paczki dostawców są wbudowane w aplikację. Aktualizacja w locie jest wyłączona w tej wersji.”.
-- Budowanie: `xcodebuild … PROGRAMISTA_PROVIDER_PACKS=bundled`. Paczek autora nie ma w repozytorium; wbudowanie ich w aplikację rozdawaną innym wymaga zgody autora (PLAN.md, 6.4).
+### Błędy
 
-Kontrole:
+Wszystkie jako `BridgeError` z polskim komunikatem do pokazania (teksty w `PythonFailure`), szczegóły tylko w `details`:
 
-- Linux (`ios-prebuild-checks`, zadanie w obrazie `swift:6.3.3-noble`): pakiet SwiftPM złożony z `ProgramistaKit`, plików `ios/Programista/Bridge/*.swift`, warstwy C i prawdziwego CPythona 3.13 (`ios/linux-checks/SwiftDriver/`), kompilacja z ostrzeżeniami jako błędami. Na atrapie silnika: błąd startu, mapowanie błędów, brak pamięci, anulowanie (zwolnienie czekającego, pominięcie wywołania z kolejki), 8 wywołań naraz, wątek główny, jedno `init` przy 5 równoległych wywołaniach, paczki wbudowane. Na prawdziwym Pythonie: start, `init`, listy, ulubione, ustawienia, błędy, 16 równoległych wywołań, `.pyc` w cache, anulowanie zapytania HTTPS, aktualizacja paczek, wyszukiwanie lokalne przy zablokowanym serwerze autora, paczki wbudowane bez sieci.
-- Symulator (`ios-build`): `ios/ProgramistaTests/PythonBackendIntegrationTests.swift` i test interfejsu — wyniki w dzienniku, krok 6.
+- błąd mostu z kodem kontraktu — bez zmian; nieczytelny wynik — `bad_response` z nazwą metody i ścieżką pola;
+- warstwa C: błąd startu i `python_not_started` → `transport` („Nie udało się uruchomić modułu Pythona…”), `bridge_unavailable` → `transport` („…Zainstaluj aplikację ponownie…”), `python_exception` → `internal`, nieczytelna odpowiedź → `bad_response`; brak pamięci → `transport`. Kopertę błędu warstwy C dekoduje się tylko dla odpowiedzi zaczynających się od `{"ok":false`;
+- katalogi, których nie da się utworzyć — `io` („Nie udało się przygotować katalogów aplikacji…”).
 
-## Wskazówki dla kroków 7–10
+### Paczki wbudowane
 
-Kroki 7–10 (widoki):
+Flaga jest w kodzie, ale wydania jej nie używają (budują się w wariancie `live`). Po co jest (wydanie recenzowane przez Apple, wytyczna 2.5.2): `docs/ios/README.md`.
 
-- Jeden `ModelContext` na aplikację, z `SystemDayClock()` i `Announcer` publikującym `UIAccessibility.post(notification: .announcement, …)` z `accessibilitySpeechQueueAnnouncement: true` (ogłoszenie nie przerywa mowy i nie zabiera fokusu) oraz priorytetem z `Announcement.priority` (`accessibilitySpeechAnnouncementPriority`).
-- Model widoku trzymać w `@State`, dane czytać wprost z właściwości modelu (SwiftUI obserwuje `@Observable`), operacje wołać z `.task { await model.load() }` i z przycisków przez `Task { await … }`. Pociągnięcie w dół i przycisk „Odśwież” → `load(forceRefresh: true)` (PLAN.md, 6.1, punkt 7).
-- Wiersz listy = jeden element: `.accessibilityElement(children: .ignore)` z `.accessibilityLabel(row.accessibilityLabel)`; akcja ulubionych z nazwą `row.favoriteActionName` przez `FavoriteActionsModifier` (od kroku 21: przy VoiceOver menu kontekstowe i jawna akcja nazwana, bez VoiceOver menu kontekstowe i przesunięcie — `docs/ios/interfejs.md`, „Akcje na wierszach”; wskazówka z kroku 7 o samym `.swipeActions` jest nieaktualna: przesunięcie dubluje pozycję na pokrętle). Nagłówki sekcji (np. `currentHeader`) z cechą nagłówka.
-- Stan `LoadState`: `value` — lista; `isLoading` — wskaźnik postępu z etykietą; `error` — komunikat i przycisk `UIText.retry`; `emptyMessage` — tekst pustej listy. Błędy w treści ekranu, nie w oknach modalnych (jak desktop).
-- Fokus: `@AccessibilityFocusState` ustawiany na `preferredFocusRowID` po załadowaniu, a bez niego na tytuł ekranu.
-- Atrapa w testach pakietu: `MockBackend(catalog: try FixtureCatalog(directory: ProgramistaFixtures.directoryURL))` i `RecordingAnnouncer()` — tylko w konfiguracji Debug, nie w wydaniu.
-- Teksty stałe brać z `UIText`, etykiety i ogłoszenia z `VoiceOverLabels` i `AnnouncementTexts` — nie składać ich w widokach, żeby testy na Linuksie nadal je pilnowały.
+- Ustawienie budowania `PROGRAMISTA_PROVIDER_PACKS` w `ios/project.yml`: `live` (domyślnie, paczki pobierane w locie, jak w wersji desktop) albo `bundled`; trafia do `Info.plist` jako `ProgramistaProviderPacks` (`ProviderPacksMode`).
+- `bundled`: `ios/python/fetch_provider_packs.py` pobiera paczki aktualizatorem rdzenia do `ios/build/provider-packs/` (poza repozytorium) i sprawdza, że się ładują; `ios/scripts/install-python-in-app.sh` kopiuje je do paczki aplikacji. Przy starcie, przed `init`, `BundledProviderPacks` kopiuje je do `<data_dir>/providers` w układzie rdzenia i ustawia jako aktywne (gdy znacznik `bundled-installed.json` różni się od spisu albo aktywne wersje są inne); most ładuje je jak paczki pobrane wcześniej. `update_providers` nie trafia wtedy do Pythona: `PythonTransport` odpowiada stanem paczek i komunikatem „Paczki dostawców są wbudowane w aplikację. Aktualizacja w locie jest wyłączona w tej wersji.”.
 
-## Dodatki kroku 7 (interfejs)
+## Testy bez symulatora
 
-Opis układu widoków i pracy równoległej: `docs/ios/interfejs.md`.
+Polecenia: `docs/ios/budowanie-i-testy.md`.
 
-- `ScheduleBrowserModel.ViewMode.byCategory` i `availableViewModes` — „wg kategorii” tylko w Telewizji, jak w `TvTab` desktopu; w tym trybie przeglądarka nie ogłasza swoich list (treść daje `CategoryBrowserModel`, krok 8).
-- `loadIfNeeded()` w `ScheduleBrowserModel`, `StationDaysModel`, `DayStationsModel`, `ProgramListModel`, `ProgramDetailsModel` — wczytanie przy pierwszym pojawieniu się ekranu; powrót na ekran nie wczytuje ponownie (przeglądarka: `refreshIfNeeded()` po zmianie danych lub ulubionych, lista programów: po zmianie filtrów udogodnień).
-- Przejmowanie ogłoszeń: jeśli ciche ponowne wczytanie listy (np. po sprawdzeniu dostawców przy starcie) zastąpi wczytanie, które miało być ogłoszone, wynik „Wczytano N stacji.” pada dokładnie raz, a start „Ładowanie listy kanałów…” najwyżej raz. `ModelContext.run` ma do tego parametr `onStartAnnounced`.
-- Identyfikatory wierszy dla fokusu i testów: `ScheduleBrowserModel.focusID(_:)` („stacja:teleman/TVP-1”, „dzien:2026-12-08”), `preferredFocusRowID`, `visibleRowFocusIDs` / `rowFocusIDs`.
-- `FocusPlanner` — reguły fokusu VoiceOver (PLAN.md, 6.1, punkt 6): po wejściu na ekran z gotową listą — wiersz wybrany albo pierwszy; gdy lista się wczytuje — tytuł, a po wczytaniu w ciągu 3 s pierwszy wiersz; ekran zakładki nie zabiera fokusu z paska zakładek, ale po powrocie z otwartego ekranu (`screenDisappeared(coveredByPush: true)`) ustawia go na otwieranym wierszu (krok 17); po przeładowaniu fokus zostaje, a gdy jego wiersz zniknął — idzie na wiersz z modelu. Krok 17: `beginMove(to:)` i `attempt(_:currentFocus:)` — kolejne próby (`focusAttempts`: 450, 1100, 1800 ms), przerywane, gdy użytkownik wybrał inny wiersz albo ekran zniknął.
-- `LoadState.retrying(error, previous:)` (krok 17) — ponowne wczytanie po błędzie: faza `loading`, a `displayedError` zwraca błąd, więc ekran pokazuje dalej błąd z „Spróbuj ponownie” (element z fokusem nie znika).
-- `AppTab` (nazwy, etykiety VoiceOver, nazwy dla Sterowania głosem, symbole) i `ShellText` (menu „Więcej”, nagłówki list, ekrany zastępcze) (`ViewModels/AppTab.swift`, `Texts/ShellText.swift`).
-- `Testing/AccessibilityTranscript.swift` — zapis transkryptu dostępności (`TranscriptElement`, `TranscriptTrait` z polskimi nazwami cech, uwagi: brak etykiety, emoji, etykieta dłuższa niż 160 znaków) i porównanie z wzorcem (`TranscriptText.difference`).
-- `Testing/UITestSupport.swift` — ustawienia uruchomienia testu interfejsu (`UITestLaunchOptions`) i zlecenia wymiany z testem (`UITestRequest`).
-- `Mock/UITestTransport.swift` — atrapa testów interfejsu: `MockTransport` z ulubionymi w pamięci i warianty `UITestScenario` (`standardowy`, `blad-listy`, `wolny`); `UITestBackend(catalog:scenario:)`.
-- Testy: `InterfaceSupportTests` (15 testów); razem 163 testy w 20 zestawach. Od kroku 34 rozdzielone między `ScheduleBrowserTests`, `FocusTests`, `TranscriptTests`, `UITestTransportTests` i `VoiceOverTextTests`.
+### Testy pakietu
 
-## Dodatki kroku 8 (Ulubione, Teraz w TV, kategorie)
+`swift test` w `ios/ProgramistaKit` — na Macu natywnie, na Linuksie w workflow `ios-kit-tests`. Obszary testów:
 
-- `FavoritesText` (`Texts/FavoritesText.swift`): „Usuń z ulubionych”, przycisk „Usuń z ulubionych: TV: TVP 1”, nagłówki sekcji „Radio” i „Telewizja”, pusta lista i podpowiedź, jak dodać stację.
-- `NowTvText` i `CategoryText` (`Texts/NowTvText.swift`, `Texts/CategoryText.swift`): podpowiedź wiersza „Teraz w TV”, opis ekranu, kolumny czasu „19:30–20:05”; nagłówek „Kategorie”, przełącznik „Pokaż tylko programy na żywo” z podpowiedzią, „Teleman.pl nie zwrócił transmisji na żywo.”, liczba stacji „3 stacje”.
-- `FavoriteRows` (`ViewModels/FavoritesModels.swift`): identyfikatory wierszy ulubionych („ulubiona:tv/teleman/TVP-1”, komunikat pustej listy „ulubione:pusta-lista”), sekcje Radio i Telewizja (od kroku 17 wiersze bez prefiksu rodzaju: `displayName`, `StationRow.name`), wiersz fokusu po usunięciu (następny, przy ostatnim poprzedni, przy pustej liście komunikat), stacje wskazane w trybie edycji. Cel przycisku i klawisza Delete usunięty w kroku 17.
-- `FavoritesModel(context:)`: przeglądarka `browser` rodzaju `favorites` z sekcjami, `remove(_:)` i `remove(at:in:)` (fokus na sąsiada ustawiany przed zmianą listy), `canEdit`, identyfikatory i żeton zmian listy dla `FocusPlanner`, `makeDayStations(for:)`.
-- `FavoriteDayStationsModel`: ulubione stacje dnia (`sources_for_day` rodzaju `favorites`) z sekcjami, usuwaniem i fokusem jak wyżej.
-- `NowTvModel` (`ViewModels/NowTvModel.swift`): `loadIfNeeded()`, kolejność fokusu (nagłówek „Teraz”, wiersze, nagłówek „Za chwilę”, wiersze), fokus po wejściu na nagłówku pierwszej sekcji, a po powrocie na odwiedzonym programie. `NowTvRow`: kolumny na ekranie (`timeColumnText`, `stationText`, `titleText`, `subtitleText`).
-- `CategoryScreensModel(context:)`: kategorie przez `CategoryBrowserModel` (`categories`), wiersze i stacje dla filtru podanego przez ekran (`categoryRows(filter:)`, `stationRows(in:filter:)`), ulubione zgodne z innymi zakładkami (`toggleFavorite`, `syncFavorites` przez `favorites_list`, `refreshIfNeeded` po zmianie danych albo ulubionych), `browserReloadStarted()` (odświeżenie ekranu głównego w tym widoku: wymuszone, a po zmianie danych zwykłe), komunikat pustej listy stacji (brak transmisji na żywo). `CategoryScreensRegistry.model(for:context:)` — jeden model na przeglądarkę Telewizji.
-- `CategoryStationsModel` (stacje kategorii, przełącznik tylko w kategorii z filtrem na żywo, fokus z przełącznikiem na liście, żeby zmiana listy go nie przenosiła) i `CategoryDaysModel` (dni stacji w kategorii, `makeProgramList(day:)` z filtrem na żywo).
-- Testy: `FavoritesInterfaceTests` (10) i `TelevisionInterfaceTests` (10).
+- kontrakt: każdy przykład dekoduje się do typu swojej metody, a po zakodowaniu z powrotem ma wszystkie niepuste pola oryginału (typy nie gubią pól); przykłady błędów dają znane kody z polskim komunikatem; `BridgeMethod` ma dokładnie metody z `ping`; pozycje i stacje wracają do mostu bez zmian; każda metoda `Backend` wysyła argumenty zgodne z przykładem;
+- atrapa i warianty atrapy testów interfejsu; daty; każda etykieta i ogłoszenie z dokładnym tekstem;
+- modele widoków na `MockBackend`: stany, puste listy, błędy i ponowienie, spóźnione odpowiedzi (bramka wstrzymuje starsze żądanie), anulowanie, wybór po przeładowaniu, ulubione między zakładkami, wymuszenie po wyczyszczeniu cache, analiza udogodnień, reguła opóźnienia ogłoszeń, obserwowalność (`withObservationTracking`);
+- `FocusPlanner`, `AnnouncementScheduler`, `RowActionRefresh`, transkrypty, przypomnienia;
+- pliki spoza pakietu: `LicenseCatalog` porównywany z `LICENSE`, `ios/python/requirements-runtime.lock.txt` i `ios/python/build_python_bundle.py`, a `PrivacyPolicy` z `docs/ios/polityka-prywatnosci.md` — zmiana tych plików też uruchamia `ios-kit-tests`;
+- strefa czasowa: testy używają reguły wbudowanej (`PolishTimeZone.builtIn`), więc nie zależą od obrazu; `builtInMatchesSystemZone` porównuje ją z bazą stref co godzinę przez lata 2024–2032, gdy obraz ma bazę. Aplikacja używa bazy systemu iOS (`PolishTimeZone.standard`).
 
-## Dodatki kroku 9 (udogodnienia i wyszukiwanie)
+### Kontrola na Linuksie
 
-- `AccessibilityTabModel(context:)` — model ekranu zakładki udogodnień nad `TvAccessibilityModel` (`analysis`, `browser`): `loadIfNeeded()` (pierwsze wejście: filtry i gotowy indeks albo analiza; później tylko po zmianie `dataRevision` — wtedy od razu nowa analiza, bez mylącego „Przerwano…”), `refresh(force:)` (analiza od nowa z `rebuild`, jak `refresh_all`), `retryLists()` (bez indeksu — analiza), `setFilter(_:enabled:)` (zapis i ogłoszenie wyniku list bieżącego widoku: „Wczytano 2 stacje.”, „Wczytano 1 dzień.”, „Brak stacji.”; tylko ostatnia z szybkich zmian; bez gotowego indeksu — nic), `analysisSection` (`AnalysisSection`: tekst, postęp, przycisk `cancel`/`start`/`retry` z nazwami „Przerwij analizę”, „Analizuj udogodnienia”, „Spróbuj ponownie”), `perform(_:)`, `isSettled`, `settleToken`.
-- Rozszerzenie `SearchModel` (`ViewModels/Search/SearchTabSupport.swift`): `statusRow` (`SearchStatusRow`: tekst desktopu na ekranie, zdanie dla VoiceOver, wskaźnik i „Spróbuj ponownie”), `resultsHeader`, `showsResults`, `showsMoreButton`, `offersMoreRetry`, `visibleRowFocusIDs`, `preferredFocusRowID`, `settleToken`, `focusID(_:)` dla stacji wyników („wynik:tv/teleman/TVP-1”) i dni, tytuły ekranów dni stacji i stacji dnia.
-- `SearchModel.search()`: pusty wynik z frazą ma komunikat ogłoszenia, np. „Brak wyników (w pobranych danych). Nie udało się połączyć z serwerem wyszukiwania.” (wcześniej `status_text` mostu bez ostrzeżenia).
-- Teksty (`Texts/AccessibilityTabText.swift`, `Texts/SearchTabText.swift`): `AccessibilityTabText` — „Udogodnienia”, „Analiza udogodnień”, „Przerywanie analizy…” (nowy), „Przerwano analizowanie udogodnień.” i „Udogodnienia nie zostały jeszcze przeanalizowane.” (z mostu), kolejność filtrów i identyfikatory; `SearchTabText` — „Fraza” (adaptacja „Szukaj:”), „Wpisz frazę” (nowy), pozostałe z `UIText` (teksty desktopu) i identyfikatory typów.
-- Atrapa: `UITestScenario` — nowe przypadki `accessibilityAnalysis` („analiza-udogodnien”), `searchOffline` („szukaj-bez-sieci”), `searchErrors` („szukaj-bledy”); we wszystkich wariantach domyślne odpowiedzi `a11y_index_start` i `a11y_index_status` z gotowym indeksem.
-- Testy: `AccessibilitySearchInterfaceTests` (16).
+`bash ios/linux-checks/run-linux-checks.sh swift` (zadanie `swift` w `ios-prebuild-checks`; `--offline` pomija sieć) buduje pakiet SwiftPM z produktu statycznego `ProgramistaKit`, plików `ios/Programista/Bridge/*.swift`, warstwy C i prawdziwego CPythona 3.13, w trybie Swift 6 z ostrzeżeniami jako błędami. Na atrapie silnika: błąd startu, błędy warstwy C, brak pamięci, anulowanie, równoległość, wątek główny, jeden start środowiska, paczki wbudowane. Na prawdziwym Pythonie: start, `init`, listy, ulubione, ustawienia, błędy, wywołania równoległe, `.pyc` w cache; z siecią także anulowanie zapytania HTTPS, aktualizacja paczek i wyszukiwanie lokalne przy niedostępnym serwerze. To samo zadanie sprawdza składnię kodu interfejsu (`swiftc -parse`); typy SwiftUI sprawdza dopiero Xcode.
 
-## Dodatki kroku 10 (archiwum, menu Dane i Pomoc, skróty)
+### Praca z pakietem
 
-- `ArchiveText` (podpowiedź, nagłówki „Lata”, „Miesiące”, tytuł „Rok 1995”); `ArchiveModel.loadYearsIfNeeded()`, `loadDaysIfNeeded(in:)`, `loadStationsIfNeeded(on:)` (wczytanie przy pojawieniu się ekranu; po błędzie dni i stacje próbują ponownie), identyfikatory `focusID(year:)` („rok:1995”), `focusID(month:)` („miesiac:1995-03”), `focusID(day:)`, `focusID(station:)` i listy identyfikatorów poziomów; `ListFocusChoice.preferred(selected:rows:)`.
-- `MaintenanceModel`: `lastUpdate`, `updateError`, `updateRows` („Telewizja: wersja 0.1.46”), `loadErrorRows`, `loadProvidersStatusIfNeeded()`; ręczne „Aktualizuj dostawców” w trakcie sprawdzania przy starcie nie uruchamia drugiej aktualizacji, tylko dostaje ogłoszony wynik trwającej. `DataMenuText`, `ProviderUpdateRow`, `ProviderLoadErrorRow`.
-- `FeedbackFormModel`: `logFiles`, `logFileRows` („Dziś, wtorek, 8 grudnia, 12:00”), `selectedLogPath`, `loadLogFilesIfNeeded()`, `shareFinished(completed:)`, `shareUnavailable()`; `FeedbackText`, `LogFileRow`.
-- `AboutModel` (wersje z `diagnostics`, bieżący log), `LogViewerModel` i `LogPreview` (końcówka pliku do 300 niepustych wierszy, podsumowanie „Końcówka pliku: 300 z 1250 wierszy.”), `AboutText`, `CountedNoun.line`.
-- `LicenseCatalog` (`programistaMIT` — dosłowny `LICENSE`, `components` — Python, BeeWare i biblioteki z wersjami), `PrivacyPolicy` (szkic, zdania do 160 znaków), nowy katalog `Sources/ProgramistaKit/Content/`.
-- `KeyboardCommand` (⌘1…⌘6, ⌘R, ⇧⌘R, ⌘U: klawisz, Shift, zakładka, nazwa, zapis „⇧⌘R”) — usunięty w kroku 19 razem z testem (aplikacja bez obsługi klawiaturą, decyzja właściciela).
-- Nowe teksty (odstępstwa od desktopu): „Wybierz rok, potem miesiąc, dzień i stację.” zamiast „Wybierz: Rok → Miesiąc → Dzień → Stacja” (strzałki czytane na głos); ostrzeżenie o e-mailu bez GitHuba; „Zgłoszenie przekazano do wybranej aplikacji.” zamiast „Wysłano zgłoszenie.” (aplikacja nie wie, czy wybrana aplikacja już wysłała).
-- Testy: `ArchiveInterfaceTests` (7), `DataHelpInterfaceTests` (21).
-- Po scaleniu kroków 8–10: 227 testów pakietu w 25 zestawach (Linux, Swift 6.3.3).
-- Wspólna weryfikacja kroków 8–10 (Codemagic): `UITestScenario.configure` ustawia domyślną odpowiedź `now_tv` z przykładu `now_tv.json` we wszystkich wariantach atrapy — wymuszone odświeżenie „Teraz w TV” (`force_refresh: true`) trafiało wcześniej w przykład `error--provider.json`, który ma dokładnie ten argument. Sprawdza to `UITestTransportTests.uiTestScenarios` (liczba testów bez zmian).
-
-## Dodatki kroku 18 (filtr na żywo przy kanałach sportowych)
-
-- Reguła „kanał sportowy” w jednym miejscu: `LiveSportChannels` (`ViewModels/LiveSportFilter.swift`). `isSportChannel(name:)` — „sport” w nazwie, bez rozróżniania wielkości liter, także w środku wyrazu. `channel(for:kind:)` — `LiveSportChannel` (stacja na liście transmisji i nazwa) dla stacji Telewizji, a w Ulubionych — dla stacji telewizyjnej z wpisu ulubionych; Radio i udogodnienia — `nil`. `channel(for:)` dla `SearchSource` — tylko typ `tv`, nazwa bez dopisku typu. `toggleFocusID` („kanal:na-zywo”).
-- Dopasowanie do listy transmisji (rozszerzenie `LiveSport`): `station(for:)` — ten sam dostawca i identyfikator, a bez tego ta sama nazwa; `items(for:day:)`, `days(for:)`, `isLive(_:on:)` — pozycja (np. wynik wyszukiwania) jest transmisją, gdy kanał ma na liście transmisję w tym samym dniu o tej samej godzinie rozpoczęcia.
-- `LiveSportFilter` — jeden filtr „Pokaż tylko programy na żywo” na aplikację (`ModelContext.liveSportFilter`): `isOn`, `broadcasts` (`LoadState<LiveSport>`), `isActive`, `activeList`, `revision` (rośnie po każdym pobraniu), `setOn(_:announcesResult:)` (włączenie pobiera `live_sport`; błąd — przełącznik wraca, ogłoszenie „Błąd: …”; wyłączenie — „Wyłączono filtr programów sportowych na żywo.”), `reload(forceRefresh:announcesResult:)`. `CategoryBrowserModel.liveOnly`, `liveSport` i `setLiveOnly(_:)` korzystają z niego (zachowanie kategorii Sport bez zmian, wynik ogłasza most: „Pobrano transmisje na żywo: 3.”).
-- `StationDaysModel` i `ProgramListModel`: `liveChannel`, `showsLiveToggle`, `liveOnly`, `isLoadingLive`, `setLiveOnly(_:)`; dni z transmisjami (`liveDays`, `visibleDays`, `liveEmptyText`) i wycinek listy transmisji dla kanału i dnia bez wywołania mostu (`ProgramListModel.showsLiveOnly`; szczegóły takich pozycji przez `category_details`). Po włączeniu przy kanale ogłoszenie „Pobrano transmisje na żywo: N.” z liczbą transmisji na ekranie albo „Brak transmisji na żywo dla wybranego kanału.” / „… i dnia.”; wejście z działającym filtrem — jak zwykłe wczytanie („Wczytano 2 dni.”). `ProgramListModel.loadIfNeeded()` wczytuje listę od nowa, gdy filtr zmienił się gdzie indziej. Przełącznik jest pierwszym identyfikatorem w `rowFocusIDs`; gdy lista po wczytaniu jest pusta, fokus idzie na niego.
-- `SearchSourceDaysModel` (`SearchModel.makeSourceDays(_:)`) — dni z wynikami stacji; przy działającym filtrze dni, w których wśród znalezionych programów jest transmisja (wyniki dnia z `search_schedule`, liczone przy wejściu i po włączeniu), „Brak transmisji na żywo wśród wyników tego kanału.”. `ProgramListModel` źródła `.search` filtruje wyniki dnia tak samo („… wśród wyników tego kanału i dnia.”).
-- Teksty (`UIText`): `liveOnlyChannelHint`, `noLiveForChannel`, `noLiveForChannelAndDay` (desktop), `noLiveSearchResults`, `noLiveSearchResultsForDay`, `liveBroadcastsFetched(_:)` (desktop: „Pobrano transmisje na żywo: N.”).
-- Testy: `LiveSportTests.swift` (reguła, dopasowanie, ekrany dni i programów, Ulubione, Szukaj, błąd, filtr zmieniony gdzie indziej); w `ContractTests` 87 przykładów (3 nowe: wyniki ze stacją sportową).
-
-## Dodatki kroku 19 (reguła kanału sportowego według kategorii Sport)
-
-- Decyzja właściciela z 2026-12-10 („kanały z kategorii Sport”, z nazwą tylko jako zapasem bez sieci): kanał z przełącznikiem to kanał z kategorii Sport Teleman.pl. `SportCategoryStations` — stacje kategorii z filtrem na żywo (`TvCategory.liveFilter`, w moście `id == "sport"`); `init?(categories:)` daje `nil` bez kategorii Sport albo z pustą (wtedy obowiązuje zapas). Należy do niej stacja z tym samym dostawcą i identyfikatorem, a bez tego — z tą samą nazwą (`contains(id:name:)`, jak `LiveSport.station(for:)`).
-- `LiveSportChannels.isSportChannel(id:name:sportStations:)` i `channel(for:kind:sportStations:)`, `channel(for:sportStations:)` — z listą stacji kategorii reguła kategorii, bez niej (`nil`) — „sport” w nazwie (`isSportChannel(name:)`, reguła kroku 18). Rodzaje bez zmian: Telewizja, telewizyjne wpisy Ulubionych, wyniki typu „Telewizja”; Radio, udogodnienia, archiwum i widok „wg kategorii” — bez przełącznika przy kanale.
-- `LiveSportFilter.sportStations` (`LoadState<SportCategoryStations>`) — lista wspólna dla aplikacji, obok filtra. `loadSportStationsIfNeeded()` pobiera `tv_categories` (bez `force_refresh`; rdzeń trzyma stronę kategorii 7 dni w cache) po cichu — bez ogłoszeń startu, wyniku i błędu; woła ją aplikacja przy starcie (`AppServices`). `retrySportStationsIfFailed()` — po nieudanym pobraniu ponowna próba w tle przy wejściu na ekran kanału (`StationDaysModel.loadIfNeeded`, `ProgramListModel.loadIfNeeded`, `SearchSourceDaysModel.appeared`; tylko Telewizja, Ulubione i wyniki typu „Telewizja”). `updateSportStations(from:)` — odpowiedź z widoku „wg kategorii” (`CategoryBrowserModel.load`) zastępuje listę. `channel(for:kind:)`, `channel(for:)` — reguła z bieżącą listą.
-- `StationDaysModel`, `ProgramListModel`, `SearchSourceDaysModel`: `liveChannel` jest teraz wyliczany (był stałą z chwili utworzenia modelu), więc przełącznik pojawia się, gdy lista stacji kategorii dotrze po wejściu na ekran. `LiveChannelLatch`: raz pokazany przełącznik nie znika z ekranu (gdyby kanał spełniał tylko zapas po nazwie, a lista kategorii go nie miała — zniknięcie zabrałoby fokus), przy następnym wejściu obowiązuje reguła kategorii.
-- Atrapa testów interfejsu: wariant `kategoria-sport` (`UITestScenario.sportCategory`) — w kategorii Sport także „Polsat” (stacja bez „sport” w nazwie, w miejscu CANAL+ Extra 1–4 i Extreme Channel).
-- Testy: `LiveSportTests.swift` i `UITestTransportTests.swift` (12 testów: lista z odpowiedzi mostu, pięć stacji kategorii bez „sport” w nazwie z przełącznikiem, kanały z transmisjami spoza kategorii bez niego, dopasowanie po identyfikatorze i nazwie, Ulubione i Szukaj, pobranie raz i po cichu, zapas po nazwie i ponowna próba po błędzie, przełącznik zostaje na ekranie, odświeżenie z widoku kategorii, wariant atrapy). Testy kroku 18 bez zmian — działają na zapasie po nazwie (bez pobranej listy).
-- Część E kroku 19 (decyzja właściciela z 2026-12-10, aplikacja bez obsługi klawiaturą): usunięty `KeyboardCommand` (`VoiceOver/UIText+Keyboard.swift`) i jego test w `DataHelpInterfaceTests`.
-
-## Przypomnienia (krok 16a)
-
-Logika przypomnień o emisji — rozszerzenia spoza wersji desktop (projekt: `docs/ios/powiadomienia.md`). Wszystko w nowych plikach: `Sources/ProgramistaKit/Reminders/`, `Texts/ReminderText.swift`, `VoiceOver/VoiceOverLabels+Reminders.swift`; testy w `Tests/ProgramistaKitTests/Reminder*Tests.swift`. Żaden wcześniejszy plik pakietu się nie zmienił. Pakiet nie importuje `UserNotifications` — adapter systemu powstaje w aplikacji w kroku 16b.
-
-Pliki i typy:
-
-- `BroadcastTime.swift` — `PolishTimeZone` (czas polski: baza stref systemu albo reguła wbudowana — ostatnia niedziela marca i października, 01:00 UTC; godzina nieistniejąca → chwila zmiany, powtórzona → pierwsze wystąpienie), `BroadcastDayResolver` (dzień emisji po północy: spadek godziny o więcej niż 6 godzin przesuwa dzień), `NowTvBroadcast` (najbliższe wystąpienie godziny od „teraz − 5 minut”), `ReminderDateFormat` (ISO 8601 z przesunięciem, własna implementacja).
-- `ReminderSettings.swift` — `ReminderTiming` (wyprzedzenie i odstęp), `ReminderScale` (13 pozycji suwaka, 6 odstępów — decyzje właściciela 3 i 4 z 2026-12-10), `ReminderSettings` (ustawienia domyślne w pliku), `ReminderSeries` (seria: siatka S − L + k·I do S, limit 10 — pierwsze i 9 ostatnich, pomijanie przeszłości z zapasem 30 s, jedno w chwili rozpoczęcia, gdy nic nie zostało).
-- `Reminder.swift` — `Reminder` (zapis w pliku), `ReminderStationKey`, `ReminderSource` (`schedule`, `category`, `search`, `now_tv`), `ReminderProgram` (pozycja z mostu bez zmian), `ReminderCheck` (adnotacje uzgadniania), `ReminderProgramKey` i `ReminderNormalization` (klucz programu i klucz luźny po nazwie stacji).
-- `ReminderCandidate.swift` — `ReminderCandidate` (program z listy z kluczem, dniem emisji i chwilą), `ReminderCandidates.forList` (z `ProgramListModel.Source`; Ulubione — stacja z pola `favorite`; wycinek na żywo kanału sportowego — jak kategoria Sport), `forNowTv`, `forSearchResult`, `ReminderUnavailability` (brak godziny, trwa, minął, za chwilę, archiwum).
-- `NotificationScheduling.swift` — protokół `NotificationScheduling` (zgoda, prośba o zgodę, oczekujące, dodaj, usuń oczekujące i dostarczone), `PlannedNotification`, `PendingNotification`, `NotificationIdentifiers` (`przyp.<uuid>.<numer>`, `przyp.straznik`, kategorie, czynność `przyp.stop`), `InMemoryNotificationScheduler` (aktor; jak system zachowuje 64 najwcześniejsze; sterowanie odpowiedzią na prośbę o zgodę, błędami dodawania i „dostarczaniem”).
-- `NotificationPlanner.swift` — plan (budżet 60, strażnik minutę po 60. chwili, kolejność przy remisie, treść, kategoria, „Pilne” w ostatniej godzinie tylko z flagą, skrót treści w `userInfo`) i różnica z oczekującymi.
-- `ReminderStore.swift` — plik `przypomnienia.json` (`wersja`, `ustawienia`, `przypomnienia`), migracje (`ReminderMigrations`), plik nowszy — tylko odczyt, plik nieczytelny — kopia `przypomnienia-uszkodzone-<data>.json`, sprzątanie 6 godzin po rozpoczęciu.
-- `ReminderReconciler.swift` — reguły uzgadniania z ramówką (bez zmian, zmiana godziny w oknie ±3 godzin, inny tytuł, brak) i zapytania mostu dla przypomnienia.
-- `RemindersService.swift` (z rozszerzeniami `+Notifications`, `+ScheduleCheck`, `+Background`) — `RemindersService`, fasada `@MainActor @Observable` (opis niżej); `ReminderActionResult.swift` — `ReminderActionResult`, `ReminderRoute`, `NotificationResponseAction`.
-- `BackgroundRefresh.swift` — sprawdzanie ramówki w tle (decyzja 13): `BackgroundRefreshPlanner` (przypomnienia przed emisją z 7 dni, niesprawdzane od 6 godzin, od najbliższej emisji; limit 8 zapytań, 4 naraz, 20 s; następne uruchomienie najwcześniej za godzinę), `BackgroundRefreshState` (pole `odswiezanie_w_tle` w pliku), `BackgroundRefreshScheduling` z `InMemoryBackgroundRefreshScheduler`, `BackgroundRefreshIdentifiers` (identyfikator zadania i klucze `Info.plist`).
-- `ReminderOptions.swift`, `ReminderSheetModel.swift`, `RemindersListModel.swift`, `NotificationSettingsModel.swift` — `ReminderOption` i `ReminderRowOptions` (opcje wiersza jako dane), `ReminderDetailsState`, `ReminderSheetModel` (arkusz; wspólne człony suwaka i odstępów w `ReminderTimingForm`), `RemindersListModel` (ekran „Przypomnienia”), `NotificationSettingsModel` (ekran „Ustawienia powiadomień”), `ReminderIntervalChoice`.
-- `Texts/ReminderText.swift` — `ReminderText`: wszystkie teksty z sekcji 10 projektu i odmiana czasu („minutę”, „2 minuty”, „godzinę i 5 minut”, „półtorej godziny”, „dzień”).
-- `VoiceOver/VoiceOverLabels+Reminders.swift` — dopisek „z przypomnieniem” (`withReminderState`), wiersz listy przypomnień, nagłówek arkusza.
-
-API usługi dla kroku 16b:
-
-- Tworzenie (jedna na aplikację): `RemindersService(context:store:scheduler:)` — `store: ReminderStore(directory: <Application Support/Programista>)`, `scheduler`: adapter `UNUserNotificationCenter` albo `InMemoryNotificationScheduler` w atrapie; opcjonalnie `now` (stała chwila atrapy), `planOptions: NotificationPlanOptions(timeSensitiveEnabled:)` (wariant TestFlight).
-- Cykl życia: `start()` przy starcie (przed obsługą powiadomienia, które uruchomiło aplikację), `appDidBecomeActive()` przy `scenePhase == .active`, `syncNotifications()` po zmianie strefy lub daty systemowej i w `willPresent`.
-- Wiersz programu: kandydaci raz na listę — `ReminderCandidates.forList(model.rows.map(\.item), source: model.source, showsLiveOnly: model.showsLiveOnly)`, w „Teraz w TV” `forNowTv(item, now:)`; potem `service.options(for:)` (opcje w kolejności, `stateText`, `hasReminder`, `primaryOption`), `service.rowLabel(_:for:)` (etykieta z „z przypomnieniem”), `service.detailsState(for:)` (sekcja w szczegółach; `nil` — bez sekcji).
-- Czynności: `quickAdd(_:)`, `add(_:timing:)`, `change(_:timing:)`, `remove(_:)`, `removeAll()`, `updateSettings(_:)`, `requestAuthorization()`, `refreshAuthorization()`. Wynik `ReminderActionResult`: stan, identyfikator, ogłoszenie (usługa ogłasza sama przez `ModelContext`), `showsDeniedAlert` (okno „Powiadomienia są wyłączone” — tylko pierwszy raz), `schedulingFailed`.
-- Powiadomienia: `handleNotification(identifier:action:)` → `ReminderRoute` (`details(reminderID:source:)` — `ProgramDetailsModel(source:context:)`, `remindersList(announcement:)`, `none`); „Nie przypominaj więcej” to `action: .stop`.
-- W tle: `RemindersService(..., backgroundScheduler:)` z adapterem `BGTaskScheduler`; `appDidEnterBackground()` przy przejściu w tło (zgłasza albo anuluje żądanie), `performBackgroundRefresh(deadline:)` w obsłudze `BGAppRefreshTask` (anulowanie zadania Swift z `expirationHandler`), wynik `BackgroundRefreshResult` (`interrupted` do `setTaskCompleted`, następne żądanie już zgłoszone). Klucze `Info.plist`: `UIBackgroundModes` = `fetch`, `BGTaskSchedulerPermittedIdentifiers` = `BackgroundRefreshIdentifiers.task`.
-- Ramówki: `ingest(_:from:showsLiveOnly:)` po każdym wczytaniu listy (pomija wycinki na żywo, wyszukiwanie i archiwum), `checkSchedules(forceRefresh:userInitiated:)` dla „Odśwież” na ekranie „Przypomnienia”, automatycznie w `appDidBecomeActive()` (najwyżej raz na godzinę).
-- Ekrany: `ReminderSheetModel(candidate:service:)` i `ReminderSheetModel(reminderID:service:)`, `RemindersListModel(service:)`, `NotificationSettingsModel(service:)`.
-
-Strefa czasowa w testach na Linuksie: testy używają reguły wbudowanej (`PolishTimeZone.builtIn`), więc nie zależą od obrazu. Test `builtInMatchesSystemZone` porównuje ją z bazą stref systemu co godzinę przez lata 2024–2032, gdy baza jest; test `reportsZoneSource` wypisuje w logu, czy obraz ją ma. Aplikacja (`PolishTimeZone.standard`) używa bazy systemu iOS.
-
-## Dodatki kroku 16b (interfejs przypomnień)
-
-Dodatki w pakiecie (od kroku 34 rozdzielone: kandydat do `ReminderCandidate.swift`, teksty do `ReminderText`, wygody usługi do `RemindersService`, typy testów do `Testing/`; testy: `ReminderInterfaceTests.swift`, Linux) i nowe zlecenia kanału testów w `Testing/UITestSupport.swift`:
-
-- `ReminderCandidates.forReminder(_:zone:)` i `RemindersService.candidate(for:)` — kandydat zapisanego przypomnienia (szczegóły programu otwierane z listy przypomnień i z powiadomienia dają tę samą sekcję „Przypomnienie”); `RemindersService.candidates(for:source:showsLiveOnly:)` i `candidate(forNowTv:)` — kandydaci w strefie i chwili usługi (atrapa testów: stała chwila „teraz”).
-- `RemindersService.backgroundStatusText(refreshAvailable:)` i teksty `ReminderText.backgroundHeading`, `backgroundNever`, `backgroundUnavailable`, `backgroundLastRun(…)` — sekcja „Sprawdzanie w tle” na ekranie „Ustawienia powiadomień” (kiedy ramówka była ostatnio sprawdzana w tle, czy system na to pozwala).
-- `RemindersService.notificationScheduler` — centrum powiadomień usługi (kanał testów odczytuje plan atrapy).
-- `UITestNotificationsMode`, `UITestReminderOptions` (`PROGRAMISTA_UI_POWIADOMIENIA`, `PROGRAMISTA_UI_TERAZ`, `PROGRAMISTA_UI_PRZYPOMNIENIA=przyklad` z `sampleFile(today:now:zone:)` — trzy przykładowe przypomnienia z ramówki TVP 1 atrapy).
-- `UITestRequest.Kind`: `notificationPlan` (`plan-powiadomien`), `notificationResponse` (`powiadomienie`), `adjust` (`dostosuj`), `notificationProbe` (`proba-powiadomien`).
-- Żaden istniejący typ ani tekst przypomnień kroku 16a nie zmienił znaczenia.
-
-
-## Dodatki kroku 20 (poprawki po trzecim teście)
-
-- `FocusPlanner` (część B): `overlayPresented(rows:)` — nakładka (arkusz, okno) przykryła ekran: trwające przeniesienie fokusu przestaje, a `listLoaded` nic nie przenosi, dopóki nakładka jest otwarta; `overlayDismissed(rows:preferredRow:)` — wiersz, na który ma wrócić fokus po zamknięciu nakładki (ten, z którego ją otwarto; gdy zniknął — następny z kolejności sprzed nakładki, przy ostatnim poprzedni, potem `preferredRow`); `nil`, gdy ekran niewidoczny (`screenAppeared`/`screenDisappeared` śledzą widoczność) albo fokus nie był na żadnym wierszu. Menu kontekstowe nie ma chwili otwarcia — wtedy liczy się ostatni wiersz z fokusem. `FocusPlanner.neighbour(of:in:existing:)` — reguła sąsiada.
-- `AnnouncementScheduler`: `holdForOverlay()` — ogłoszenia czekają, aż nakładka się zamknie (najdłużej `Timing.overlayHold`, 3 s, np. gdy błąd zapisu zostawia arkusz otwarty); `releaseOverlay(focusAfter:)` — koniec wstrzymania i cisza jak przy `focusWillMove(after:)`; `isHeldForOverlay`.
-- `FavoriteActions.remove` (część D): w rodzaju `favorites` ogłoszenie z nazwą bez prefiksu (`FavoriteRows.displayName`) zamiast komunikatu mostu.
-- Szukaj (część E): `SearchSource.count`, `SearchDayGroup.count` (kontrakt 5, opcjonalne), `SearchSourceRow.countText` i etykieta z liczbą wyników (`VoiceOverLabels.searchSourceRow`), `DayRow(day:today:resultCount:)`; `AnnouncementTexts.moreResultsLoaded(added:total:newRows:byDay:)` — „Nowe stacje: N.”, „Nowe dni: N.”, „Bez nowych stacji, wyniki doszły do stacji z listy.”, „Bez nowych dni, wyniki doszły do dni z listy.”; `SearchModel.loadMore` liczy nowe wiersze bieżącego widoku.
-- Wcześniejsze programy (część F): `Backend.schedule(kind:source:day:forceRefresh:fullDay:)` i `categorySchedule(…fullDay:)` (dawne sygnatury bez `fullDay` zostały jako rozszerzenie `Backend`; `full_day` trafia do argumentów tylko, gdy `true`); `ScheduleResult` i `CategorySchedule`: `canLoadEarlier`, `fullDay`, `earlierCount`; `ProgramListModel`: `canLoadEarlier`, `showsEarlier`, `isLoadingEarlier`, `showsEarlierButton`, `loadEarlier()`, `earlierButtonFocusID` (pierwszy w `rowFocusIDs`, gdy przycisk jest), `focusSettleToken` z `showsEarlier`; po „Pokaż wcześniejsze programy” każde kolejne wczytanie prosi o całą dobę. Teksty: `UIText.showEarlierPrograms`, `loadingEarlierPrograms`, `earlierProgramsLoaded(_:)`, `noEarlierPrograms`.
-- Atrapa testów interfejsu: `UITestScenario.earlierPrograms` (`wczesniejsze-programy`) i `searchMoreStations` (`szukaj-nowe-stacje`); w pozostałych wariantach `can_load_earlier` wyłączony (`UITestScenario.earlierPrograms(_:arguments:enabled:)`), żeby wzorce transkryptów nie zależały od pory dnia.
-- `BridgeMethod.contractVersion` 5.
-- Testy: `FocusTests` (dawniej `OverlayFocusTests`), `EarlierProgramsTests`, `UITestTransportTests` (`EarlierProgramsScenarioTests`); poprawione testy wyszukiwania, ulubionych i kontraktu.
-
-## Dodatki kroku 22 (odświeżenie czynności wiersza)
-
-- `RowActionRefresh` (`VoiceOver/RowActionRefresh.swift`): reguły odświeżenia czynności wiersza po akcji nazwanej z pokrętła „Czynności” (piąty test na telefonie: VoiceOver trzymał starą czynność, aż fokus zszedł z wiersza i wrócił). `actionPerformed(names:opensOverlay:)` przed czynnością (czynności z arkuszem — nic), `namesChanged(to:overlayPresented:)` — opóźnienie odświeżenia (`Timing.afterChange`, 450 ms) albo `nil` (bez akcji z pokrętła, te same nazwy, nakładka, ponad `Timing.window` = 30 s od akcji), `cancel()` — czynność z menu kontekstowego. Kolejność „odświeżenie, potem ogłoszenie”: aplikacja woła z tym samym opóźnieniem `AnnouncementScheduler.focusWillMove(after:)`.
-- W aplikacji: `RowActionsRefresher` (`ios/Programista/Shared/RowActionsRefresh.swift`; opis w `docs/ios/interfejs.md`, „Akcje na wierszach”).
-- Testy: `RowActionRefreshTests` (reguły, teksty czynności, kolejność z `AnnouncementScheduler` dla ulubionych i przypomnień, ogłoszenie przerwane odświeżeniem).
-
-## Dodatki kroku 28 (wcześniejsze dni)
-
-- Kontrakt 6: `Backend.listDays(kind:forceRefresh:pastDays:)`, `daysForSource(…pastDays:)`, `sourcesForDay(…pastDays:)` (dawne sygnatury bez `pastDays` zostały jako rozszerzenie `Backend`; `past_days` trafia do argumentów tylko, gdy `true`); `DayList` i `StationDays`: `canLoadEarlier`, `pastDays`, `earlierCount`; `DayStations.pastDays`; `TvCategories.earlierDays`.
-- `EarlierDays` (`ViewModels/EarlierDays.swift`): identyfikator fokusu przycisku, liczba dołożonych dni, dzień do fokusu po wczytaniu, tekst wyniku, łączenie dni.
-- `ScheduleBrowserModel` i `StationDaysModel`: `canLoadEarlierDays`, `showsPastDays`, `isLoadingEarlierDays`, `showsEarlierDaysButton`, `loadEarlierDays()`; po „Pokaż wcześniejsze dni” każde kolejne wczytanie listy prosi o minione dni. `DayStationsModel` pyta o dzień miniony z `past_days`. `CategoryDaysModel`: `showsPastDays`, `showsEarlierDaysButton`, `loadEarlierDays()` (bez zapytania — dni z `earlier_days` listy kategorii); `CategoryBrowserModel.earlierDays(for:in:)`.
-- Teksty: `UIText.showEarlierDays`, `loadingEarlierDays`, `earlierDaysLoaded(_:)`, `noEarlierDays`.
-- Atrapa: `UITestScenario.earlierDays` (`wczesniejsze-dni`), `FixtureCatalog.bestMatch` z regułą `past_days`.
-- Testy: `EarlierDaysTests`, `EarlierDaysScenarioTests` (w `UITestTransportTests.swift`); liczby przycisku w `ScheduleBrowserTests`, `FavoritesInterfaceTests`, `LiveSportTests`.
+- `ios/ProgramistaKit/.build` (wynik `swift build` i `swift test`) nie jest w `.gitignore` — to plik autora, którego port nie edytuje. Po testach nie używać `git add -A` bez sprawdzenia; we własnej kopii można dopisać ten katalog do `.git/info/exclude`.
+- Zmiana mostu, która zmienia odpowiedzi, wymaga przegenerowania `Fixtures/` (`ios/python/generate_fixtures.py`) i przejścia testów kontraktu.

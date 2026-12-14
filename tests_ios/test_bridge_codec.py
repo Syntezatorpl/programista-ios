@@ -100,8 +100,10 @@ def test_contract_is_frozen_with_change_rules():
     text = _contract()
     assert "**Kontrakt jest zamrożony**" in text
     assert "## Zamrożenie kontraktu" in text
-    # Sekcja zmian bieżącej wersji: „## Zmiany względem wersji N-1 (wersja N, …)”.
-    assert re.search(rf"^## Zmiany względem .*\(wersja {bridge.BRIDGE_API_VERSION}[,)]", text, flags=re.MULTILINE)
+    # Historia wersji z wpisem bieżącej wersji: „- N — …” w sekcji „## Historia wersji”.
+    assert "\n## Historia wersji\n" in text
+    history = text.split("\n## Historia wersji\n", 1)[1].split("\n## ", 1)[0]
+    assert re.search(rf"^- {bridge.BRIDGE_API_VERSION} — ", history, flags=re.MULTILINE)
 
 
 def test_contract_has_no_tables():

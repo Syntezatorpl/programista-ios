@@ -56,7 +56,7 @@ GROUP_TITLES = {
 GROUP_HINTS = {
     "interfejs": (
         "src/tvguide_app/gui/ oraz start aplikacji wx (app.py, __main__.py). Nie działa na iOS; "
-        "przejrzeć pod kątem nowych funkcji i logiki do przeniesienia (PLAN.md, sekcje 3.4 i 5)."
+        "przejrzeć pod kątem nowych funkcji i logiki do przeniesienia (docs/ios/README.md)."
     ),
     "rdzen": (
         "src/tvguide_app/core/ i src/tvguide_app/__init__.py. Działa w aplikacji iOS bez zmian; "

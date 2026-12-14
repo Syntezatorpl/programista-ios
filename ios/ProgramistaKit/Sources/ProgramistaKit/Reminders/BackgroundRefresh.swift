@@ -101,7 +101,7 @@ public struct BackgroundRefreshState: Hashable, Sendable, Codable {
     }
 }
 
-/// Wynik uruchomienia w tle (adapter w 16b: `setTaskCompleted(success: !interrupted)` i nowe żądanie).
+/// Wynik uruchomienia w tle (adapter w aplikacji: `setTaskCompleted(success: !interrupted)` i nowe żądanie).
 public struct BackgroundRefreshResult: Hashable, Sendable {
     public var checked: Int
     public var failedQueries: Int

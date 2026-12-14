@@ -1,6 +1,6 @@
 """Most z wiersza poleceń: ręczne próby i nagrywanie przykładowych odpowiedzi.
 
-Użycie (z katalogu głównego repozytorium; polecenia `uv`: docs/ios/bridge-api.md):
+Użycie (z katalogu głównego repozytorium; polecenia `uv`: docs/ios/budowanie-i-testy.md):
 
     python -m programista_bridge call <metoda> ['<json argumentów>']
     python -m programista_bridge call <metoda> klucz=wartość [klucz=wartość …]

@@ -3,7 +3,7 @@
 Test generuje komplet od nowa (bez sieci, stała data) i porównuje z plikami
 w repozytorium. Czerwony wynik znaczy, że kontrakt albo zachowanie mostu się
 zmieniły, a przykłady nie — trzeba je wygenerować ponownie poleceniem z
-`docs/ios/bridge-api.md` („Przykładowe odpowiedzi”) i, jeśli zmienił się
+`docs/ios/budowanie-i-testy.md` i, jeśli zmienił się
 kontrakt, podnieść jego wersję.
 """
 
